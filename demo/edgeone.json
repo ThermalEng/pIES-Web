@@ -25,7 +25,19 @@
       "destination": "/index.html"
     },
     {
-      "source": "/help/*",
+      "source": "/help/zh",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/help/zh/*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/help/en",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/help/en/*",
       "destination": "/index.html"
     },
     {
