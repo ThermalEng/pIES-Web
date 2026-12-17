@@ -169,7 +169,6 @@ function AppShell() {
         <Link to="/" className="ies-topbar__brand" aria-label={t('ies.nav.app_title')}>
           <BrandMark className="ies-topbar__brand-mark" />
           <span className="ies-topbar__brand-name">{t('ies.nav.app_title')}</span>
-          <span className="ies-demo-pill">DEMO</span>
         </Link>
         <nav className="ies-topbar__nav" aria-label={t('ies.nav.projects')}>
           <NavLink
