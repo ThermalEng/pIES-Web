@@ -76,6 +76,26 @@ const zhDeveloperSidebar = [
   },
 ]
 
+const zhKnowledgeSidebar = [
+  {
+    text: '专业知识库',
+    items: [
+      { text: '知识库总览', link: '/zh/knowledge/' },
+      { text: '全周期 MILP 规划建模基础', link: '/zh/knowledge/ies-milp-modeling-primer' },
+      { text: '分时电价、需量与全税制财评', link: '/zh/knowledge/tou-demand-and-after-tax-npv' },
+      { text: '园区光储协同选型与调度要点', link: '/zh/knowledge/storage-sizing-and-dispatch-guide' },
+    ],
+  },
+  {
+    text: '配套文档与演示',
+    items: [
+      { text: '从零建立项目教程', link: '/zh/getting-started/build-from-scratch' },
+      { text: '两个基础案例教程', link: '/zh/tutorials/basic-cases' },
+      { text: '25 年工程案例验证报告', link: '/zh/tutorials/engineering-validation' },
+    ],
+  },
+]
+
 const enMainSidebar = [
   {
     text: 'Overview',
@@ -152,6 +172,26 @@ const enDeveloperSidebar = [
   },
 ]
 
+const enKnowledgeSidebar = [
+  {
+    text: 'Knowledge Base',
+    items: [
+      { text: 'Knowledge Overview', link: '/en/knowledge/' },
+      { text: 'Full-Horizon MILP Planning Primer', link: '/en/knowledge/ies-milp-modeling-primer' },
+      { text: 'TOU Tariffs, Demand & After-Tax NPV', link: '/en/knowledge/tou-demand-and-after-tax-npv' },
+      { text: 'PV + Storage Sizing & Dispatch Guide', link: '/en/knowledge/storage-sizing-and-dispatch-guide' },
+    ],
+  },
+  {
+    text: 'Paired Guides & Cases',
+    items: [
+      { text: 'Build from Scratch', link: '/en/getting-started/build-from-scratch' },
+      { text: 'Two Starter Cases', link: '/en/tutorials/basic-cases' },
+      { text: 'Engineering Case Validation', link: '/en/tutorials/engineering-validation' },
+    ],
+  },
+]
+
 export default defineConfig({
   title: 'pIES',
   description: 'Integrated Energy System Planning & Financial Workbench Documentation',
@@ -198,19 +238,19 @@ export default defineConfig({
             activeMatch: '^/zh/getting-started/installation',
           },
           {
-            text: '使用指南',
-            link: '/zh/getting-started/quick-start',
-            activeMatch: '^/zh/(overview|getting-started/(quick-start|build-from-scratch)|user-guide|reference)/',
+            text: '使用文档',
+            activeMatch: '^/zh/(overview|getting-started/(quick-start|build-from-scratch)|user-guide|tutorials|ai-mcp|faq|reference)/',
+            items: [
+              { text: '快速入门与手册', link: '/zh/getting-started/quick-start' },
+              { text: '工程案例与验证', link: '/zh/tutorials/basic-cases' },
+              { text: 'AI 助手（MCP）', link: '/zh/ai-mcp/mcp-quick-start' },
+              { text: '安装及使用 FAQ', link: '/zh/faq/' },
+            ],
           },
           {
-            text: '工程案例',
-            link: '/zh/tutorials/basic-cases',
-            activeMatch: '^/zh/tutorials/',
-          },
-          {
-            text: 'AI 助手',
-            link: '/zh/ai-mcp/mcp-quick-start',
-            activeMatch: '^/zh/ai-mcp/',
+            text: '专业知识库',
+            link: '/zh/knowledge/',
+            activeMatch: '^/zh/knowledge/',
           },
           {
             text: '开发者',
@@ -218,9 +258,8 @@ export default defineConfig({
             activeMatch: '^/zh/developer/',
           },
           {
-            text: 'FAQ',
-            link: '/zh/faq/',
-            activeMatch: '^/zh/faq/',
+            text: '在线演示',
+            link: 'https://demo.pies.maopao.fun/',
           },
           {
             text: '社区市场',
@@ -228,6 +267,7 @@ export default defineConfig({
           },
         ],
         sidebar: {
+          '/zh/knowledge/': zhKnowledgeSidebar,
           '/zh/developer/': zhDeveloperSidebar,
           '/zh/user-guide/': zhUserGuideSidebar,
           '/zh/': zhMainSidebar,
@@ -266,19 +306,19 @@ export default defineConfig({
             activeMatch: '^/en/getting-started/installation',
           },
           {
-            text: 'Guide',
-            link: '/en/getting-started/quick-start',
-            activeMatch: '^/en/(overview|getting-started/(quick-start|build-from-scratch)|user-guide|reference)/',
+            text: 'Docs',
+            activeMatch: '^/en/(overview|getting-started/(quick-start|build-from-scratch)|user-guide|tutorials|ai-mcp|faq|reference)/',
+            items: [
+              { text: 'Quick Start & Manual', link: '/en/getting-started/quick-start' },
+              { text: 'Cases & Validation', link: '/en/tutorials/basic-cases' },
+              { text: 'AI & MCP', link: '/en/ai-mcp/mcp-quick-start' },
+              { text: 'FAQ', link: '/en/faq/' },
+            ],
           },
           {
-            text: 'Cases',
-            link: '/en/tutorials/basic-cases',
-            activeMatch: '^/en/tutorials/',
-          },
-          {
-            text: 'AI & MCP',
-            link: '/en/ai-mcp/mcp-quick-start',
-            activeMatch: '^/en/ai-mcp/',
+            text: 'Knowledge',
+            link: '/en/knowledge/',
+            activeMatch: '^/en/knowledge/',
           },
           {
             text: 'Developers',
@@ -286,9 +326,8 @@ export default defineConfig({
             activeMatch: '^/en/developer/',
           },
           {
-            text: 'FAQ',
-            link: '/en/faq/',
-            activeMatch: '^/en/faq/',
+            text: 'Live Demo',
+            link: 'https://demo.pies.maopao.fun/',
           },
           {
             text: 'Market',
@@ -296,6 +335,7 @@ export default defineConfig({
           },
         ],
         sidebar: {
+          '/en/knowledge/': enKnowledgeSidebar,
           '/en/developer/': enDeveloperSidebar,
           '/en/user-guide/': enUserGuideSidebar,
           '/en/': enMainSidebar,

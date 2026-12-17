@@ -181,6 +181,8 @@ curl -fsSL https://pies.maopao.fun/scripts/install.sh | bash
 | [设备模型及插件入门](/zh/developer/models-and-plugins) | 端到端编写并验证自包含 `.device.yaml` 设备原型与零 SDK Python 评价器插件（含示例下载） |
 | [MCP 快速入门](/zh/ai-mcp/mcp-quick-start) | 签发受控 MCP 凭证、配置 AI 客户端、验证权限隔离边界并复现 59 工具渐进式协同工作流 |
 | [安装及使用 FAQ](/zh/faq/) | 覆盖安装、基线、建模、数据 DAG、财税求解、扩展中心与 MCP 的高频故障可执行排查清单 |
+| [专业知识库](/zh/knowledge/) | 全周期 MILP 规划建模基础、分时电价与全税制差额财评、园区光储协同选型与调度工程要点 |
+| [在线交互演示（demo.pies.maopao.fun）](https://demo.pies.maopao.fun/) | 免安装纯前端体验 3 套真实脱敏预计算算例（拓扑、数据、容量解、现金流与逐时调度曲线） |
 | [标准产品介绍](/zh/overview/product-introduction) | 一句话定位、三档标准对外口径、6 步核心工作流、预装 11 设备与 8 插件全表及示范算例说明 |
 | [功能、场景与能力边界](/zh/overview/capabilities-and-boundaries) | 适合谁/不适合谁、7 大核心模块能力清单、明确硬限制与典型应用场景速查 |
 | [中英文术语表](/zh/reference/glossary) | 平台核心工程术语与软件界面导航、按钮、页签的中英文对照规范 |

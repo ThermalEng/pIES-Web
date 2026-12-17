@@ -181,6 +181,8 @@ Once pIES is running, import either starter package in **Project Workspace**, fo
 | [Device Models &amp; Plugins Quick Start](/en/developer/models-and-plugins) | End-to-end guide to authoring and validating a `.device.yaml` prototype and zero-SDK Python evaluator plugin (with downloads) |
 | [MCP Quick Start](/en/ai-mcp/mcp-quick-start) | Issue scoped MCP tokens, configure AI clients, verify security boundaries, and run the 59-tool progressive-disclosure workflow |
 | [Installation &amp; Usage FAQ](/en/faq/) | Actionable troubleshooting across installation, baselines, modeling, data DAGs, finance/solver, Extensions, and MCP |
+| [Knowledge Base](/en/knowledge/) | Full-horizon MILP planning fundamentals, TOU tariffs & after-tax difference evaluation, and PV + storage sizing practice |
+| [Online Interactive Demo (demo.pies.maopao.fun)](https://demo.pies.maopao.fun/) | Zero-install static workbench preview of 3 anonymized precomputed cases (topology, datasets, optimal sizing, cash flows & dispatch curves) |
 | [Product Introduction](/en/overview/product-introduction) | Unified positioning, three standard descriptions, 6-step workflow, full 11-device &amp; 8-plugin inventory, and showcase summary |
 | [Capabilities, Scenarios &amp; Boundaries](/en/overview/capabilities-and-boundaries) | Target vs. non-target fit, 7 core module capabilities, explicit hard limits, and typical scenario quick reference |
 | [Bilingual Glossary](/en/reference/glossary) | Authoritative English–Chinese engineering terminology and verbatim UI control labels |
