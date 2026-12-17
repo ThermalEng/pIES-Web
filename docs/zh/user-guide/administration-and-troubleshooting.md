@@ -53,7 +53,7 @@ description: 涵盖 pIES 个人设置、MCP 协同凭证签发与权限隔离、
 - **系统设置**（顶部 **「系统设置」**）：开启或关闭登录页自助注册、查看对象存储已用空间与对象数、检查各后端组件健康状态与当前产品版本。
 - **源与审批**（顶部 **「扩展中心 → 源与审批」**，路径 `/custom?tab=admin`，旧路径 `/admin/ecosystem` 自动重定向，仅管理员）：
   - 配置**正交双开关**：`market_mode`（`local` 离线本地模式 vs. `online` 联网公共市场模式）与 `local_upload_requires_approval`（无论本地或联网模式，统一管控非管理员本地 `.device.yaml` / `.device.zip` / `.algorithm.zip` 上传是否须经管理员批准，防止策略绕过）；
-  - 配置单一可控外部源 URL：`pip_index_url`（非空时插件依赖安装仅使用 `--index-url` 指向该源）、`market_index_url`（默认预填 `https://thermaleng.github.io/pIES-Market/index.json`）与可选 `submission_gateway_url`（默认预填 `https://pies-market-gateway-208262182430.asia-northeast1.run.app`；`local` 模式下零出网）；
+  - 配置单一可控外部源 URL：`pip_index_url`（非空时插件依赖安装仅使用 `--index-url` 指向该源）、`market_index_url`（默认预填 `https://market.pies.maopao.fun/index.json`）与可选 `submission_gateway_url`（默认预填 `https://api.pies.maopao.fun`；`local` 模式下零出网）；
   - 处理待审批队列（审批通过触发受控构建与离线自检，或填写原因驳回），以及停用、卸载本地目录条目与镜像清理（不影响已冻结历史快照与已封存证据）。
 - **审计日志**（顶部 **「系统设置 → 审计日志」**，路径 `/settings?tab=audit`，旧路径 `/admin/audit` 自动重定向，仅管理员）：按操作类型、对象类型/编号或游标翻页只读检索系统关键变更审计记录（普通工程师无权访问）。
   *(注：当前 Web 界面暂不提供在线一键备份恢复或存储巡检按钮，数据备份与恢复请由运维人员按 [安装部署指南](/zh/getting-started/installation) 在服务端执行。)*

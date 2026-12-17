@@ -64,46 +64,81 @@ pIES 单机与内网部署采用**控制面与算力沙箱分离**的容器栈�
 
 **端口解析优先级**：**命令行参数（`--port` / `-Port`）＞ 环境变量 `PIES_PORT` ＞ 已有 `.env` 中的 `PIES_PORT` ＞ 默认 `8080`**。
 
+**国内外双源说明**：安装脚本本身由官网 `https://pies.maopao.fun/scripts/` 直接托管（避免国内用户第一步就依赖 `raw.githubusercontent.com`）。传入 `PIES_MIRROR=cn`（或 `--mirror cn` / `-Mirror cn`）时，脚本自动写入 `.env` 并启用中国大陆构建加速源（**不修改宿主机全局 Docker 配置**，也不改变计算插件 `--network=none` 离线执行约束）：
+
+| 资源项 | 中国大陆（`PIES_MIRROR=cn`） | 国际默认（`PIES_MIRROR=global`） | 可单独覆盖的环境变量 |
+| :--- | :--- | :--- | :--- |
+| 源码仓库 | Gitee（`gitee.com/ThermalEng/pIES`） | GitHub（`github.com/ThermalEng/pIES`） | `PIES_REPO_URL` / `PIES_ARCHIVE_BASE` |
+| Docker 基础镜像 | `docker.m.daocloud.io/library/` | Docker Hub 官方源 | `PIES_DOCKER_REGISTRY`（如备用 `docker.1ms.run/library/`） |
+| Python 软件包（含插件依赖） | 清华 TUNA PyPI 镜像 | PyPI 官方源 | `PIES_PIP_INDEX_URL` |
+| Node.js 软件包 | `registry.npmmirror.com` | npm 官方源 | `PIES_NPM_REGISTRY` |
+| Debian 系统包 | 清华 TUNA Debian 镜像 | `deb.debian.org` | `PIES_DEBIAN_MIRROR` |
+| 社区市场与投稿接口 | 统一官方入口：`market.pies.maopao.fun` / `api.pies.maopao.fun` | 统一官方入口：`market.pies.maopao.fun` / `api.pies.maopao.fun` | 安装后在「扩展中心 → 源与审批」调整 |
+
 ### Windows（PowerShell 或双击 `.bat`）
 
 1. **远程一条命令安装**（打开 Windows PowerShell 粘贴回车，默认使用 `8080` 端口并在就绪后自动打开浏览器）：
 
-```powershell
-(irm https://raw.githubusercontent.com/ThermalEng/pIES/master/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
+::: code-group
+```powershell [中国大陆（推荐）]
+$env:PIES_MIRROR="cn"; (irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
 ```
+
+```powershell [国际 / GitHub 官方源]
+(irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
+```
+:::
 
 如需在远程安装时直接指定自定义端口（例如 `8081`）：
 
-```powershell
-$env:PIES_PORT="8081"; (irm https://raw.githubusercontent.com/ThermalEng/pIES/master/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
+::: code-group
+```powershell [中国大陆 · 8081 端口]
+$env:PIES_MIRROR="cn"; $env:PIES_PORT="8081"; (irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
 ```
+
+```powershell [国际 · 8081 端口]
+$env:PIES_PORT="8081"; (irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
+```
+:::
 
 2. **已下载仓库后的本地命令行或双击运行**：
    - **图形化双击**：直接双击仓库内的 `scripts\install.bat`（自动切换 UTF-8 编码并调用 `install.ps1`，失败时暂停保留窗口便于查看提示）；
-   - **PowerShell 带参数调用**（常用参数 `-Port`、`-InstallDir`、`-NoBrowser`，另支持 `-NoWait`、`-Branch`、`-RepoUrl`）：
+   - **PowerShell 带参数调用**（常用参数 `-Mirror cn|global`、`-Port`、`-InstallDir`、`-Tag`、`-NoBrowser`，另支持 `-NoWait`、`-Branch`、`-RepoUrl`）：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Port 8081 -InstallDir .\pIES -NoBrowser
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Mirror cn -Port 8081 -InstallDir .\pIES -NoBrowser
 ```
 
 ### Linux / macOS（终端）
 
 1. **远程一条命令安装**（默认部署到 `./pIES` 并开放 `8080` 端口）：
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/ThermalEng/pIES/master/scripts/install.sh | bash
+::: code-group
+```bash [中国大陆（推荐）]
+curl -fsSL https://pies.maopao.fun/scripts/install.sh | PIES_MIRROR=cn bash
 ```
+
+```bash [国际 / GitHub 官方源]
+curl -fsSL https://pies.maopao.fun/scripts/install.sh | bash
+```
+:::
 
 通过环境变量 `PIES_PORT` 指定端口（例如 `8081`）：
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/ThermalEng/pIES/master/scripts/install.sh | PIES_PORT=8081 bash
+::: code-group
+```bash [中国大陆 · 8081 端口]
+curl -fsSL https://pies.maopao.fun/scripts/install.sh | PIES_MIRROR=cn PIES_PORT=8081 bash
 ```
 
-2. **已下载仓库后的本地脚本运行**（支持 `--port`、`--dir`、`--no-wait` 等选项）：
+```bash [国际 · 8081 端口]
+curl -fsSL https://pies.maopao.fun/scripts/install.sh | PIES_PORT=8081 bash
+```
+:::
+
+2. **已下载仓库后的本地脚本运行**（支持 `--mirror cn|global`、`--port`、`--dir`、`--tag`、`--no-wait` 等选项）：
 
 ```bash
-bash scripts/install.sh --port 8081 --dir ./pIES --no-wait
+bash scripts/install.sh --mirror cn --port 8081 --dir ./pIES --no-wait
 ```
 
 > **提示**：添加 `--no-wait`（或 Windows `-NoWait`）会在提交 `docker compose up -d --build` 后立即返回终端，容器仍在后台完成冷启动与官方套件初始化，可随后通过 `curl -fsS http://localhost:8081/api/readyz` 确认就绪。
@@ -117,7 +152,10 @@ bash scripts/install.sh --port 8081 --dir ./pIES --no-wait
 ### 4.1 获取代码与配置 `.env`
 
 ```bash
+# 国际源（GitHub）
 git clone https://github.com/ThermalEng/pIES.git
+# 中国大陆镜像（Gitee，与 GitHub master/Tag 单向自动同步）
+# git clone https://gitee.com/ThermalEng/pIES.git
 cd pIES
 ```
 

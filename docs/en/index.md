@@ -130,19 +130,33 @@ The only host prerequisite is **Docker and Docker Compose v2** running locally, 
 - **All Platforms Overview**: [Get Docker (Official Guide)](https://docs.docker.com/get-started/get-docker/)
 :::
 
+Installer scripts are hosted directly on `pies.maopao.fun`. Both installation profiles share the same official public market (`https://market.pies.maopao.fun/`) and submission gateway (`https://api.pies.maopao.fun`).
+
 **Windows (PowerShell)**
 
-```powershell
-(irm https://raw.githubusercontent.com/ThermalEng/pIES/master/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
+::: code-group
+```powershell [International (GitHub)]
+(irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
 ```
+
+```powershell [China Mainland (Gitee & CN Mirrors)]
+$env:PIES_MIRROR="cn"; (irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
+```
+:::
 
 **Linux / macOS (Terminal)**
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/ThermalEng/pIES/master/scripts/install.sh | bash
+::: code-group
+```bash [International (GitHub)]
+curl -fsSL https://pies.maopao.fun/scripts/install.sh | bash
 ```
 
-<!-- TODO(v2.0.0): Verify whether one-command installer URLs should point to the v2.0.0 release tag/branch once v2.0.0 is tagged -->
+```bash [China Mainland (Gitee & CN Mirrors)]
+curl -fsSL https://pies.maopao.fun/scripts/install.sh | PIES_MIRROR=cn bash
+```
+:::
+
+<!-- TODO(v2.0.0): Verify whether one-command installer defaults should pin to --tag v2.0.0 once v2.0.0 is tagged -->
 
 ::: tip Ready-Made Offline Examples, Tutorial CSV &amp; Official Skill
 Once pIES is running, import either starter package in **Project Workspace**, follow the from-scratch tutorial CSV, or download the official MCP workflow Skill:

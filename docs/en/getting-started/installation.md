@@ -64,23 +64,46 @@ The one-command installers verify Docker & Compose v2, clone or download the rep
 
 **Port precedence**: **CLI flag (`--port` / `-Port`) &gt; `PIES_PORT` env var &gt; existing `.env` `PIES_PORT` &gt; default `8080`**.
 
+**Dual-source acceleration**: Installer scripts are served directly from `https://pies.maopao.fun/scripts/` so users in China Mainland do not need `raw.githubusercontent.com` on step 1. Passing `PIES_MIRROR=cn` (or `--mirror cn` / `-Mirror cn`) persists domestic build mirrors in `.env` **without modifying host-global Docker settings** and without altering `--network=none` plugin sandbox isolation:
+
+| Resource | International (`PIES_MIRROR=global`, default) | China Mainland (`PIES_MIRROR=cn`) | Override Env Var |
+| :--- | :--- | :--- | :--- |
+| Source repository | GitHub (`github.com/ThermalEng/pIES`) | Gitee (`gitee.com/ThermalEng/pIES`) | `PIES_REPO_URL` / `PIES_ARCHIVE_BASE` |
+| Docker base images | Docker Hub official | `docker.m.daocloud.io/library/` | `PIES_DOCKER_REGISTRY` (fallback: `docker.1ms.run/library/`) |
+| Python packages (incl. plugin deps) | PyPI official | Tsinghua TUNA PyPI mirror | `PIES_PIP_INDEX_URL` |
+| Node.js packages | npm official | `registry.npmmirror.com` | `PIES_NPM_REGISTRY` |
+| Debian packages | `deb.debian.org` | Tsinghua TUNA Debian mirror | `PIES_DEBIAN_MIRROR` |
+| Community market & submission API | Unified: `market.pies.maopao.fun` / `api.pies.maopao.fun` | Unified: `market.pies.maopao.fun` / `api.pies.maopao.fun` | Configurable in **Extensions → Sources & Approval** |
+
 ### Windows (PowerShell or Double-Click `.bat`)
 
 1. **Remote one-liner** (paste into PowerShell; defaults to port `8080` and opens your browser automatically once ready):
 
-```powershell
-(irm https://raw.githubusercontent.com/ThermalEng/pIES/master/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
+::: code-group
+```powershell [International (GitHub)]
+(irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
 ```
+
+```powershell [China Mainland (Gitee & CN Mirrors)]
+$env:PIES_MIRROR="cn"; (irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
+```
+:::
 
 To bind a custom port during remote install (e.g., `8081`):
 
-```powershell
-$env:PIES_PORT="8081"; (irm https://raw.githubusercontent.com/ThermalEng/pIES/master/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
+::: code-group
+```powershell [International · Port 8081]
+$env:PIES_PORT="8081"; (irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
 ```
+
+```powershell [China Mainland · Port 8081]
+$env:PIES_MIRROR="cn"; $env:PIES_PORT="8081"; (irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
+```
+:::
 
 2. **From a downloaded/cloned repository**:
    - **Double-click**: Double-click `scripts\install.bat` in File Explorer (configures UTF-8 codepage, invokes `install.ps1`, and pauses on failure so errors stay readable).
-   - **PowerShell with flags** (supports `-Port`, `-InstallDir`, `-NoBrowser`, `-NoWait`, `-Branch`, `-RepoUrl`):
+   - **PowerShell with flags** (supports `-Mirror cn|global`, `-Port`, `-InstallDir`, `-Tag`, `-NoBrowser`, `-NoWait`, `-Branch`, `-RepoUrl`):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Port 8081 -InstallDir .\pIES -NoBrowser
@@ -90,17 +113,29 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Port 8081 -Insta
 
 1. **Remote one-liner** (installs into `./pIES` on port `8080`):
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/ThermalEng/pIES/master/scripts/install.sh | bash
+::: code-group
+```bash [International (GitHub)]
+curl -fsSL https://pies.maopao.fun/scripts/install.sh | bash
 ```
+
+```bash [China Mainland (Gitee & CN Mirrors)]
+curl -fsSL https://pies.maopao.fun/scripts/install.sh | PIES_MIRROR=cn bash
+```
+:::
 
 With a custom port via `PIES_PORT` (e.g., `8081`):
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/ThermalEng/pIES/master/scripts/install.sh | PIES_PORT=8081 bash
+::: code-group
+```bash [International · Port 8081]
+curl -fsSL https://pies.maopao.fun/scripts/install.sh | PIES_PORT=8081 bash
 ```
 
-2. **Local repository execution** (supports `--port`, `--dir`, `--no-wait`, `--branch`, `--repo`):
+```bash [China Mainland · Port 8081]
+curl -fsSL https://pies.maopao.fun/scripts/install.sh | PIES_MIRROR=cn PIES_PORT=8081 bash
+```
+:::
+
+2. **Local repository execution** (supports `--mirror cn|global`, `--port`, `--dir`, `--tag`, `--no-wait`, `--branch`, `--repo`):
 
 ```bash
 bash scripts/install.sh --port 8081 --dir ./pIES --no-wait
@@ -117,7 +152,10 @@ For intranet servers, reverse-proxied domains, or custom `pies.toml` concurrency
 ### 4.1 Clone Repository & Configure `.env`
 
 ```bash
+# International (GitHub)
 git clone https://github.com/ThermalEng/pIES.git
+# China Mainland mirror (Gitee, auto-synced one-way from GitHub)
+# git clone https://gitee.com/ThermalEng/pIES.git
 cd pIES
 ```
 

@@ -130,19 +130,33 @@ pIES 开箱预装 **11 款通用设备模型**与 **8 款官方核心插件**（
 - **中文图文指南**：[《Docker — 从入门到实践》全平台安装教程](https://yeasy.gitbook.io/docker_practice/install)
 :::
 
+安装脚本由官网统一托管，无需先访问 `raw.githubusercontent.com`；国内外安装仅切换代码与依赖下载源，均连接同一个官方社区市场（`https://market.pies.maopao.fun/`）。
+
 **Windows（PowerShell）**
 
-```powershell
-(irm https://raw.githubusercontent.com/ThermalEng/pIES/master/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
+::: code-group
+```powershell [中国大陆（推荐，国内源加速）]
+$env:PIES_MIRROR="cn"; (irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
 ```
+
+```powershell [国际 / GitHub 官方源]
+(irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
+```
+:::
 
 **Linux / macOS（终端）**
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/ThermalEng/pIES/master/scripts/install.sh | bash
+::: code-group
+```bash [中国大陆（推荐，国内源加速）]
+curl -fsSL https://pies.maopao.fun/scripts/install.sh | PIES_MIRROR=cn bash
 ```
 
-<!-- TODO(v2.0.0): 待 v2.0.0 正式发布打 Tag 后，核对安装脚本默认拉取地址是否切换为 v2.0.0 发布分支/标签 -->
+```bash [国际 / GitHub 官方源]
+curl -fsSL https://pies.maopao.fun/scripts/install.sh | bash
+```
+:::
+
+<!-- TODO(v2.0.0): 待 v2.0.0 正式发布打 Tag 后，核对安装脚本默认拉取标签是否切换为 --tag v2.0.0 -->
 
 ::: tip 立即下载离线示范项目包、教程 CSV 与官方 Skill
 安装就绪后，可在「项目工作台」点击导入以下离线示范包体验完整优化流程，或配合教程从零建项、在「系统设置」接入 AI 助手：
