@@ -39,6 +39,7 @@ import {
 import { getMe, logout, refreshSession, startSessionActivity } from './features/auth'
 import { hasSession, setUnauthorizedHandler } from './shared/http'
 import { BrandMark } from './components/BrandMark'
+import { DemoBanner } from './demo/DemoBanner'
 import { ThemeToggle } from './components/ThemeToggle'
 import { errorMessage, useI18n } from './i18n'
 import { Alert, Button, Icon, PageLoadError, Spinner } from './components/ui'
@@ -168,6 +169,7 @@ function AppShell() {
         <Link to="/" className="ies-topbar__brand" aria-label={t('ies.nav.app_title')}>
           <BrandMark className="ies-topbar__brand-mark" />
           <span className="ies-topbar__brand-name">{t('ies.nav.app_title')}</span>
+          <span className="ies-demo-pill">DEMO</span>
         </Link>
         <nav className="ies-topbar__nav" aria-label={t('ies.nav.projects')}>
           <NavLink
@@ -245,8 +247,10 @@ function NotFoundPage() {
 /** 路由表。 */
 export default function App() {
   return (
-    <Suspense fallback={<PageLoading />}>
-      <Routes>
+    <>
+      <DemoBanner />
+      <Suspense fallback={<PageLoading />}>
+        <Routes>
         <Route
           path="/login"
           element={
@@ -307,5 +311,6 @@ export default function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>
+    </>
   )
 }
