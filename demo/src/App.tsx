@@ -64,7 +64,6 @@ function lazyPage(name: string) {
 const LoginPage = lazyPage('LoginPage')
 const ProjectListPage = lazyPage('ProjectListPage')
 const WorkbenchPage = lazyPage('WorkbenchPage')
-const HelpPage = lazyPage('HelpPage')
 const SettingsPage = lazyPage('SettingsPage')
 const AdminUsersPage = lazyPage('AdminUsersPage')
 const CustomizationPage = lazyPage('CustomizationPage')
@@ -191,9 +190,14 @@ function AppShell() {
           <NavLink to="/settings" className="ies-topbar__link">
             {t('ies.nav.settings')}
           </NavLink>
-          <NavLink to="/help" className="ies-topbar__link">
+          <a
+            href={locale === 'zh' ? 'https://pies.maopao.fun/zh/user-guide/' : 'https://pies.maopao.fun/en/user-guide/'}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ies-topbar__link"
+          >
             {t('ies.nav.help')}
-          </NavLink>
+          </a>
         </nav>
         <div className="ies-topbar__spacer" />
         <div className="ies-topbar__actions">
@@ -298,11 +302,6 @@ export default function App() {
             }
           />
           <Route path="/settings" element={<SettingsPage />} />
-          {/* 帮助中心(一級菜单最后一项, 在应用外壳内, 无需返回应用按钮)。
-              RR-P2-10: 显式 lang/pageId 段路由 */}
-          <Route path="/help" element={<HelpPage />} />
-          <Route path="/help/:lang" element={<HelpPage />} />
-          <Route path="/help/:lang/:pageId" element={<HelpPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
