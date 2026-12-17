@@ -318,7 +318,8 @@ export default defineConfig({
         returnToTopLabel: '返回顶部',
         langMenuLabel: '切换语言',
         footer: {
-          message: '基于 Mozilla Public License 2.0 (MPL-2.0) 开源发布 · 目标版本口径 v2.0.0',
+          message:
+            '基于 Mozilla Public License 2.0 (MPL-2.0) 开源发布 · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub 主仓</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">社区市场仓</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener">在线演示</a>',
           copyright: 'Copyright © 2026 pIES Contributors',
         },
       },
@@ -376,7 +377,8 @@ export default defineConfig({
           level: [2, 3],
         },
         footer: {
-          message: 'Released under Mozilla Public License 2.0 (MPL-2.0) · Target release baseline v2.0.0',
+          message:
+            'Released under Mozilla Public License 2.0 (MPL-2.0) · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub Repo</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">Market Repo</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener">Live Demo</a>',
           copyright: 'Copyright © 2026 pIES Contributors',
         },
       },

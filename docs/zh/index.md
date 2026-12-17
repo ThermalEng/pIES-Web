@@ -40,7 +40,7 @@ features:
 
 <div style="margin-top: 24px;">
 
-<span class="pies-badge">v2.0.0 目标发布口径</span> &nbsp; 当前实测基线：`pIES v1.11.0`（含 PR #156） · 基于 **Mozilla Public License 2.0（MPL-2.0）** 开源发布 · [查看 v2.0.0 发布收口清单](/zh/reference/v2-checklist)
+<span class="pies-badge">v2.0.0 目标发布口径</span> &nbsp; 当前实测基线：`pIES v1.11.0`（含 PR #156） · 基于 **MPL-2.0** 开源发布 · [GitHub 源码](https://github.com/ThermalEng/pIES) · [查看 v2.0.0 发布收口清单](/zh/reference/v2-checklist)
 
 <!-- TODO(v2.0.0): v2.0.0 正式发版后，将页面顶部的基线说明切换为正式 v2.0.0 Release 链接 -->
 
@@ -114,7 +114,7 @@ features:
 
 ## 社区生态与自由扩展
 
-pIES 开箱预装 **11 款通用设备模型**与 **8 款官方核心插件**（`pIES-Market` 另含 9 款官方扩展制品），并依托开放社区持续演进：
+pIES 开箱预装 **11 款通用设备模型**与 **8 款官方核心插件**（[pIES-Market 社区市场](https://market.pies.maopao.fun/)另含 9 款官方扩展制品，源码与投稿审核治理位于 [ThermalEng/pIES-Market](https://github.com/ThermalEng/pIES-Market)），并依托开放社区持续演进：
 
 - **一键获取行业共享资源**：依托 `pIES-Market` 社区生态，未来可在「扩展中心」一键下载全国各省分时电价、地方财会与税制预设，以及各行业常见综合能源设备模型。
 - **全链路自由自定义**：无需改动主程序源码，也不依赖私有 SDK，可按公开契约自定义**设备模型**、**地方财会/税制参数**、**数据序列生成器**、**多维评价器**，乃至替换为自己的**优化求解器**。详见 [设备模型及插件入门](/zh/developer/models-and-plugins)。
@@ -182,7 +182,7 @@ curl -fsSL https://pies.maopao.fun/scripts/install.sh | bash
 | [MCP 快速入门](/zh/ai-mcp/mcp-quick-start) | 签发受控 MCP 凭证、配置 AI 客户端、验证权限隔离边界并复现 59 工具渐进式协同工作流 |
 | [安装及使用 FAQ](/zh/faq/) | 覆盖安装、基线、建模、数据 DAG、财税求解、扩展中心与 MCP 的高频故障可执行排查清单 |
 | [专业知识库](/zh/knowledge/) | 全周期 MILP 规划建模基础、分时电价与全税制差额财评、园区光储协同选型与调度工程要点 |
-| [在线交互演示（demo.pies.maopao.fun）](https://demo.pies.maopao.fun/) | 免安装纯前端体验 3 套真实脱敏预计算算例（拓扑、数据、容量解、现金流与逐时调度曲线） |
+| [在线交互演示（demo.pies.maopao.fun）](https://demo.pies.maopao.fun/) | 免安装纯前端体验原版工作台与 4 套脱敏预计算项目（拓扑、数据、容量解、现金流、逐时波形与封存 Excel；演示账号 `demo` / `pies-demo-2026`） |
 | [标准产品介绍](/zh/overview/product-introduction) | 一句话定位、三档标准对外口径、6 步核心工作流、预装 11 设备与 8 插件全表及示范算例说明 |
 | [功能、场景与能力边界](/zh/overview/capabilities-and-boundaries) | 适合谁/不适合谁、7 大核心模块能力清单、明确硬限制与典型应用场景速查 |
 | [中英文术语表](/zh/reference/glossary) | 平台核心工程术语与软件界面导航、按钮、页签的中英文对照规范 |

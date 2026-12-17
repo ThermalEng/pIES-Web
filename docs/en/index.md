@@ -40,7 +40,7 @@ features:
 
 <div style="margin-top: 24px;">
 
-<span class="pies-badge">v2.0.0 Target Release Baseline</span> &nbsp; Verified against `pIES v1.11.0` (PR #156) · Open-source under **Mozilla Public License 2.0 (MPL-2.0)** · [View v2.0.0 Release Checklist](/en/reference/v2-checklist)
+<span class="pies-badge">v2.0.0 Target Release Baseline</span> &nbsp; Verified against `pIES v1.11.0` (PR #156) · Open-source under **MPL-2.0** · [GitHub Repository](https://github.com/ThermalEng/pIES) · [View v2.0.0 Release Checklist](/en/reference/v2-checklist)
 
 <!-- TODO(v2.0.0): Update baseline notice above with the official v2.0.0 GitHub Release URL upon tag cut -->
 
@@ -114,7 +114,7 @@ All KPIs and screenshots below come from a live **pIES v1.10.0+ / v1.11.0** veri
 
 ## Community Ecosystem &amp; Customization
 
-pIES ships locally with **11 generic device models** and **8 core plugins** (plus 9 official reference artifacts in `pIES-Market`) and grows with an open engineering community:
+pIES ships locally with **11 generic device models** and **8 core plugins** (plus 9 official reference artifacts in [pIES-Market](https://market.pies.maopao.fun/), governed at [ThermalEng/pIES-Market](https://github.com/ThermalEng/pIES-Market)) and grows with an open engineering community:
 
 - **One-Click Shared Presets**: Through `pIES-Market`, **Extensions** is built so engineers can download provincial TOU tariffs, regional financial/tax presets, and common industry energy equipment models in one click.
 - **Customize Every Layer**: Without touching core code or using any private SDK, author and share your own **device models**, **regional finance/tax presets**, **data generators**, **evaluators**, or even swap in custom **optimization solvers**. See [Device Models &amp; Plugins Quick Start](/en/developer/models-and-plugins).
@@ -182,7 +182,7 @@ Once pIES is running, import either starter package in **Project Workspace**, fo
 | [MCP Quick Start](/en/ai-mcp/mcp-quick-start) | Issue scoped MCP tokens, configure AI clients, verify security boundaries, and run the 59-tool progressive-disclosure workflow |
 | [Installation &amp; Usage FAQ](/en/faq/) | Actionable troubleshooting across installation, baselines, modeling, data DAGs, finance/solver, Extensions, and MCP |
 | [Knowledge Base](/en/knowledge/) | Full-horizon MILP planning fundamentals, TOU tariffs & after-tax difference evaluation, and PV + storage sizing practice |
-| [Online Interactive Demo (demo.pies.maopao.fun)](https://demo.pies.maopao.fun/) | Zero-install static workbench preview of 3 anonymized precomputed cases (topology, datasets, optimal sizing, cash flows & dispatch curves) |
+| [Online Interactive Demo (demo.pies.maopao.fun)](https://demo.pies.maopao.fun/) | Zero-install authentic workbench preview with 4 anonymized precomputed projects (topology, datasets, optimal sizing, cash flows, dispatch curves & sealed Excel; login `demo` / `pies-demo-2026`) |
 | [Product Introduction](/en/overview/product-introduction) | Unified positioning, three standard descriptions, 6-step workflow, full 11-device &amp; 8-plugin inventory, and showcase summary |
 | [Capabilities, Scenarios &amp; Boundaries](/en/overview/capabilities-and-boundaries) | Target vs. non-target fit, 7 core module capabilities, explicit hard limits, and typical scenario quick reference |
 | [Bilingual Glossary](/en/reference/glossary) | Authoritative English–Chinese engineering terminology and verbatim UI control labels |
