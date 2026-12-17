@@ -202,6 +202,37 @@ export default defineConfig({
     hostname: 'https://pies.maopao.fun',
   },
 
+  transformHead({ pageData }) {
+    const hostname = 'https://pies.maopao.fun'
+    const rel = pageData.relativePath.replace(/\\/g, '/')
+    const toCleanPath = (p: string): string => {
+      if (p === 'index.md') return '/'
+      if (p.endsWith('/index.md')) return '/' + p.slice(0, -'index.md'.length)
+      return '/' + p.replace(/\.md$/, '')
+    }
+    const cleanPath = toCleanPath(rel)
+    const heads: [string, Record<string, string>][] = [
+      ['link', { rel: 'canonical', href: `${hostname}${cleanPath}` }],
+    ]
+    if (rel.startsWith('zh/') || rel.startsWith('en/')) {
+      const suffix = rel.slice(3)
+      const zhUrl = `${hostname}${toCleanPath(`zh/${suffix}`)}`
+      const enUrl = `${hostname}${toCleanPath(`en/${suffix}`)}`
+      heads.push(
+        ['link', { rel: 'alternate', hreflang: 'zh-CN', href: zhUrl }],
+        ['link', { rel: 'alternate', hreflang: 'en-US', href: enUrl }],
+        ['link', { rel: 'alternate', hreflang: 'x-default', href: enUrl }],
+      )
+    } else if (rel === 'index.md') {
+      heads.push(
+        ['link', { rel: 'alternate', hreflang: 'zh-CN', href: `${hostname}/zh/` }],
+        ['link', { rel: 'alternate', hreflang: 'en-US', href: `${hostname}/en/` }],
+        ['link', { rel: 'alternate', hreflang: 'x-default', href: `${hostname}/` }],
+      )
+    }
+    return heads
+  },
+
   head: [
     ['meta', { name: 'theme-color', content: '#0e5cad' }],
     ['meta', { name: 'darkreader-lock', content: '' }],

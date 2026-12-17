@@ -11,5 +11,6 @@ docs/.vitepress/dist/
 /AGENTS.md
 .DS_Store
 *.log
+*.tsbuildinfo
 __pycache__/
 *.pyc
