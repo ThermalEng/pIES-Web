@@ -16,7 +16,7 @@ description: Manage personal settings, scoped MCP credentials, administrator acc
 
 ## 1. Personal Settings & MCP Credentials
 
-Click **Settings** in the global top navigation to change UI language (`简体中文` / `English`), toggle light/dark appearance, change your password, or manage **MCP Credentials**. Changing a password requires your current password plus confirming the new password twice, and requires signing in again.
+Click **Settings** in the global top navigation to change UI language (`简体中文` / `English`), toggle light/dark appearance, change your password, manage **MCP Credentials**, and view the **About pIES** card at the bottom of the page (displaying the official logo, current version, official website, GitHub source, copyright notice, MPL-2.0 license, and [Trademark & Brand Policy](/en/reference/trademarks)). Changing a password requires your current password plus confirming the new password twice, and requires signing in again.
 
 *(Note: Because pIES targets local and intranet deployments without mandatory mail-server dependencies, self-service password reset is not provided in the GUI; contact an administrator to reset forgotten passwords.)*
 

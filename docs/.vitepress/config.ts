@@ -44,6 +44,7 @@ const zhMainSidebar = [
       { text: 'MCP 快速入门', link: '/zh/ai-mcp/mcp-quick-start' },
       { text: '安装及使用 FAQ', link: '/zh/faq/' },
       { text: '中英文术语表', link: '/zh/reference/glossary' },
+      { text: '版权与商标政策', link: '/zh/reference/trademarks' },
     ],
   },
 ]
@@ -71,6 +72,7 @@ const zhDeveloperSidebar = [
     text: '术语与发布清单',
     items: [
       { text: '中英文术语表', link: '/zh/reference/glossary' },
+      { text: '版权与商标政策', link: '/zh/reference/trademarks' },
       { text: 'v2.0.0 发布收口清单', link: '/zh/reference/v2-checklist' },
     ],
   },
@@ -140,6 +142,7 @@ const enMainSidebar = [
       { text: 'MCP Quick Start', link: '/en/ai-mcp/mcp-quick-start' },
       { text: 'Installation & Usage FAQ', link: '/en/faq/' },
       { text: 'Bilingual Glossary', link: '/en/reference/glossary' },
+      { text: 'Copyright & Trademarks', link: '/en/reference/trademarks' },
     ],
   },
 ]
@@ -167,6 +170,7 @@ const enDeveloperSidebar = [
     text: 'Reference & Release',
     items: [
       { text: 'Bilingual Glossary', link: '/en/reference/glossary' },
+      { text: 'Copyright & Trademarks', link: '/en/reference/trademarks' },
       { text: 'v2.0.0 Release Checklist', link: '/en/reference/v2-checklist' },
     ],
   },
@@ -319,7 +323,7 @@ export default defineConfig({
         langMenuLabel: '切换语言',
         footer: {
           message:
-            '基于 Mozilla Public License 2.0 (MPL-2.0) 开源发布 · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub 主仓</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">社区市场仓</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener">在线演示</a>',
+            '基于 Mozilla Public License 2.0 (MPL-2.0) 开源发布 · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub 主仓</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">社区市场仓</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener">在线演示</a> · <a href="/zh/reference/trademarks">版权与商标政策</a>',
           copyright: 'Copyright © 2026 pIES Contributors',
         },
       },
@@ -378,7 +382,7 @@ export default defineConfig({
         },
         footer: {
           message:
-            'Released under Mozilla Public License 2.0 (MPL-2.0) · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub Repo</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">Market Repo</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener">Live Demo</a>',
+            'Released under Mozilla Public License 2.0 (MPL-2.0) · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub Repo</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">Market Repo</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener">Live Demo</a> · <a href="/en/reference/trademarks">Copyright &amp; Trademarks</a>',
           copyright: 'Copyright © 2026 pIES Contributors',
         },
       },
