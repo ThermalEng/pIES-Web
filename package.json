@@ -5,6 +5,7 @@
   "description": "pIES Official Bilingual Documentation Site (VitePress)",
   "type": "module",
   "scripts": {
+    "build": "vitepress build docs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
