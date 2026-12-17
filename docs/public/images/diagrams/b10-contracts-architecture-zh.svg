@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 764" width="1260" height="764" role="img" aria-labelledby="b10-title b10-desc">
+  <title id="b10-title">pIES 平台四层架构与单一权威契约边界</title>
+  <desc id="b10-desc">展示接入适配层、控制面与权威契约层、断网容器执行边界与不可变持久化层之间的单向隔离边界</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; }
+      .mono { font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Consolas, monospace; }
+    </style>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#165dcc"/>
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#0891b2"/>
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#d9481e"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#1b7a34"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#667085"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="1258" height="762" rx="12" fill="#ffffff" stroke="#e2e6ed" stroke-width="1.5"/>
+
+  <g id="diagram-header">
+    <rect x="30" y="20" width="4" height="34" rx="2" fill="#165dcc"/>
+    <text x="44" y="36" class="sans" font-size="18" font-weight="700" fill="#202938">pIES 平台四层架构与单一权威契约边界</text>
+    <text x="44" y="55" class="sans" font-size="12" fill="#556070">展示接入适配层、控制面与权威契约层、断网容器执行边界与不可变持久化层之间的单向隔离边界</text>
+    <rect id="hdr-badge" data-role="pill" x="1068" y="20" width="162" height="26" rx="6" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/>
+    <text x="1149.0" y="37" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">B10 · 平台与契约边界</text>
+    <line x1="30" y1="68" x2="1230" y2="68" stroke="#e2e6ed" stroke-width="1"/>
+  </g>
+
+  <g id="layer-1">
+    <rect data-role="band" x="30" y="80" width="1200" height="128" rx="10" fill="#f8fafc" stroke="#165dcc" stroke-width="1.6"/>
+    <path d="M 30 90 A 10 10 0 0 1 40 80 H 1220 A 10 10 0 0 1 1230 90 V 112 H 30 Z" fill="#edf4ff"/>
+    <line x1="30" y1="112" x2="1230" y2="112" stroke="#bfdbfe" stroke-width="1"/>
+    <rect data-role="pill" x="44" y="85" width="60" height="21" rx="4" fill="#165dcc" stroke="#165dcc" stroke-width="1"/>
+    <text x="74" y="99" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ffffff">LAYER 1</text>
+    <text x="114" y="100" class="sans" font-size="13" font-weight="700" fill="#165dcc">接入适配层（同源应用用例入口 · 共享认证与校验闸门 · 禁止回环 HTTP）</text>
+    <text x="1214" y="100" text-anchor="end" class="mono" font-size="10.5" font-weight="600" fill="#556070">Web SPA + External AI</text>
+
+    <rect id="card-L1A" data-role="card" x="46" y="122" width="566" height="74" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.4"/>
+    <rect x="54" y="122.5" width="550" height="3" rx="1.5" fill="#165dcc"/>
+    <text x="60" y="144" class="sans" font-size="12.5" font-weight="700" fill="#202938">Web 前端工作台（web · React 18 + Vite + TS）</text>
+    <text x="60" y="164" class="mono" font-size="10.2" font-weight="600" fill="#165dcc">REST /api/* · httpOnly Cookie / Bearer · GET /api/deployment/semantics</text>
+    <text x="60" y="183" class="sans" font-size="10.5" fill="#556070">单源令牌 styles.css (--ies-*) 与 messages-1.0.0.json · 仅做展示映射与预检</text>
+
+    <rect id="card-L1B" data-role="card" x="648" y="122" width="566" height="74" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.4"/>
+    <rect x="656" y="122.5" width="550" height="3" rx="1.5" fill="#0891b2"/>
+    <text x="662" y="144" class="sans" font-size="12.5" font-weight="700" fill="#202938">外部 AI 客户端（Claude Desktop / Cursor / Antigravity）</text>
+    <text x="662" y="164" class="mono" font-size="10.2" font-weight="600" fill="#0891b2">Streamable HTTP POST /api/mcp · JSON-RPC 2.0 · Bearer P_user ∩ P_token</text>
+    <text x="662" y="183" class="sans" font-size="10.5" fill="#556070">59 工具 / 8 提示词 / 5 引导资源 · 纯载荷传输边界（禁止传入宿主机路径）</text>
+  </g>
+
+  <g id="conn-1-2">
+    <line data-connector="true" id="c-1a-2" x1="250" y1="208" x2="250" y2="236" stroke="#165dcc" stroke-width="2" marker-end="url(#arr-blue)"/>
+    <rect data-role="pill" x="262" y="213" width="224" height="19" rx="4" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/>
+    <text x="374" y="226" text-anchor="middle" class="sans" font-size="10" font-weight="600" fill="#165dcc">REST /api/*（权限 + DTO 校验）</text>
+
+    <line data-connector="true" id="c-1b-2" x1="740" y1="208" x2="740" y2="236" stroke="#0891b2" stroke-width="2" marker-end="url(#arr-cyan)"/>
+    <rect data-role="pill" x="752" y="213" width="234" height="19" rx="4" fill="#e6f6f9" stroke="#a5f3fc" stroke-width="1"/>
+    <text x="869" y="226" text-anchor="middle" class="sans" font-size="10" font-weight="600" fill="#0891b2">POST /api/mcp（同进程直转用例）</text>
+  </g>
+
+  <g id="layer-2">
+    <rect data-role="band" x="30" y="240" width="1200" height="156" rx="10" fill="#f8fafc" stroke="#165dcc" stroke-width="1.6"/>
+    <path d="M 30 250 A 10 10 0 0 1 40 240 H 1220 A 10 10 0 0 1 1230 250 V 272 H 30 Z" fill="#edf4ff"/>
+    <line x1="30" y1="272" x2="1230" y2="272" stroke="#bfdbfe" stroke-width="1"/>
+    <rect data-role="pill" x="44" y="245" width="60" height="21" rx="4" fill="#165dcc" stroke="#165dcc" stroke-width="1"/>
+    <text x="74" y="259" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ffffff">LAYER 2</text>
+    <text x="114" y="260" class="sans" font-size="13" font-weight="700" fill="#165dcc">控制面与单一权威契约层（api / worker → application → 领域模块 → core）</text>
+    <text x="1214" y="260" text-anchor="end" class="mono" font-size="10.5" font-weight="600" fill="#556070">backend/iesplan/ + contracts/</text>
+
+    <rect id="card-L2A" data-role="card" x="46" y="282" width="762" height="102" rx="8" fill="#ffffff" stroke="#165dcc" stroke-width="1.4"/>
+    <rect x="54" y="282.5" width="746" height="3" rx="1.5" fill="#165dcc"/>
+    <text x="60" y="304" class="sans" font-size="12.5" font-weight="700" fill="#202938">Backend 控制面与领域模块（唯一业务语义与事务边界）</text>
+    <text x="60" y="324" class="mono" font-size="10.2" font-weight="600" fill="#165dcc">bootstrap · devices · modeling · assembly · finance · computation · results · storage</text>
+    <line x1="60" y1="334" x2="794" y2="334" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="60" y="352" class="sans" font-size="10.5" fill="#556070">4 阶段装配校验签发 ValidatedAssemblyArtifact · 平台扁平 SI/AST 标准化 · GeneratorProvider 正向换算</text>
+    <text x="60" y="371" class="sans" font-size="10.5" fill="#667085">单进程调度 TaskAttempt（禁止直接挂载 Docker Socket · 禁止热加载或 import 用户插件源码）</text>
+
+    <line data-connector="true" id="c-2a-2b" x1="842" y1="333" x2="812" y2="333" stroke="#165dcc" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-blue)"/>
+
+    <rect id="card-L2B" data-role="card" x="842" y="282" width="372" height="102" rx="8" fill="#edf4ff" stroke="#165dcc" stroke-width="1.4"/>
+    <rect x="850" y="282.5" width="356" height="3" rx="1.5" fill="#0891b2"/>
+    <text x="856" y="304" class="sans" font-size="12.5" font-weight="700" fill="#202938">单一权威契约源（contracts/）</text>
+    <text x="856" y="324" class="mono" font-size="10.2" font-weight="600" fill="#165dcc">schemas/：13 份 JSON Schema + platform-semantics</text>
+    <line x1="856" y1="334" x2="1200" y2="334" stroke="#bfdbfe" stroke-width="1"/>
+    <text x="856" y="352" class="sans" font-size="10.5" fill="#202938">diagnostics/messages-1.0.0.json（双语诊断与修复提示）</text>
+    <text x="856" y="371" class="sans" font-size="10.5" fill="#556070">public_format.py（YAML 1.2 · 纯单位语法 · 归档限额）</text>
+  </g>
+
+  <g id="conn-2-3">
+    <line data-connector="true" id="c-2-3-down" x1="184" y1="396" x2="184" y2="424" stroke="#0891b2" stroke-width="2" marker-end="url(#arr-cyan)"/>
+    <rect data-role="pill" x="196" y="401" width="262" height="19" rx="4" fill="#e6f6f9" stroke="#a5f3fc" stroke-width="1"/>
+    <text x="327" y="414" text-anchor="middle" class="sans" font-size="10" font-weight="600" fill="#0891b2">下发 5 项固定操作（无任意参数透传）</text>
+
+    <line data-connector="true" id="c-3-2-up" x1="1062" y1="428" x2="1062" y2="400" stroke="#1b7a34" stroke-width="2" marker-end="url(#arr-green)"/>
+    <rect data-role="pill" x="780" y="401" width="270" height="19" rx="4" fill="#e8f5ec" stroke="#bbf7d0" stroke-width="1"/>
+    <text x="915" y="414" text-anchor="middle" class="sans" font-size="10" font-weight="600" fill="#15622a">返回标准化工程解 ComputeResult</text>
+  </g>
+
+  <g id="layer-3">
+    <rect data-role="band" x="30" y="428" width="1200" height="150" rx="10" fill="#f8fafc" stroke="#d9481e" stroke-width="1.6"/>
+    <path d="M 30 438 A 10 10 0 0 1 40 428 H 1220 A 10 10 0 0 1 1230 438 V 460 H 30 Z" fill="#fff1eb"/>
+    <line x1="30" y1="460" x2="1230" y2="460" stroke="#fed7aa" stroke-width="1"/>
+    <rect data-role="pill" x="44" y="433" width="60" height="21" rx="4" fill="#d9481e" stroke="#d9481e" stroke-width="1"/>
+    <text x="74" y="447" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ffffff">LAYER 3</text>
+    <text x="114" y="448" class="sans" font-size="13" font-weight="700" fill="#b43712">容器隔离执行边界（--network=none 临时容器流水线 · 零私有 SDK）</text>
+    <text x="1214" y="448" text-anchor="end" class="mono" font-size="10.5" font-weight="600" fill="#556070">job_runner + /work/in → /work/out</text>
+
+    <rect id="card-L3A" data-role="card" x="46" y="470" width="276" height="96" rx="8" fill="#ffffff" stroke="#0891b2" stroke-width="1.4"/>
+    <rect x="54" y="470.5" width="260" height="3" rx="1.5" fill="#0891b2"/>
+    <text x="60" y="492" class="sans" font-size="12.5" font-weight="700" fill="#202938">1. job_runner 容器代理</text>
+    <text x="60" y="511" class="sans" font-size="10.2" font-weight="600" fill="#0891b2">5 项固定业务接口（唯一 Docker Socket）</text>
+    <line x1="60" y1="521" x2="308" y2="521" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="60" y="538" class="mono" font-size="10" fill="#556070">build_plugin · start_stage</text>
+    <text x="60" y="556" class="mono" font-size="10" fill="#667085">inspect_stage · stop · cleanup</text>
+
+    <line data-connector="true" id="c-3a-3b" x1="322" y1="518" x2="352" y2="518" stroke="#d9481e" stroke-width="2" marker-end="url(#arr-orange)"/>
+
+    <rect id="card-L3B" data-role="card" x="356" y="470" width="504" height="96" rx="8" fill="#fffaf7" stroke="#d9481e" stroke-width="1.4"/>
+    <rect x="364" y="470.5" width="488" height="3" rx="1.5" fill="#d9481e"/>
+    <text x="370" y="492" class="sans" font-size="12.5" font-weight="700" fill="#202938">2. 断网临时阶段容器（--network=none）</text>
+    <text x="370" y="511" class="mono" font-size="10.2" font-weight="600" fill="#d9481e">RO /work/in (扁平 SI/AST + CSV) → 5 家族 → /work/out</text>
+    <line x1="370" y1="521" x2="846" y2="521" stroke="#fed7aa" stroke-width="1"/>
+    <text x="370" y="538" class="mono" font-size="10.2" font-weight="600" fill="#202938">data_generator | generator | solver | evaluator | algorithm</text>
+    <text x="370" y="556" class="sans" font-size="10.3" fill="#556070">零 iesplan SDK · 0-based 原变量列序 · 退出收集后即销毁</text>
+
+    <line data-connector="true" id="c-3b-3c" x1="860" y1="518" x2="890" y2="518" stroke="#1b7a34" stroke-width="2" marker-end="url(#arr-green)"/>
+
+    <rect id="card-L3C" data-role="card" x="894" y="470" width="320" height="96" rx="8" fill="#e8f5ec" stroke="#1b7a34" stroke-width="1.4"/>
+    <rect x="902" y="470.5" width="304" height="3" rx="1.5" fill="#1b7a34"/>
+    <text x="908" y="492" class="sans" font-size="12.5" font-weight="700" fill="#202938">3. backend 子进程 ResultAdapter</text>
+    <text x="908" y="511" class="sans" font-size="10.2" font-weight="600" fill="#15622a">spawn 流式还原（唯一反向单位换算）</text>
+    <line x1="908" y1="521" x2="1200" y2="521" stroke="#bbf7d0" stroke-width="1"/>
+    <text x="908" y="538" class="mono" font-size="10" fill="#202938">variable_map + ExecutionReceipt</text>
+    <text x="908" y="556" class="mono" font-size="10" fill="#15622a">输出同构 ies.engineering-solution@1.0.0</text>
+  </g>
+
+  <g id="conn-3-4">
+    <line data-connector="true" id="c-3-4-left" x1="184" y1="578" x2="184" y2="606" stroke="#1b7a34" stroke-width="2" marker-end="url(#arr-green)"/>
+    <rect data-role="pill" x="196" y="583" width="336" height="19" rx="4" fill="#e8f5ec" stroke="#bbf7d0" stroke-width="1"/>
+    <text x="364" y="596" text-anchor="middle" class="sans" font-size="10" font-weight="600" fill="#15622a">事务提交快照、检查点与索引（append-only）</text>
+
+    <line data-connector="true" id="c-3-4-right" x1="1062" y1="578" x2="1062" y2="606" stroke="#1b7a34" stroke-width="2" marker-end="url(#arr-green)"/>
+    <rect data-role="pill" x="718" y="583" width="332" height="19" rx="4" fill="#e8f5ec" stroke="#bbf7d0" stroke-width="1"/>
+    <text x="884" y="596" text-anchor="middle" class="sans" font-size="10" font-weight="600" fill="#15622a">写入不可变 CSV、Bundle 与封存证据对象</text>
+  </g>
+
+  <g id="layer-4">
+    <rect data-role="band" x="30" y="610" width="1200" height="106" rx="10" fill="#f8fafc" stroke="#1b7a34" stroke-width="1.6"/>
+    <path d="M 30 620 A 10 10 0 0 1 40 610 H 1220 A 10 10 0 0 1 1230 620 V 642 H 30 Z" fill="#e8f5ec"/>
+    <line x1="30" y1="642" x2="1230" y2="642" stroke="#bbf7d0" stroke-width="1"/>
+    <rect data-role="pill" x="44" y="615" width="60" height="21" rx="4" fill="#1b7a34" stroke="#1b7a34" stroke-width="1"/>
+    <text x="74" y="629" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ffffff">LAYER 4</text>
+    <text x="114" y="630" class="sans" font-size="13" font-weight="700" fill="#15622a">不可变持久化层（只追加不改写 · Excel 导出与 AI 报告的唯一事实源）</text>
+    <text x="1214" y="630" text-anchor="end" class="mono" font-size="10.5" font-weight="600" fill="#556070">PostgreSQL + Managed Object Store</text>
+
+    <rect id="card-L4A" data-role="card" x="46" y="652" width="566" height="52" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.4"/>
+    <rect x="46" y="658" width="4" height="40" rx="2" fill="#1b7a34"/>
+    <text x="62" y="673" class="sans" font-size="12" font-weight="700" fill="#202938">PostgreSQL（权威事务事实与可重建查询投影）</text>
+    <text x="62" y="693" class="mono" font-size="10.2" font-weight="600" fill="#15622a">CalcSnapshot@1.0.0 · TaskAttempt · ObjectRef · evidence_projection · AuditLog</text>
+
+    <rect id="card-L4B" data-role="card" x="648" y="652" width="566" height="52" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.4"/>
+    <rect x="648" y="658" width="4" height="40" rx="2" fill="#1b7a34"/>
+    <text x="664" y="673" class="sans" font-size="12" font-weight="700" fill="#202938">受管对象存储（Managed Object Store）</text>
+    <text x="664" y="693" class="mono" font-size="10.2" font-weight="600" fill="#15622a">不透明 ObjectId · DatasetVersion CSV · Solver Bundle · 不可变封存证据 Evidence</text>
+  </g>
+
+  <g id="b10-legend">
+    <line x1="30" y1="728" x2="1230" y2="728" stroke="#e2e6ed" stroke-width="1"/>
+    <circle cx="42" cy="746" r="5" fill="#165dcc"/>
+    <text x="54" y="750" class="sans" font-size="11" font-weight="600" fill="#556070">接入入口与统一认证门禁</text>
+    <circle cx="272" cy="746" r="5" fill="#124eb0"/>
+    <text x="284" y="750" class="sans" font-size="11" font-weight="600" fill="#556070">控制面模块与单一契约源</text>
+    <circle cx="512" cy="746" r="5" fill="#0891b2"/>
+    <text x="524" y="750" class="sans" font-size="11" font-weight="600" fill="#556070">job_runner 代理边界</text>
+    <circle cx="742" cy="746" r="5" fill="#d9481e"/>
+    <text x="754" y="750" class="sans" font-size="11" font-weight="600" fill="#556070">--network=none 临时执行容器</text>
+    <circle cx="992" cy="746" r="5" fill="#1b7a34"/>
+    <text x="1004" y="750" class="sans" font-size="11" font-weight="600" fill="#556070">反向还原与不可变封存证据</text>
+  </g>
+</svg>

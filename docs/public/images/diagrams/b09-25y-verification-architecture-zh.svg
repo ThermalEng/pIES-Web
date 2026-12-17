@@ -1,0 +1,235 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 792" width="1260" height="792" role="img" aria-labelledby="b09-zh-title b09-zh-desc">
+  <title id="b09-zh-title">B09 工程验证架构：25 年（438,288 步）工业园区算例与双精度对账证明</title>
+  <desc id="b09-zh-desc">展示脱敏工业园区 5 设备电力母线与 7 条来源守恒方程、4 个递进场景（Case 1/2A/2B/2C）实测验证矩阵，以及 1.7.0 至 v1.11.0 的性能跃升与全量物理/财税对账容差证明。</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; }
+      .mono { font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Consolas, monospace; }
+    </style>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#165dcc"/>
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#0891b2"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#1b7a34"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#667085"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="1258" height="790" rx="12" fill="#ffffff" stroke="#e2e6ed" stroke-width="1.5"/>
+
+  <g id="diagram-header">
+    <rect x="30" y="20" width="4" height="34" rx="2" fill="#165dcc"/>
+    <text x="44" y="36" class="sans" font-size="18" font-weight="700" fill="#202938">B09 工程验证架构：25 年（438,288 步）园区光储算例与对账证明</text>
+    <text x="44" y="55" class="sans" font-size="12" fill="#556070">1.7.0 算例无损迁至 pIES v1.11.0 公开契约 · 4 场景实测矩阵 · 性能提速与双精度容差独立核验</text>
+    <rect id="hdr-badge" data-role="pill" x="1050" y="21" width="180" height="26" rx="6" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/>
+    <text x="1140" y="38" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">B09 · 25 年全周期实测</text>
+    <line x1="30" y1="68" x2="1230" y2="68" stroke="#e2e6ed" stroke-width="1"/>
+  </g>
+
+  <g id="panel-1-topology">
+    <rect data-role="band" x="30" y="82" width="500" height="480" rx="10" fill="#f8fafc" stroke="#165dcc" stroke-width="1.6"/>
+    <path d="M 30 92 A 10 10 0 0 1 40 82 H 520 A 10 10 0 0 1 530 92 V 114 H 30 Z" fill="#edf4ff"/>
+    <line x1="30" y1="114" x2="530" y2="114" stroke="#bfdbfe" stroke-width="1"/>
+    <rect data-role="pill" x="44" y="87" width="60" height="21" rx="4" fill="#165dcc" stroke="#165dcc" stroke-width="1"/>
+    <text x="74" y="101" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ffffff">PANEL 1</text>
+    <text x="114" y="102" class="sans" font-size="13" font-weight="700" fill="#165dcc">脱敏工业园区 5 设备电力母线与 7 条来源守恒</text>
+
+    <rect id="p1-baseline" data-role="card" x="44" y="124" width="472" height="46" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.2"/>
+    <text x="56" y="143" class="sans" font-size="10.5" font-weight="700" fill="#202938">四字段基线：30min (Δt=0.5h) · 2026 起 · 25 年 (含 6 闰年) · single · CNY</text>
+    <text x="56" y="160" class="mono" font-size="9.8" fill="#556070">438,288 步 (9,131 天) · 评价期 26 年 (r=6.3%) · 14 份脱敏标准 CSV</text>
+
+    <text x="280" y="191" text-anchor="middle" class="sans" font-size="10" font-weight="700" fill="#165dcc">电母线</text>
+    <line x1="280" y1="200" x2="280" y2="466" stroke="#165dcc" stroke-width="3.5" stroke-linecap="round"/>
+
+    <rect id="dev-grid" data-role="card" x="44" y="198" width="198" height="84" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <rect x="44" y="206" width="4" height="68" rx="2" fill="#165dcc"/>
+    <text x="56" y="219" class="mono" font-size="12" font-weight="700" fill="#202938">grid</text>
+    <rect data-role="pill" x="196" y="205" width="36" height="17" rx="4" fill="#f5f7fa" stroke="#cdd4df" stroke-width="1"/>
+    <text x="214" y="216.5" text-anchor="middle" class="sans" font-size="9" font-weight="700" fill="#556070">存量</text>
+    <text x="56" y="238" class="sans" font-size="10" font-weight="600" fill="#202938">±20 MW · 购售互斥方程</text>
+    <text x="56" y="255" class="sans" font-size="9.8" fill="#556070">12 月分时电价 monthly_daily</text>
+    <text x="56" y="272" class="sans" font-size="9.8" fill="#165dcc">需量 33 CNY/kW·月 · 余电 0.4026</text>
+    <line data-connector="true" x1="246" y1="240" x2="276" y2="240" stroke="#165dcc" stroke-width="2" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+    <circle cx="280" cy="240" r="3.8" fill="#165dcc"/>
+
+    <rect id="dev-pv-old" data-role="card" x="44" y="294" width="198" height="84" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <rect x="44" y="302" width="4" height="68" rx="2" fill="#165dcc"/>
+    <text x="56" y="315" class="mono" font-size="11.5" font-weight="700" fill="#202938">pv_existing</text>
+    <rect data-role="pill" x="196" y="301" width="36" height="17" rx="4" fill="#f5f7fa" stroke="#cdd4df" stroke-width="1"/>
+    <text x="214" y="312.5" text-anchor="middle" class="sans" font-size="9" font-weight="700" fill="#556070">存量</text>
+    <text x="56" y="334" class="sans" font-size="10" font-weight="600" fill="#202938">4,000 kWp / 3,125 kW AC</text>
+    <text x="56" y="351" class="sans" font-size="9.8" fill="#556070">762 h/a · 3.05 GWh/a (容配 1.28)</text>
+    <text x="56" y="368" class="sans" font-size="9.8" fill="#667085">含交流限额与显式弃光方程</text>
+    <line data-connector="true" x1="242" y1="336" x2="275" y2="336" stroke="#165dcc" stroke-width="2" marker-end="url(#arr-blue)"/>
+    <circle cx="280" cy="336" r="3.8" fill="#165dcc"/>
+
+    <rect id="dev-pv-new" data-role="card" x="44" y="390" width="198" height="84" rx="8" fill="#ffffff" stroke="#165dcc" stroke-width="1.8"/>
+    <rect x="44" y="398" width="4" height="68" rx="2" fill="#165dcc"/>
+    <text x="56" y="411" class="mono" font-size="12" font-weight="700" fill="#202938">pv_new</text>
+    <rect data-role="pill" x="180" y="397" width="52" height="17" rx="4" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/>
+    <text x="206" y="408.5" text-anchor="middle" class="sans" font-size="9" font-weight="700" fill="#165dcc">新增 C1</text>
+    <text x="56" y="430" class="sans" font-size="10" font-weight="600" fill="#165dcc">规划 [0, 3,680] kWp · z∈{0,1}</text>
+    <text x="56" y="447" class="sans" font-size="9.8" fill="#556070">CAPEX 3,350q+350k z (20年折旧)</text>
+    <text x="56" y="464" class="sans" font-size="9.8" fill="#667085">固定运维 48.05q+101,050z /a</text>
+    <line data-connector="true" x1="242" y1="432" x2="275" y2="432" stroke="#165dcc" stroke-width="2" marker-end="url(#arr-blue)"/>
+    <circle cx="280" cy="432" r="3.8" fill="#165dcc"/>
+
+    <rect id="dev-eload" data-role="card" x="318" y="208" width="198" height="114" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <rect x="318" y="216" width="4" height="98" rx="2" fill="#165dcc"/>
+    <text x="330" y="230" class="mono" font-size="12" font-weight="700" fill="#202938">eload</text>
+    <rect data-role="pill" x="470" y="215" width="36" height="17" rx="4" fill="#f5f7fa" stroke="#cdd4df" stroke-width="1"/>
+    <text x="488" y="226.5" text-anchor="middle" class="sans" font-size="9" font-weight="700" fill="#556070">存量</text>
+    <text x="330" y="252" class="sans" font-size="10.5" font-weight="700" fill="#202938">年用电 17.80 GWh/a</text>
+    <text x="330" y="271" class="sans" font-size="9.8" fill="#556070">峰值 5,600 kW · 均值 2,032 kW</text>
+    <text x="330" y="289" class="sans" font-size="9.8" fill="#556070">负荷率 36.29% · 17,520 步</text>
+    <text x="330" y="307" class="sans" font-size="9.8" fill="#667085">25 年累计负荷 445.34 GWh</text>
+    <line data-connector="true" x1="280" y1="265" x2="313" y2="265" stroke="#165dcc" stroke-width="2" marker-end="url(#arr-blue)"/>
+    <circle cx="280" cy="265" r="3.8" fill="#165dcc"/>
+
+    <rect id="dev-battery" data-role="card" x="318" y="342" width="198" height="128" rx="8" fill="#ffffff" stroke="#165dcc" stroke-width="1.8"/>
+    <rect x="318" y="350" width="4" height="112" rx="2" fill="#165dcc"/>
+    <text x="330" y="364" class="mono" font-size="12" font-weight="700" fill="#202938">battery</text>
+    <rect data-role="pill" x="444" y="349" width="62" height="17" rx="4" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/>
+    <text x="475" y="360.5" text-anchor="middle" class="sans" font-size="9" font-weight="700" fill="#165dcc">新增 2B/2C</text>
+    <text x="330" y="385" class="sans" font-size="10" font-weight="600" fill="#165dcc">η=0.90 / 0.98 · 2h (C=2P)</text>
+    <text x="330" y="403" class="sans" font-size="9.8" fill="#556070">24 跨年 SOC 连续 · 充放互斥</text>
+    <text x="330" y="421" class="sans" font-size="9.8" fill="#556070">禁电池外送 · 无人工规模上限</text>
+    <text x="330" y="439" class="sans" font-size="9.8" fill="#556070">1,360C + 30C/a (10年折旧)</text>
+    <text x="330" y="457" class="sans" font-size="9.8" fill="#667085">第 10/20 年 60% 换新 (816C)</text>
+    <line data-connector="true" x1="284" y1="406" x2="314" y2="406" stroke="#165dcc" stroke-width="2" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+    <circle cx="280" cy="406" r="3.8" fill="#165dcc"/>
+
+    <rect id="p1-eqs" data-role="card" x="44" y="484" width="472" height="66" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.2"/>
+    <text x="56" y="503" class="sans" font-size="10.5" font-weight="700" fill="#202938">7 条来源分配守恒方程 + 2 组互补互斥 + 财税现金流映射</text>
+    <text x="56" y="521" class="mono" font-size="9.4" fill="#165dcc">old_pv · new_pv · grid · load · charge · discharge · export (_source_kw)</text>
+    <text x="56" y="539" class="sans" font-size="9.8" fill="#556070">精确路由 cash_movements：Case 1 光伏售电 0.62/0.4026 · Case 2 厂区向光伏购电 0.62</text>
+  </g>
+
+  <line data-connector="true" x1="530" y1="322" x2="554" y2="322" stroke="#0891b2" stroke-width="2.2" marker-end="url(#arr-cyan)"/>
+
+  <g id="panel-2-matrix">
+    <rect data-role="band" x="558" y="82" width="672" height="480" rx="10" fill="#f8fafc" stroke="#0891b2" stroke-width="1.6"/>
+    <path d="M 558 92 A 10 10 0 0 1 568 82 H 1220 A 10 10 0 0 1 1230 92 V 114 H 558 Z" fill="#e6f6f9"/>
+    <line x1="558" y1="114" x2="1230" y2="114" stroke="#a5f3fc" stroke-width="1"/>
+    <rect data-role="pill" x="572" y="87" width="60" height="21" rx="4" fill="#0891b2" stroke="#0891b2" stroke-width="1"/>
+    <text x="602" y="101" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ffffff">PANEL 2</text>
+    <text x="642" y="102" class="sans" font-size="13" font-weight="700" fill="#0891b2">四个递进场景实测验证矩阵（16 GiB 容器限额 · 全程 0 OOM）</text>
+
+    <rect id="card-c1" data-role="card" x="574" y="126" width="312" height="198" rx="8" fill="#ffffff" stroke="#1b7a34" stroke-width="1.5"/>
+    <rect x="582" y="126.5" width="296" height="3" rx="1.5" fill="#1b7a34"/>
+    <text x="586" y="149" class="sans" font-size="12" font-weight="700" fill="#202938">Case 1 · 光伏容量规划（投资方）</text>
+    <rect data-role="pill" x="786" y="135" width="88" height="20" rx="4" fill="#e8f5ec" stroke="#bbf7d0" stroke-width="1"/>
+    <text x="830" y="148.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#15622a">optimal</text>
+    <text x="586" y="170" class="mono" font-size="9.8" fill="#667085">P10/T17/E10 · Gap 0.0% · 5.01 GiB</text>
+    <line x1="586" y1="180" x2="874" y2="180" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="586" y="199" class="sans" font-size="10.5" fill="#202938">总耗时 <tspan font-weight="700" fill="#165dcc">321.5 s (5m 21s)</tspan> · 求解 <tspan font-weight="700">73.9 s</tspan></text>
+    <text x="586" y="219" class="sans" font-size="10.5" fill="#202938">最优装机：<tspan class="mono" font-weight="700" fill="#165dcc">q* = 3,680.0 kWp</tspan> (z* = 1)</text>
+    <text x="586" y="239" class="sans" font-size="10.2" fill="#556070">投资 12.68M CNY · 静态 12.37 / 动态 22.54 年</text>
+    <rect x="586" y="254" width="288" height="58" rx="6" fill="#e8f5ec" stroke="#bbf7d0" stroke-width="1"/>
+    <text x="596" y="275" class="sans" font-size="12.5" font-weight="700" fill="#15622a">NPV +827,274 CNY</text>
+    <text x="596" y="297" class="sans" font-size="11.5" font-weight="700" fill="#15622a">IRR 7.06% (7.0597%) · 14 位数字一致</text>
+
+    <rect id="card-c2a" data-role="card" x="902" y="126" width="312" height="198" rx="8" fill="#ffffff" stroke="#1b7a34" stroke-width="1.5"/>
+    <rect x="910" y="126.5" width="296" height="3" rx="1.5" fill="#1b7a34"/>
+    <text x="914" y="149" class="sans" font-size="12" font-weight="700" fill="#202938">Case 2A · 厂区无储电基准</text>
+    <rect data-role="pill" x="1114" y="135" width="88" height="20" rx="4" fill="#e8f5ec" stroke="#bbf7d0" stroke-width="1"/>
+    <text x="1158" y="148.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#15622a">optimal</text>
+    <text x="914" y="170" class="mono" font-size="9.8" fill="#667085">P11/T18/E11 · Gap 0.0% · 6.96 GiB</text>
+    <line x1="914" y1="180" x2="1202" y2="180" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="914" y="199" class="sans" font-size="10.5" fill="#202938">总耗时 <tspan font-weight="700" fill="#165dcc">227.8 s (3m 48s)</tspan> · 求解 <tspan font-weight="700">6.0 s</tspan></text>
+    <text x="914" y="219" class="sans" font-size="10.5" fill="#202938">配置：C = 0 kWh · P = 0 kW (纯购能基准)</text>
+    <text x="914" y="239" class="sans" font-size="10.2" fill="#556070">需补齐并网互斥方程，杜绝 912 万套利偏差</text>
+    <rect x="914" y="254" width="288" height="58" rx="6" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/>
+    <text x="924" y="275" class="sans" font-size="12.5" font-weight="700" fill="#165dcc">NPV -135.50M CNY</text>
+    <text x="924" y="297" class="sans" font-size="10.8" font-weight="600" fill="#202938">-135,502,701.69 CNY · IRR 无解 (2B/2C 基准)</text>
+
+    <rect id="card-c2b" data-role="card" x="574" y="340" width="312" height="210" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+    <rect x="582" y="340.5" width="296" height="3" rx="1.5" fill="#d97706"/>
+    <text x="586" y="363" class="sans" font-size="11.5" font-weight="700" fill="#202938">Case 2B · 固定 5 MWh / 2.5 MW</text>
+    <rect data-role="pill" x="774" y="349" width="100" height="20" rx="4" fill="#fef5dc" stroke="#fde68a" stroke-width="1"/>
+    <text x="824" y="362.5" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#724a00">time_limit 900s</text>
+    <text x="586" y="384" class="mono" font-size="9.6" fill="#667085">P12/T19/E12 · 9.34 GiB (0 OOM) · 对比 T18</text>
+    <line x1="586" y1="394" x2="874" y2="394" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="586" y="413" class="sans" font-size="10.2" fill="#202938">构模 5m 02s · <tspan class="mono" font-weight="700" fill="#724a00">not_solved / insufficient_evidence</tspan></text>
+    <text x="586" y="432" class="sans" font-size="10" fill="#556070">安全门禁跳过评价器，杜绝输出未收敛伪指标</text>
+    <text x="586" y="451" class="sans" font-size="10" fill="#556070">根因：6,994/7,686 日间光伏步含购售互斥松弛</text>
+    <rect x="586" y="468" width="288" height="68" rx="6" fill="#e8f5ec" stroke="#bbf7d0" stroke-width="1"/>
+    <text x="596" y="489" class="sans" font-size="11" font-weight="700" fill="#15622a">独立可行调度下界证明（单循环启发式）</text>
+    <text x="596" y="510" class="sans" font-size="11.5" font-weight="700" fill="#15622a">增量 NPV ≥ +817,801 CNY · IRR ≥ 7.87%</text>
+    <text x="596" y="527" class="sans" font-size="9.5" fill="#15622a">显著超越 6.3% 基准收益率与两次 60% 换新成本</text>
+
+    <rect id="card-c2c" data-role="card" x="902" y="340" width="312" height="210" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+    <rect x="910" y="340.5" width="296" height="3" rx="1.5" fill="#d97706"/>
+    <text x="914" y="363" class="sans" font-size="11.5" font-weight="700" fill="#202938">Case 2C · 2h 自由规模储电 (C=2P)</text>
+    <rect data-role="pill" x="1102" y="349" width="100" height="20" rx="4" fill="#fef5dc" stroke="#fde68a" stroke-width="1"/>
+    <text x="1152" y="362.5" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#724a00">time_limit 900s</text>
+    <text x="914" y="384" class="mono" font-size="9.6" fill="#667085">P13/T20/E13 · 8.38 GiB (0 OOM) · 对比 T18</text>
+    <line x1="914" y1="394" x2="1202" y2="394" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="914" y="413" class="sans" font-size="10.2" fill="#202938">构模 12m 31s · <tspan class="mono" font-weight="700" fill="#724a00">not_solved / insufficient_evidence</tspan></text>
+    <text x="914" y="432" class="sans" font-size="10" fill="#556070">25 年耦合 ~174,850 互斥步与 24 跨年 SOC</text>
+    <text x="914" y="451" class="sans" font-size="10" fill="#556070">拒绝 1.7.0 零充放停滞伪解 (-1.84M/-13.19M)</text>
+    <rect x="914" y="468" width="288" height="68" rx="6" fill="#e8f5ec" stroke="#bbf7d0" stroke-width="1"/>
+    <text x="924" y="489" class="sans" font-size="11" font-weight="700" fill="#15622a">1–6 MWh 2h 储能可行扫描全周期正收益</text>
+    <text x="924" y="510" class="sans" font-size="11.5" font-weight="700" fill="#15622a">4 MWh / 2 MW 下界 +891,956 CNY (8.41%)</text>
+    <text x="924" y="527" class="sans" font-size="9.5" fill="#15622a">工程推荐：典型年筛容 + 全周期定容校核两步法</text>
+  </g>
+
+  <line data-connector="true" x1="280" y1="562" x2="280" y2="582" stroke="#1b7a34" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <line data-connector="true" x1="894" y1="562" x2="894" y2="582" stroke="#1b7a34" stroke-width="2.2" marker-end="url(#arr-green)"/>
+
+  <g id="panel-3-proof">
+    <rect data-role="band" x="30" y="586" width="1200" height="148" rx="10" fill="#f8fafc" stroke="#1b7a34" stroke-width="1.6"/>
+    <path d="M 30 596 A 10 10 0 0 1 40 586 H 1220 A 10 10 0 0 1 1230 596 V 618 H 30 Z" fill="#e8f5ec"/>
+    <line x1="30" y1="618" x2="1230" y2="618" stroke="#bbf7d0" stroke-width="1"/>
+    <rect data-role="pill" x="44" y="591" width="60" height="21" rx="4" fill="#1b7a34" stroke="#1b7a34" stroke-width="1"/>
+    <text x="74" y="605" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ffffff">PANEL 3</text>
+    <text x="114" y="606" class="sans" font-size="13" font-weight="700" fill="#15622a">1.7.0 → v1.11.0 性能跃升与全量 438,288 步独立对账容差证明</text>
+    <text x="1214" y="606" text-anchor="end" class="mono" font-size="10" font-weight="600" fill="#556070">highs_milp@1.3.1 + highs@1.16.1 + finance@1.2.0</text>
+
+    <rect id="m-speed" data-role="card" x="45" y="628" width="282" height="94" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.2"/>
+    <text x="59" y="648" class="sans" font-size="11" font-weight="600" fill="#556070">总耗时与求解加速比（vs. 1.7.0）</text>
+    <text x="59" y="676" class="sans" font-size="19" font-weight="700" fill="#165dcc">8.71× / 22.59×</text>
+    <text x="59" y="697" class="sans" font-size="10" fill="#556070">Case 2A 总提速 4.89× · 求解提速 27.71×</text>
+    <text x="59" y="713" class="mono" font-size="9.5" fill="#667085">C1 46m41s→5m21s · 2A 18m34s→3m48s</text>
+
+    <rect id="m-ram" data-role="card" x="341" y="628" width="282" height="94" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.2"/>
+    <text x="355" y="648" class="sans" font-size="11" font-weight="600" fill="#556070">内存降幅与全量曲线拉取提速</text>
+    <text x="355" y="676" class="sans" font-size="19" font-weight="700" fill="#0891b2">-30% ~ -41% 内存</text>
+    <text x="355" y="697" class="sans" font-size="10" fill="#556070">2B/2C 峰值 13.3–14.2 → 8.4–9.3 GiB (0 OOM)</text>
+    <text x="355" y="713" class="mono" font-size="9.5" fill="#667085">19×438k 逐时拉取 121–155s → ~22–25s (&gt;5×)</text>
+
+    <rect id="m-phys" data-role="card" x="637" y="628" width="282" height="94" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.2"/>
+    <text x="651" y="648" class="sans" font-size="11" font-weight="600" fill="#556070">438,288 步物理守恒最大残差</text>
+    <text x="651" y="676" class="sans" font-size="19" font-weight="700" fill="#15622a">≤ 3.03 × 10⁻⁹ kW</text>
+    <text x="651" y="697" class="sans" font-size="10" fill="#556070">Case 1: 9.09e-13 kW · 互斥/SOC 连续 0.0</text>
+    <text x="651" y="713" class="mono" font-size="9.5" fill="#667085">300 月需量峰值 0.0 kW · 费差 2.91e-11 CNY</text>
+
+    <rect id="m-fin" data-role="card" x="933" y="628" width="282" height="94" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.2"/>
+    <text x="947" y="648" class="sans" font-size="11" font-weight="600" fill="#556070">26 年全税制 NPV / IRR 对账误差</text>
+    <text x="947" y="676" class="sans" font-size="19" font-weight="700" fill="#15622a">≤ 6.75 × 10⁻¹⁵</text>
+    <text x="947" y="697" class="sans" font-size="10" fill="#556070">NPV 相对误差 6.75e-15 (C1) / 4.40e-16 (2A)</text>
+    <text x="947" y="713" class="mono" font-size="9.5" fill="#667085">IRR 1.53e-16 · 逐年净现金流 ≤ 1.86e-9 CNY</text>
+  </g>
+
+  <g id="b09-legend">
+    <line x1="30" y1="746" x2="1230" y2="746" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="32" y="772" class="sans" font-size="11.5" font-weight="600" fill="#556070">验证图例</text>
+    <rect x="120" y="757" width="26" height="20" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 2"/>
+    <text x="154" y="772" class="sans" font-size="11" font-weight="600" fill="#556070">存量设备（仅电价/需量）</text>
+    <rect x="330" y="757" width="26" height="20" rx="4" fill="#ffffff" stroke="#165dcc" stroke-width="1.8"/>
+    <text x="364" y="772" class="sans" font-size="11" font-weight="600" fill="#165dcc">新增设备（CAPEX + 运维）</text>
+    <rect x="550" y="755" width="186" height="24" rx="6" fill="#e8f5ec" stroke="#bbf7d0" stroke-width="1"/>
+    <circle cx="564" cy="767" r="4.5" fill="#1b7a34"/>
+    <text x="574" y="771" class="sans" font-size="11" font-weight="600" fill="#15622a">全局最优证明 (Gap 0.0%)</text>
+    <rect x="752" y="755" width="234" height="24" rx="6" fill="#fef5dc" stroke="#fde68a" stroke-width="1"/>
+    <circle cx="766" cy="767" r="4.5" fill="#d97706"/>
+    <text x="776" y="771" class="sans" font-size="11" font-weight="600" fill="#724a00">安全超时门禁 + 独立下界证明</text>
+    <line x1="1006" y1="767" x2="1036" y2="767" stroke="#165dcc" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+    <text x="1044" y="771" class="sans" font-size="11" font-weight="600" fill="#202938">电力母线潮流与来源守恒</text>
+  </g>
+</svg>

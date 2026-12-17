@@ -1,0 +1,235 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 792" width="1260" height="792" role="img" aria-labelledby="b09-en-title b09-en-desc">
+  <title id="b09-en-title">B09 Engineering Verification Architecture: 25-Year (438,288-Step) PV &amp; Storage Proof</title>
+  <desc id="b09-en-desc">Three-panel engineering verification architecture covering the anonymized 5-device industrial park bus and 7 source-allocation equations, 4-scenario verification matrix (Cases 1, 2A, 2B, 2C), and 1.7.0 to v1.11.0 speedup and double-precision reconciliation tolerance proof.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; }
+      .mono { font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Consolas, monospace; }
+    </style>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#165dcc"/>
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#0891b2"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#1b7a34"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#667085"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="1258" height="790" rx="12" fill="#ffffff" stroke="#e2e6ed" stroke-width="1.5"/>
+
+  <g id="diagram-header">
+    <rect x="30" y="20" width="4" height="34" rx="2" fill="#165dcc"/>
+    <text x="44" y="36" class="sans" font-size="18" font-weight="700" fill="#202938">B09 Engineering Verification Architecture: 25-Year (438,288-Step) Proof</text>
+    <text x="44" y="55" class="sans" font-size="12" fill="#556070">Lossless 1.7.0 → v1.11.0 contract migration · 4-scenario verification matrix · Speedup &amp; double-precision tolerance audit</text>
+    <rect id="hdr-badge" data-role="pill" x="1044" y="21" width="186" height="26" rx="6" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/>
+    <text x="1137" y="38" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">B09 · 25-Yr Verification</text>
+    <line x1="30" y1="68" x2="1230" y2="68" stroke="#e2e6ed" stroke-width="1"/>
+  </g>
+
+  <g id="panel-1-topology">
+    <rect data-role="band" x="30" y="82" width="500" height="480" rx="10" fill="#f8fafc" stroke="#165dcc" stroke-width="1.6"/>
+    <path d="M 30 92 A 10 10 0 0 1 40 82 H 520 A 10 10 0 0 1 530 92 V 114 H 30 Z" fill="#edf4ff"/>
+    <line x1="30" y1="114" x2="530" y2="114" stroke="#bfdbfe" stroke-width="1"/>
+    <rect data-role="pill" x="44" y="87" width="60" height="21" rx="4" fill="#165dcc" stroke="#165dcc" stroke-width="1"/>
+    <text x="74" y="101" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ffffff">PANEL 1</text>
+    <text x="114" y="102" class="sans" font-size="12.5" font-weight="700" fill="#165dcc">Anonymized 5-Device Industrial Park Bus &amp; 7 Source Eqs</text>
+
+    <rect id="p1-baseline" data-role="card" x="44" y="124" width="472" height="46" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.2"/>
+    <text x="56" y="143" class="sans" font-size="10.2" font-weight="700" fill="#202938">Baseline: 30min (Δt=0.5h) · 2026 start · 25 yr (6 leap yrs) · single · CNY</text>
+    <text x="56" y="160" class="mono" font-size="9.6" fill="#556070">438,288 steps (9,131 d) · 26-yr eval (r=6.3%) · 14 anonymized CSVs</text>
+
+    <text x="280" y="191" text-anchor="middle" class="sans" font-size="10" font-weight="700" fill="#165dcc">Bus</text>
+    <line x1="280" y1="200" x2="280" y2="466" stroke="#165dcc" stroke-width="3.5" stroke-linecap="round"/>
+
+    <rect id="dev-grid" data-role="card" x="44" y="198" width="198" height="84" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <rect x="44" y="206" width="4" height="68" rx="2" fill="#165dcc"/>
+    <text x="56" y="219" class="mono" font-size="12" font-weight="700" fill="#202938">grid</text>
+    <rect data-role="pill" x="180" y="205" width="52" height="17" rx="4" fill="#f5f7fa" stroke="#cdd4df" stroke-width="1"/>
+    <text x="206" y="216.5" text-anchor="middle" class="sans" font-size="8.8" font-weight="700" fill="#556070">Existing</text>
+    <text x="56" y="238" class="sans" font-size="9.8" font-weight="600" fill="#202938">±20 MW · import×export=0</text>
+    <text x="56" y="255" class="sans" font-size="9.5" fill="#556070">12-mo monthly_daily 48-step TOU</text>
+    <text x="56" y="272" class="sans" font-size="9.5" fill="#165dcc">Demand 33/kW·mo · Exp 0.4026</text>
+    <line data-connector="true" x1="246" y1="240" x2="276" y2="240" stroke="#165dcc" stroke-width="2" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+    <circle cx="280" cy="240" r="3.8" fill="#165dcc"/>
+
+    <rect id="dev-pv-old" data-role="card" x="44" y="294" width="198" height="84" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <rect x="44" y="302" width="4" height="68" rx="2" fill="#165dcc"/>
+    <text x="56" y="315" class="mono" font-size="11.5" font-weight="700" fill="#202938">pv_existing</text>
+    <rect data-role="pill" x="180" y="301" width="52" height="17" rx="4" fill="#f5f7fa" stroke="#cdd4df" stroke-width="1"/>
+    <text x="206" y="312.5" text-anchor="middle" class="sans" font-size="8.8" font-weight="700" fill="#556070">Existing</text>
+    <text x="56" y="334" class="sans" font-size="9.8" font-weight="600" fill="#202938">4,000 kWp / 3,125 kW AC</text>
+    <text x="56" y="351" class="sans" font-size="9.5" fill="#556070">762 h/a · 3.05 GWh/a (1.28 ratio)</text>
+    <text x="56" y="368" class="sans" font-size="9.5" fill="#667085">AC cap &amp; explicit curtailment eq</text>
+    <line data-connector="true" x1="242" y1="336" x2="275" y2="336" stroke="#165dcc" stroke-width="2" marker-end="url(#arr-blue)"/>
+    <circle cx="280" cy="336" r="3.8" fill="#165dcc"/>
+
+    <rect id="dev-pv-new" data-role="card" x="44" y="390" width="198" height="84" rx="8" fill="#ffffff" stroke="#165dcc" stroke-width="1.8"/>
+    <rect x="44" y="398" width="4" height="68" rx="2" fill="#165dcc"/>
+    <text x="56" y="411" class="mono" font-size="12" font-weight="700" fill="#202938">pv_new</text>
+    <rect data-role="pill" x="180" y="397" width="52" height="17" rx="4" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/>
+    <text x="206" y="408.5" text-anchor="middle" class="sans" font-size="8.8" font-weight="700" fill="#165dcc">New C1</text>
+    <text x="56" y="430" class="sans" font-size="9.8" font-weight="600" fill="#165dcc">Bounds [0, 3,680] kWp · z∈{0,1}</text>
+    <text x="56" y="447" class="sans" font-size="9.5" fill="#556070">CAPEX 3,350q+350k z (20-yr dep)</text>
+    <text x="56" y="464" class="sans" font-size="9.5" fill="#667085">Fixed O&amp;M 48.05q+101,050z /a</text>
+    <line data-connector="true" x1="242" y1="432" x2="275" y2="432" stroke="#165dcc" stroke-width="2" marker-end="url(#arr-blue)"/>
+    <circle cx="280" cy="432" r="3.8" fill="#165dcc"/>
+
+    <rect id="dev-eload" data-role="card" x="318" y="208" width="198" height="114" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <rect x="318" y="216" width="4" height="98" rx="2" fill="#165dcc"/>
+    <text x="330" y="230" class="mono" font-size="12" font-weight="700" fill="#202938">eload</text>
+    <rect data-role="pill" x="454" y="215" width="52" height="17" rx="4" fill="#f5f7fa" stroke="#cdd4df" stroke-width="1"/>
+    <text x="480" y="226.5" text-anchor="middle" class="sans" font-size="8.8" font-weight="700" fill="#556070">Existing</text>
+    <text x="330" y="252" class="sans" font-size="10.2" font-weight="700" fill="#202938">Load: 17.80 GWh/a</text>
+    <text x="330" y="271" class="sans" font-size="9.5" fill="#556070">Peak 5,600 kW · Mean 2,032 kW</text>
+    <text x="330" y="289" class="sans" font-size="9.5" fill="#556070">Load factor 36.29% · 17,520 steps</text>
+    <text x="330" y="307" class="sans" font-size="9.5" fill="#667085">25-yr total load 445.34 GWh</text>
+    <line data-connector="true" x1="280" y1="265" x2="313" y2="265" stroke="#165dcc" stroke-width="2" marker-end="url(#arr-blue)"/>
+    <circle cx="280" cy="265" r="3.8" fill="#165dcc"/>
+
+    <rect id="dev-battery" data-role="card" x="318" y="342" width="198" height="128" rx="8" fill="#ffffff" stroke="#165dcc" stroke-width="1.8"/>
+    <rect x="318" y="350" width="4" height="112" rx="2" fill="#165dcc"/>
+    <text x="330" y="364" class="mono" font-size="12" font-weight="700" fill="#202938">battery</text>
+    <rect data-role="pill" x="440" y="349" width="66" height="17" rx="4" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/>
+    <text x="473" y="360.5" text-anchor="middle" class="sans" font-size="8.6" font-weight="700" fill="#165dcc">New 2B/2C</text>
+    <text x="330" y="385" class="sans" font-size="9.8" font-weight="600" fill="#165dcc">η=0.90 / 0.98 · 2h (C=2P)</text>
+    <text x="330" y="403" class="sans" font-size="9.5" fill="#556070">24 cross-yr SOC links · ch×dis=0</text>
+    <text x="330" y="421" class="sans" font-size="9.5" fill="#556070">No grid export · no artificial cap</text>
+    <text x="330" y="439" class="sans" font-size="9.5" fill="#556070">1,360C + 30C/a (10-yr dep)</text>
+    <text x="330" y="457" class="sans" font-size="9.5" fill="#667085">Y10/Y20 60% repl. (816C each)</text>
+    <line data-connector="true" x1="284" y1="406" x2="314" y2="406" stroke="#165dcc" stroke-width="2" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+    <circle cx="280" cy="406" r="3.8" fill="#165dcc"/>
+
+    <rect id="p1-eqs" data-role="card" x="44" y="484" width="472" height="66" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.2"/>
+    <text x="56" y="503" class="sans" font-size="10.2" font-weight="700" fill="#202938">7 Source-Allocation Conservation Eqs + 2 Mutex + Finance Mapping</text>
+    <text x="56" y="521" class="mono" font-size="9.4" fill="#165dcc">old_pv · new_pv · grid · load · charge · discharge · export (_source_kw)</text>
+    <text x="56" y="539" class="sans" font-size="9.5" fill="#556070">Exact cash_movements routing: C1 PV sale 0.62/0.4026 · C2 factory PV buy 0.62</text>
+  </g>
+
+  <line data-connector="true" x1="530" y1="322" x2="554" y2="322" stroke="#0891b2" stroke-width="2.2" marker-end="url(#arr-cyan)"/>
+
+  <g id="panel-2-matrix">
+    <rect data-role="band" x="558" y="82" width="672" height="480" rx="10" fill="#f8fafc" stroke="#0891b2" stroke-width="1.6"/>
+    <path d="M 558 92 A 10 10 0 0 1 568 82 H 1220 A 10 10 0 0 1 1230 92 V 114 H 558 Z" fill="#e6f6f9"/>
+    <line x1="558" y1="114" x2="1230" y2="114" stroke="#a5f3fc" stroke-width="1"/>
+    <rect data-role="pill" x="572" y="87" width="60" height="21" rx="4" fill="#0891b2" stroke="#0891b2" stroke-width="1"/>
+    <text x="602" y="101" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ffffff">PANEL 2</text>
+    <text x="642" y="102" class="sans" font-size="12.5" font-weight="700" fill="#0891b2">4-Scenario Verification Matrix (16 GiB Container Cap · 0 OOM)</text>
+
+    <rect id="card-c1" data-role="card" x="574" y="126" width="312" height="198" rx="8" fill="#ffffff" stroke="#1b7a34" stroke-width="1.5"/>
+    <rect x="582" y="126.5" width="296" height="3" rx="1.5" fill="#1b7a34"/>
+    <text x="586" y="149" class="sans" font-size="11.8" font-weight="700" fill="#202938">Case 1 · New PV Sizing (Investor)</text>
+    <rect data-role="pill" x="810" y="135" width="64" height="20" rx="4" fill="#e8f5ec" stroke="#bbf7d0" stroke-width="1"/>
+    <text x="842" y="148.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#15622a">optimal</text>
+    <text x="586" y="170" class="mono" font-size="9.8" fill="#667085">P10/T17/E10 · Gap 0.0% · 5.01 GiB</text>
+    <line x1="586" y1="180" x2="874" y2="180" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="586" y="199" class="sans" font-size="10.2" fill="#202938">Total <tspan font-weight="700" fill="#165dcc">321.5 s (5m 21s)</tspan> · Solve <tspan font-weight="700">73.9 s</tspan></text>
+    <text x="586" y="219" class="sans" font-size="10.2" fill="#202938">Optimal: <tspan class="mono" font-weight="700" fill="#165dcc">q* = 3,680.0 kWp</tspan> (z* = 1)</text>
+    <text x="586" y="239" class="sans" font-size="10" fill="#556070">CAPEX 12.68M CNY · Payback 12.37 / 22.54 yr</text>
+    <rect x="586" y="254" width="288" height="58" rx="6" fill="#e8f5ec" stroke="#bbf7d0" stroke-width="1"/>
+    <text x="596" y="275" class="sans" font-size="12.5" font-weight="700" fill="#15622a">NPV +827,274 CNY</text>
+    <text x="596" y="297" class="sans" font-size="11.2" font-weight="700" fill="#15622a">IRR 7.06% (7.0597%) · 14-digit match</text>
+
+    <rect id="card-c2a" data-role="card" x="902" y="126" width="312" height="198" rx="8" fill="#ffffff" stroke="#1b7a34" stroke-width="1.5"/>
+    <rect x="910" y="126.5" width="296" height="3" rx="1.5" fill="#1b7a34"/>
+    <text x="914" y="149" class="sans" font-size="11.5" font-weight="700" fill="#202938">Case 2A · No-Storage Baseline</text>
+    <rect data-role="pill" x="1138" y="135" width="64" height="20" rx="4" fill="#e8f5ec" stroke="#bbf7d0" stroke-width="1"/>
+    <text x="1170" y="148.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#15622a">optimal</text>
+    <text x="914" y="170" class="mono" font-size="9.8" fill="#667085">P11/T18/E11 · Gap 0.0% · 6.96 GiB</text>
+    <line x1="914" y1="180" x2="1202" y2="180" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="914" y="199" class="sans" font-size="10.2" fill="#202938">Total <tspan font-weight="700" fill="#165dcc">227.8 s (3m 48s)</tspan> · Solve <tspan font-weight="700">6.0 s</tspan></text>
+    <text x="914" y="219" class="sans" font-size="10.2" fill="#202938">Sizing: C = 0 kWh · P = 0 kW (grid+PV base)</text>
+    <text x="914" y="239" class="sans" font-size="10" fill="#556070">Grid mutex prevents 9.12M CNY arbitrage bias</text>
+    <rect x="914" y="254" width="288" height="58" rx="6" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/>
+    <text x="924" y="275" class="sans" font-size="12.5" font-weight="700" fill="#165dcc">NPV -135.50M CNY</text>
+    <text x="924" y="297" class="sans" font-size="10.2" font-weight="600" fill="#202938">-135,502,702 CNY · IRR no_solution (Ref T18)</text>
+
+    <rect id="card-c2b" data-role="card" x="574" y="340" width="312" height="210" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+    <rect x="582" y="340.5" width="296" height="3" rx="1.5" fill="#d97706"/>
+    <text x="586" y="363" class="sans" font-size="11.5" font-weight="700" fill="#202938">Case 2B · Fixed 5 MWh / 2.5 MW</text>
+    <rect data-role="pill" x="774" y="349" width="100" height="20" rx="4" fill="#fef5dc" stroke="#fde68a" stroke-width="1"/>
+    <text x="824" y="362.5" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#724a00">time_limit 900s</text>
+    <text x="586" y="384" class="mono" font-size="9.5" fill="#667085">P12/T19/E12 · 9.34 GiB (0 OOM) · vs T18</text>
+    <line x1="586" y1="394" x2="874" y2="394" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="586" y="413" class="sans" font-size="10" fill="#202938">Gen 5m 02s · <tspan class="mono" font-weight="700" fill="#724a00">not_solved / insufficient_evidence</tspan></text>
+    <text x="586" y="432" class="sans" font-size="9.8" fill="#556070">Safe gate skips evaluator · 0 false metrics</text>
+    <text x="586" y="451" class="sans" font-size="9.8" fill="#556070">Root: 6,994/7,686 sunny mutex steps (p &lt; 1.0226)</text>
+    <rect x="586" y="468" width="288" height="68" rx="6" fill="#e8f5ec" stroke="#bbf7d0" stroke-width="1"/>
+    <text x="596" y="489" class="sans" font-size="10.8" font-weight="700" fill="#15622a">Constructive Proof (1-Cycle/Day Feasible)</text>
+    <text x="596" y="510" class="sans" font-size="11" font-weight="700" fill="#15622a">Incr. NPV ≥ +817,801 CNY · IRR ≥ 7.87%</text>
+    <text x="596" y="527" class="sans" font-size="9.4" fill="#15622a">Clear margin above 6.3% hurdle &amp; Y10/20 60% repl.</text>
+
+    <rect id="card-c2c" data-role="card" x="902" y="340" width="312" height="210" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+    <rect x="910" y="340.5" width="296" height="3" rx="1.5" fill="#d97706"/>
+    <text x="914" y="363" class="sans" font-size="11.5" font-weight="700" fill="#202938">Case 2C · 2h Free-Size (C=2P)</text>
+    <rect data-role="pill" x="1102" y="349" width="100" height="20" rx="4" fill="#fef5dc" stroke="#fde68a" stroke-width="1"/>
+    <text x="1152" y="362.5" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#724a00">time_limit 900s</text>
+    <text x="914" y="384" class="mono" font-size="9.5" fill="#667085">P13/T20/E13 · 8.38 GiB (0 OOM) · vs T18</text>
+    <line x1="914" y1="394" x2="1202" y2="394" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="914" y="413" class="sans" font-size="10" fill="#202938">Gen 12m 31s · <tspan class="mono" font-weight="700" fill="#724a00">not_solved / insufficient_evidence</tspan></text>
+    <text x="914" y="432" class="sans" font-size="9.8" fill="#556070">~174,850 coupled mutex steps + 24-yr SOC</text>
+    <text x="914" y="451" class="sans" font-size="9.8" fill="#556070">Rejects 1.7.0 idle stall (-1.84M / -13.19M)</text>
+    <rect x="914" y="468" width="288" height="68" rx="6" fill="#e8f5ec" stroke="#bbf7d0" stroke-width="1"/>
+    <text x="924" y="489" class="sans" font-size="10.8" font-weight="700" fill="#15622a">1–6 MWh Feasible Sweep Strictly Positive</text>
+    <text x="924" y="510" class="sans" font-size="11" font-weight="700" fill="#15622a">4 MWh / 2 MW Bound: +891,956 CNY (8.41%)</text>
+    <text x="924" y="527" class="sans" font-size="9.4" fill="#15622a">Best practice: 1-yr screening → 25-yr fixed verify</text>
+  </g>
+
+  <line data-connector="true" x1="280" y1="562" x2="280" y2="582" stroke="#1b7a34" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <line data-connector="true" x1="894" y1="562" x2="894" y2="582" stroke="#1b7a34" stroke-width="2.2" marker-end="url(#arr-green)"/>
+
+  <g id="panel-3-proof">
+    <rect data-role="band" x="30" y="586" width="1200" height="148" rx="10" fill="#f8fafc" stroke="#1b7a34" stroke-width="1.6"/>
+    <path d="M 30 596 A 10 10 0 0 1 40 586 H 1220 A 10 10 0 0 1 1230 596 V 618 H 30 Z" fill="#e8f5ec"/>
+    <line x1="30" y1="618" x2="1230" y2="618" stroke="#bbf7d0" stroke-width="1"/>
+    <rect data-role="pill" x="44" y="591" width="60" height="21" rx="4" fill="#1b7a34" stroke="#1b7a34" stroke-width="1"/>
+    <text x="74" y="605" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ffffff">PANEL 3</text>
+    <text x="114" y="606" class="sans" font-size="12.5" font-weight="700" fill="#15622a">1.7.0 → v1.11.0 Performance Gain &amp; Independent 438,288-Step Tolerance Proof</text>
+    <text x="1214" y="606" text-anchor="end" class="mono" font-size="10" font-weight="600" fill="#556070">highs_milp@1.3.1 + highs@1.16.1 + finance@1.2.0</text>
+
+    <rect id="m-speed" data-role="card" x="45" y="628" width="282" height="94" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.2"/>
+    <text x="59" y="648" class="sans" font-size="10.8" font-weight="600" fill="#556070">Total &amp; Solve Speedup (vs. 1.7.0)</text>
+    <text x="59" y="676" class="sans" font-size="19" font-weight="700" fill="#165dcc">8.71× / 22.59×</text>
+    <text x="59" y="697" class="sans" font-size="9.8" fill="#556070">Case 2A: 4.89× total · 27.71× solve speedup</text>
+    <text x="59" y="713" class="mono" font-size="9.4" fill="#667085">C1 46m41s→5m21s · 2A 18m34s→3m48s</text>
+
+    <rect id="m-ram" data-role="card" x="341" y="628" width="282" height="94" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.2"/>
+    <text x="355" y="648" class="sans" font-size="10.8" font-weight="600" fill="#556070">Peak RAM Drop &amp; Batch Hourly Read</text>
+    <text x="355" y="676" class="sans" font-size="19" font-weight="700" fill="#0891b2">-30% ~ -41% RAM</text>
+    <text x="355" y="697" class="sans" font-size="9.8" fill="#556070">2B/2C peak 13.3–14.2 → 8.4–9.3 GiB (0 OOM)</text>
+    <text x="355" y="713" class="mono" font-size="9.4" fill="#667085">438k batch read: 121–155s → ~22–25s (&gt;5×)</text>
+
+    <rect id="m-phys" data-role="card" x="637" y="628" width="282" height="94" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.2"/>
+    <text x="651" y="648" class="sans" font-size="10.8" font-weight="600" fill="#556070">Max Physical Residual (438,288 Steps)</text>
+    <text x="651" y="676" class="sans" font-size="19" font-weight="700" fill="#15622a">≤ 3.03 × 10⁻⁹ kW</text>
+    <text x="651" y="697" class="sans" font-size="9.8" fill="#556070">Case 1: 9.09e-13 kW · Mutex &amp; SOC cont. 0.0</text>
+    <text x="651" y="713" class="mono" font-size="9.4" fill="#667085">300-mo peak 0.0 kW · bill err 2.91e-11 CNY</text>
+
+    <rect id="m-fin" data-role="card" x="933" y="628" width="282" height="94" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.2"/>
+    <text x="947" y="648" class="sans" font-size="10.8" font-weight="600" fill="#556070">26-Yr Tax &amp; Financial NPV / IRR Error</text>
+    <text x="947" y="676" class="sans" font-size="19" font-weight="700" fill="#15622a">≤ 6.75 × 10⁻¹⁵</text>
+    <text x="947" y="697" class="sans" font-size="9.8" fill="#556070">NPV rel err: 6.75e-15 (C1) / 4.40e-16 (2A)</text>
+    <text x="947" y="713" class="mono" font-size="9.4" fill="#667085">IRR 1.53e-16 · Annual CF ≤ 1.86e-9 CNY</text>
+  </g>
+
+  <g id="b09-legend">
+    <line x1="30" y1="746" x2="1230" y2="746" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="32" y="772" class="sans" font-size="11.5" font-weight="600" fill="#556070">Legend</text>
+    <rect x="100" y="757" width="26" height="20" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 2"/>
+    <text x="134" y="772" class="sans" font-size="10.8" font-weight="600" fill="#556070">Existing (Tariffs / Demand)</text>
+    <rect x="308" y="757" width="26" height="20" rx="4" fill="#ffffff" stroke="#165dcc" stroke-width="1.8"/>
+    <text x="342" y="772" class="sans" font-size="10.8" font-weight="600" fill="#165dcc">New Asset (CAPEX + O&amp;M)</text>
+    <rect x="524" y="755" width="186" height="24" rx="6" fill="#e8f5ec" stroke="#bbf7d0" stroke-width="1"/>
+    <circle cx="538" cy="767" r="4.5" fill="#1b7a34"/>
+    <text x="548" y="771" class="sans" font-size="10.8" font-weight="600" fill="#15622a">Optimal Proven (Gap 0.0%)</text>
+    <rect x="724" y="755" width="246" height="24" rx="6" fill="#fef5dc" stroke="#fde68a" stroke-width="1"/>
+    <circle cx="738" cy="767" r="4.5" fill="#d97706"/>
+    <text x="748" y="771" class="sans" font-size="10.8" font-weight="600" fill="#724a00">Safe Timeout Gate + Feasible Proof</text>
+    <line x1="986" y1="767" x2="1016" y2="767" stroke="#165dcc" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+    <text x="1024" y="771" class="sans" font-size="10.8" font-weight="600" fill="#202938">Electrical Bus Flow &amp; Source Eqs</text>
+  </g>
+</svg>

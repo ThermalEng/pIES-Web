@@ -1,0 +1,177 @@
+---
+title: MCP Quick Start (B12)
+description: Connect external AI clients to pIES's stateless Streamable HTTP MCP server (/api/mcp) in 5 minutes—scoped Bearer credentials, optional workflow Skill, verified security boundaries, and progressive-disclosure engineering workflows on v1.11.0.
+---
+
+# MCP Quick Start
+
+<span class="pies-badge">Target Release Baseline v2.0.0</span> &nbsp; <span class="pies-badge">Verified Against pIES v1.11.0 (PR #156)</span>
+
+::: info Guide Scope &amp; Official Skill Download
+- **Audience**: Energy and consulting engineers using **direct AI connection (from raw data to report in 4 hours)** with Claude Desktop, Cursor, or Antigravity to normalize spreadsheets, assemble drafts, resolve diagnostics, and summarize **Sealed Evidence**.
+- **Versioning Note**: Prepared for the **`v2.0.0`** public release baseline; every handshake, permission block, and result read cited below was verified live against the rebuilt **`pIES v1.11.0` (PR #156)** server.
+- **Official Workflow Skill (Optional)**: [**`pies-mcp-workflow.zip`**](/downloads/pies-mcp-workflow.zip) (contains workflow checklists and Excel cleanup guidelines only—authoritative schemas always load live from `/api/mcp`).
+:::
+
+---
+
+## Positioning &amp; Security Model Overview
+
+pIES exposes **MCP Credentials** so external Streamable HTTP AI clients can collaborate over a stateless JSON-RPC 2.0 endpoint (**`POST /api/mcp`**) under four strict guardrails:
+
+- **In-Process Stateless Gateway**: `/api/mcp` executes directly through the Backend Application layer shared with the Web UI (zero internal HTTP loopback calls). Only `POST` is accepted (`200 OK` for requests, `202` for notifications); `GET` and `DELETE` return `405 Method Not Allowed`.
+- **Two-Layer Permission Intersection (`P_MCP = P_user ∩ P_token`)**: Effective MCP permissions never exceed either the issuing user's role/project ACL or the token's declared scope.
+- **Pure Payload Exchange**: CSVs, `.device.yaml`, and `.algorithm.zip` packages travel strictly as UTF-8 text, relative file maps, or Base64 payloads—MCP **never** reads or accepts host or server filesystem paths.
+- **Zero Embedded LLM &amp; Zero OAuth Server**: Authenticates via scoped Bearer tokens persisted exclusively as one-way SHA-256 hashes, leaving you free to choose any MCP-compatible AI client.
+
+<figure class="pies-figure">
+  <img src="/images/diagrams/b12-mcp-security-flow-en.svg" alt="pIES Streamable HTTP MCP flow and two-layer permission intersection diagram showing external AI clients connecting via stateless POST /api/mcp, bidirectional token isolation, P_MCP = P_user ∩ P_token gate, and the three-tier permission matrix" />
+  <figcaption>Figure 1: pIES Streamable HTTP MCP architecture, pure-payload boundary, and three-tier permission matrix.</figcaption>
+</figure>
+
+---
+
+## Step 1: Issue a Scoped MCP Credential &amp; Download the Official Skill
+
+Sign in to pIES, open **Settings** in the top navigation bar, and scroll to the **MCP Credentials** card:
+
+1. **①** Enter a recognizable **Credential name \*** (e.g., `Cursor / Claude Desktop`) and pick an **Expiration** window (**`30 days`**, **`90 days (default)`**, or **`Never expires`**).
+2. **②** Leave **Allow compute task submission &amp; scheme selection** **unchecked** at first (recommended so new tokens stay read/draft-only until you explicitly opt in for compute runs), then click **Create MCP credential**.
+3. **③** Click **Download Official Skill (.zip)** in the card header—or download directly from this site: [**`pies-mcp-workflow.zip`**](/downloads/pies-mcp-workflow.zip).
+
+<figure class="pies-figure">
+  <img src="/images/en/b12-01-mcp-credentials.png" alt="Settings MCP Credentials card showing callout 1 on Credential name and Expiration fields, callout 2 on Allow compute task submission and scheme selection checkbox, and callout 3 on Download Official Skill (.zip) button" />
+  <figcaption>Figure 2: Issue a scoped Bearer token in Settings → MCP Credentials (① name &amp; expiry, ② compute toggle, ③ Skill download).</figcaption>
+</figure>
+
+::: warning Token Lifecycle &amp; Instant Revocation Rules
+1. **One-Time Plaintext Display**: The raw `pies_mcp_...` token appears **once** immediately after creation—copy and store it securely before closing or refreshing the page.
+2. **Instant Revocation Without Killing Queued Tasks**: Clicking **Revoke** blocks new `/api/mcp` calls immediately while letting already queued compute tasks finish normally. Changing your account password or disabling the user account also invalidates issued MCP tokens automatically.
+:::
+
+---
+
+## Step 2: Connect Your AI Client (Local Auto-Connect / Public Manual Setup)
+
+After copying your one-time token, choose the connection method matching your deployment:
+
+### Option A: Local Deployment (Fastest — Let Your AI Assistant Connect Automatically)
+
+If pIES runs locally on your machine (`http://localhost:8080/api/mcp`), simply **share the token and local URL directly with your MCP-compatible AI assistant** (such as Claude Desktop, Cursor, or Antigravity) and let it configure the connection for you—for example:
+
+> *"Connect to my local pIES MCP server using Streamable HTTP URL `http://localhost:8080/api/mcp` and Bearer token `pies_mcp_<your_token_here>`."*
+
+### Option B: Public or Remote Server Deployment (Manual Configuration Recommended)
+
+If pIES is hosted on a public or shared team server, **do not paste live production tokens into cloud chat prompts**—configure the Streamable HTTP endpoint and Bearer header **manually** in your AI client's MCP configuration file (pIES also generates a copy-ready snippet on the token issuance card):
+
+```json
+{
+  "mcpServers": {
+    "pies": {
+      "type": "http",
+      "url": "https://<your-pies-domain>/api/mcp",
+      "headers": {
+        "Authorization": "Bearer pies_mcp_<your_token_here>"
+      }
+    }
+  }
+}
+```
+
+*(For manual local setup, replace `url` with `http://localhost:8080/api/mcp`.)*
+
+### Loading the Optional `pies-mcp-workflow` Skill
+
+- **Clients supporting Agent Skills** (Claude, Cursor, or Antigravity): Unzip [**`pies-mcp-workflow.zip`**](/downloads/pies-mcp-workflow.zip) into your client's Skills directory to provide modeling order checklists, non-standard Excel cleanup guidelines, and Zero-SDK plugin steps.
+- **Clients without Skill support work out of the box too**: `/api/mcp` embeds credential scope, entrypoints, and core rules directly inside `initialize.instructions`, alongside **5 read-only guide resources** (`pies://guide/*`) and **8 built-in prompts** (`prompts/list`)—all backed by live schema and contract queries.
+
+---
+
+## Step 3: Verify Security Boundaries (Live-Checked Responses)
+
+Run these `curl` checks against your endpoint to verify transport constraints, argument validation, and credential scoping (verified against `pIES v1.11.0 / PR #156`):
+
+```bash
+# 1) Verify POST-only transport (GET must return HTTP 405 Method Not Allowed + Allow: POST)
+curl -i -H "Authorization: Bearer pies_mcp_<your_token_here>" \
+  http://localhost:8080/api/mcp
+
+# 2) Verify bidirectional token isolation (MCP tokens rejected on Web REST routes with HTTP 401)
+curl -i -H "Authorization: Bearer pies_mcp_<your_token_here>" \
+  http://localhost:8080/api/projects
+
+# 3) Verify default read/draft token (allow_task_submission = false) blocks task actions
+curl -s -X POST http://localhost:8080/api/mcp \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer pies_mcp_<readonly_token_here>" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"cancel_task","arguments":{"project_id":999999,"task_id":999999}}}'
+```
+
+| Security Check | Request Summary | Verified Live Behavior |
+| :--- | :--- | :--- |
+| **POST-Only Transport** | `GET /api/mcp` | HTTP **`405 Method Not Allowed`** with `Allow: POST` (strictly stateless request-response) |
+| **Bidirectional Token Isolation** | `GET /api/projects` with MCP token | HTTP **`401 Unauthorized`**, code **`AUTH-SESS-001`** (`ies.diag.auth.session_invalid`); likewise, browser session cookies are rejected on `/api/mcp` |
+| **Protocol Schema Guard** | `get_project(project_id=9, detail="invalid")` | JSON-RPC **`-32602`** with `error.data.errors[]` pinpointing `detail: 'invalid' is not one of ['summary', 'full']` |
+| **Default Token Compute Gate** | `initialize` &amp; `cancel_task` / `submit_task` with default token | `initialize.instructions` declares `Credential compute scope: DISABLED`; compute tools return `result.isError: true` with **`PERM-DENIED-001`** (`ies.diag.perm.mcp_task_submission_required`) |
+| **Permanently Blocked Actions** | Project delete, `/admin` approvals, password change, MCP token CRUD | **Never exposed via `/api/mcp`**—blocked even for tokens issued by an administrator |
+
+---
+
+## Step 4: End-to-End Progressive-Disclosure Workflow (`v1.11.0`)
+
+`pIES v1.11.0` (including PR #156) uses **summary-first, expand-on-demand** reads so AI assistants stay fast and within tight token budgets:
+
+1. **Handshake &amp; Scope Check (`initialize`)**: Negotiates `protocolVersion: "2025-03-26"` and returns `instructions` stating whether `Credential compute scope` is `ENABLED` or `DISABLED`.
+2. **Read Orientation Guide (`resources/read`)**: Read `pies://guide/start` for intent routing and single-source rules.
+3. **Inspect Summary State (`list_projects` → `get_project`)**: Default `detail="summary"` returns the immutable 4-field baseline, `devices_summary[].ref`, `configs_status`, and `versions_summary` (verified live on Project `9`: `4` devices, `4` connections, config revisions).
+4. **Zero-Guess Draft Edits (`get_draft_command_schema` → `update_project_draft`)**: Fetch exact parameter schemas and field sources (e.g., `model.clone_prototype`) before writing any draft command.
+5. **Preflight Validation &amp; Authorized Submit (`validate_project` → `submit_task`)**: Fix diagnostics until `blocks_submit == false` (`status: "ok"`), confirm evaluation assumptions (`construction_period`, `discount_rate`, `construction_payments`, etc.) with the engineer, and submit.
+6. **Read Compact Sealed Evidence (`get_task_result` → `get_task_result_series`)**: PR #156 freezes **`planning_objective`** (e.g., `maximize system.after_tax_npv`), compact **`financial_summary`** (`npv = 1,504,269.97 CNY`, `irr = 0.262148`, `dynamic_payback = 4.76` yr), `planning_solution`, `hourly_refs_summary` (`43,824` rows / `10` series), and **`available_financial_sections`** (`15` on-demand financial sections), with paginated hourly slices via `get_task_result_series`.
+
+### MCP Capabilities Matrix
+
+#### 1. `59` Tools Across `11` Domains (`59/59` with `annotations`; `14` Core Tools with `outputSchema`)
+
+| Domain | Count | Representative Tools |
+| :--- | ---: | :--- |
+| **Discover** | `6` | `get_platform_semantics`, `list_public_contracts`, `get_public_contract`, `list_help_docs`, `get_help_doc`, `get_draft_command_schema` |
+| **Catalog** | `4` | `list_enabled_devices`, `list_available_plugins`, `list_finance_profiles`, `get_finance_profile` |
+| **Project** | `6` | `list_projects`, `get_project`, `create_project`, `clone_project`, `archive_project`, `unarchive_project` |
+| **Dataset** | `8` | `list_project_datasets`, `get_dataset_profile`, `create_dataset`, `upload_dataset_version`, `regenerate_project_datasets` |
+| **Modeling** | `4` | `update_project_draft`, `save_device_to_library`, `create_project_version`, `restore_project_version` |
+| **Finance** | `7` | `get_project_finance_profile`, `get_project_effective_finance`, `set_project_finance_profile`, `save_project_finance_overrides` |
+| **Planning &amp; Calc Config** | `4` | `get_project_planning_config`, `save_project_planning_config`, `get_project_calculation_config`, `save_project_calculation_config` |
+| **Validation** | `1` | `validate_project` |
+| **Computation** | `5` | `submit_task`, `cancel_task`, `retry_task`, `retry_task_evaluator`, `select_task_result` |
+| **Results** | `6` | `list_project_tasks`, `get_task_detail`, `get_task_inputs`, `get_task_result`, `get_task_result_series`, `apply_task_result` |
+| **Extensions** | `8` | `validate_device_model`, `validate_plugin_package`, `import_device_model`, `import_plugin_package`, `install_local_artifact` |
+
+#### 2. `8` Built-In Prompts, Guide Resources &amp; 3-Channel Self-Correction
+
+- **8 Built-In Prompts**: `inspect_project`, `model_energy_project`, `clean_excel_to_dataset`, `configure_planning`, `review_before_submission`, `analyze_task_results`, `author_device_model`, and `author_algorithm_plugin`.
+- **5 Guide Resources &amp; Manual Template**: `pies://guide/{start,concepts,modeling,results,extensions}`, `pies://semantics/platform`, `14` public schemas (`pies://contracts/*.json`), plus the resource template **`pies://manual/{locale}/{doc_id}`**.
+- **3-Channel Diagnostic Self-Correction**:
+  1. **Protocol/Schema (`-32602`)**: inspect `error.data.errors[].path` and `message` to fix invalid arguments;
+  2. **Business Tool Error (`isError: true`)**: inspect `error.code`, `error.location.field`, and `error.fix_hint` to fix draft, config, or scope issues;
+  3. **Project Validation (`validate_project`, `isError: false`)**: resolve every `report.diagnostics[]` item until `blocks_submit == false`.
+
+### Practical Prompt Examples for Your AI Assistant
+
+> **Example 1 (Spreadsheet Cleanup &amp; Binding)**:
+> "Follow `clean_excel_to_dataset` to convert my local `campus_2025_hourly_load.xlsx` spreadsheet into a `step = 0` canonical `ies.device-data` CSV, upload it with an explicit `conversion_note`, verify annual kWh and peak demand via `get_dataset_profile`, and bind it to the electric load node."
+
+> **Example 2 (Sensitivity Sweep &amp; Evidence-Backed Summary)**:
+> "Without altering my frozen baseline project, prepare candidate variants for PV upper bounds of `400 kWp`, `600 kWp`, and `800 kWp`, ask for my confirmation before calling `submit_task`, and compare after-tax incremental NPV, IRR, and payback via `get_task_result` to draft an executive summary strictly from sealed evidence."
+
+<!-- TODO(v2.0.0): V2-01 Verify default MCP endpoint examples and official Skill download URL after v2.0.0 release tagging -->
+
+---
+
+## Next Steps
+
+- Author, validate, and import custom devices and plugins via MCP: read [**Device Models &amp; Zero-SDK Plugins Quick Start**](/en/developer/models-and-plugins)
+- Review the 5-year PV + battery benchmark modeled from scratch: follow [**Build a Project from Scratch**](/en/getting-started/build-from-scratch)
+- Cross-check verbatim UI controls and domain boundaries: consult [**Bilingual Glossary**](/en/reference/glossary) and [**Capabilities, Scenarios &amp; Boundaries**](/en/overview/capabilities-and-boundaries)
+
+

@@ -1,0 +1,261 @@
+---
+title: Installation & Usage FAQ (B13)
+description: Troubleshooting and usage FAQ for pIES covering installation, sign-in & project baselines, modeling & device-bound economics, data generator DAGs, finance & solver convergence, extensions, and AI MCP integration.
+---
+
+# Installation & Usage FAQ
+
+<span class="pies-badge">v1 · Target Release Baseline v2.0.0</span> &nbsp; <span class="pies-badge">Verified Against pIES v1.11.0 (PR #156)</span>
+
+::: info Scope & Living Updates
+This v1 FAQ compiles verified troubleshooting steps from internal QA, Wave 1–3 modeling & deployment runs, and engineering acceptance checks (verified on **`pIES v1.11.0` / PR #156**). Each answer follows a **Cause → Fix** structure grounded in exact UI labels and diagnostic codes. Additional real-world questions from upcoming external pilot users will be folded in over time.
+:::
+
+<!-- TODO(v2.0.0): Fold in high-frequency user questions collected during the external pilot (V2-06) -->
+
+---
+
+## 1. Installation, Startup & Upgrades
+
+### Q1: Port `8080` is already in use during startup—how do I change it?
+
+- **Cause**: Another web service or existing container on the host is listening on `8080`.
+- **Fix**:
+  1. Inspect occupying processes: `ss -tulpn | grep 8080` or `lsof -i :8080` on Linux/macOS; `netstat -ano | findstr 8080` on Windows.
+  2. Switch pIES to a free port such as `8081`: re-run `bash scripts/install.sh --port 8081` (Linux/macOS) or `.\scripts\install.ps1 -Port 8081` (Windows), or update `PIES_PORT=8081` and `PIES_APP_URL=http://localhost:8081` in `.env` and run `docker compose up -d`.
+  3. Port precedence is strictly: **CLI flag (`--port` / `-Port`) &gt; `PIES_PORT` env var &gt; existing `.env` &gt; default `8080`**.
+
+### Q2: Why does the very first installation take 2–5 minutes before opening the web UI?
+
+- **Cause**: Cold startup pulls base images (`postgres:16-alpine`, `redis:7-alpine`, Python/Node layers), builds the shared `pies-plugin-base:latest` runtime image, and builds plus `--network=none` self-tests the bundled official solver and evaluator plugins.
+- **Fix**: Wait for `/api/readyz` polling (up to `360 s`), or monitor progress with `docker compose logs -f backend job_runner`. Subsequent restarts via `docker compose up -d` complete in seconds.
+
+### Q3: After rebuilding containers for a newer pIES release, why do existing instances still show older official plugins?
+
+- **Cause**: Official suite bootstrap executes only once on an uninitialized database. Rebuilding Docker images (`docker compose up -d --build`) on an already-initialized host **never silently overwrites** installed official plugins, preserving team customizations.
+- **Fix**:
+  1. Drain all `queued` / `running` / `cancelling` tasks first (historical sealed evidence remains read-only).
+  2. **Online instance**: Upgrade directly inside **Extensions → Market & Installed** (e.g., to `ies.generator.highs_milp@1.3.1`).
+  3. **Offline instance**: Extract the updated plugin ZIP from the rebuilt `backend` container and upload it manually:
+     ```bash
+     docker compose cp backend:/app/official-suite/ies.generator.highs_milp-1.3.1.algorithm.zip ./
+     ```
+     Import the ZIP under **Extensions → My Creations / Drafts** (approve in **Extensions → Sources & Approval** if approval is enabled), then re-select the new plugin version in each project's **Calc Config** and save.
+
+### Q4: Will moving or renaming the installation directory lose projects or corrupt mounts?
+
+- **Cause**: `docker-compose.yml` pins `name: pies`, but `.env` stores `PIES_JOB_RUNNER_HOST_STAGE_ROOT`, so moving folders while containers are running can leave mismatched bind paths.
+- **Fix**: Run `docker compose down` first, move/rename the entire directory (keeping `./data` and `.env` intact), update `PIES_JOB_RUNNER_HOST_STAGE_ROOT` in `.env` (or re-run the one-command installer to auto-sync `.env`), and run `docker compose up -d --build`.
+
+### Q5: How do I back up and restore data safely? Is there a one-command rollback tool?
+
+- **Cause**: The web GUI does not include backup buttons, and copying only PostgreSQL or only `./data` leaves an inconsistent state.
+- **Fix**: Follow the verified manual 3-piece backup and restore steps in the [Installation & Deployment Guide](/en/getting-started/installation#_7-2-manual-3-piece-backup-restore-commands) covering **① PostgreSQL (`pg_dump`)**, **② `./data` managed objects (excluding `postgres`, `stages`, and `redis`)**, and **③ `.env` plus any custom `pies.toml`**. A dedicated single-host consistent backup, restore, and rollback CLI tool is planned for **`v2.0.0`**.
+
+---
+
+## 2. Sign-In, Accounts & Project Baseline
+
+### Q6: What is the default administrator password, and why am I forced to change it on first sign-in?
+
+- **Cause**: Fresh cold starts seed account `admin` with default password `pies-admin-initial` (unless overridden via `PIES_DEFAULT_ADMIN_PASSWORD`). First sign-in enforces an immediate password change for security.
+- **Fix**: Sign in with `admin` / `pies-admin-initial`, enter a strong new password when prompted, then sign in again using the new password.
+
+### Q7: I forgot my password—why is there no "Forgot password" self-service link?
+
+- **Cause**: Because pIES targets local and private-intranet deployments without mandatory SMTP infrastructure, the GUI omits self-service email password recovery.
+- **Fix**: Ask your instance administrator to open **Accounts** and click **Reset password** on your user row. This generates a one-time temporary password, revokes all active sessions and MCP credentials, and prompts you to set a new password upon next sign-in.
+
+### Q8: Why are resolution, start year, and operating years locked after project creation, and why isn't `scenario_mode` in the New Project dialog?
+
+- **Cause**: `resolution`, `start_year`, `operation_years`, and `scenario_mode` form the immutable **4-Field Project Baseline**, governing hourly step counts (including Gregorian leap years), dataset alignment, and financial horizons. The web **New project** dialog sets `scenario_mode = "single"` automatically to keep setup concise (API/MCP `create_project` accepts it explicitly).
+- **Fix**: Whenever you need a different time resolution or operating horizon, create a new project (or export and reconfigure under a new baseline).
+
+### Q9: Can one project mix CNY and USD costs with automatic FX conversion?
+
+- **Cause**: Each project locks a **single settlement currency** (`CNY` or `USD`) at creation; automatic intra-project currency conversion is not supported.
+- **Fix**: Convert any foreign-currency equipment quotes or tariffs into your project currency at your reference exchange rate before entering them.
+
+### Q10: My browser session expired after 8 hours of inactivity—did my long-running optimization job stop?
+
+- **Cause**: `pies.toml` sets `[session] ttl_minutes = 480` (8 hours) by default, and only active user interactions renew the session (background status polling does not).
+- **Fix**: **Your calculation is completely safe.** Compute jobs run asynchronously inside backend queues and isolated containers. Simply sign back in and open **Tasks** or **Results** to inspect progress or sealed outputs.
+
+---
+
+## 3. System Modeling & Device-Bound Economics
+
+### Q11: Why is the `tax_category` dropdown empty inside a device's **Economics** tab?
+
+- **Cause**: Device-bound costs pull VAT rates, depreciation rules, and salvage switches from the project's bound **Regional Tax Profile** (`FinanceProfile`). Newly created projects start with no profile referenced, leaving the dropdown empty.
+- **Fix**: Open **Setup → Finance**, select a regional profile (e.g., `cn_sichuan_park_2026`), and click **Reference / switch**. Return to **System Modeling → Economics**, and the `operating` (`power_trade`, `om_service`) and `capital` (`equip_10y`) categories populate immediately.
+
+### Q12: After dropping a Grid Connection (`grid`) node onto the canvas, why are no port tariff forms shown in **Economics**?
+
+- **Cause**: To prevent orphaned tariffs and direction errors, **Economics** lists **only currently wired** unidirectional non-negative ports on the canvas and derives `purchase` vs. `sale` direction directly from port wiring.
+- **Fix**: Wire `grid.electricity_import` to a load/bus (or wire a generator's `electric_out` to `grid.electricity_export`) on the **System Modeling** canvas first, then reopen `grid` → **Economics** to configure tariffs and monthly demand charges.
+
+### Q13: If I upgrade or uninstall a device prototype in **Extensions**, will my existing projects break?
+
+- **Cause**: Dragging a prototype onto the canvas triggers **Copy-on-Drop**, deep-cloning parameters, ports, equations, and default economics into an independent project node with no runtime lock on the library catalog.
+- **Fix**: **Existing projects stay completely unaffected.** Catalog upgrades, disabling, or uninstallation apply only to newly dropped nodes going forward—never to existing drafts, snapshots, or sealed evidence.
+
+### Q14: Do unconnected device ports receive free energy or discard excess energy automatically?
+
+- **Cause**: pIES enforces strict physical conservation: **all unconnected connectable ports default to zero-flow closed boundaries** with zero free external supply or unlimited sink.
+- **Fix**: Wire explicit boundary devices (`grid_connection`, gas supply, or loads) to every port that purchases, exports, or consumes energy.
+
+---
+
+## 4. Data Management & Generator DAG
+
+### Q15: Dropping a prototype shows `unbound_notices`, or my imported dataset is missing in **Data**—why?
+
+- **Cause**: When a prototype's seed CSV uses a different resolution (e.g., `15min`) than the project baseline (`1h`), pIES **never resamples silently**. It imports the CSV into **Data** at its original resolution, leaves the device slot unbound, and shows `unbound_notices`. Moreover, **Data** enables **Hide resolution-mismatched data** by default.
+- **Fix**: Uncheck **Hide resolution-mismatched data** (or click **Show all datasets** if the list is empty) in **Data** to inspect the mismatched dataset. Use `ies.data_generator.resample@1.0.0` to resample it to the project resolution—or upload/generate a matching dataset—and bind it under **Physical & Data**.
+
+### Q16: Why cannot I bind a `data_raw` dataset directly to a device port in **System Modeling**?
+
+- **Cause**: `data_raw` is strictly an upstream staging mode for `data_generator` plugins and **cannot bind directly to device ports**, ensuring all solver inputs undergo step alignment and validation.
+- **Fix**: In **Data**, click **Insert Data Generator** (e.g., `resample` or `naive`), reference the `data_raw` dataset as upstream input, click **Regenerate All** to produce a `data_repeat` or `data_full` dataset, and bind that output to the device port.
+
+### Q17: Why does saving a generator recipe fail with `400 DATA-DAG-001`, or deleting an old dataset fail with `409 DATA-DAG-002`?
+
+- **Cause**:
+  - **`400 DATA-DAG-001`**: Kahn topological validation detected a dependency cycle or self-loop among generator recipes.
+  - **`409 DATA-DAG-002`**: Downstream delete protection blocked removal because at least one generator recipe still references that dataset.
+- **Fix**: For `DATA-DAG-001`, break the circular reference so upstream-to-downstream data flow forms a strict DAG. For `DATA-DAG-002`, update or delete downstream generator recipes before deleting the upstream dataset.
+
+### Q18: Why does task submission fail with `400 TASK-REQ-010` (generator dataset not generated or stale)?
+
+- **Cause**: Saving a generator recipe only registers metadata without launching containers. Unexecuted (**Not generated**) or outdated (**Stale**) generator datasets are blocked at submission to ensure reproducibility.
+- **Fix**: Open **Data**, click **Regenerate All**, and wait for every generator row to show **Up to date** before submitting the calculation task.
+
+### Q19: Why does uploading a 366-day (`8,784`-row) `data_repeat` CSV fail validation, and how do I handle leap year Feb 29?
+
+- **Cause**: `data_repeat` enforces fixed modulo repeating cycles of exactly **1 day, 1 week, or 365 days (non-leap)** (`24`, `168`, or `8,760` rows at `1h`). Multi-year spans containing Feb 29 (such as `2028`, totaling `43,824` hours over 5 years) require calendar-aligned `data_full` inputs.
+- **Fix**: Use **`data_full`** mode for leap-year alignment or annual escalation—either generated automatically by `data_generator` plugins from the project `start_year` or uploaded as an exact full-horizon CSV.
+
+---
+
+## 5. Finance, Planning & Solver Convergence
+
+### Q20: Why does the 1-year starter package report negative NPV and `IRR = out_of_domain` vs. `no_solution`?
+
+- **Cause**: Both are mathematically precise financial status tags—never solver bugs:
+  - **`out_of_domain`**: Operating inflows are positive (`+116,760.00 CNY` in `campus-pv-gas.zip`), yet 1 year is too short to recover upfront CAPEX (`150,000.00 CNY`), leaving only a negative root (`-22.16%`). pIES restricts IRR searches to `≥ 0`.
+  - **`no_solution`**: All net cash flows across the horizon are strictly negative (e.g., `campus-heat-pump.zip` or a grid-only baseline), so no sign change or mathematical IRR root exists.
+- **Fix**: For realistic investment studies, set `operation_years` to **10–25 years** at project creation, or run **Difference (`difference`)** evaluation comparing your retrofit candidate against a frozen baseline (see [Build from Scratch](/en/getting-started/build-from-scratch) and [Two Starter Cases](/en/tutorials/basic-cases)).
+
+### Q21: Why does solving become very slow after enabling `monthly_tiered` tariffs?
+
+- **Cause**: Under `monthly_tiered` billing, **decreasing purchase tiers or increasing sale tiers** are **non-convex piecewise-linear** costs, requiring extra binary variables and weakening LP relaxations for generic MILP solvers.
+- **Fix**: Prefer convex increasing purchase tiers or TOU (`time_series` / `monthly_daily`) tariffs for multi-decade planning. When non-convex tiers are truly required, shorten the horizon or raise `Time limit (s)` in **Calc Config**.
+
+### Q22: Why do storage optimization runs iterate slowly or oscillate with simultaneous valley charging and export?
+
+- **Cause**: Whenever `export_price >= valley_import_price`, LP relaxations can chase synthetic buy-low-sell-immediately arbitrage cycles across grid and storage nodes, inflating branch-and-bound exploration.
+- **Fix**: In **System Modeling → Grid Connection → Economics**, keep the export tariff strictly below the lowest valley import tariff (e.g., `0.32 < 0.35 CNY/kWh` in [Build from Scratch](/en/getting-started/build-from-scratch)), or set max export power to `0` / disconnect `electricity_export` if grid feed-in is prohibited.
+
+### Q23: Why does task submission fail with `400 TASK-REQ-015` (evaluation years or payment ratio mismatch)?
+
+- **Cause**: `TASK-REQ-015` indicates an invalid **Evaluation confirmation** input (no silent fallbacks):
+  1. `evaluation_years` must equal `construction_period + operation_years` (`E = K + N`);
+  2. `operation_years` must match the locked **4-Field Project Baseline**;
+  3. `discount_rate` must be a decimal in `[0, 1]` (enter `0.08` for `8%`, not `8`);
+  4. `construction_payments` ratios across integer years `t ∈ [0, K]` must sum strictly to `1`;
+  5. Under **Difference (`difference`)** comparison, the selected baseline task must be completed in the same currency with a valid financial evaluation.
+- **Fix**: Verify each of the five items in the submission modal and resubmit.
+
+### Q24: Why does **Validation** report that **Calc Config** is unsaved on a brand-new project?
+
+- **Cause**: New projects deliberately start with a blank, unsaved **Calc Config** rather than silently guessing solver or precision settings.
+- **Fix**: Open **Setup → Calc Config**, select `Mode` (e.g., `planning`), `Generator` (`ies.generator.highs_milp@1.3.1`), `Solver` (`ies.solver.highs@1.16.1`), `Evaluators` (`[ies.evaluator.finance@1.2.0]`), `Precision`, `Time limit (s)`, and `Outputs`, then click **Save calculation config** before running **Validation**.
+
+### Q25: How do I handle timeouts, out-of-memory (OOM) failures, or single-evaluator errors? Can I retry just the evaluator?
+
+- **Fix**: Follow the task diagnostic location:
+  - **Timeout**: If a feasible incumbent was found before timeout, you can already review it in **Results** (though global optimality is unproven). Otherwise raise `Time limit (s)` in **Calc Config** (up to `pies.toml` `max_timeout_seconds = 172800`) or simplify horizon/non-convexities and submit a new run.
+  - **OOM / `resource_exhausted`**: Check **Runtime resources** in task details, ask an admin to increase Docker host/container memory limits and `pies.toml` caps, then click **Retry task** (resumes committed stage checkpoints; mid-solve interruptions restart from the generated bundle).
+  - **Single evaluator failure (`evaluator_retry`)**: Your sealed engineering solution remains intact! Open **Results**, click **Retry Evaluator** on the failed evaluator card, and pIES spawns an independent `evaluator_retry` sub-task reusing the sealed solution without re-running MILP.
+
+### Q26: Why does the final operating year jump in net cash flow, and does salvage still apply when `income_tax.enabled = false`?
+
+- **Cause**: When a capital tax category sets **`salvage_recovery = true`** and its depreciation life exceeds the project operating horizon (e.g., 10-year `equip_10y` straight-line depreciation on a 5-year project), undepreciated book value at horizon end is automatically credited under **Financials & Cash Flows → End-of-horizon salvage recoveries (`salvage_recoveries`)**.
+- **Key rule**: **Book depreciation and terminal salvage recovery are strictly independent of `income_tax.enabled`**—disabling corporate income tax skips CIT tax shields and payments only, leaving book salvage recovery intact.
+
+---
+
+## 6. Extensions, Custom Models & Plugins
+
+### Q27: Uploading a device or plugin returns `409` conflict—how do I re-upload after a `build_failed` attempt?
+
+- **Cause**: Under Plan B's **single active version** rule, uploading the exact same `(kind, stable_id, version/revision)` over an existing `ready` artifact always returns `409` conflict. When a prior plugin submission ends in **`build_failed`**, **MCP `import_plugin_package`** explicitly permits same-version in-place replacement (`allow_replace_build_failed=true`), whereas the Web UI upload endpoint still returns `409` on identical versions.
+- **Fix**: If an active `ready` version exists, bump `version` or `revision`. If the prior plugin failed (`build_failed`), fix the packaging or dependency issue and either re-submit at the same version via **MCP `import_plugin_package`**, or bump `version` (e.g., `1.0.0 → 1.0.1`) when re-uploading in **Extensions → My Creations / Drafts**.
+
+### Q28: Why does my non-admin upload stay stuck in `pending` without starting a container build?
+
+- **Cause**: Your administrator has enabled `local_upload_requires_approval = true` (which applies uniformly in both `local` and `online` modes). Non-admin local uploads pass static validation and wait in the pending queue until reviewed.
+- **Fix**: Ask an administrator to open **Extensions → Sources & Approval** and approve the submission. Only upon approval does `job_runner` build the container image and execute the `--network=none` self-test.
+
+### Q29: How do `local` vs. `online` market modes work offline, and how do custom plugins install PyPI packages?
+
+- **Cause**: Administrators configure the orthogonal `market_mode` (`local` vs. `online`) and `pip_index_url` settings in **Extensions → Sources & Approval**:
+  - In `local` mode, pIES makes **zero outbound requests** to remote markets;
+  - Plugins without `requirements.txt` build strictly with `--network=none` atop `pies-plugin-base` (`numpy`, `highspy==1.16.1`, `pyyaml`);
+  - Plugins with `requirements.txt` install dependencies solely via `--index-url <pip_index_url>` when `pip_index_url` is set.
+- **Fix**: Keep `market_mode = local` for air-gapped deployments; if plugins require extra Python dependencies, host an internal PyPI mirror and set its URL in **Sources & Approval → `pip_index_url`**.
+
+### Q30: What file size and ZIP archive limits apply to device models and algorithm plugins?
+
+- **Cause**: Both the Web UI and `/api/mcp` enforce identical package size and entry caps:
+
+| Upload Format | Compressed / File Limit | Uncompressed Limit | Max Entries | Packaging Rule |
+| :--- | ---: | ---: | ---: | :--- |
+| Single `.device.yaml` | `2 MiB` | — | — | Strict YAML 1.2 safe subset |
+| `.device.zip` package | `16 MiB` | `64 MiB` | `200` | Device YAML, `meta.yaml`, optional `data/*.csv` |
+| `.algorithm.zip` package | `50 MiB` | `200 MiB` | `1,000` | **`plugin.yaml` must sit at ZIP root** |
+
+- **Fix**: Avoid wrapping files inside an extra top-level folder when zipping, and strip `.git`, `__pycache__`, or large scratch artifacts before upload (see [Device Models & Plugins](/en/developer/models-and-plugins)).
+
+---
+
+## 7. AI Assistants & MCP Collaboration
+
+### Q31: Why does `GET /api/mcp` return `405 Method Not Allowed` in a browser or `curl`?
+
+- **Cause**: `/api/mcp` is a **stateless Streamable HTTP JSON-RPC 2.0** endpoint that accepts `POST` requests only (`Allow: POST`), returning `405` for `GET` and `DELETE`.
+- **Fix**: Configure your Streamable HTTP MCP client with `POST http://<host>:<port>/api/mcp` and header `Authorization: Bearer pies_mcp_<your_token_here>`, or test with a `POST` JSON-RPC `initialize` payload (see [MCP Quick Start](/en/ai-mcp/mcp-quick-start)).
+
+### Q32: Why does calling `/api/projects` with a `pies_mcp_...` token fail with `401` (`AUTH-SESS-001`)?
+
+- **Cause**: pIES enforces strict **bidirectional credential isolation**: MCP tokens work **only** on `POST /api/mcp` and are rejected with `401 AUTH-SESS-001` on standard REST `/api/*` endpoints (conversely, browser session cookies are rejected on `/api/mcp`).
+- **Fix**: Route AI operations through `/api/mcp`'s 59 annotated tools (such as `list_projects` and `get_project`) instead of raw REST routes.
+
+### Q33: Why do `submit_task` or `cancel_task` calls over MCP fail with `PERM-DENIED-001`?
+
+- **Cause**: Newly created MCP credentials default to **read & modeling only** (`allow_task_submission = false`), permitting project creation, pure-payload uploads, draft edits, validation, and reading sealed results while blocking compute execution and scheme adoption.
+- **Fix**: Issue a new token in **Settings → MCP Credentials** with **Allow compute task submission & scheme selection** checked and update your AI client config. Note that project deletion, `/admin` governance/approvals, password changes, and token management are never exposed via MCP.
+
+### Q34: Can my AI assistant pass a local workstation path (e.g., `C:\data\load.csv`) for the pIES server to read?
+
+- **Cause**: Because pIES runs inside containers, MCP enforces **pure-payload transfer**—no MCP tool accepts server or host filesystem paths.
+- **Fix**: Have your local AI client read the CSV, `.device.yaml`, or plugin source on your workstation and send its UTF-8 text, file map, or Base64 bytes inside the MCP tool payload.
+
+### Q35: Why cannot an OAuth-only MCP client connect to `/api/mcp`, and does revoking a token kill running jobs?
+
+- **Cause & Boundary**:
+  1. **No dynamic OAuth handshake**: `/api/mcp` uses scoped static Bearer headers (`Authorization: Bearer <token>`) and does not run a dynamic OAuth authorization server. Connect with an MCP client supporting Streamable HTTP + custom `Authorization` headers.
+  2. **Revocation vs. in-flight jobs**: Clicking **Revoke** immediately blocks subsequent `/api/mcp` calls with that token, while already-submitted tasks running on frozen snapshots continue to completion. To halt an active calculation, cancel it explicitly on **Tasks**.
+
+---
+
+## Related Reading
+
+- Deploy pIES locally or on a team server: [**Installation & Deployment Guide**](/en/getting-started/installation)
+- Complete a 5-minute starter calculation: [**Quick Start: Your First Calculation**](/en/getting-started/quick-start)
+- Build a 5-year PV + battery case from scratch: [**Build a Project from Scratch**](/en/getting-started/build-from-scratch)
+- Author custom devices and zero-SDK plugins: [**Device Models & Plugins**](/en/developer/models-and-plugins)
+- Connect external AI assistants over `/api/mcp`: [**MCP Quick Start**](/en/ai-mcp/mcp-quick-start)
+- Review terminology and release sign-off gates: [**Bilingual Glossary**](/en/reference/glossary) · [**v2.0.0 Release Checklist**](/en/reference/v2-checklist)
+

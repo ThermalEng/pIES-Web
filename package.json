@@ -1,0 +1,16 @@
+{
+  "name": "pies-docs",
+  "version": "2.0.0-draft",
+  "private": true,
+  "description": "pIES Official Bilingual Documentation Site (VitePress)",
+  "type": "module",
+  "scripts": {
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs",
+    "check:site": "python3 scripts/check_site.py"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.3"
+  }
+}

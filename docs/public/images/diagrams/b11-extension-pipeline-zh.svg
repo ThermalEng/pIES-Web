@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 700" width="1260" height="700" role="img" aria-labelledby="b11-title b11-desc">
+  <title id="b11-title">pIES 双轨扩展流水线：自包含设备原型与零 SDK 容器插件</title>
+  <desc id="b11-desc">设备原型拖入画布即深拷贝（零卸载锁）；五大计算插件家族经受控构建与断网自检后在临时沙箱执行</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; }
+      .mono { font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Consolas, monospace; }
+    </style>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#165dcc"/>
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#0891b2"/>
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#d9481e"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#b4820b"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#1b7a34"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#b92b27"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2 z" fill="#667085"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="1258" height="698" rx="12" fill="#ffffff" stroke="#e2e6ed" stroke-width="1.5"/>
+  <g id="diagram-header">
+    <rect x="30" y="22" width="4" height="32" rx="2" fill="#165dcc"/>
+    <text x="44" y="38" class="sans" font-size="18" font-weight="700" fill="#202938">pIES 双轨扩展流水线：自包含设备原型与零 SDK 容器插件</text>
+    <text x="44" y="57" class="sans" font-size="12.5" fill="#556070">设备原型拖入画布即深拷贝（零卸载锁）；五大计算插件家族经受控构建与断网自检后在临时沙箱执行</text>
+    <rect id="hdr-badge" data-role="pill" x="1085.6" y="22.0" width="144.4" height="26.0" rx="6.0" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/><text x="1157.8" y="39.0" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">B11 · 双轨扩展流水线</text>
+    <line x1="30" y1="68" x2="1230" y2="68" stroke="#e2e6ed" stroke-width="1"/>
+  </g>
+  <g id="track-a">
+    <rect data-role="band" x="30" y="84" width="1200" height="172" rx="10" fill="#f8fafc" stroke="#165dcc" stroke-width="1.75"/>
+    <path d="M 30.0 94.0 A 10.0 10.0 0 0 1 40.0 84.0 H 1220.0 A 10.0 10.0 0 0 1 1230.0 94.0 V 120.0 H 30.0 Z" fill="#edf4ff"/>
+    <line x1="30" y1="120" x2="1230" y2="120" stroke="#bfdbfe" stroke-width="1"/>
+    <rect data-role="pill" x="44.0" y="91.0" width="58.0" height="22.0" rx="4.0" fill="#165dcc" stroke="#165dcc" stroke-width="1"/><text x="73.0" y="105.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ffffff">TRACK A</text>
+    <text x="112.0" y="107" class="sans" font-size="14" font-weight="700" fill="#165dcc">自包含设备原型（声明式纯数据 · 无代码执行）</text>
+    <text x="1214" y="106" text-anchor="end" class="mono" font-size="11" font-weight="600" fill="#556070">ies.device-model@1.0.0</text>
+    <rect id="card-A1" data-role="card" x="46" y="134" width="204" height="108" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.4"/>
+    <rect x="54" y="134.5" width="188" height="3" rx="1.5" fill="#165dcc"/>
+    <text x="58" y="158" class="sans" font-size="12.5" font-weight="700" fill="#202938">1. 设备原型打包</text>
+    <text x="58" y="178" class="mono" font-size="9.5" font-weight="600" fill="#165dcc">.device.yaml / .device.zip</text>
+    <line x1="58" y1="189" x2="238" y2="189" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="58" y="208" class="sans" font-size="10.5" fill="#556070">参数 · 端口 · 受限方程</text>
+    <text x="58" y="228" class="sans" font-size="10.5" fill="#667085">可选默认经济与示例 CSV</text>
+    <line data-connector="true" id="c-a1" x1="250" y1="188.0" x2="283" y2="188.0" stroke="#165dcc" stroke-width="2" marker-end="url(#arr-blue)"/>
+    <rect id="card-A2" data-role="card" x="287" y="134" width="204" height="108" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.4"/>
+    <rect x="295" y="134.5" width="188" height="3" rx="1.5" fill="#165dcc"/>
+    <text x="299" y="158" class="sans" font-size="12.5" font-weight="700" fill="#202938">2. 静态契约门禁</text>
+    <text x="299" y="178" class="mono" font-size="9.5" font-weight="600" fill="#165dcc">ies.device-model@1.0.0</text>
+    <line x1="299" y1="189" x2="479" y2="189" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="299" y="208" class="sans" font-size="10.5" fill="#556070">语法 · 量纲 · 单位校验</text>
+    <text x="299" y="228" class="sans" font-size="10.5" fill="#667085">严禁内嵌税率与执行路径</text>
+    <line data-connector="true" id="c-a2" x1="491" y1="188.0" x2="524" y2="188.0" stroke="#165dcc" stroke-width="2" marker-end="url(#arr-blue)"/>
+    <rect id="card-A3" data-role="card" x="528" y="134" width="204" height="108" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.4"/>
+    <rect x="536" y="134.5" width="188" height="3" rx="1.5" fill="#165dcc"/>
+    <text x="540" y="158" class="sans" font-size="12.5" font-weight="700" fill="#202938">3. 入库与审批</text>
+    <text x="540" y="178" class="mono" font-size="9.5" font-weight="600" fill="#165dcc">local_upload_requires_approval</text>
+    <line x1="540" y1="189" x2="720" y2="189" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="540" y="208" class="sans" font-size="10.5" fill="#556070">待审队列或直接进入 ready</text>
+    <text x="540" y="228" class="sans" font-size="10.5" fill="#667085">成员按需勾选安装进个人库</text>
+    <line data-connector="true" id="c-a3" x1="732" y1="188.0" x2="765" y2="188.0" stroke="#165dcc" stroke-width="2" marker-end="url(#arr-blue)"/>
+    <rect id="card-A4" data-role="card" x="769" y="134" width="204" height="108" rx="8" fill="#ffffff" stroke="#165dcc" stroke-width="1.4"/>
+    <rect x="777" y="134.5" width="188" height="3" rx="1.5" fill="#165dcc"/>
+    <text x="781" y="158" class="sans" font-size="12.5" font-weight="700" fill="#202938">4. 拖入即深拷贝</text>
+    <rect data-role="pill" x="882.3" y="143.0" width="82.7" height="18.0" rx="4.0" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/><text x="923.6" y="155.2" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#165dcc">Copy-on-Drop</text>
+    <text x="781" y="178" class="mono" font-size="9.5" font-weight="600" fill="#165dcc">project draft node clone</text>
+    <line x1="781" y1="189" x2="961" y2="189" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="781" y="208" class="sans" font-size="10.5" fill="#556070">写入独立物理/方程/经济副本</text>
+    <text x="781" y="228" class="sans" font-size="10.5" fill="#667085">仅保留只读 source_prototype</text>
+    <line data-connector="true" id="c-a4" x1="973" y1="188.0" x2="1006" y2="188.0" stroke="#165dcc" stroke-width="2" marker-end="url(#arr-blue)"/>
+    <rect id="card-A5" data-role="card" x="1010" y="134" width="204" height="108" rx="8" fill="#e8f5ec" stroke="#1b7a34" stroke-width="1.4"/>
+    <rect x="1018" y="134.5" width="188" height="3" rx="1.5" fill="#1b7a34"/>
+    <text x="1022" y="158" class="sans" font-size="12.5" font-weight="700" fill="#202938">5. 零运行期卸载锁</text>
+    <text x="1022" y="178" class="mono" font-size="9.5" font-weight="600" fill="#1b7a34">Zero Runtime Dependency</text>
+    <line x1="1022" y1="189" x2="1202" y2="189" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="1022" y="208" class="sans" font-size="10.5" fill="#556070">原型升级/停用/卸载不锁项目</text>
+    <text x="1022" y="228" class="sans" font-size="10.5" fill="#667085">既有项目草稿与结果零影响</text>
+  </g>
+  <g id="track-divider">
+    <line x1="30" y1="274" x2="1230" y2="274" stroke="#cdd4df" stroke-width="1.2" stroke-dasharray="6 4"/>
+    <rect data-role="pill" x="447.7" y="262.0" width="364.6" height="24.0" rx="12.0" fill="#ffffff" stroke="#cdd4df" stroke-width="1"/><text x="630.0" y="277.7" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#556070">↕ 声明式纯数据与可执行计算严格解耦 · 零私有 SDK · 零控制面热加载</text>
+  </g>
+  <g id="track-b">
+    <rect data-role="band" x="30" y="294" width="1200" height="258" rx="10" fill="#f8fafc" stroke="#0891b2" stroke-width="1.75"/>
+    <path d="M 30.0 304.0 A 10.0 10.0 0 0 1 40.0 294.0 H 1220.0 A 10.0 10.0 0 0 1 1230.0 304.0 V 330.0 H 30.0 Z" fill="#e6f6f9"/>
+    <line x1="30" y1="330" x2="1230" y2="330" stroke="#a5f3fc" stroke-width="1"/>
+    <rect data-role="pill" x="44.0" y="301.0" width="58.0" height="22.0" rx="4.0" fill="#0891b2" stroke="#0891b2" stroke-width="1"/><text x="73.0" y="315.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ffffff">TRACK B</text>
+    <text x="112.0" y="317" class="sans" font-size="14" font-weight="700" fill="#0891b2">零 SDK 算法插件（公开文件契约 CLI · 断网临时容器流水线）</text>
+    <text x="1214" y="316" text-anchor="end" class="mono" font-size="11" font-weight="600" fill="#556070">ies.algorithm-plugin@1.0.0</text>
+    <rect id="card-B1" data-role="card" x="46" y="342" width="171" height="140" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.4"/>
+    <rect x="54" y="342.5" width="155" height="3" rx="1.5" fill="#0891b2"/>
+    <text x="57" y="365" class="sans" font-size="12" font-weight="700" fill="#202938">1. 插件包</text>
+    <text x="57" y="384" class="mono" font-size="9.5" font-weight="600" fill="#0891b2">plugin.yaml + CLI</text>
+    <line x1="57" y1="394" x2="206" y2="394" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="57" y="412" class="sans" font-size="10.2" fill="#556070">声明 consumes/produces</text>
+    <text x="57" y="432" class="sans" font-size="10.2" fill="#556070">自带离线 tests/ 用例</text>
+    <text x="57" y="452" class="sans" font-size="10.2" fill="#667085">可选 requirements.txt</text>
+    <line data-connector="true" id="c-b1" x1="217" y1="412.0" x2="241" y2="412.0" stroke="#0891b2" stroke-width="2" marker-end="url(#arr-cyan)"/>
+    <rect id="card-B2" data-role="card" x="245" y="342" width="171" height="140" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.4"/>
+    <rect x="253" y="342.5" width="155" height="3" rx="1.5" fill="#0891b2"/>
+    <text x="256" y="365" class="sans" font-size="12" font-weight="700" fill="#202938">2. 校验审批</text>
+    <text x="256" y="384" class="mono" font-size="9.5" font-weight="600" fill="#0891b2">Static + Approval</text>
+    <line x1="256" y1="394" x2="405" y2="394" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="256" y="412" class="sans" font-size="10.2" fill="#556070">归档安全与契约检查</text>
+    <text x="256" y="432" class="sans" font-size="10.2" fill="#556070">pending_approval (可选)</text>
+    <text x="256" y="452" class="sans" font-size="10.2" fill="#667085">同版冲突 409 / 失败可重传</text>
+    <line data-connector="true" id="c-b2" x1="416" y1="412.0" x2="440" y2="412.0" stroke="#0891b2" stroke-width="2" marker-end="url(#arr-cyan)"/>
+    <rect id="card-B3" data-role="card" x="444" y="342" width="171" height="140" rx="8" fill="#ffffff" stroke="#165dcc" stroke-width="1.4"/>
+    <rect x="452" y="342.5" width="155" height="3" rx="1.5" fill="#165dcc"/>
+    <text x="455" y="365" class="sans" font-size="12" font-weight="700" fill="#202938">3. 受控构建</text>
+    <text x="455" y="384" class="mono" font-size="9.5" font-weight="600" fill="#165dcc">pies-plugin-base</text>
+    <line x1="455" y1="394" x2="604" y2="394" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="455" y="412" class="sans" font-size="10.2" fill="#556070">无依赖: --network=none</text>
+    <text x="455" y="432" class="sans" font-size="10.2" fill="#556070">有依赖: 单一 --index-url</text>
+    <text x="455" y="452" class="sans" font-size="10.2" fill="#667085">job_runner build_plugin</text>
+    <line data-connector="true" id="c-b3" x1="615" y1="412.0" x2="639" y2="412.0" stroke="#0891b2" stroke-width="2" marker-end="url(#arr-cyan)"/>
+    <rect id="card-B4" data-role="card" x="643" y="342" width="171" height="140" rx="8" fill="#ffffff" stroke="#b4820b" stroke-width="1.4"/>
+    <rect x="651" y="342.5" width="155" height="3" rx="1.5" fill="#b4820b"/>
+    <text x="654" y="365" class="sans" font-size="12" font-weight="700" fill="#202938">4. 断网自检</text>
+    <text x="654" y="384" class="mono" font-size="9.5" font-weight="600" fill="#b4820b">tests/ fixture gate</text>
+    <line x1="654" y1="394" x2="803" y2="394" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="654" y="412" class="sans" font-size="10.2" fill="#556070">强制断网运行测试集</text>
+    <text x="654" y="432" class="sans" font-size="10.2" fill="#556070">通过 → 状态 ready</text>
+    <text x="654" y="452" class="sans" font-size="10.2" fill="#667085">失败记入 build_failed</text>
+    <rect data-role="pill" x="654.0" y="459.0" width="92.1" height="17.0" rx="4.0" fill="#fef5dc" stroke="#fde68a" stroke-width="1"/><text x="700.0" y="470.6" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#8f5c00">--network=none</text>
+    <line data-connector="true" id="c-b4" x1="814" y1="412.0" x2="838" y2="412.0" stroke="#0891b2" stroke-width="2" marker-end="url(#arr-cyan)"/>
+    <rect id="card-B5" data-role="card" x="842" y="342" width="171" height="140" rx="8" fill="#fffaf7" stroke="#d9481e" stroke-width="1.4"/>
+    <rect x="850" y="342.5" width="155" height="3" rx="1.5" fill="#d9481e"/>
+    <text x="853" y="365" class="sans" font-size="12" font-weight="700" fill="#202938">5. 沙箱执行</text>
+    <text x="853" y="384" class="mono" font-size="9.5" font-weight="600" fill="#d9481e">/work/in → /work/out</text>
+    <line x1="853" y1="394" x2="1002" y2="394" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="853" y="412" class="sans" font-size="10.2" fill="#556070">只读挂载 /work/in</text>
+    <text x="853" y="432" class="sans" font-size="10.2" fill="#556070">CLI 输出写 /work/out</text>
+    <text x="853" y="452" class="sans" font-size="10.2" fill="#667085">--network=none 用后即毁</text>
+    <line data-connector="true" id="c-b5" x1="1013" y1="412.0" x2="1037" y2="412.0" stroke="#0891b2" stroke-width="2" marker-end="url(#arr-cyan)"/>
+    <rect id="card-B6" data-role="card" x="1041" y="342" width="171" height="140" rx="8" fill="#e8f5ec" stroke="#1b7a34" stroke-width="1.4"/>
+    <rect x="1049" y="342.5" width="155" height="3" rx="1.5" fill="#1b7a34"/>
+    <text x="1052" y="365" class="sans" font-size="12" font-weight="700" fill="#202938">6. 还原渲染</text>
+    <text x="1052" y="384" class="mono" font-size="9.5" font-weight="600" fill="#1b7a34">ResultAdapter / UI</text>
+    <line x1="1052" y1="394" x2="1201" y2="394" stroke="#e2e6ed" stroke-width="1"/>
+    <text x="1052" y="412" class="sans" font-size="10.2" fill="#556070">solver 单位反向还原</text>
+    <text x="1052" y="432" class="sans" font-size="10.2" fill="#556070">evaluator 并联故障隔离</text>
+    <text x="1052" y="452" class="sans" font-size="10.2" fill="#667085">metrics/charts/tables</text>
+    <rect id="card-families" data-role="card" x="46" y="496" width="1166" height="42" rx="7" fill="#ffffff" stroke="#cdd4df" stroke-width="1"/>
+    <text x="60" y="521" class="sans" font-size="11" font-weight="700" fill="#202938">5 大插件家族：</text>
+    <rect data-role="pill" x="178.0" y="504.0" width="182.0" height="26.0" rx="5.0" fill="#e6f6f9" stroke="#a5f3fc" stroke-width="1"/><text x="269.0" y="520.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#0891b2">data_generator · 数据管理 DAG</text>
+    <rect data-role="pill" x="372.0" y="504.0" width="138.0" height="26.0" rx="5.0" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/><text x="441.0" y="520.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#165dcc">generator · 求解包生成</text>
+    <rect data-role="pill" x="522.0" y="504.0" width="120.0" height="26.0" rx="5.0" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/><text x="582.0" y="520.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#165dcc">solver · 核心求解器</text>
+    <rect data-role="pill" x="654.0" y="504.0" width="128.0" height="26.0" rx="5.0" fill="#e8f5ec" stroke="#bbf7d0" stroke-width="1"/><text x="718.0" y="520.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#15622a">evaluator · 并联评价</text>
+    <rect data-role="pill" x="794.0" y="504.0" width="138.0" height="26.0" rx="5.0" fill="#fff1eb" stroke="#fed7aa" stroke-width="1"/><text x="863.0" y="520.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#d9481e">algorithm · 一体化算法</text>
+  </g>
+  <g id="security-policies">
+    <rect id="card-pol-30" data-role="card" x="30" y="568" width="384" height="74" rx="8" fill="#ffffff" stroke="#f5c2c0" stroke-width="1.4"/>
+    <rect x="30" y="576" width="4" height="58" rx="2" fill="#b92b27"/>
+    <text x="46" y="594" class="sans" font-size="12" font-weight="700" fill="#202938">零私有 SDK · 零热加载</text>
+    <text x="46" y="618" class="sans" font-size="10.8" fill="#556070">镜像不含 iesplan 代码 · 控制面永不 import 用户脚本</text>
+    <rect id="card-pol-438" data-role="card" x="438" y="568" width="384" height="74" rx="8" fill="#ffffff" stroke="#fde68a" stroke-width="1.4"/>
+    <rect x="438" y="576" width="4" height="58" rx="2" fill="#b4820b"/>
+    <text x="454" y="594" class="sans" font-size="12" font-weight="700" fill="#202938">单当前生效版本策略（Plan B）</text>
+    <text x="454" y="618" class="sans" font-size="10.8" fill="#556070">每 (kind, stable_id) 仅保留 1 生效版本 · 升级直接替换</text>
+    <rect id="card-pol-846" data-role="card" x="846" y="568" width="384" height="74" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.4"/>
+    <rect x="846" y="576" width="4" height="58" rx="2" fill="#165dcc"/>
+    <text x="862" y="594" class="sans" font-size="12" font-weight="700" fill="#202938">离线导入与公共市场等价</text>
+    <text x="862" y="618" class="sans" font-size="10.8" fill="#556070">支持本地 .zip 导入与联网市场（校验 sha256），计算均断网</text>
+  </g>
+  <g id="b11-legend">
+    <line x1="30" y1="656" x2="1230" y2="656" stroke="#e2e6ed" stroke-width="1"/>
+    <circle cx="41" cy="676" r="5" fill="#165dcc"/>
+    <text x="52" y="680" class="sans" font-size="11" font-weight="600" fill="#556070">声明式原型与求解基础镜像</text>
+    <circle cx="297" cy="676" r="5" fill="#0891b2"/>
+    <text x="308" y="680" class="sans" font-size="11" font-weight="600" fill="#556070">插件契约流与数据生成</text>
+    <circle cx="547" cy="676" r="5" fill="#b4820b"/>
+    <text x="558" y="680" class="sans" font-size="11" font-weight="600" fill="#556070">受控自检门禁与 Plan B 策略</text>
+    <circle cx="797" cy="676" r="5" fill="#d9481e"/>
+    <text x="808" y="680" class="sans" font-size="11" font-weight="600" fill="#556070">断网临时执行容器</text>
+    <circle cx="1017" cy="676" r="5" fill="#1b7a34"/>
+    <text x="1028" y="680" class="sans" font-size="11" font-weight="600" fill="#556070">零卸载锁与动态 UI 渲染</text>
+  </g>
+</svg>

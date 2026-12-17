@@ -1,0 +1,13 @@
+node_modules/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+.vitepress/
+.playwright-cli/
+assets-raw/
+deliverables/
+scripts/
+AGENTS.md
+.DS_Store
+*.log
+__pycache__/
+*.pyc

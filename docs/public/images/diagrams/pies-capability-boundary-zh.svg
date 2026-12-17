@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 650" width="1080" height="650" role="img" aria-labelledby="capability-boundary-title capability-boundary-desc">
+  <title id="capability-boundary-title">pIES 平台能力架构与明确能力边界</title>
+  <desc id="capability-boundary-desc">内置开箱即用建模求解闭环，通过零 SDK 插件与 MCP 向外开放，同时明确划定非目标边界</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; }
+      .mono { font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Consolas, monospace; }
+    </style>
+
+  </defs>
+  <rect x="1" y="1" width="1078" height="648" rx="12" fill="#ffffff" stroke="#e2e6ed" stroke-width="1.5"/>
+  <g id="diagram-header">
+    <rect x="30" y="22" width="4" height="32" rx="2" fill="#165dcc"/>
+    <text x="44" y="38" class="sans" font-size="18" font-weight="700" fill="#202938">pIES 平台能力架构与明确能力边界</text>
+    <text x="44" y="57" class="sans" font-size="12.5" fill="#556070">内置开箱即用建模求解闭环，通过零 SDK 插件与 MCP 向外开放，同时明确划定非目标边界</text>
+    <rect x="908.6" y="22" width="139.4" height="26" rx="6" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/>
+    <text x="978.3" y="39" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">能力版图 · v2.0.0</text>
+    <line x1="30" y1="68" x2="1050" y2="68" stroke="#e2e6ed" stroke-width="1"/>
+  </g>
+  <g id="band-core">
+    <rect x="30" y="84" width="1020" height="166" rx="10" fill="#ffffff" stroke="#165dcc" stroke-width="1.75"/>
+    <rect x="30" y="84" width="1020" height="36" rx="10" fill="#edf4ff"/>
+    <rect x="30" y="108" width="1020" height="12" fill="#edf4ff"/>
+    <line x1="30" y1="120" x2="1050" y2="120" stroke="#bfdbfe" stroke-width="1"/>
+    <rect x="44.0" y="91.0" width="74.0" height="22.0" rx="4" fill="#165dcc" stroke="#165dcc" stroke-width="1"/>
+    <text x="81.0" y="105.7" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#ffffff">LAYER 01</text>
+    <text x="130" y="107" class="sans" font-size="14.5" font-weight="700" fill="#165dcc">核心内置工作台</text>
+    <text x="1034" y="106" text-anchor="end" class="sans" font-size="11.5" fill="#556070">开箱即用 · 声明式建模、全局优化与封存财务</text>
+    <g transform="translate(46, 132)">
+      <rect x="0" y="0" width="184" height="104" rx="8" fill="#f8fafc" stroke="#cdd4df" stroke-width="1.2"/>
+      <rect x="8" y="0.5" width="168" height="3" rx="1.5" fill="#165dcc"/>
+      <text x="12" y="25" class="sans" font-size="13" font-weight="700" fill="#202938">画布建模与原型深拷贝</text>
+      <text x="12" y="43" class="sans" font-size="12" font-weight="600" fill="#165dcc">Copy-on-Drop</text>
+      <line x1="12" y1="54" x2="172" y2="54" stroke="#e2e6ed" stroke-width="1"/>
+      <text x="12" y="72" class="sans" font-size="11" fill="#556070">拖入即独立节点副本</text>
+      <text x="12" y="90" class="sans" font-size="11" fill="#556070">设备内聚电价与造价</text>
+    </g>
+    <g transform="translate(247, 132)">
+      <rect x="0" y="0" width="184" height="104" rx="8" fill="#f8fafc" stroke="#cdd4df" stroke-width="1.2"/>
+      <rect x="8" y="0.5" width="168" height="3" rx="1.5" fill="#165dcc"/>
+      <text x="12" y="25" class="sans" font-size="13" font-weight="700" fill="#202938">数据生成器 DAG</text>
+      <text x="12" y="43" class="sans" font-size="12" font-weight="600" fill="#165dcc">Topological DAG</text>
+      <line x1="12" y1="54" x2="172" y2="54" stroke="#e2e6ed" stroke-width="1"/>
+      <text x="12" y="72" class="sans" font-size="11" fill="#556070">按依赖序可复现生成</text>
+      <text x="12" y="90" class="sans" font-size="11" fill="#556070">不可变数据集版本</text>
+    </g>
+    <g transform="translate(448, 132)">
+      <rect x="0" y="0" width="184" height="104" rx="8" fill="#f8fafc" stroke="#cdd4df" stroke-width="1.2"/>
+      <rect x="8" y="0.5" width="168" height="3" rx="1.5" fill="#165dcc"/>
+      <text x="12" y="25" class="sans" font-size="13" font-weight="700" fill="#202938">8760h HiGHS 求解</text>
+      <text x="12" y="43" class="sans" font-size="12" font-weight="600" fill="#165dcc">Global MILP</text>
+      <line x1="12" y1="54" x2="172" y2="54" stroke="#e2e6ed" stroke-width="1"/>
+      <text x="12" y="72" class="sans" font-size="11" fill="#556070">连续步长全域优化</text>
+      <text x="12" y="90" class="sans" font-size="11" fill="#556070">多能耦合与需量协同</text>
+    </g>
+    <g transform="translate(649, 132)">
+      <rect x="0" y="0" width="184" height="104" rx="8" fill="#f8fafc" stroke="#cdd4df" stroke-width="1.2"/>
+      <rect x="8" y="0.5" width="168" height="3" rx="1.5" fill="#165dcc"/>
+      <text x="12" y="25" class="sans" font-size="13" font-weight="700" fill="#202938">全投资税后财务评价</text>
+      <text x="12" y="43" class="sans" font-size="12" font-weight="600" fill="#165dcc">Tax Profile</text>
+      <line x1="12" y1="54" x2="172" y2="54" stroke="#e2e6ed" stroke-width="1"/>
+      <text x="12" y="72" class="sans" font-size="11" fill="#556070">地区财税预设与覆盖</text>
+      <text x="12" y="90" class="sans" font-size="11" fill="#556070">税后 NPV · IRR 核算</text>
+    </g>
+    <g transform="translate(850, 132)">
+      <rect x="0" y="0" width="184" height="104" rx="8" fill="#f8fafc" stroke="#cdd4df" stroke-width="1.2"/>
+      <rect x="8" y="0.5" width="168" height="3" rx="1.5" fill="#165dcc"/>
+      <text x="12" y="25" class="sans" font-size="13" font-weight="700" fill="#202938">封存证据与中英导出</text>
+      <text x="12" y="43" class="sans" font-size="12" font-weight="600" fill="#165dcc">Sealed Evidence</text>
+      <line x1="12" y1="54" x2="172" y2="54" stroke="#e2e6ed" stroke-width="1"/>
+      <text x="12" y="72" class="sans" font-size="11" fill="#556070">只读冻结输入与结果</text>
+      <text x="12" y="90" class="sans" font-size="11" fill="#556070">CN/EN Excel 同源交付</text>
+    </g>
+  </g>
+    <rect x="416.0" y="253.0" width="248.0" height="20.0" rx="10" fill="#ffffff" stroke="#cdd4df" stroke-width="1"/>
+    <text x="540.0" y="266.4" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#556070">↕ 开放契约扩展与 AI 实时协同接口</text>
+  <g id="band-open">
+    <rect x="30" y="276" width="1020" height="162" rx="10" fill="#ffffff" stroke="#0891b2" stroke-width="1.75"/>
+    <rect x="30" y="276" width="1020" height="36" rx="10" fill="#e6f6f9"/>
+    <rect x="30" y="300" width="1020" height="12" fill="#e6f6f9"/>
+    <line x1="30" y1="312" x2="1050" y2="312" stroke="#a5f3fc" stroke-width="1"/>
+    <rect x="44.0" y="283.0" width="74.0" height="22.0" rx="4" fill="#0891b2" stroke="#0891b2" stroke-width="1"/>
+    <text x="81.0" y="297.7" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#ffffff">LAYER 02</text>
+    <text x="130" y="299" class="sans" font-size="14.5" font-weight="700" fill="#0891b2">开放扩展与 AI 协同层</text>
+    <text x="1034" y="298" text-anchor="end" class="sans" font-size="11.5" fill="#556070">无需私有 SDK · 断网临时容器沙箱与受限 Bearer 协同</text>
+    <g transform="translate(46, 324)">
+      <rect x="0" y="0" width="316" height="100" rx="8" fill="#f8fafc" stroke="#cdd4df" stroke-width="1.2"/>
+      <rect x="8" y="0.5" width="300" height="3" rx="1.5" fill="#0891b2"/>
+      <text x="14" y="25" class="sans" font-size="13.5" font-weight="700" fill="#202938">自包含 .device.zip 原型</text>
+      <text x="14" y="44" class="mono" font-size="11" font-weight="600" fill="#0891b2">Self-Contained Prototype</text>
+      <line x1="14" y1="54" x2="302" y2="54" stroke="#e2e6ed" stroke-width="1"/>
+      <text x="14" y="72" class="sans" font-size="11.5" fill="#556070">物理参数、端口方程与默认经济打包分发</text>
+      <text x="14" y="90" class="sans" font-size="11.5" fill="#556070">支持附带示例 CSV · 导入后即拖即用</text>
+    </g>
+    <g transform="translate(382, 324)">
+      <rect x="0" y="0" width="316" height="100" rx="8" fill="#f8fafc" stroke="#cdd4df" stroke-width="1.2"/>
+      <rect x="8" y="0.5" width="300" height="3" rx="1.5" fill="#0891b2"/>
+      <text x="14" y="25" class="sans" font-size="13.5" font-weight="700" fill="#202938">零 SDK 临时容器插件</text>
+      <text x="14" y="44" class="mono" font-size="11" font-weight="600" fill="#0891b2">Zero-SDK Container Plugins</text>
+      <line x1="14" y1="54" x2="302" y2="54" stroke="#e2e6ed" stroke-width="1"/>
+      <text x="14" y="72" class="sans" font-size="11.5" fill="#556070">5 大扩展家族 · 仅依赖公开 JSON/CSV 契约</text>
+      <text x="14" y="90" class="sans" font-size="11.5" fill="#556070">--network=none 断网临时容器沙箱执行</text>
+    </g>
+    <g transform="translate(718, 324)">
+      <rect x="0" y="0" width="316" height="100" rx="8" fill="#f8fafc" stroke="#cdd4df" stroke-width="1.2"/>
+      <rect x="8" y="0.5" width="300" height="3" rx="1.5" fill="#0891b2"/>
+      <text x="14" y="25" class="sans" font-size="13.5" font-weight="700" fill="#202938">Streamable HTTP MCP</text>
+      <text x="14" y="44" class="mono" font-size="11" font-weight="600" fill="#0891b2">/api/mcp · 59 Tools · 8 Prompts</text>
+      <line x1="14" y1="54" x2="302" y2="54" stroke="#e2e6ed" stroke-width="1"/>
+      <text x="14" y="72" class="sans" font-size="11.5" fill="#556070">外接 AI 客户端读/建模/计算协同编排</text>
+      <text x="14" y="90" class="sans" font-size="11.5" fill="#556070">受限 Bearer 令牌 · 提交计算需显式授权</text>
+    </g>
+  </g>
+  <g id="boundary-divider">
+    <line x1="30" y1="455" x2="1050" y2="455" stroke="#b92b27" stroke-width="1.2" stroke-dasharray="6 4"/>
+    <rect x="402.0" y="444.0" width="276.0" height="22.0" rx="11" fill="#fceceb" stroke="#f5c2c0" stroke-width="1"/>
+    <text x="540.0" y="458.7" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#941f1c">明确能力边界（当前版本不包含以下能力）</text>
+  </g>
+  <g id="band-boundary">
+    <rect x="30" y="472" width="1020" height="162" rx="10" fill="#f8fafc" stroke="#b92b27" stroke-width="1.5"/>
+    <rect x="30" y="472" width="1020" height="36" rx="10" fill="#fceceb"/>
+    <rect x="30" y="496" width="1020" height="12" fill="#fceceb"/>
+    <line x1="30" y1="508" x2="1050" y2="508" stroke="#f5c2c0" stroke-width="1"/>
+    <rect x="44.0" y="479.0" width="78.0" height="22.0" rx="4" fill="#b92b27" stroke="#b92b27" stroke-width="1"/>
+    <text x="83.0" y="493.7" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#ffffff">BOUNDARY</text>
+    <text x="134" y="495" class="sans" font-size="14.5" font-weight="700" fill="#941f1c">明确能力边界（Non-Goals）</text>
+    <text x="1034" y="494" text-anchor="end" class="sans" font-size="11.5" fill="#556070">克制边界以聚焦综合能源规划与税后全投资工程精度</text>
+    <g transform="translate(46, 520)">
+      <rect x="0" y="0" width="184" height="100" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.2"/>
+      <rect x="8" y="0.5" width="168" height="3" rx="1.5" fill="#b92b27"/>
+      <text x="12" y="24" class="sans" font-size="12.5" font-weight="700" fill="#202938">不做融资与税务申报</text>
+      <text x="12" y="41" class="sans" font-size="11.5" font-weight="600" fill="#941f1c">No Debt / Tax Filing</text>
+      <line x1="12" y1="52" x2="172" y2="52" stroke="#e2e6ed" stroke-width="1"/>
+      <text x="12" y="69" class="sans" font-size="11" fill="#556070">无债务/股权融资拆分</text>
+      <text x="12" y="87" class="sans" font-size="11" fill="#556070">不替代企业正式报税</text>
+    </g>
+    <g transform="translate(247, 520)">
+      <rect x="0" y="0" width="184" height="100" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.2"/>
+      <rect x="8" y="0.5" width="168" height="3" rx="1.5" fill="#b92b27"/>
+      <text x="12" y="24" class="sans" font-size="12.5" font-weight="700" fill="#202938">不做多币种自动汇兑</text>
+      <text x="12" y="41" class="sans" font-size="11.5" font-weight="600" fill="#941f1c">No Auto-FX</text>
+      <line x1="12" y1="52" x2="172" y2="52" stroke="#e2e6ed" stroke-width="1"/>
+      <text x="12" y="69" class="sans" font-size="11" fill="#556070">单项目固定单一币种</text>
+      <text x="12" y="87" class="sans" font-size="11" fill="#556070">无实时汇率自动换算</text>
+    </g>
+    <g transform="translate(448, 520)">
+      <rect x="0" y="0" width="184" height="100" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.2"/>
+      <rect x="8" y="0.5" width="168" height="3" rx="1.5" fill="#b92b27"/>
+      <text x="12" y="24" class="sans" font-size="12.5" font-weight="700" fill="#202938">不内置大模型与 OAuth</text>
+      <text x="12" y="41" class="sans" font-size="11.5" font-weight="600" fill="#941f1c">No Embedded LLM</text>
+      <line x1="12" y1="52" x2="172" y2="52" stroke="#e2e6ed" stroke-width="1"/>
+      <text x="12" y="69" class="sans" font-size="11" fill="#556070">由外部 MCP 客户端驱动</text>
+      <text x="12" y="87" class="sans" font-size="11" fill="#556070">不内置 OAuth 授权中心</text>
+    </g>
+    <g transform="translate(649, 520)">
+      <rect x="0" y="0" width="184" height="100" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.2"/>
+      <rect x="8" y="0.5" width="168" height="3" rx="1.5" fill="#b92b27"/>
+      <text x="12" y="24" class="sans" font-size="12.5" font-weight="700" fill="#202938">不定位公网多租户 SaaS</text>
+      <text x="12" y="41" class="sans" font-size="11.5" font-weight="600" fill="#941f1c">No Multi-Tenant HA</text>
+      <line x1="12" y1="52" x2="172" y2="52" stroke="#e2e6ed" stroke-width="1"/>
+      <text x="12" y="69" class="sans" font-size="11" fill="#556070">面向单机与团队内网</text>
+      <text x="12" y="87" class="sans" font-size="11" fill="#556070">非公有云高可用集群</text>
+    </g>
+    <g transform="translate(850, 520)">
+      <rect x="0" y="0" width="184" height="100" rx="8" fill="#ffffff" stroke="#cdd4df" stroke-width="1.2"/>
+      <rect x="8" y="0.5" width="168" height="3" rx="1.5" fill="#b92b27"/>
+      <text x="12" y="24" class="sans" font-size="12.5" font-weight="700" fill="#202938">不支持多版本插件共存</text>
+      <text x="12" y="41" class="sans" font-size="11.5" font-weight="600" fill="#941f1c">Plan B Policy</text>
+      <line x1="12" y1="52" x2="172" y2="52" stroke="#e2e6ed" stroke-width="1"/>
+      <text x="12" y="69" class="sans" font-size="11" fill="#556070">单活动版本策略</text>
+      <text x="12" y="87" class="sans" font-size="11" fill="#556070">同 ID 仅生效 1 个版本</text>
+    </g>
+  </g>
+</svg>
