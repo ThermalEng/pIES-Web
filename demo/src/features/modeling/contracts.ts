@@ -1,0 +1,92 @@
+/**
+ * 建模 feature 前后端契约（1.9.0 自包含设备原型节点与 Copy-on-Drop 协议）。
+ *
+ * 依赖方向: features/modeling → ../../types / ../projects / ../customization / ../../shared/http。
+ */
+
+import type {
+  DeviceCategory,
+  DeviceEconomics,
+  DeviceEquationsSpec,
+  DeviceInterfaceSpec,
+  DeviceKind,
+  DevicePropertySpec,
+  DeviceTier,
+  SourcePrototypeRef,
+} from '../../types'
+
+/** 闭区间有效范围; null 表示该侧无有限边界(宪法 §7.4 / 格式标准)。 */
+export interface ValidRangeDto {
+  minimum: number | null
+  maximum: number | null
+}
+
+/** 1.9.0 草稿自包含设备条目(2.0 名键, 脱离全局原型库运行期外键)。 */
+export interface DraftDeviceDto {
+  name: string
+  ref?: string
+  display_name?: string
+  asset_origin?: DeviceKind
+  kind?: DeviceKind
+  names?: Record<string, string>
+  source_prototype?: SourcePrototypeRef | null
+  properties?: Record<string, DevicePropertySpec>
+  interfaces?: Record<string, DeviceInterfaceSpec>
+  equations?: DeviceEquationsSpec
+  predefined_interfaces?: Record<string, unknown>
+  economics?: DeviceEconomics | null
+  extensions?: Record<string, unknown>
+}
+
+/** 草稿连接条目(2.0 名键端点, 无类型/容量/损耗)。 */
+export interface DraftConnectionDto {
+  name: string
+  from_device: string
+  from_port: string
+  to_device: string
+  to_port: string
+}
+
+/** Copy-on-Drop 克隆请求载荷（model.clone_prototype，严格拒绝额外字段）。 */
+export interface ClonePrototypePayloadDto {
+  artifact_id?: number
+  prototype_id?: string
+  name: string
+  asset_origin?: DeviceKind
+  position?: { x: number; y: number }
+}
+
+/** Copy-on-Drop 分辨率不匹配未绑定提示。 */
+export interface UnboundSeedNoticeDto {
+  slot: string
+  path?: string | null
+  csv_resolution?: string | null
+  project_resolution?: string | null
+  reason: string
+}
+
+/** Copy-on-Drop 单条命令执行回执(result)。 */
+export interface ClonePrototypeResultDto {
+  device: string
+  stored: boolean
+  source_prototype?: SourcePrototypeRef | null
+  unbound_notices: UnboundSeedNoticeDto[]
+}
+
+/** 画布节点深拷贝请求载荷（model.duplicate_device）。 */
+export interface DuplicateDevicePayloadDto {
+  source_name: string
+  name: string
+  position?: { x: number; y: number }
+}
+
+/** 节点另存为我的设备原型请求体（POST /api/projects/{pid}/devices/{device_name}/save-to-library）。 */
+export interface SaveDeviceToLibraryRequestDto {
+  slug: string
+  category: DeviceCategory
+  tier: DeviceTier
+  tags: string[]
+  include_economics: boolean
+  include_seed_data: boolean
+  revision?: number
+}

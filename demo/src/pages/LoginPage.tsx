@@ -1,0 +1,426 @@
+/** 登录、注册与首次登录改密提示。 */
+
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+
+import {
+  changePassword,
+  getPublicSettings,
+  login,
+  register,
+} from '../features/auth'
+import type { PublicAuthSettings } from '../features/auth'
+import { errorMessage, useI18n } from '../i18n'
+import type { Locale } from '../i18n'  // Locale kept for setLocale typing if needed
+import { Alert, Button, FormField, Input } from '../components/ui'
+import { BrandMark } from '../components/BrandMark'
+import { ThemeToggle } from '../components/ThemeToggle'
+
+type View = 'login' | 'register' | 'change_password'
+
+// ---------------------------------------------------------------------------
+// 辅助
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// 登录页
+// ---------------------------------------------------------------------------
+
+export default function LoginPage() {
+  const { t, locale, setLocale } = useI18n()
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  // 路由状态:会话过期回跳(带 reason=expired)与登录后目标地址(RequireAuth 传入 from)
+  const routeState = location.state as { reason?: string; from?: string } | null
+  const sessionExpired = routeState?.reason === 'expired'
+  const redirectTarget = routeState?.from ?? '/'
+
+  const [view, setView] = useState<View>('login')
+  const [notice, setNotice] = useState<string | null>(null)
+
+  // 登录表单
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [loginError, setLoginError] = useState<string | null>(null)
+  const [loginBusy, setLoginBusy] = useState(false)
+
+  // 强制改密
+  const [oldPassword, setOldPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [changeError, setChangeError] = useState<string | null>(null)
+  const [changeBusy, setChangeBusy] = useState(false)
+
+  // 公开设置(注册开关 / SSO 入口; 登录页渲染前置条件, 失败不阻断登录)
+  const [publicSettings, setPublicSettings] = useState<PublicAuthSettings | null>(null)
+  const [settingsError, setSettingsError] = useState<string | null>(null)
+
+  // 自助注册表单
+  const [regUsername, setRegUsername] = useState('')
+  const [regDisplayName, setRegDisplayName] = useState('')
+  const [regEmail, setRegEmail] = useState('')
+  const [regPassword, setRegPassword] = useState('')
+  const [regConfirm, setRegConfirm] = useState('')
+  const [regError, setRegError] = useState<string | null>(null)
+  const [regBusy, setRegBusy] = useState(false)
+
+  // 拉取公开设置(无需认证; 失败时注册/SSO 入口隐藏, 登录不受影响)
+  useEffect(() => {
+    getPublicSettings()
+      .then(setPublicSettings)
+      .catch(() => setSettingsError(t('ies.error.network')))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  /** 渲染后端诊断文案(共享 errorMessage:ApiError 走 translateError,其余兜底)。 */
+  const errorText = (err: unknown): string => errorMessage(err)
+
+  const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setNotice(null)
+    if (!username.trim() || !password) {
+      setLoginError(t('ies.auth.required'))
+      return
+    }
+    setLoginError(null)
+    setLoginBusy(true)
+    try {
+      const res = await login({
+        username: username.trim(),
+        password,
+      })
+      if (res.user.force_password_change) {
+        // 首次登录(或密码被重置):强制改密;改密成功后当前会话随之失效
+        setOldPassword(password)
+        setNewPassword('')
+        setConfirmPassword('')
+        setChangeError(null)
+        setView('change_password')
+      } else {
+        navigate(redirectTarget, { replace: true })
+      }
+    } catch (err) {
+      setLoginError(errorText(err))
+    } finally {
+      setLoginBusy(false)
+    }
+  }
+
+  const handleRegister = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!regUsername.trim() || !regPassword || !regConfirm) {
+      setRegError(t('ies.auth.required'))
+      return
+    }
+    if (regPassword !== regConfirm) {
+      setRegError(t('ies.auth.password_mismatch'))
+      return
+    }
+    setRegError(null)
+    setRegBusy(true)
+    try {
+      await register({
+        username: regUsername.trim(),
+        password: regPassword,
+        display_name: regDisplayName.trim() || regUsername.trim(),
+        email: regEmail.trim() || undefined,
+      })
+      // 注册成功: 回登录表单并提示用新账号登录
+      setNotice(t('ies.auth.register_ok'))
+      setRegUsername('')
+      setRegDisplayName('')
+      setRegEmail('')
+      setRegPassword('')
+      setRegConfirm('')
+      setView('login')
+    } catch (err) {
+      setRegError(errorText(err))
+    } finally {
+      setRegBusy(false)
+    }
+  }
+
+  const handleChangePassword = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!oldPassword || !newPassword || !confirmPassword) {
+      setChangeError(t('ies.auth.required'))
+      return
+    }
+    if (newPassword !== confirmPassword) {
+      setChangeError(t('ies.auth.password_mismatch'))
+      return
+    }
+    if (newPassword === oldPassword) {
+      setChangeError(t('ies.auth.same_password'))
+      return
+    }
+    setChangeError(null)
+    setChangeBusy(true)
+    try {
+      await changePassword({ old_password: oldPassword, new_password: newPassword })
+      // 凭证版本已轮换,当前及全部旧会话失效:回登录表单,用新密码重新登录
+      setNotice(t('ies.auth.password_changed'))
+      setPassword('')
+      setOldPassword('')
+      setNewPassword('')
+      setConfirmPassword('')
+      setView('login')
+    } catch (err) {
+      setChangeError(errorText(err))
+    } finally {
+      setChangeBusy(false)
+    }
+  }
+
+
+  return (
+    <main className="ies-login">
+      <section className="ies-login__card" aria-label={t('ies.auth.login_title')}>
+        <header className="ies-login__header">
+          <div className="ies-login__brand" aria-label={t('ies.nav.app_title')}>
+            <BrandMark className="ies-login__mark" />
+            <span className="ies-login__wordmark">pIES</span>
+          </div>
+          <h1 className="ies-login__title">{t('ies.auth.login_title')}</h1>
+          <p className="ies-login__tagline">{t('ies.auth.brand_tagline')}</p>
+        </header>
+
+        {sessionExpired ? <Alert variant="warning" title={t('ies.auth.session_expired')} /> : null}
+        {notice ? (
+          <Alert variant="success" closable onClose={() => setNotice(null)}>
+            {notice}
+          </Alert>
+        ) : null}
+
+        {view === 'login' ? (
+          <form className="ies-login__form" onSubmit={handleLogin} noValidate>
+            <FormField label={t('ies.auth.username')} htmlFor="login-username" required>
+              <Input
+                id="login-username"
+                name="username"
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                autoComplete="username"
+                autoFocus
+                disabled={loginBusy}
+              />
+            </FormField>
+            <FormField label={t('ies.auth.password')} htmlFor="login-password" required>
+              <Input
+                id="login-password"
+                name="password"
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete="current-password"
+                disabled={loginBusy}
+              />
+            </FormField>
+            {loginError ? (
+              <Alert variant="error" title={loginError} closable onClose={() => setLoginError(null)} />
+            ) : null}
+            <Button type="submit" variant="primary" size="lg" fullWidth loading={loginBusy}>
+              {t('ies.auth.login_submit')}
+            </Button>
+            <div
+              className="ies-card"
+              style={{
+                marginTop: 12,
+                padding: '10px 12px',
+                background: 'var(--ies-color-surface-2)',
+                border: '1px solid var(--ies-color-border)',
+                borderRadius: 'var(--ies-radius-md)',
+                fontSize: 12.5,
+                lineHeight: 1.55,
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                <strong style={{ color: 'var(--ies-color-text)' }}>
+                  {locale === 'zh' ? '在线演示账号（只读预计算）' : 'Online Demo Account (Read-Only)'}
+                </strong>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={loginBusy}
+                  onClick={() => {
+                    setUsername('demo')
+                    setPassword('pies-demo-2026')
+                    setLoginError(null)
+                  }}
+                >
+                  {locale === 'zh' ? '一键填入' : 'Fill'}
+                </Button>
+              </div>
+              <div style={{ color: 'var(--ies-color-text-secondary)', fontFamily: 'var(--ies-font-mono)' }}>
+                {locale === 'zh' ? '用户名' : 'Username'}: <strong>demo</strong> &nbsp;|&nbsp;{' '}
+                {locale === 'zh' ? '密码' : 'Password'}: <strong>pies-demo-2026</strong>
+              </div>
+              <div style={{ color: 'var(--ies-color-text-muted)', marginTop: 4, fontSize: 12 }}>
+                {locale === 'zh'
+                  ? '全页面与真实 pIES 一致，内置脱敏预计算结果，不开放实时求解。'
+                  : 'Authentic pIES UI with precomputed anonymized cases; live solver disabled.'}
+              </div>
+            </div>
+            {publicSettings?.registration_enabled ? (
+              <div className="ies-login__switch">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={loginBusy}
+                  onClick={() => {
+                    setLoginError(null)
+                    setView('register')
+                  }}
+                >
+                  {t('ies.auth.register')}
+                </Button>
+              </div>
+            ) : null}
+            {settingsError ? <p className="ies-form-message">{settingsError}</p> : null}
+          </form>
+        ) : null}
+
+        {view === 'register' ? (
+          <form className="ies-login__form" onSubmit={handleRegister} noValidate>
+            <FormField label={t('ies.auth.register_title')} htmlFor="reg-username" required>
+              <Input
+                id="reg-username"
+                name="username"
+                value={regUsername}
+                onChange={(event) => setRegUsername(event.target.value)}
+                autoComplete="username"
+                autoFocus
+                disabled={regBusy}
+              />
+            </FormField>
+            <FormField label={t('ies.auth.display_name')} htmlFor="reg-display-name">
+              <Input
+                id="reg-display-name"
+                name="display_name"
+                value={regDisplayName}
+                onChange={(event) => setRegDisplayName(event.target.value)}
+                disabled={regBusy}
+              />
+            </FormField>
+            <FormField label={t('ies.auth.username') + ' (Email)'} htmlFor="reg-email">
+              <Input
+                id="reg-email"
+                name="email"
+                type="email"
+                value={regEmail}
+                onChange={(event) => setRegEmail(event.target.value)}
+                autoComplete="email"
+                disabled={regBusy}
+              />
+            </FormField>
+            <FormField label={t('ies.auth.new_password')} htmlFor="reg-password" required>
+              <Input
+                id="reg-password"
+                name="password"
+                type="password"
+                value={regPassword}
+                onChange={(event) => setRegPassword(event.target.value)}
+                autoComplete="new-password"
+                disabled={regBusy}
+              />
+            </FormField>
+            <FormField label={t('ies.auth.confirm_password')} htmlFor="reg-confirm" required>
+              <Input
+                id="reg-confirm"
+                name="confirm"
+                type="password"
+                value={regConfirm}
+                onChange={(event) => setRegConfirm(event.target.value)}
+                autoComplete="new-password"
+                disabled={regBusy}
+              />
+            </FormField>
+            {regError ? (
+              <Alert variant="error" title={regError} closable onClose={() => setRegError(null)} />
+            ) : null}
+            <Button type="submit" variant="primary" size="lg" fullWidth loading={regBusy}>
+              {t('ies.auth.register_submit')}
+            </Button>
+            <div className="ies-login__switch">
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={regBusy}
+                onClick={() => {
+                  setRegError(null)
+                  setView('login')
+                }}
+              >
+                {t('ies.auth.have_account')}
+              </Button>
+            </div>
+          </form>
+        ) : null}
+
+        {view === 'change_password' ? (
+          <form className="ies-login__form" onSubmit={handleChangePassword} noValidate>
+            <Alert variant="info">{t('ies.auth.force_change_password')}</Alert>
+            <FormField label={t('ies.auth.old_password')} htmlFor="pwd-old" required>
+              <Input
+                id="pwd-old"
+                name="old_password"
+                type="password"
+                value={oldPassword}
+                onChange={(event) => setOldPassword(event.target.value)}
+                autoComplete="current-password"
+                disabled={changeBusy}
+              />
+            </FormField>
+            <FormField label={t('ies.auth.new_password')} htmlFor="pwd-new" required>
+              <Input
+                id="pwd-new"
+                name="new_password"
+                type="password"
+                value={newPassword}
+                onChange={(event) => setNewPassword(event.target.value)}
+                autoComplete="new-password"
+                disabled={changeBusy}
+              />
+            </FormField>
+            <FormField label={t('ies.auth.confirm_password')} htmlFor="pwd-confirm" required>
+              <Input
+                id="pwd-confirm"
+                name="confirm_password"
+                type="password"
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                autoComplete="new-password"
+                disabled={changeBusy}
+              />
+            </FormField>
+            {changeError ? (
+              <Alert variant="error" title={changeError} closable onClose={() => setChangeError(null)} />
+            ) : null}
+            <Button type="submit" variant="primary" size="lg" fullWidth loading={changeBusy}>
+              {t('ies.auth.change_password')}
+            </Button>
+          </form>
+        ) : null}
+
+        <footer className="ies-login__footer">
+          <button
+            type="button"
+            className="ies-login__locale"
+            onClick={() => setLocale((locale === 'zh' ? 'en' : 'zh') as Locale)}
+            aria-label={t('ies.nav.language')}
+          >
+            <span className={locale === 'zh' ? 'is-active' : ''}>中文</span>
+            <span className="ies-login__locale-sep" aria-hidden="true">
+              /
+            </span>
+            <span className={locale === 'en' ? 'is-active' : ''}>EN</span>
+          </button>
+          <ThemeToggle />
+        </footer>
+      </section>
+    </main>
+  )
+}

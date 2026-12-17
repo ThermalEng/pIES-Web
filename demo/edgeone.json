@@ -1,0 +1,36 @@
+{
+  "rewrites": [
+    {
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/custom",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/custom/*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/projects/*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/settings",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/help",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/help/*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/*",
+      "destination": "/index.html"
+    }
+  ]
+}
