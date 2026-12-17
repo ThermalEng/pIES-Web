@@ -1,7 +1,7 @@
 node_modules/
 docs/.vitepress/cache/
 docs/.vitepress/dist/
-.vitepress/
+/.vitepress/
 .playwright-cli/
 assets-raw/
 deliverables/

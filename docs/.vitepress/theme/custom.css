@@ -1,0 +1,572 @@
+/**
+ * pIES Official Documentation Theme
+ *
+ * Single visual source of truth aligned with pIES/frontend/DESIGN.md and
+ * pIES/frontend/src/styles.css (--ies-* design tokens).
+ *
+ * Style: Blue Engineering Workbench (GitHub Primer clarity + IES layout)
+ * - Neutral light cool-gray canvas (#f5f7fa) + pure white surfaces (#ffffff)
+ * - Low-blue charcoal 3-step dark ladder (#0f141c -> #161d27 -> #1e2734)
+ * - Brand blue reserved for primary CTAs, active nav, and links (#165dcc / #1a66d1)
+ * - Zero purple gradients, zero neon glows, flat permanent cards
+ */
+
+:root {
+  color-scheme: only light;
+
+  /* ── pIES Core Tokens (Light) ─────────────────────────────────────────── */
+  --ies-font-family: 'Inter', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI',
+    'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  --ies-font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Consolas, 'Courier New', monospace;
+
+  --ies-color-bg: #f5f7fa;
+  --ies-color-surface: #ffffff;
+  --ies-color-surface-2: #f8fafc;
+  --ies-color-border: #e2e6ed;
+  --ies-color-border-strong: #cdd4df;
+
+  --ies-color-text: #202938;
+  --ies-color-text-secondary: #556070;
+  --ies-color-text-muted: #667085;
+
+  --ies-primary: #165dcc;
+  --ies-primary-hover: #124eb0;
+  --ies-primary-active: #0e4094;
+  --ies-primary-subtle: #edf4ff;
+  --ies-primary-text: #165dcc;
+  --ies-primary-text-on: #ffffff;
+  --ies-brand-secondary: #0891b2;
+  --ies-brand-secondary-subtle: #e6f6f9;
+
+  /* Energy carrier physical colors */
+  --ies-carrier-electricity: #165dcc;
+  --ies-carrier-heat: #d9481e;
+  --ies-carrier-cool: #0891b2;
+  --ies-carrier-gas: #b4820b;
+
+  /* Scientific visualization palette */
+  --ies-viz-pos: #1f7a6e;
+  --ies-viz-neg: #c45c5c;
+  --ies-viz-1: #165dcc;
+  --ies-viz-2: #0f8a9d;
+  --ies-viz-3: #d97706;
+  --ies-viz-4: #6d5bd0;
+  --ies-viz-5: #1f7a6e;
+  --ies-viz-6: #c45c5c;
+
+  /* Semantic status colors */
+  --ies-success: #1b7a34;
+  --ies-success-subtle: #e8f5ec;
+  --ies-success-text: #15622a;
+
+  --ies-danger: #b92b27;
+  --ies-danger-subtle: #fceceb;
+  --ies-danger-text: #941f1c;
+
+  --ies-warning: #8f5c00;
+  --ies-warning-subtle: #fef5dc;
+  --ies-warning-text: #724a00;
+
+  --ies-info: #165dcc;
+  --ies-info-subtle: #edf4ff;
+  --ies-info-text: #124eb0;
+
+  --ies-neutral: #586371;
+  --ies-neutral-subtle: #eff2f6;
+  --ies-neutral-text: #475260;
+
+  /* Radii & Shadows */
+  --ies-radius-sm: 4px;
+  --ies-radius-md: 6px;
+  --ies-radius-lg: 8px;
+  --ies-radius-xl: 12px;
+  --ies-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.04);
+  --ies-shadow-md: 0 4px 14px rgb(15 23 42 / 0.09);
+  --ies-shadow-lg: 0 12px 32px rgb(15 23 42 / 0.15);
+  --ies-focus-ring-color: #165dcc;
+  --ies-transition: 140ms ease;
+
+  /* ── VitePress Token Mapping (Light) ──────────────────────────────────── */
+  --vp-font-family-base: var(--ies-font-family);
+  --vp-font-family-mono: var(--ies-font-mono);
+
+  --vp-c-bg: var(--ies-color-surface);
+  --vp-c-bg-alt: var(--ies-color-bg);
+  --vp-c-bg-elv: var(--ies-color-surface);
+  --vp-c-bg-soft: var(--ies-color-surface-2);
+
+  --vp-c-border: var(--ies-color-border);
+  --vp-c-divider: var(--ies-color-border);
+  --vp-c-gutter: var(--ies-color-border);
+
+  --vp-c-text-1: var(--ies-color-text);
+  --vp-c-text-2: var(--ies-color-text-secondary);
+  --vp-c-text-3: var(--ies-color-text-muted);
+
+  --vp-c-brand-1: var(--ies-primary-text);
+  --vp-c-brand-2: var(--ies-primary-hover);
+  --vp-c-brand-3: var(--ies-primary);
+  --vp-c-brand-soft: var(--ies-primary-subtle);
+
+  --vp-c-default-soft: var(--ies-neutral-subtle);
+
+  /* Buttons: solid brand blue primary + crisp bordered secondary */
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-text: var(--ies-primary-text-on);
+  --vp-button-brand-bg: var(--ies-primary);
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-hover-text: var(--ies-primary-text-on);
+  --vp-button-brand-hover-bg: var(--ies-primary-hover);
+  --vp-button-brand-active-border: transparent;
+  --vp-button-brand-active-text: var(--ies-primary-text-on);
+  --vp-button-brand-active-bg: var(--ies-primary-active);
+
+  --vp-button-alt-border: var(--ies-color-border-strong);
+  --vp-button-alt-text: var(--ies-color-text);
+  --vp-button-alt-bg: var(--ies-color-surface);
+  --vp-button-alt-hover-border: var(--ies-primary);
+  --vp-button-alt-hover-text: var(--ies-primary-text);
+  --vp-button-alt-hover-bg: var(--ies-primary-subtle);
+  --vp-button-alt-active-border: var(--ies-primary-active);
+  --vp-button-alt-active-text: var(--ies-primary-active);
+  --vp-button-alt-active-bg: var(--ies-primary-subtle);
+
+  /* Home Hero: clean engineering typography, NO purple gradients */
+  --vp-home-hero-name-color: var(--ies-color-text);
+  --vp-home-hero-name-background: none;
+  --vp-home-hero-image-background-image: none;
+  --vp-home-hero-image-filter: none;
+
+  /* Custom Containers (flat left-stripe style matching pIES alerts) */
+  --vp-custom-block-info-border: var(--ies-color-border);
+  --vp-custom-block-info-text: var(--ies-color-text);
+  --vp-custom-block-info-bg: var(--ies-info-subtle);
+  --vp-custom-block-info-code-bg: rgb(22 93 204 / 0.08);
+
+  --vp-custom-block-tip-border: var(--ies-color-border);
+  --vp-custom-block-tip-text: var(--ies-color-text);
+  --vp-custom-block-tip-bg: var(--ies-success-subtle);
+  --vp-custom-block-tip-code-bg: rgb(27 122 52 / 0.08);
+
+  --vp-custom-block-warning-border: var(--ies-color-border);
+  --vp-custom-block-warning-text: var(--ies-color-text);
+  --vp-custom-block-warning-bg: var(--ies-warning-subtle);
+  --vp-custom-block-warning-code-bg: rgb(143 92 0 / 0.08);
+
+  --vp-custom-block-danger-border: var(--ies-color-border);
+  --vp-custom-block-danger-text: var(--ies-color-text);
+  --vp-custom-block-danger-bg: var(--ies-danger-subtle);
+  --vp-custom-block-danger-code-bg: rgb(185 43 39 / 0.08);
+
+  /* Code blocks */
+  --vp-code-block-bg: var(--ies-color-surface-2);
+  --vp-code-tab-bg: var(--ies-color-bg);
+  --vp-code-copy-code-bg: var(--ies-color-surface);
+  --vp-code-copy-code-hover-bg: var(--ies-primary-subtle);
+  --vp-code-copy-code-border-color: var(--ies-color-border);
+
+  /* Nav height synced with pIES calm header */
+  --vp-nav-height: 58px;
+}
+
+/* ── Dark Mode Tokens (3-step neutral charcoal ladder) ──────────────────── */
+.dark {
+  color-scheme: only dark;
+
+  --ies-color-bg: #0f141c;
+  --ies-color-surface: #161d27;
+  --ies-color-surface-2: #1e2734;
+  --ies-color-border: #283344;
+  --ies-color-border-strong: #39485e;
+
+  --ies-color-text: #edf2f7;
+  --ies-color-text-secondary: #c5d1e0;
+  --ies-color-text-muted: #98a9be;
+
+  --ies-primary: #1a66d1;
+  --ies-primary-hover: #2575e3;
+  --ies-primary-active: #1454b0;
+  --ies-primary-subtle: #182b45;
+  --ies-primary-text: #72b6ff;
+  --ies-primary-text-on: #ffffff;
+  --ies-brand-secondary: #38bdf8;
+  --ies-brand-secondary-subtle: #15303f;
+
+  --ies-carrier-electricity: #60a5fa;
+  --ies-carrier-heat: #f97316;
+  --ies-carrier-cool: #38bdf8;
+  --ies-carrier-gas: #eab308;
+
+  --ies-viz-pos: #34b89c;
+  --ies-viz-neg: #e07a7a;
+  --ies-viz-1: #60a5fa;
+  --ies-viz-2: #38bdf8;
+  --ies-viz-3: #e5a93c;
+  --ies-viz-4: #a794f7;
+  --ies-viz-5: #34b89c;
+  --ies-viz-6: #e07a7a;
+
+  --ies-success: #2ea043;
+  --ies-success-subtle: #153123;
+  --ies-success-text: #7ee29a;
+
+  --ies-danger: #c4362f;
+  --ies-danger-subtle: #381e22;
+  --ies-danger-text: #fca5a5;
+
+  --ies-warning: #d29922;
+  --ies-warning-subtle: #332714;
+  --ies-warning-text: #f5ce7a;
+
+  --ies-info: #1a66d1;
+  --ies-info-subtle: #182b45;
+  --ies-info-text: #8cc4ff;
+
+  --ies-neutral: #98a9be;
+  --ies-neutral-subtle: #202a38;
+  --ies-neutral-text: #c5d1e0;
+
+  --ies-focus-ring-color: #72b6ff;
+  --ies-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.26);
+  --ies-shadow-md: 0 6px 18px rgb(0 0 0 / 0.4);
+  --ies-shadow-lg: 0 14px 36px rgb(0 0 0 / 0.54);
+
+  --vp-c-bg: var(--ies-color-bg);
+  --vp-c-bg-alt: var(--ies-color-surface);
+  --vp-c-bg-elv: var(--ies-color-surface-2);
+  --vp-c-bg-soft: var(--ies-color-surface);
+
+  --vp-c-border: var(--ies-color-border);
+  --vp-c-divider: var(--ies-color-border);
+  --vp-c-gutter: var(--ies-color-border);
+
+  --vp-c-text-1: var(--ies-color-text);
+  --vp-c-text-2: var(--ies-color-text-secondary);
+  --vp-c-text-3: var(--ies-color-text-muted);
+
+  --vp-c-brand-1: var(--ies-primary-text);
+  --vp-c-brand-2: var(--ies-primary-hover);
+  --vp-c-brand-3: var(--ies-primary);
+  --vp-c-brand-soft: var(--ies-primary-subtle);
+
+  --vp-button-brand-text: var(--ies-primary-text-on);
+  --vp-button-brand-bg: var(--ies-primary);
+  --vp-button-brand-hover-text: var(--ies-primary-text-on);
+  --vp-button-brand-hover-bg: var(--ies-primary-hover);
+  --vp-button-brand-active-bg: var(--ies-primary-active);
+
+  --vp-button-alt-border: var(--ies-color-border-strong);
+  --vp-button-alt-text: var(--ies-color-text);
+  --vp-button-alt-bg: var(--ies-color-surface);
+  --vp-button-alt-hover-border: var(--ies-primary-text);
+  --vp-button-alt-hover-text: var(--ies-primary-text);
+  --vp-button-alt-hover-bg: var(--ies-primary-subtle);
+
+  --vp-code-block-bg: var(--ies-color-surface);
+  --vp-code-tab-bg: var(--ies-color-surface-2);
+  --vp-code-copy-code-bg: var(--ies-color-surface-2);
+}
+
+/* ── Global Accessibility & Base Controls ───────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--ies-focus-ring-color);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Buttons: 6px radius matching pIES --ies-radius-md */
+.VPButton {
+  border-radius: var(--ies-radius-md) !important;
+  font-weight: 500;
+  transition: background-color var(--ies-transition), border-color var(--ies-transition),
+    color var(--ies-transition);
+}
+
+/* Home Hero polish */
+.VPHero .name {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.VPHero .text {
+  color: var(--ies-color-text);
+  font-weight: 600;
+}
+
+.VPHero .tagline {
+  color: var(--ies-color-text-secondary);
+}
+
+/* Feature cards: flat Primer cards, 8px radius, hairline border, zero shadow */
+.VPFeature {
+  background-color: var(--ies-color-surface) !important;
+  border: 1px solid var(--ies-color-border) !important;
+  border-radius: var(--ies-radius-lg) !important;
+  box-shadow: none !important;
+  transition: border-color var(--ies-transition);
+}
+
+.VPFeature:hover {
+  border-color: var(--ies-color-border-strong) !important;
+}
+
+.VPFeature .title {
+  color: var(--ies-color-text);
+  font-weight: 600;
+}
+
+.VPFeature .details {
+  color: var(--ies-color-text-secondary);
+}
+
+/* Custom containers: flat left semantic stripe matching pIES diagnostics */
+.vp-doc .custom-block {
+  border-radius: var(--ies-radius-lg);
+  border: 1px solid var(--ies-color-border);
+  border-left-width: 4px;
+  box-shadow: none;
+}
+
+.vp-doc .custom-block.info {
+  border-left-color: var(--ies-info);
+}
+
+.vp-doc .custom-block.info .custom-block-title {
+  color: var(--ies-info-text);
+}
+
+.vp-doc .custom-block.tip {
+  border-left-color: var(--ies-success);
+}
+
+.vp-doc .custom-block.tip .custom-block-title {
+  color: var(--ies-success-text);
+}
+
+.vp-doc .custom-block.warning {
+  border-left-color: var(--ies-warning);
+}
+
+.vp-doc .custom-block.warning .custom-block-title {
+  color: var(--ies-warning-text);
+}
+
+.vp-doc .custom-block.danger {
+  border-left-color: var(--ies-danger);
+}
+
+.vp-doc .custom-block.danger .custom-block-title {
+  color: var(--ies-danger-text);
+}
+
+/* Tables: Carbon/Primer engineering precision with tabular numerals */
+.vp-doc table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  border: 1px solid var(--ies-color-border);
+  border-radius: var(--ies-radius-lg);
+  overflow-x: auto;
+}
+
+.vp-doc th {
+  background-color: var(--ies-color-surface-2);
+  color: var(--ies-color-text);
+  font-weight: 600;
+  border-color: var(--ies-color-border);
+}
+
+.vp-doc td {
+  border-color: var(--ies-color-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.vp-doc td code {
+  overflow-wrap: anywhere;
+}
+
+.vp-doc td[align='right'],
+.vp-doc th[align='right'],
+.vp-doc td[style*='text-align:right'],
+.vp-doc th[style*='text-align:right'],
+.vp-doc td[style*='text-align: right'],
+.vp-doc th[style*='text-align: right'] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Code blocks: 8px radius, crisp thin border */
+.vp-doc div[class*='language-'] {
+  border: 1px solid var(--ies-color-border);
+  border-radius: var(--ies-radius-lg);
+}
+
+/* Images & Annotated Screenshots */
+.vp-doc img {
+  border-radius: var(--ies-radius-lg);
+}
+
+.pies-figure {
+  margin: 20px 0;
+  padding: 12px;
+  background-color: var(--ies-color-surface);
+  border: 1px solid var(--ies-color-border);
+  border-radius: var(--ies-radius-lg);
+}
+
+.pies-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ies-color-border);
+  border-radius: var(--ies-radius-md);
+}
+
+.pies-figure figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ies-color-text-secondary);
+  text-align: center;
+}
+
+/* KPI Hairline Stat Strip (matching pIES ResultsPage) */
+.pies-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  margin: 20px 0;
+  background-color: var(--ies-color-surface);
+  border: 1px solid var(--ies-color-border);
+  border-radius: var(--ies-radius-lg);
+  overflow: hidden;
+}
+
+.pies-kpi-item {
+  padding: 16px 18px;
+  border-right: 1px solid var(--ies-color-border);
+  border-bottom: 1px solid var(--ies-color-border);
+}
+
+.pies-kpi-item:last-child {
+  border-right: none;
+}
+
+.pies-kpi-label {
+  font-size: 12px;
+  color: var(--ies-color-text-muted);
+  margin-bottom: 6px;
+}
+
+.pies-kpi-value {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ies-color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.pies-kpi-value--pos {
+  color: var(--ies-viz-pos);
+}
+
+.pies-kpi-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ies-color-text-secondary);
+}
+
+/* Energy Carrier Badges */
+.pies-carrier {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--ies-radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--ies-color-border);
+  background-color: var(--ies-color-surface-2);
+  color: var(--ies-color-text);
+  vertical-align: middle;
+}
+
+.pies-carrier::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.pies-carrier--elec::before {
+  background-color: var(--ies-carrier-electricity);
+}
+
+.pies-carrier--heat::before {
+  background-color: var(--ies-carrier-heat);
+}
+
+.pies-carrier--cool::before {
+  background-color: var(--ies-carrier-cool);
+}
+
+.pies-carrier--gas::before {
+  background-color: var(--ies-carrier-gas);
+}
+
+/* Version pill badge */
+.pies-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--ies-radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--ies-color-border);
+  background-color: var(--ies-primary-subtle);
+  color: var(--ies-primary-text);
+  font-family: var(--ies-font-mono);
+}
+
+/* Responsive showcase grid on homepage */
+.pies-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.pies-showcase-card {
+  background-color: var(--ies-color-surface);
+  border: 1px solid var(--ies-color-border);
+  border-radius: var(--ies-radius-lg);
+  padding: 12px;
+}
+
+.pies-showcase-card img {
+  width: 100%;
+  border-radius: var(--ies-radius-md);
+  border: 1px solid var(--ies-color-border);
+}
+
+.pies-showcase-card p {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ies-color-text-secondary);
+}
+
+/* Keep light/dark SVG brand logo crisp */
+.VPNavBarTitle .logo {
+  height: 24px;
+}
