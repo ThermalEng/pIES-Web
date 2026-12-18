@@ -17,7 +17,7 @@ hero:
       text: 产品概览
       link: /zh/overview/product-introduction
     - theme: alt
-      text: 首次计算快速入门
+      text: 快速入门
       link: /zh/getting-started/quick-start
     - theme: alt
       text: 在线演示
