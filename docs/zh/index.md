@@ -4,13 +4,16 @@ layout: home
 hero:
   name: "pIES"
   text: "新一代通用综合能源计算平台"
-  tagline: "免费开源 · 可视化多能建模 · 8,760 小时全周期寻优与财税评价 · AI 直连，4 小时出报告"
+  tagline: "可视化建模 · 全周期寻优 · AI 助理报告直出"
   image:
     light: /images/brand/logo-mark-color.svg
     dark: /images/brand/logo-mark-white.svg
     alt: pIES
   actions:
     - theme: brand
+      text: 在线演示
+      link: https://demo.pies.maopao.fun/
+    - theme: alt
       text: 安装指南
       link: /zh/getting-started/installation
     - theme: alt
@@ -19,23 +22,20 @@ hero:
     - theme: alt
       text: 快速入门
       link: /zh/getting-started/quick-start
-    - theme: alt
-      text: 在线演示
-      link: https://demo.pies.maopao.fun/
 
 features:
   - title: 免费开源 · 本地可控
-    details: 基于 MPL-2.0 协议开源免费，无商业授权费；全部模型、数据与计算留在本地容器运行，保护工程数据安全。
-  - title: 易用高效 · 4 小时出报告
-    details: 零代码可视化建模，内置 HiGHS 求解器与完整财税引擎；直连 AI 助手自动清洗表格、跑多方案对比并直出报告。
+    details: 基于 MPL-2.0 协议开源免费，无商业授权费；核心模型、数据与求解留在本地容器运行，接入外部 AI 助手时通过受控权限令牌明确数据边界。
+  - title: 易用高效 · AI 报告直出
+    details: 零代码可视化建模，内置 HiGHS 求解器与完整财税引擎；直连 AI 助理自动清洗表格、跑多方案对比，基于封存结果直出可研与汇报报告。
   - title: 灵活开放 · 社区生态
     details: 设备模型、地方财税预设、数据生成器与求解器全模块化；支持一键下载社区共享资源或按公开契约自由自定义。
-  - title: 8,760 小时全周期寻优
-    details: 直接按 8,760 小时连续步长联合优化 10–25 年调度与设备容量，输出可验证的全局最优解（Gap = 0.0%）。
+  - title: 多年连续时序全周期寻优
+    details: 按小时或半小时连续步长联合优化 10–25 年运行调度与设备容量，支持自定义求解容差并输出可追溯的最优性 Gap 证明。
   - title: 完整财税与差额评价
     details: 一体化联算分时电价、自然月需量费、增值税留抵、折旧、所得税、期末残值与改造前后差额现金流，一键导出中/英文 Excel。
-  - title: 可复现的数据生成器 DAG
-    details: 支持上传标准步长 CSV 或串联 5 款官方数据生成器构建防环 DAG，一键重新生成并发布不可变数据集版本。
+  - title: 可复现的数据生成与版本管理
+    details: 支持上传标准步长 CSV 或使用内置数据生成器一键合成负荷与分时电价，按依赖关系自动更新并版本化追溯。
 ---
 
 <div style="margin-top: 24px;">
@@ -76,6 +76,10 @@ features:
   </div>
 </div>
 
+::: info 25 年大规模工程验证报告
+除 10 年期示范算例外，我们还公开了 **25 年 `438,288` 步（半小时分辨率）工业园区光储脱敏实测对账报告**：全量物理平衡残差 `≤ 3.03×10⁻⁹ kW`、26 年全税制 NPV 独立复核相对误差 `≤ 6.75×10⁻¹⁵`。查看 [工程案例验证报告 →](/zh/tutorials/engineering-validation)
+:::
+
 <figure class="pies-figure">
   <img src="/images/brand/pies-workbench-tour.gif" alt="pIES 实景工作流演示：多能拓扑画布到 8,760 小时数据体检、11 年现金流与财务指标、全局最优装机方案、深色工程调度曲线及 AI 协同接入" />
   <figcaption>pIES 全流程实景工作流演示：从多能系统建模、时序数据体检到全局最优配置、11 年现金流、深色调度曲线与 AI 协同配置。</figcaption>
@@ -106,7 +110,7 @@ features:
   </div>
   <div class="pies-showcase-card">
     <img src="/images/brand/showcase-ai-mcp.png" alt="系统设置中的 MCP 协同凭证与官方 Skill 包下载" />
-    <p><strong>6. AI 助手直连（MCP + Skill）</strong> — 在「系统设置」生成凭证，本机直接发给 AI 助手自动连接（公网建议手动配置），4 小时完成方案与报告。</p>
+    <p><strong>6. AI 助理直连（MCP + Skill）</strong> — 在「系统设置」签发受控凭证接入 AI 助理，自动清洗数据、跑多方案对比并基于封存证据直出报告。</p>
   </div>
 </div>
 
@@ -162,23 +166,3 @@ curl -fsSL https://pies.maopao.fun/scripts/install.sh | bash
 - [官方 AI 协同工作流 Skill 包（`pies-mcp-workflow.zip`）](/downloads/pies-mcp-workflow.zip) — 配套 [MCP 快速入门](/zh/ai-mcp/mcp-quick-start)
 - [最小设备原型示例（`example-electric-heater.device.yaml`）](/downloads/example-electric-heater.device.yaml) · [零 SDK 评价器插件示例（`example-peak-audit.algorithm.zip`）](/downloads/example-peak-audit.algorithm.zip) — 配套 [设备模型及插件入门](/zh/developer/models-and-plugins)
 :::
-
-## 文档导航
-
-| 文档页面 | 适合阅读对象与核心内容 |
-| :--- | :--- |
-| [安装部署指南](/zh/getting-started/installation) | Windows / Linux / macOS 一键安装、Docker Compose 配置、`pies.toml`、安全基线、插件升级与备份恢复 |
-| [首次计算快速入门](/zh/getting-started/quick-start) | 5 分钟上手：下载并导入示范包、前置校验、提交 1 年期优化与导出 21 页签 Excel |
-| [从零建立项目教程](/zh/getting-started/build-from-scratch) | 约 1 分钟实跑 5 年期办公园区光储规划：数据生成器 DAG、2 小时储能约束与差额 NPV/IRR |
-| [使用手册（8 章图文参考）](/zh/user-guide/) | 按界面模块查阅的图文参考：项目版本、系统建模、数据准备、财税规划配置、校验任务、结果导出、管理排查与能力限制 |
-| [两个基础案例教程](/zh/tutorials/basic-cases) | 深度对比 NPV 最大化与总成本最小化建模、固定/可变运维及 IRR `out_of_domain` / `no_solution` 语义 |
-| [工程案例验证报告](/zh/tutorials/engineering-validation) | 25 年 `438,288` 步工业园区光储脱敏实测：全量物理残差 `≤ 3.03×10⁻⁹ kW`、26 年全税制 NPV 对账相对误差 `≤ 6.75×10⁻¹⁵` 与收敛剖析 |
-| [生态扩展与公共契约](/zh/developer/) | [扩展架构与系统边界](/zh/developer/) · [14 份公开 JSON Schema、文件格式与 v2.0.0 版本政策](/zh/developer/contracts) |
-| [设备模型及插件入门](/zh/developer/models-and-plugins) | 端到端编写并验证自包含 `.device.yaml` 设备原型与零 SDK Python 评价器插件（含示例下载） |
-| [MCP 快速入门](/zh/ai-mcp/mcp-quick-start) | 签发受控 MCP 凭证、配置 AI 客户端、验证权限隔离边界并复现 59 工具渐进式协同工作流 |
-| [安装及使用 FAQ](/zh/faq/) | 覆盖安装、基线、建模、数据 DAG、财税求解、扩展中心与 MCP 的高频故障可执行排查清单 |
-| [专业知识库](/zh/knowledge/) | 全周期 MILP 规划建模基础、分时电价与全税制差额财评、园区光储协同选型与调度工程要点 |
-| [在线交互演示（demo.pies.maopao.fun）](https://demo.pies.maopao.fun/) | 免安装纯前端体验原版工作台与 4 套脱敏预计算项目（拓扑、数据、容量解、现金流、逐时波形与封存 Excel；演示账号 `demo` / `pies-demo-2026`） |
-| [产品介绍](/zh/overview/product-introduction) | 产品核心价值、6 步标准工作流、预装 11 款设备与 8 款插件清单及 10 年期园区算例展示 |
-| [功能、场景与能力边界](/zh/overview/capabilities-and-boundaries) | 适合谁/不适合谁、7 大核心模块能力清单、明确硬限制与典型应用场景速查 |
-| [中英文术语表](/zh/reference/glossary) | 平台核心工程术语与软件界面导航、按钮、页签的中英文对照规范 |

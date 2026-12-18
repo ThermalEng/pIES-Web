@@ -4,13 +4,16 @@ layout: home
 hero:
   name: "pIES"
   text: "Next-Gen General IES Computing Platform"
-  tagline: "Free & Open Source · Visual Multi-Energy Modeling · 8,760-Hour Lifecycle Optimization & Tax Finance · AI-Connected, Reports in 4 Hours"
+  tagline: "Visual Modeling · Lifecycle Optimization · Direct AI-Assisted Reporting"
   image:
     light: /images/brand/logo-mark-color.svg
     dark: /images/brand/logo-mark-white.svg
     alt: pIES
   actions:
     - theme: brand
+      text: Live Demo
+      link: https://demo.pies.maopao.fun/
+    - theme: alt
       text: Install Guide
       link: /en/getting-started/installation
     - theme: alt
@@ -19,23 +22,20 @@ hero:
     - theme: alt
       text: Quick Start
       link: /en/getting-started/quick-start
-    - theme: alt
-      text: Live Demo
-      link: https://demo.pies.maopao.fun/
 
 features:
   - title: Free & Local-First
-    details: Open-source under MPL-2.0 with zero commercial license fees. Models, data, and computation stay locally inside isolated containers under your control.
-  - title: Easy to Use · 4-Hour Reports
-    details: Zero-code visual modeling with a built-in HiGHS solver and full tax-finance engine. Connect your AI assistant directly to clean raw data, run scenarios, and draft reports.
+    details: Open-source under MPL-2.0 with zero commercial license fees. Core models, datasets, and solver runs stay inside local containers, with explicit scoped-token boundaries when connecting external AI assistants.
+  - title: Easy to Use · Direct AI Reporting
+    details: Zero-code visual modeling with a built-in HiGHS solver and full tax-finance engine. Connect your AI assistant to clean raw data, run multi-scenario studies, and draft reports grounded in sealed results.
   - title: Flexible Community Ecosystem
     details: Modular device models, regional tax presets, data generators, and solvers—download shared community assets or customize any component via open contracts.
-  - title: 8,760-Hour Lifecycle Optimization
-    details: Co-optimizes 10–25 years of continuous hourly dispatch and equipment capacities simultaneously with proven global optimality (Gap = 0.0%).
+  - title: Multi-Year Lifecycle Optimization
+    details: Co-optimizes 10–25 years of continuous hourly or half-hourly dispatch and equipment capacities, supporting configurable optimality tolerances and auditable Gap certificates.
   - title: Full Tax & Difference Evaluation
     details: Evaluates TOU tariffs, monthly demand charges, VAT credit pools, straight-line depreciation, income tax, salvage recovery, and before/after difference cash flows with one-click Excel export.
-  - title: Reproducible Data Generator DAG
-    details: Upload canonical step CSVs or chain 5 official data generators into an acyclic dependency pipeline (DAG) to publish immutable dataset versions.
+  - title: Reproducible Data & Version Control
+    details: Upload canonical step CSVs or synthesize load and TOU tariff series with built-in data generators, regenerating downstream dependencies into versioned, reproducible datasets.
 ---
 
 <div style="margin-top: 24px;">
@@ -76,6 +76,10 @@ All KPIs and screenshots below come from a live run of our **10-year industrial 
   </div>
 </div>
 
+::: info 25-Year Full-Scale Engineering Validation Report
+Beyond the 10-year showcase, we publish an anonymized **25-year `438,288`-step (half-hourly) industrial campus PV + storage benchmark** with full physical balance residual `≤ 3.03×10⁻⁹ kW` and 26-year independent tax-finance NPV relative error `≤ 6.75×10⁻¹⁵`. Read the [Engineering Case Validation Report →](/en/tutorials/engineering-validation)
+:::
+
 <figure class="pies-figure">
   <img src="/images/brand/pies-workbench-tour.gif" alt="pIES live workflow tour: multi-energy canvas to 8,760-hour data inspection, 11-year cash flow & financial KPIs, optimal capacity sizing, dark-mode dispatch curves, and AI MCP setup" />
   <figcaption>End-to-end pIES workbench tour: multi-energy topology assembly, hourly profile inspection, global optimal sizing, 11-year cash flows, dark-mode dispatch curves, and AI MCP integration.</figcaption>
@@ -106,7 +110,7 @@ All KPIs and screenshots below come from a live run of our **10-year industrial 
   </div>
   <div class="pies-showcase-card">
     <img src="/images/brand/showcase-ai-mcp.png" alt="MCP credentials and official Skill package download in Settings" />
-    <p><strong>6. Direct AI Connection (MCP + Skill)</strong> — Issue a token in Settings and hand it to your AI assistant for local auto-setup (or configure manually on public servers) to deliver reports in 4 hours.</p>
+    <p><strong>6. Direct AI Assistant (MCP + Skill)</strong> — Issue a scoped MCP credential in Settings to connect your AI assistant, automate data prep and scenario studies, and draft reports grounded in sealed outputs.</p>
   </div>
 </div>
 
@@ -162,23 +166,3 @@ Once pIES is running, import either starter package in **Project Workspace**, fo
 - [Official AI MCP Workflow Skill (`pies-mcp-workflow.zip`)](/downloads/pies-mcp-workflow.zip) — paired with [MCP Quick Start](/en/ai-mcp/mcp-quick-start)
 - [Sample Device Prototype (`example-electric-heater.device.yaml`)](/downloads/example-electric-heater.device.yaml) · [Zero-SDK Evaluator Plugin (`example-peak-audit.algorithm.zip`)](/downloads/example-peak-audit.algorithm.zip) — paired with [Device Models &amp; Plugins](/en/developer/models-and-plugins)
 :::
-
-## Documentation Directory
-
-| Page | Audience &amp; Scope |
-| :--- | :--- |
-| [Installation &amp; Deployment](/en/getting-started/installation) | One-command Windows / Linux / macOS install, Docker Compose, `pies.toml`, security baseline, plugin upgrades, and backup/restore |
-| [Quick Start: Your First Calculation](/en/getting-started/quick-start) | 5-minute walkthrough: import a starter package, validate, run a 1-year optimization, and export 21-sheet Excel reports |
-| [Build a Project from Scratch](/en/getting-started/build-from-scratch) | ~1-minute 5-year office campus PV + storage tutorial covering Data Generator DAGs, 2h storage constraints, and difference NPV/IRR |
-| [User Manual (8 Illustrated Chapters)](/en/user-guide/) | Module-by-module visual reference covering projects &amp; versions, modeling, data, finance/planning/calc setup, tasks, results, admin, and limits |
-| [Two Starter Case Tutorials](/en/tutorials/basic-cases) | Side-by-side comparison of NPV maximization vs. cost minimization, fixed vs. variable O&amp;M, and IRR semantics |
-| [Engineering Case Validation Report](/en/tutorials/engineering-validation) | Anonymized 25-year `438,288`-step PV + storage benchmark: full physical residual `≤ 3.03×10⁻⁹ kW`, 26-year tax NPV rel. error `≤ 6.75×10⁻¹⁵`, and convergence analysis |
-| [Extensions &amp; Public Contracts](/en/developer/) | [Extension Architecture &amp; Boundaries](/en/developer/) · [14 Public JSON Schemas, File Formats &amp; v2.0.0 Policy](/en/developer/contracts) |
-| [Device Models &amp; Plugins Quick Start](/en/developer/models-and-plugins) | End-to-end guide to authoring and validating a `.device.yaml` prototype and zero-SDK Python evaluator plugin (with downloads) |
-| [MCP Quick Start](/en/ai-mcp/mcp-quick-start) | Issue scoped MCP tokens, configure AI clients, verify security boundaries, and run the 59-tool progressive-disclosure workflow |
-| [Installation &amp; Usage FAQ](/en/faq/) | Actionable troubleshooting across installation, baselines, modeling, data DAGs, finance/solver, Extensions, and MCP |
-| [Knowledge Base](/en/knowledge/) | Full-horizon MILP planning fundamentals, TOU tariffs & after-tax difference evaluation, and PV + storage sizing practice |
-| [Online Interactive Demo (demo.pies.maopao.fun)](https://demo.pies.maopao.fun/) | Zero-install authentic workbench preview with 4 anonymized precomputed projects (topology, datasets, optimal sizing, cash flows, dispatch curves & sealed Excel; login `demo` / `pies-demo-2026`) |
-| [Product Introduction](/en/overview/product-introduction) | Core value propositions, 6-step workflow, full 11-device &amp; 8-plugin inventory, and 10-year campus showcase summary |
-| [Capabilities, Scenarios &amp; Boundaries](/en/overview/capabilities-and-boundaries) | Target vs. non-target fit, 7 core module capabilities, explicit hard limits, and typical scenario quick reference |
-| [Bilingual Glossary](/en/reference/glossary) | Authoritative English–Chinese engineering terminology and verbatim UI control labels |
