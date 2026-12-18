@@ -1,5 +1,5 @@
 ---
-title: MCP Quick Start
+title: "AI Agent Energy System Optimization: pIES MCP Integration Guide"
 description: Connect external AI clients to pIES's stateless Streamable HTTP MCP server (/api/mcp) in 5 minutes—scoped Bearer credentials, optional workflow Skill, security boundary checks, and progressive-disclosure engineering workflows.
 ---
 

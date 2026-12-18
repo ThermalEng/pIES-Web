@@ -1,5 +1,5 @@
 ---
-title: "Chapter 4: Calculation Configuration"
+title: "IES Optimization Objectives, Solver & MILP Configuration"
 description: pIES User Guide Chapter 4—configuring Regional Tax Profiles and Project Overrides (YAML), planning objectives, variables, and named constraints, and configuring solvers, precision, and parallel evaluators.
 ---
 

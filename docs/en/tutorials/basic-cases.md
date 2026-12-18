@@ -1,5 +1,5 @@
 ---
-title: Two Starter Case Tutorials
+title: "Campus PV + Gas Heating & Heat Pump Optimization Cases & Downloads"
 description: Complete walkthrough of both official starter packages (Campus PV & Gas Heating vs. Campus Heat Pump), comparing NPV maximization vs. cost minimization, device-bound economics, fixed vs. variable O&M, IRR semantics, and expected optimization results.
 ---
 

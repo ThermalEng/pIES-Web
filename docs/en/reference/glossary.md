@@ -1,5 +1,5 @@
 ---
-title: Bilingual Glossary
+title: "Integrated Energy System, Storage Optimization & Finance Glossary (EN/ZH)"
 description: Authoritative Chinese-English terminology and verbatim UI label reference for pIES documentation.
 ---
 

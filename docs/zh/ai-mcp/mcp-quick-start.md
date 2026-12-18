@@ -1,5 +1,5 @@
 ---
-title: MCP 快速入门
+title: "使用 AI Agent 进行综合能源系统优化计算：pIES MCP 接入教程"
 description: 5 分钟接通外部 AI 客户端与 pIES 无状态 Streamable HTTP MCP 接口（/api/mcp）：签发受限 Bearer 凭证、加载可选 Skill 包、安全边界验证以及基于渐进式披露的端到端工程工作流。
 ---
 

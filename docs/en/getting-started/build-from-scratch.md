@@ -1,5 +1,5 @@
 ---
-title: Build a Project from Scratch
+title: "Commercial PV & Battery Sizing Tutorial: Peak Shaving & After-Tax ROI"
 description: End-to-end hands-on tutorial from an empty workspace—combining Data Generator DAGs, canonical CSV upload, 4-device bus modeling, device-bound economics, a 2-hour battery ratio constraint, and baseline vs. difference optimization in ~1 minute.
 ---
 

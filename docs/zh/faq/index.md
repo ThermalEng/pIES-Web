@@ -235,7 +235,7 @@ description: pIES 安装部署、登录与项目基线、系统建模与设备�
 
 ### Q34：可以让 AI 直接传本机文件路径（如 `C:\data\load.csv`）让 pIES 服务端直接读取吗？
 
-- **原因**：pIES 运行在隔离 Docker 容器中，MCP 工具严格遵守**纯载荷传输（Zero Host-Path Access）**安全边界，绝不提供按客户端文件路径读写服务端或宿主机磁盘的参数。
+- **原因**：pIES 运行在隔离 Docker 容器中，MCP 工具严格遵守<strong>纯载荷传输（Zero Host-Path Access）</strong>安全边界，绝不提供按客户端文件路径读写服务端或宿主机磁盘的参数。
 - **解决步骤**：由本地 AI 客户端在您的电脑上读取 CSV、`.device.yaml` 或插件源码，再通过 MCP 工具参数以 UTF-8 文本、文件树映射或 Base64 字节流直接传入（体积遵循上述标准上传上限）。
 
 ### Q35：为什么要求动态 OAuth 握手的客户端连不上 `/api/mcp`？撤销 MCP 凭证会中止正在算的任务吗？

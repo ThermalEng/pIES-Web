@@ -4,6 +4,66 @@
       "source": "/index.html",
       "destination": "/",
       "statusCode": 302
+    },
+    {
+      "source": "/zh",
+      "destination": "/zh/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en",
+      "destination": "/en/",
+      "statusCode": 301
+    },
+    {
+      "source": "/zh/index.html",
+      "destination": "/zh/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/index.html",
+      "destination": "/en/",
+      "statusCode": 301
+    },
+    {
+      "source": "/zh/knowledge",
+      "destination": "/zh/knowledge/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/knowledge",
+      "destination": "/en/knowledge/",
+      "statusCode": 301
+    },
+    {
+      "source": "/zh/faq",
+      "destination": "/zh/faq/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/faq",
+      "destination": "/en/faq/",
+      "statusCode": 301
+    },
+    {
+      "source": "/zh/user-guide",
+      "destination": "/zh/user-guide/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/user-guide",
+      "destination": "/en/user-guide/",
+      "statusCode": 301
+    },
+    {
+      "source": "/zh/developer",
+      "destination": "/zh/developer/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/developer",
+      "destination": "/en/developer/",
+      "statusCode": 301
     }
   ],
   "headers": [
@@ -63,6 +123,19 @@
     },
     {
       "source": "/llms.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, s-maxage=31536000"
+        }
+      ]
+    },
+    {
+      "source": "/llms-full.txt",
       "headers": [
         {
           "key": "Content-Type",

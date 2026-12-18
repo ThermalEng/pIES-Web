@@ -1,4 +1,59 @@
+import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { defineConfig, type HeadConfig } from 'vitepress'
+
+const DOCS_ROOT = resolve(process.cwd(), 'docs')
+const GIT_LASTMOD_CACHE = new Map<string, string | undefined>()
+
+function getGitLastMod(relFromDocs: string): string | undefined {
+  if (GIT_LASTMOD_CACHE.has(relFromDocs)) {
+    return GIT_LASTMOD_CACHE.get(relFromDocs)
+  }
+  const repoRel = `docs/${relFromDocs}`
+  let value: string | undefined
+  try {
+    const out = execFileSync('git', ['log', '-1', '--format=%cI', '--', repoRel], {
+      encoding: 'utf-8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim()
+    if (out) value = out
+  } catch {
+    value = undefined
+  }
+  GIT_LASTMOD_CACHE.set(relFromDocs, value)
+  return value
+}
+
+function resolveDocRelFromSitemapUrl(urlPath: string): string | undefined {
+  const clean = urlPath.replace(/^\/+/, '').replace(/\/+$/, '')
+  if (!clean) return undefined
+  const candidates = [`${clean}.md`, `${clean}/index.md`]
+  for (const rel of candidates) {
+    if (existsSync(resolve(DOCS_ROOT, rel))) return rel
+  }
+  return undefined
+}
+
+const ZH_DEFAULT_TITLE = 'pIES — 开源综合能源系统规划软件与经济测算平台'
+const ZH_DEFAULT_DESC =
+  'pIES 是免费开源的综合能源系统规划与优化软件，支持园区光储容量配置、电热冷气多能协同、储能削峰填谷、全生命周期 MILP 优化及 NPV、IRR 经济性测算，支持本地部署与 AI 智能体调用。'
+const EN_DEFAULT_TITLE =
+  'pIES — Open-Source Integrated Energy System & Microgrid Optimization Platform'
+const EN_DEFAULT_DESC =
+  'pIES is a free open-source integrated energy system optimization and microgrid planning platform for PV + battery sizing, multi-energy dispatch, 8,760-hour MILP modeling, and region-agnostic after-tax NPV/IRR evaluation.'
+
+const SECTION_LABELS: Record<string, { zh: string; en: string; indexLink?: boolean }> = {
+  overview: { zh: '产品概览', en: 'Overview' },
+  'getting-started': { zh: '快速上手', en: 'Getting Started' },
+  'user-guide': { zh: '使用手册', en: 'User Manual', indexLink: true },
+  tutorials: { zh: '工程案例与验证', en: 'Cases & Validation' },
+  knowledge: { zh: '专业知识库', en: 'Knowledge Base', indexLink: true },
+  developer: { zh: '开发者文档', en: 'Developers', indexLink: true },
+  'ai-mcp': { zh: 'AI 助手（MCP）', en: 'AI & MCP' },
+  faq: { zh: '安装及使用 FAQ', en: 'FAQ', indexLink: true },
+  reference: { zh: '参考与政策', en: 'Reference' },
+}
 
 const zhMainSidebar = [
   {
@@ -205,11 +260,19 @@ export default defineConfig({
   ignoreDeadLinks: false,
   sitemap: {
     hostname: 'https://pies.maopao.fun',
-    transformItems: (items) => items.filter((item) => item.url !== '' && item.url !== '/'),
+    transformItems: (items) =>
+      items
+        .filter((item) => item.url !== '' && item.url !== '/')
+        .map((item) => {
+          const rel = resolveDocRelFromSitemapUrl(item.url)
+          const lastmod = rel ? getGitLastMod(rel) : undefined
+          return lastmod ? { ...item, lastmod } : item
+        }),
   },
 
   transformHead({ pageData }) {
     const hostname = 'https://pies.maopao.fun'
+    const ogImage = `${hostname}/images/brand/showcase-results-light.png`
     const rel = pageData.relativePath.replace(/\\/g, '/')
     const toCleanPath = (p: string): string => {
       if (p === 'index.md') return '/'
@@ -217,10 +280,16 @@ export default defineConfig({
       return '/' + p.replace(/\.md$/, '')
     }
     const cleanPath = toCleanPath(rel)
+    const canonicalUrl = `${hostname}${cleanPath}`
     const heads: HeadConfig[] = [
-      ['link', { rel: 'canonical', href: `${hostname}${cleanPath}` }],
+      ['link', { rel: 'canonical', href: canonicalUrl }],
     ]
-    if (rel.startsWith('zh/') || rel.startsWith('en/')) {
+    const isZh = rel.startsWith('zh/')
+    const isEn = rel.startsWith('en/')
+    const isLocalized = isZh || isEn
+    const isHome = rel === 'zh/index.md' || rel === 'en/index.md'
+
+    if (isLocalized) {
       const suffix = rel.slice(3)
       const zhUrl = `${hostname}${toCleanPath(`zh/${suffix}`)}`
       const enUrl = `${hostname}${toCleanPath(`en/${suffix}`)}`
@@ -228,6 +297,33 @@ export default defineConfig({
         ['link', { rel: 'alternate', hreflang: 'zh-CN', href: zhUrl }],
         ['link', { rel: 'alternate', hreflang: 'en-US', href: enUrl }],
         ['link', { rel: 'alternate', hreflang: 'x-default', href: enUrl }],
+      )
+
+      const pageTitle = isHome
+        ? isZh
+          ? ZH_DEFAULT_TITLE
+          : EN_DEFAULT_TITLE
+        : pageData.title
+          ? `${pageData.title} | pIES`
+          : isZh
+            ? ZH_DEFAULT_TITLE
+            : EN_DEFAULT_TITLE
+      const pageDesc =
+        pageData.description || (isZh ? ZH_DEFAULT_DESC : EN_DEFAULT_DESC)
+
+      heads.push(
+        ['meta', { property: 'og:type', content: isHome ? 'website' : 'article' }],
+        ['meta', { property: 'og:title', content: pageTitle }],
+        ['meta', { property: 'og:description', content: pageDesc }],
+        ['meta', { property: 'og:image', content: ogImage }],
+        ['meta', { property: 'og:url', content: canonicalUrl }],
+        ['meta', { property: 'og:site_name', content: 'pIES' }],
+        ['meta', { property: 'og:locale', content: isZh ? 'zh_CN' : 'en_US' }],
+        ['meta', { property: 'og:locale:alternate', content: isZh ? 'en_US' : 'zh_CN' }],
+        ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+        ['meta', { name: 'twitter:title', content: pageTitle }],
+        ['meta', { name: 'twitter:description', content: pageDesc }],
+        ['meta', { name: 'twitter:image', content: ogImage }],
       )
     } else if (rel === 'index.md') {
       heads.push(
@@ -237,8 +333,7 @@ export default defineConfig({
       )
     }
 
-    if (rel === 'zh/index.md' || rel === 'en/index.md') {
-      const isZh = rel === 'zh/index.md'
+    if (isHome) {
       const softwareSchema = {
         '@context': 'https://schema.org',
         '@type': 'SoftwareApplication',
@@ -246,12 +341,10 @@ export default defineConfig({
         alternateName: isZh
           ? 'pIES 开源综合能源系统规划与计算平台'
           : 'pIES Integrated Energy System & Microgrid Optimization Platform',
-        description: isZh
-          ? '开源综合能源系统规划软件与经济测算平台，支持电热冷气多能可视化建模、10-25 年连续全周期 MILP 寻优、全税制差额财务评价与 AI（MCP）报告直出。'
-          : 'Open-source integrated energy system (IES) and microgrid optimization platform featuring visual multi-energy modeling, 10-25 year continuous MILP sizing and dispatch, region-agnostic after-tax financial evaluation, and direct AI (MCP) reporting.',
+        description: isZh ? ZH_DEFAULT_DESC : EN_DEFAULT_DESC,
         applicationCategory: 'EngineeringApplication',
         operatingSystem: 'Windows, Linux, macOS (Docker)',
-        url: `${hostname}${cleanPath}`,
+        url: canonicalUrl,
         downloadUrl: `${hostname}${isZh ? '/zh/getting-started/installation' : '/en/getting-started/installation'}`,
         codeRepository: 'https://github.com/ThermalEng/pIES',
         license: 'https://www.mozilla.org/en-US/MPL/2.0/',
@@ -261,12 +354,122 @@ export default defineConfig({
           price: '0',
           priceCurrency: 'USD',
         },
-        screenshot: `${hostname}/images/brand/showcase-results-light.png`,
+        screenshot: ogImage,
         inLanguage: isZh ? 'zh-CN' : 'en-US',
       }
-      heads.push(['script', { type: 'application/ld+json' }, JSON.stringify(softwareSchema)])
-    } else if (rel === 'zh/faq/index.md' || rel === 'en/faq/index.md') {
-      const isZh = rel === 'zh/faq/index.md'
+      const websiteSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'pIES',
+        url: canonicalUrl,
+        inLanguage: isZh ? 'zh-CN' : 'en-US',
+        description: isZh ? ZH_DEFAULT_DESC : EN_DEFAULT_DESC,
+      }
+      const orgSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: 'pIES',
+        url: hostname,
+        logo: `${hostname}/images/brand/logo-mark-color.svg`,
+        email: 'minchao_li@126.com',
+        sameAs: [
+          'https://github.com/ThermalEng/pIES',
+          'https://github.com/ThermalEng/pIES-Market',
+        ],
+      }
+      heads.push(
+        ['script', { type: 'application/ld+json' }, JSON.stringify(softwareSchema)],
+        ['script', { type: 'application/ld+json' }, JSON.stringify(websiteSchema)],
+        ['script', { type: 'application/ld+json' }, JSON.stringify(orgSchema)],
+      )
+    } else if (isLocalized) {
+      const localePrefix = isZh ? 'zh' : 'en'
+      const parts = rel.slice(3).split('/')
+      const section = parts[0] || ''
+      const sectionMeta = SECTION_LABELS[section]
+      const breadcrumbItems: Array<{ '@type': string; position: number; name: string; item?: string }> = [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: isZh ? '首页' : 'Home',
+          item: `${hostname}/${localePrefix}/`,
+        },
+      ]
+      const isSectionIndex = parts.length === 2 && parts[1] === 'index.md'
+      if (sectionMeta) {
+        if (isSectionIndex) {
+          breadcrumbItems.push({
+            '@type': 'ListItem',
+            position: 2,
+            name: isZh ? sectionMeta.zh : sectionMeta.en,
+            item: canonicalUrl,
+          })
+        } else {
+          breadcrumbItems.push({
+            '@type': 'ListItem',
+            position: 2,
+            name: isZh ? sectionMeta.zh : sectionMeta.en,
+            ...(sectionMeta.indexLink ? { item: `${hostname}/${localePrefix}/${section}/` } : {}),
+          })
+          breadcrumbItems.push({
+            '@type': 'ListItem',
+            position: 3,
+            name: pageData.title || parts[parts.length - 1].replace(/\.md$/, ''),
+            item: canonicalUrl,
+          })
+        }
+      }
+      heads.push([
+        'script',
+        { type: 'application/ld+json' },
+        JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: breadcrumbItems,
+        }),
+      ])
+
+      const isTechArticle =
+        !isSectionIndex &&
+        (section === 'getting-started' ||
+          section === 'tutorials' ||
+          section === 'knowledge' ||
+          section === 'ai-mcp' ||
+          section === 'developer' ||
+          rel.endsWith('/overview/comparison.md') ||
+          rel.endsWith('/overview/product-introduction.md'))
+
+      if (isTechArticle) {
+        const lastmod = getGitLastMod(rel)
+        const articleSchema = {
+          '@context': 'https://schema.org',
+          '@type': 'TechArticle',
+          headline: pageData.title,
+          description: pageData.description || (isZh ? ZH_DEFAULT_DESC : EN_DEFAULT_DESC),
+          url: canonicalUrl,
+          inLanguage: isZh ? 'zh-CN' : 'en-US',
+          image: ogImage,
+          author: {
+            '@type': 'Organization',
+            name: 'pIES Contributors',
+            url: 'https://github.com/ThermalEng/pIES',
+          },
+          publisher: {
+            '@type': 'Organization',
+            name: 'pIES',
+            url: hostname,
+            logo: {
+              '@type': 'ImageObject',
+              url: `${hostname}/images/brand/logo-mark-color.svg`,
+            },
+          },
+          ...(lastmod ? { dateModified: lastmod } : {}),
+        }
+        heads.push(['script', { type: 'application/ld+json' }, JSON.stringify(articleSchema)])
+      }
+    }
+
+    if (rel === 'zh/faq/index.md' || rel === 'en/faq/index.md') {
       const faqItems = isZh
         ? [
             {
@@ -370,8 +573,8 @@ export default defineConfig({
     zh: {
       label: '简体中文',
       lang: 'zh-CN',
-      title: 'pIES — 开源综合能源系统规划与计算平台',
-      description: '新一代通用综合能源计算平台：可视化建模、全周期寻优与 AI 助理报告直出',
+      title: ZH_DEFAULT_TITLE,
+      description: ZH_DEFAULT_DESC,
       themeConfig: {
         nav: [
           { text: '首页', link: '/zh/' },
@@ -440,8 +643,8 @@ export default defineConfig({
     en: {
       label: 'English',
       lang: 'en-US',
-      title: 'pIES — Open-Source IES Planning & Computing Platform',
-      description: 'Next-generation general integrated energy system computing platform: visual modeling, lifecycle optimization, and direct AI-assisted reporting',
+      title: EN_DEFAULT_TITLE,
+      description: EN_DEFAULT_DESC,
       themeConfig: {
         nav: [
           { text: 'Home', link: '/en/' },

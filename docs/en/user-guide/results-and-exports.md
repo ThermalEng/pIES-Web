@@ -1,5 +1,5 @@
 ---
-title: "Chapter 6: Results and Exports"
+title: "IES Optimization Results Analysis & Excel Financial Report Export"
 description: Interpret sealed solver status, financial KPIs, after-tax cash flows, terminal salvage, VAT/depreciation ledgers, raw-step engineering curves, dynamic evaluator tabs, scheme application, and 21-sheet bilingual Excel / project package exports.
 ---
 

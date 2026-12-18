@@ -1,1 +1,13 @@
 /index.html / 302
+/zh/index.html /zh/ 301
+/en/index.html /en/ 301
+/zh /zh/ 301
+/en /en/ 301
+/zh/knowledge /zh/knowledge/ 301
+/en/knowledge /en/knowledge/ 301
+/zh/faq /zh/faq/ 301
+/en/faq /en/faq/ 301
+/zh/user-guide /zh/user-guide/ 301
+/en/user-guide /en/user-guide/ 301
+/zh/developer /zh/developer/ 301
+/en/developer /en/developer/ 301

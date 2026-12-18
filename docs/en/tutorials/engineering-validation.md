@@ -1,5 +1,5 @@
 ---
-title: 25-Year Engineering Case Validation Report
+title: "25-Year Industrial PV + Storage Optimization Benchmark (438,288-Step Validation)"
 description: Rigorous 25-year (438,288-step, 30-min) anonymized industrial park PV and battery validation report covering full-horizon modeling structure, solver performance and memory efficiency on pIES v1.11.0, double-precision physical/tax reconciliation, and constructive lower-bound proof for coupled 25-year storage.
 ---
 
