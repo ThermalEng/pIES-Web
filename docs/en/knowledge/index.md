@@ -1,5 +1,5 @@
 ---
-title: Knowledge Base
+title: Integrated Energy Systems Knowledge Base
 description: Engineering knowledge base for energy, HVAC, electrical, and consulting engineers—covering full-horizon MILP planning, TOU tariffs & after-tax evaluation, and PV + storage sizing and dispatch.
 ---
 

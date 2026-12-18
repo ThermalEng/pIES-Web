@@ -384,6 +384,7 @@ export default defineConfig({
             text: '使用文档',
             activeMatch: '^/zh/(overview|getting-started/(quick-start|build-from-scratch)|user-guide|tutorials|ai-mcp|faq|reference)/',
             items: [
+              { text: '软件选型对比', link: '/zh/overview/comparison' },
               { text: '快速入门与手册', link: '/zh/getting-started/quick-start' },
               { text: '工程案例与验证', link: '/zh/tutorials/basic-cases' },
               { text: 'AI 助手（MCP）', link: '/zh/ai-mcp/mcp-quick-start' },
@@ -453,6 +454,7 @@ export default defineConfig({
             text: 'Docs',
             activeMatch: '^/en/(overview|getting-started/(quick-start|build-from-scratch)|user-guide|tutorials|ai-mcp|faq|reference)/',
             items: [
+              { text: 'Software Comparison', link: '/en/overview/comparison' },
               { text: 'Quick Start & Manual', link: '/en/getting-started/quick-start' },
               { text: 'Cases & Validation', link: '/en/tutorials/basic-cases' },
               { text: 'AI & MCP', link: '/en/ai-mcp/mcp-quick-start' },

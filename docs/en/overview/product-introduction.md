@@ -3,7 +3,7 @@ title: Visual Multi-Energy Modeling, 8,760-Hour MILP Sizing & Tax Finance
 description: Overview of pIES capabilities, 6-step visual workflow, multi-energy carriers, built-in 11 device prototypes and 8 plugins, community ecosystem, and 10-year campus showcase.
 ---
 
-# Product Introduction
+# pIES Integrated Energy System Platform Overview
 
 ## Overview
 
