@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitepress'
+import { defineConfig, type HeadConfig } from 'vitepress'
 
 const zhMainSidebar = [
   {
@@ -6,6 +6,7 @@ const zhMainSidebar = [
     items: [
       { text: '标准产品介绍', link: '/zh/overview/product-introduction' },
       { text: '功能、场景与能力边界', link: '/zh/overview/capabilities-and-boundaries' },
+      { text: '软件选型对比', link: '/zh/overview/comparison' },
     ],
   },
   {
@@ -103,6 +104,7 @@ const enMainSidebar = [
     items: [
       { text: 'Product Introduction', link: '/en/overview/product-introduction' },
       { text: 'Capabilities & Boundaries', link: '/en/overview/capabilities-and-boundaries' },
+      { text: 'Software Comparison', link: '/en/overview/comparison' },
     ],
   },
   {
@@ -196,12 +198,14 @@ const enKnowledgeSidebar = [
 
 export default defineConfig({
   title: 'pIES',
-  description: 'Open-Source Integrated Energy System Planning & Computing Platform',
+  titleTemplate: ':title | pIES',
+  description: 'Open-Source Integrated Energy System & Microgrid Optimization Platform',
   cleanUrls: true,
   lastUpdated: false,
   ignoreDeadLinks: false,
   sitemap: {
     hostname: 'https://pies.maopao.fun',
+    transformItems: (items) => items.filter((item) => item.url !== '' && item.url !== '/'),
   },
 
   transformHead({ pageData }) {
@@ -213,7 +217,7 @@ export default defineConfig({
       return '/' + p.replace(/\.md$/, '')
     }
     const cleanPath = toCleanPath(rel)
-    const heads: [string, Record<string, string>][] = [
+    const heads: HeadConfig[] = [
       ['link', { rel: 'canonical', href: `${hostname}${cleanPath}` }],
     ]
     if (rel.startsWith('zh/') || rel.startsWith('en/')) {
@@ -229,8 +233,114 @@ export default defineConfig({
       heads.push(
         ['link', { rel: 'alternate', hreflang: 'zh-CN', href: `${hostname}/zh/` }],
         ['link', { rel: 'alternate', hreflang: 'en-US', href: `${hostname}/en/` }],
-        ['link', { rel: 'alternate', hreflang: 'x-default', href: `${hostname}/` }],
+        ['link', { rel: 'alternate', hreflang: 'x-default', href: `${hostname}/en/` }],
       )
+    }
+
+    if (rel === 'zh/index.md' || rel === 'en/index.md') {
+      const isZh = rel === 'zh/index.md'
+      const softwareSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: 'pIES',
+        alternateName: isZh
+          ? 'pIES 开源综合能源系统规划与计算平台'
+          : 'pIES Integrated Energy System & Microgrid Optimization Platform',
+        description: isZh
+          ? '开源综合能源系统规划软件与经济测算平台，支持电热冷气多能可视化建模、10-25 年连续全周期 MILP 寻优、全税制差额财务评价与 AI（MCP）报告直出。'
+          : 'Open-source integrated energy system (IES) and microgrid optimization platform featuring visual multi-energy modeling, 10-25 year continuous MILP sizing and dispatch, region-agnostic after-tax financial evaluation, and direct AI (MCP) reporting.',
+        applicationCategory: 'EngineeringApplication',
+        operatingSystem: 'Windows, Linux, macOS (Docker)',
+        url: `${hostname}${cleanPath}`,
+        downloadUrl: `${hostname}${isZh ? '/zh/getting-started/installation' : '/en/getting-started/installation'}`,
+        codeRepository: 'https://github.com/ThermalEng/pIES',
+        license: 'https://www.mozilla.org/en-US/MPL/2.0/',
+        isAccessibleForFree: true,
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+        },
+        screenshot: `${hostname}/images/brand/showcase-results-light.png`,
+        inLanguage: isZh ? 'zh-CN' : 'en-US',
+      }
+      heads.push(['script', { type: 'application/ld+json' }, JSON.stringify(softwareSchema)])
+    } else if (rel === 'zh/faq/index.md' || rel === 'en/faq/index.md') {
+      const isZh = rel === 'zh/faq/index.md'
+      const faqItems = isZh
+        ? [
+            {
+              q: '启动时提示 8080 端口冲突怎么办？',
+              a: '可通过命令行参数 --port 8081（Linux/macOS）或 -Port 8081（Windows）重跑一键安装脚本切换端口，或在 .env 中修改 PIES_PORT 与 PIES_APP_URL 后执行 docker compose up -d。',
+            },
+            {
+              q: '首次安装为什么需要等待 2-5 分钟才能打开页面？',
+              a: '首次冷启动需拉取 PostgreSQL、Redis 与基础镜像，并自动构建通用插件运行镜像及完成全套官方求解与评价插件的离线自检；完成后日常重启仅需数秒。',
+            },
+            {
+              q: '如何完整备份与恢复 pIES 数据？',
+              a: '请同步备份三件套：PostgreSQL 数据库（pg_dump）、./data 受管对象目录（排除 postgres、stages、redis）以及 .env 与自定义 pies.toml。',
+            },
+            {
+              q: '默认管理员账号与初始密码是什么？',
+              a: '冷启动默认管理员账号为 admin，初始密码为 pies-admin-initial（除非在 .env 预先覆盖 PIES_DEFAULT_ADMIN_PASSWORD），首次登录将强制要求修改为高强度密码。',
+            },
+            {
+              q: '在设备「经济参数」页签中，为什么「财税科目」下拉框是空的？',
+              a: '新建项目默认尚未绑定地区财税预设。请先前往「参数设定 → 财务配置」引用适用地区财税预设，再返回设备「经济参数」即可看到对应科目列表。',
+            },
+            {
+              q: '为什么 1 年期示范包算出负 NPV，且 IRR 显示超出定义域或无解？',
+              a: '当单年回款不足以覆盖初始投资时方程仅存在负根，pIES 仅在非负区间搜索 IRR 并如实标注 out_of_domain；全周期纯支出项目标注 no_solution。实际评估建议设 10-25 年运营期并采用改造前后差额评价。',
+            },
+            {
+              q: '含储能优化算例为什么迭代缓慢或出现低谷买电同时上网套利振荡？',
+              a: '当余电上网电价高于或等于最低谷段购电价时容易引发无物理意义的套利振荡。请确保余电上网单价严格低于最低谷段购电价，或关闭余电上网端口。',
+            },
+          ]
+        : [
+            {
+              q: 'Port 8080 is already in use during startup—how do I change it?',
+              a: 'Re-run the one-command installer with --port 8081 (Linux/macOS) or -Port 8081 (Windows), or update PIES_PORT and PIES_APP_URL in .env and run docker compose up -d.',
+            },
+            {
+              q: 'Why does the first installation take 2-5 minutes before opening the web UI?',
+              a: 'Cold startup pulls PostgreSQL, Redis, and base images, builds the shared plugin runtime image, and builds plus offline self-tests the bundled official solver and evaluator plugins. Subsequent restarts take seconds.',
+            },
+            {
+              q: 'How do I back up and restore pIES data safely?',
+              a: 'Back up three items together: the PostgreSQL database (pg_dump), managed files under ./data (excluding postgres, stages, and redis), and your .env plus any custom pies.toml.',
+            },
+            {
+              q: 'What is the default administrator account and initial password?',
+              a: 'Cold startup seeds admin with initial password pies-admin-initial (unless overridden via PIES_DEFAULT_ADMIN_PASSWORD in .env) and enforces a password change on first sign-in.',
+            },
+            {
+              q: 'Why is the tax_category dropdown empty inside a device Economics tab?',
+              a: 'New projects start without a referenced regional tax profile. Open Setup -> Finance, reference a FinanceProfile preset, and return to System Modeling -> Economics to see all operating and capital categories.',
+            },
+            {
+              q: 'Why does the 1-year starter case report negative NPV and IRR out_of_domain or no_solution?',
+              a: 'pIES restricts IRR searches to non-negative roots (out_of_domain) and flags strictly negative cash-flow streams as no_solution. Use a 10-25 year horizon and incremental (with-vs-without) difference evaluation for realistic investment studies.',
+            },
+            {
+              q: 'Why do storage optimization runs oscillate with simultaneous valley charging and export?',
+              a: 'Whenever export_price >= valley_import_price, LP relaxations chase synthetic buy-low-sell-immediately arbitrage. Keep export tariffs strictly below the lowest valley import rate or disable export.',
+            },
+          ]
+      const faqSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqItems.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.a,
+          },
+        })),
+      }
+      heads.push(['script', { type: 'application/ld+json' }, JSON.stringify(faqSchema)])
     }
     return heads
   },

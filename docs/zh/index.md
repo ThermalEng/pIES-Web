@@ -1,9 +1,11 @@
 ---
 layout: home
+title: "pIES — 开源综合能源系统规划软件与经济测算平台"
+titleTemplate: false
 
 hero:
   name: "pIES"
-  text: "新一代通用综合能源计算平台"
+  text: "新一代综合能源系统规划与计算平台"
   tagline: "可视化建模 · 全周期寻优 · AI 助理报告直出"
   image:
     light: /images/brand/logo-mark-color.svg
@@ -40,7 +42,7 @@ features:
 
 <div style="margin-top: 24px;">
 
-<span class="pies-badge">开源免费 · MPL-2.0</span> &nbsp; 面向园区、厂区与建筑级综合能源规划 · [GitHub 源码](https://github.com/ThermalEng/pIES) · [在线交互演示](https://demo.pies.maopao.fun/)
+<span class="pies-badge">开源免费 · MPL-2.0</span> &nbsp; 面向园区、厂区与建筑级综合能源规划 · [软件选型对比](/zh/overview/comparison) · [GitHub 源码](https://github.com/ThermalEng/pIES) · [在线交互演示](https://demo.pies.maopao.fun/)
 
 </div>
 
@@ -81,7 +83,7 @@ features:
 :::
 
 <figure class="pies-figure">
-  <img src="/images/brand/pies-workbench-tour.gif" alt="pIES 实景工作流演示：多能拓扑画布到 8,760 小时数据体检、11 年现金流与财务指标、全局最优装机方案、深色工程调度曲线及 AI 协同接入" />
+  <img src="/images/brand/pies-workbench-tour.gif" width="1080" height="675" loading="lazy" alt="pIES 实景工作流演示：多能拓扑画布到 8,760 小时数据体检、11 年现金流与财务指标、全局最优装机方案、深色工程调度曲线及 AI 协同接入" />
   <figcaption>pIES 全流程实景工作流演示：从多能系统建模、时序数据体检到全局最优配置、11 年现金流、深色调度曲线与 AI 协同配置。</figcaption>
 </figure>
 
@@ -89,27 +91,27 @@ features:
 
 <div class="pies-showcase-grid">
   <div class="pies-showcase-card">
-    <img src="/images/brand/showcase-canvas.png" alt="系统建模多能网络画布：电网、光伏、储能、热泵、燃气锅炉、气源与电热负荷" />
+    <img src="/images/brand/showcase-canvas.png" width="1440" height="900" loading="lazy" alt="系统建模多能网络画布：电网、光伏、储能、热泵、燃气锅炉、气源与电热负荷" />
     <p><strong>1. 可视化多能系统建模</strong> — 常用设备即选即连，电（蓝）/ 热（橙）/ 气（金）流向清晰，设备造价与能源计价在侧栏内聚填写。</p>
   </div>
   <div class="pies-showcase-card">
-    <img src="/images/brand/showcase-data-preview.png" alt="逐时电负荷数据质量概览与原步曲线预览" />
+    <img src="/images/brand/showcase-data-preview.png" width="1440" height="900" loading="lazy" alt="逐时电负荷数据质量概览与原步曲线预览" />
     <p><strong>2. 逐时负荷与电价一键体检</strong> — 支持导入标准步长 CSV 或使用内置数据生成器，自动展示逐时曲线与峰谷均值统计。</p>
   </div>
   <div class="pies-showcase-card">
-    <img src="/images/brand/showcase-results-light.png" alt="结果分析总览：NPV +949.7 万元、IRR 30.9%、回收期 3.94 年与 11 年现金流趋势图" />
+    <img src="/images/brand/showcase-results-light.png" width="1440" height="900" loading="lazy" alt="结果分析总览：NPV +949.7 万元、IRR 30.9%、回收期 3.94 年与 11 年现金流趋势图" />
     <p><strong>3. 核心财务指标与 11 年现金流</strong> — 自动算出 NPV、IRR、静态/动态回收期与逐年净现金流趋势，支持一键导出中/英文 Excel 报告。</p>
   </div>
   <div class="pies-showcase-card">
-    <img src="/images/brand/showcase-results-planning-sol.png" alt="全局最优解证明（Gap 0.0%）与最优装机容量推荐表" />
+    <img src="/images/brand/showcase-results-planning-sol.png" width="1440" height="900" loading="lazy" alt="全局最优解证明（Gap 0.0%）与最优装机容量推荐表" />
     <p><strong>4. 自动给出最优装机配置</strong> — 告别人工反复试凑容量，直接给出光伏、储能与热泵最优装机与全局最优性证明（Gap = 0.0%）。</p>
   </div>
   <div class="pies-showcase-card">
-    <img src="/images/brand/showcase-results-dark.png" alt="深色模式 6 天原步长多能功率调度曲线" />
+    <img src="/images/brand/showcase-results-dark.png" width="1440" height="900" loading="lazy" alt="深色模式 6 天原步长多能功率调度曲线" />
     <p><strong>5. 小时级运行调度曲线（深色模式）</strong> — 直观检验光伏出力、储能低谷充电高峰放电、热泵供热与锅炉调峰的真实逐时波形。</p>
   </div>
   <div class="pies-showcase-card">
-    <img src="/images/brand/showcase-ai-mcp.png" alt="系统设置中的 MCP 协同凭证与官方 Skill 包下载" />
+    <img src="/images/brand/showcase-ai-mcp.png" width="1440" height="900" loading="lazy" alt="系统设置中的 MCP 协同凭证与官方 Skill 包下载" />
     <p><strong>6. AI 助理直连（MCP + Skill）</strong> — 在「系统设置」签发受控凭证接入 AI 助理，自动清洗数据、跑多方案对比并基于封存证据直出报告。</p>
   </div>
 </div>

@@ -1,6 +1,6 @@
 ---
-title: Product Introduction
-description: Overview of pIES, Free/Easy/Flexible core values, key highlights, 6-step workflow, energy carriers, preinstalled 11 devices & 8 plugins, community ecosystem, and 10-year campus showcase.
+title: Visual Multi-Energy Modeling, 8,760-Hour MILP Sizing & Tax Finance
+description: Overview of pIES capabilities, 6-step visual workflow, multi-energy carriers, built-in 11 device prototypes and 8 plugins, community ecosystem, and 10-year campus showcase.
 ---
 
 # Product Introduction
@@ -12,6 +12,8 @@ description: Overview of pIES, Free/Easy/Flexible core values, key highlights, 6
 - **Free**: Open-source under MPL-2.0 with zero commercial license fees; models, data, and computation stay locally under your control.
 - **Easy to Use**: Zero-code visual modeling with a built-in industrial solver and full tax-finance engine; connect your AI assistant to clean raw data, run multi-scenario studies, and draft reports grounded in sealed results.
 - **Flexible**: Device models, regional tax/finance presets, data generators, and solvers are completely modular—combine or customize any component without black-box lock-in.
+
+> Evaluating alternatives? Read our [IES &amp; Microgrid Software Comparison (pIES vs Excel, HOMER, EnergyPRO &amp; PyPSA)](/en/overview/comparison).
 
 ---
 
