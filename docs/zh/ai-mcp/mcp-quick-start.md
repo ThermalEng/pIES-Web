@@ -121,8 +121,8 @@ pIES MCP 接口采用 **「默认摘要、按需展开（Summary-First）」** �
 
 1. **握手确认权限作用域（`initialize`）**：返回协议版本 `"2025-03-26"` 与 `instructions`，明确告知当前令牌处于 `Credential compute scope: ENABLED` 还是 `DISABLED`。
 2. **读取入口导览（`resources/read`）**：读取 `pies://guide/start` 获取场景路由表与核心规则。
-3. **巡检项目摘要（`list_projects` → `get_project`）**：默认 `detail="summary"` 即返回不可变四字段基线、`devices_summary[].ref`、`configs_status` 与 `versions_summary`（例如直接返回设备数量、连线情况与各配置修订号），无需一次拉全量 JSON。
-4. **零猜测编辑草稿（`get_draft_command_schema` → `update_project_draft`）**：写入前先查询目标命令（如 `model.clone_prototype`）的精确入参 Schema 与字段来源映射，杜绝模型幻觉字段。
+3. **巡检项目与插件摘要（`list_projects` → `get_project` / `list_available_plugins`）**：默认 `detail="summary"` 即返回不可变四字段基线、`devices_summary[].ref`、`configs_status` 与 `versions_summary`；`list_available_plugins` 与 `get_local_artifact` 在默认摘要模式下即直接返回插件声明的 `indicators`、`factor_presets` 与 `parameter_presets`，传入 `detail="full"` 或 `plugin_ref`（用于 `list_available_plugins`）即可展开含 `unit` / `project_reference` / `factor_reference` / `data_reference` 的完整 `parameters_schema`，无需一次拉全量 JSON。
+4. **零猜测编辑草稿与绑定计算配置（`get_draft_command_schema` → `update_project_draft` / `save_project_calculation_config`）**：写入草稿前先查询目标命令（如 `model.clone_prototype`）的精确入参 Schema；配置评价器时，先核对 `indicators` / `factor_presets` / `parameter_presets` 与 `parameters_schema`，按类型化引用构造 `evaluators[].parameters`（Copy-on-Pick 写入常数或绑定动态数据集列），杜绝模型幻觉字段。
 5. **工程校验与授权求解（`validate_project` → `submit_task`）**：确认 `validate_project` 返回 `status: "ok"` 且 `blocks_submit: false`；获得用户明确授权并确认评价参数（`construction_period`、`discount_rate`、`construction_payments` 等）后提交求解。
 6. **读取紧凑封存结果与按需切片（`get_task_result` → `get_task_result_series`）**：`get_task_result` 在默认摘要中直接呈现封存的 **`planning_objective`**（如 `maximize system.after_tax_npv`）、紧凑 **`financial_summary`**（含 `npv`、`irr`、`dynamic_payback` 等核心指标）、`planning_solution`、`hourly_refs_summary`（序列行数与条数概览）以及 **`available_financial_sections`**（可按需拉取的 `15` 个财务明细分区名称），逐时波形则通过 `get_task_result_series` 分页切片读取。
 
@@ -146,8 +146,9 @@ pIES MCP 接口采用 **「默认摘要、按需展开（Summary-First）」** �
 
 #### 2. `8` 个内置提示词（Prompts）、引导资源（Resources）与三通道自纠错
 
-- **8 个内置 Prompts**：`inspect_project`（只读巡检）、`model_energy_project`（新建/修改建模）、`clean_excel_to_dataset`（非标 Excel 转标准 CSV）、`configure_planning`（规划目标与约束）、`review_before_submission`（提交前核查）、`analyze_task_results`（封存结果解读）、`author_device_model`（编写设备原型）、`author_algorithm_plugin`（编写零 SDK 插件）。
-- **5 份引导资源 + 双语手册模板**：`pies://guide/{start,concepts,modeling,results,extensions}`、`pies://semantics/platform`、`14` 份 `pies://contracts/*.json` 以及资源模板 **`pies://manual/{locale}/{doc_id}`**。
+- **8 个内置 Prompts**：`inspect_project`（只读巡检）、`model_energy_project`（新建/修改建模，计算配置阶段引导先查询评价器 `indicators` / `factor_presets` / `parameter_presets` 与 `parameters_schema`，再按类型化绑定构造 `evaluators[].parameters`）、`clean_excel_to_dataset`（非标 Excel 转标准 CSV）、`configure_planning`（规划目标与约束）、`review_before_submission`（提交前核查）、`analyze_task_results`（封存结果解读）、`author_device_model`（编写设备原型）、`author_algorithm_plugin`（编写零 SDK 插件，按 `plugin_kind` 分流：`evaluator` 专项指引声明 `indicators` 与输出双语 `ies.evaluation-report@1.0.0`，`algorithm` 专项指引声明 `factor_presets` / `parameter_presets` 与实体/因子绑定及 `time_axis.step_hours`、`unit_conversions`、`series_manifest.parameters` 物化读取）。
+- **5 份引导资源 + 双语手册模板**：`pies://guide/{start,concepts,modeling,results,extensions}`（其中 `pies://guide/modeling` 与 `pies://guide/extensions` 已同步评价器发现、Copy-on-Pick 预设与类型化绑定说明）、`pies://semantics/platform`、`14` 份 `pies://contracts/*.json` 以及资源模板 **`pies://manual/{locale}/{doc_id}`**。
+- **插件发现与详情渐进披露（`list_available_plugins` / `get_local_artifact`）**：默认摘要模式直接呈现插件声明的 `indicators`、`factor_presets` 与 `parameter_presets`；传 `detail="full"`（或对 `list_available_plugins` 传 `plugin_ref`）即展开含 `unit` / `project_reference` / `factor_reference` / `data_reference` 标注的完整 `parameters_schema`。
 - **三通道诊断自纠错闭环**：
   1. **协议与 Schema 拦截（`-32602`）**：按 `error.data.errors[].path` 与 `message` 修正入参枚举或类型；
   2. **业务工具报错（`isError: true`）**：按 `error.code`、`error.location.field` 与 `error.fix_hint` 修正草稿、配置或权限状态；
@@ -160,6 +161,9 @@ pIES MCP 接口采用 **「默认摘要、按需展开（Summary-First）」** �
 
 > **示例 2（多方案敏感性对比与封存摘要）**：
 > 「请在不改动我已冻结基准项目的前提下，使用 `apply_task_result` 派生或按光伏上限 `400 kWp`、`600 kWp`、`800 kWp` 分别准备规划配置并在我确认后提交测算；全部完成后调用 `get_task_result` 对照增量税后 NPV、IRR 与静态/动态回收期，严格依据封存证据起草汇报摘要。」
+
+> **示例 3（为项目叠加碳排评价器并自动绑定画布端口与预设）**：
+> 「请先调用 `list_available_plugins(kind="evaluator")` 检查我本地已启用的 `ies.evaluator.carbon_reliability@1.1.0`（或 `ies.evaluator.sample_carbon@1.1.0`），列出其声明的 `indicators` 与 `factor_presets` 并用 `plugin_ref` 展开完整 `parameters_schema`；再调用 `get_project` 识别画布中的外购电网连接端口、可再生发电设备与电负荷设备，从参考因子预设 Copy-on-Pick 选用 `0.5703 kgCO2/kWh` 填入 `evaluators[].parameters`，保存计算配置并运行 `validate_project` 确认无阻塞诊断。获我授权后提交任务，最终通过 `get_task_result` 读取双语碳排放与供能可靠性评价报告。」
 
 ---
 

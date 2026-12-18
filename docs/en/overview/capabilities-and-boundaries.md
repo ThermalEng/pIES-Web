@@ -42,24 +42,24 @@ Knowing what an engineering tool **cannot** do is just as important as knowing w
 ### 2. Data & Dataset DAG (`Data`)
 
 - **Canonical Step CSV Upload &amp; Reuse**: Upload contiguous `step = 0` device data (`ies.device-data`) and price series (`ies.price-series`) without `# device_id` coupling. A single multi-column dataset can serve multiple devices or ports, with resolution mismatch filtering built in.
-- **Data Generator DAG**: Wire the 5 official `data_generator` plugins (sample load, TOU tariff, naive extrapolation, seasonal joint, cross-resolution resample) or custom generators into a dependency graph guarded by cycle prevention (`DATA-DAG-001`) and downstream delete protection (`DATA-DAG-002`).
+- **Data Generator DAG**: Wire the 5 official `data_generator` plugins (sample load, TOU tariff, naive extrapolation, seasonal joint, cross-resolution resample) or custom generators into a dependency graph guarded by cycle prevention (`DATA-DAG-001`) and delete protection across both downstream recipes and Calc Config factor bindings (`DATA-DAG-002`).
 - **Atomic Topological Regeneration**: Click **Regenerate All** to execute the DAG in topological order and publish immutable dataset versions, automatically deriving Gregorian leap years (including Feb 29) from the project start year and previewing raw-step curves.
 
 ### 3. Calc Config, Planning Config & Finance (`Calc Config` / `Planning Config` / `Finance`)
 
-- **12-Field Calc Config**: Switch seamlessly between form editing and full YAML to set solve mode, precision, time limits, matrix generator, solver, and parallel evaluators.
+- **12-Field Calc Config &amp; Schema-Driven Parameter Bindings**: Switch seamlessly between **Form editor** and **Full YAML document** to configure solve mode, precision, time limits, matrix generator, solver, and parallel evaluators; preview declared evaluator indicators before selection, apply Copy-on-Pick parameter and reference factor presets, and bind canvas devices/ports alongside constant or dynamic dataset columns (`data_raw` excluded, with automatic product-dimension checks, `VALID-CONFIG-002` preflight validation, and automatic ID remapping across clone and export/import).
 - **Declarative Planning Setup**: Specify maximization/minimization objectives (such as `system.after_tax_npv`), decision variable bounds, and linear system constraints.
 - **Regional Tax Profiles &amp; Project Overrides**: Reuse generic `FinanceProfile` templates (`tax_categories` split by `operating`/`capital`, `credit_pools`, acyclic `surtaxes`, straight-line depreciation, `income_tax`, and automatic terminal `salvage_recoveries` when `salvage_recovery: true`) and layer sparse `FinanceOverrides` for project-specific adjustments.
 
 ### 4. Validation & Task Execution (`Validation` / `Tasks`)
 
-- **Preflight Project Validation**: Catch disconnected ports, missing data bindings, length mismatches, invalid unit strings, and missing finite bounds with pinpoint device and field diagnostics before spending solver time.
+- **Preflight Project Validation**: Catch disconnected ports, missing data bindings, length mismatches, invalid unit strings, missing finite bounds, and invalid or dimensionally incompatible Calc Config bindings (`VALID-CONFIG-002`) with pinpoint device and field diagnostics before spending solver time.
 - **Evaluation Setup &amp; Difference Mode**: Confirm construction period, discount rate, and numeric payment schedule (operating years inherit from the 4-field baseline) and toggle between `absolute` evaluation and `difference` comparison (`CF_c - CF_b`, taxing candidate and frozen baseline independently).
 - **Isolated Container Pipeline**: Each submission freezes an immutable snapshot and executes matrix generation, solving, and parallel evaluation inside ephemeral isolated containers with live stage tracking and public-only diagnostics.
 
 ### 5. Results, Versions & Exports (`Results` / `Versions` / `Exports`)
 
-- **Multi-Perspective Results Workbench**: Inspect **Overview**, **Financials &amp; Cash Flows**, **Process &amp; Tax**, **Engineering &amp; Curves**, plus dynamic top-level evaluator tabs (such as carbon &amp; reliability), complete with Gap certification, dark-mode dispatch curves, and overlapping-curve cues.
+- **Multi-Perspective Results Workbench**: Inspect **Overview**, **Financials &amp; Cash Flows**, **Process &amp; Tax**, **Engineering &amp; Curves** (focused strictly on physical energy balances and dispatch curves), plus dynamically mounted evaluator report tabs (`eval:<evaluator>`, such as carbon &amp; reliability with automatic Chinese/English locale switching), complete with Gap certification, dark-mode dispatch curves, and overlapping-curve cues.
 - **Scheme Adoption &amp; Version Snapshots**: Click **Apply scheme** to write optimal capacities back to your active draft, or create and restore immutable snapshots in **Versions**.
 - **Single-Source Exports**: Generate bilingual Chinese or English multi-sheet Excel workbooks and portable `.zip` project archives strictly from read-only **Sealed Evidence**.
 

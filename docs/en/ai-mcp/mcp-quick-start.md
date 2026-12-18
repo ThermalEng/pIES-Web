@@ -121,8 +121,8 @@ pIES MCP uses **summary-first, expand-on-demand** reads so AI assistants stay fa
 
 1. **Handshake &amp; Scope Check (`initialize`)**: Negotiates `protocolVersion: "2025-03-26"` and returns `instructions` stating whether `Credential compute scope` is `ENABLED` or `DISABLED`.
 2. **Read Orientation Guide (`resources/read`)**: Read `pies://guide/start` for intent routing and single-source rules.
-3. **Inspect Summary State (`list_projects` → `get_project`)**: Default `detail="summary"` returns the immutable 4-field baseline, `devices_summary[].ref`, `configs_status`, and `versions_summary` (e.g., returning device count, connections, and config revisions), without pulling the full payload upfront.
-4. **Zero-Guess Draft Edits (`get_draft_command_schema` → `update_project_draft`)**: Fetch exact parameter schemas and field sources (e.g., `model.clone_prototype`) before writing any draft command.
+3. **Inspect Summary State (`list_projects` → `get_project` / `list_available_plugins`)**: Default `detail="summary"` returns the immutable 4-field baseline, `devices_summary[].ref`, `configs_status`, and `versions_summary`; `list_available_plugins` and `get_local_artifact` already include declared `indicators`, `factor_presets`, and `parameter_presets` in summary mode, while `detail="full"` or `plugin_ref` (on `list_available_plugins`) expands the full `parameters_schema` with `unit` / `project_reference` / `factor_reference` / `data_reference` annotations without pulling bloated JSON upfront.
+4. **Zero-Guess Draft Edits &amp; Typed Evaluator Bindings (`get_draft_command_schema` → `update_project_draft` / `save_project_calculation_config`)**: Fetch exact parameter schemas and field sources (e.g., `model.clone_prototype`) before writing any draft command; when configuring evaluators, inspect `indicators` / `factor_presets` / `parameter_presets` and `parameters_schema` first, then build `evaluators[].parameters` with typed entity/port bindings and Copy-on-Pick constant or dynamic dataset-column factors.
 5. **Preflight Validation &amp; Authorized Submit (`validate_project` → `submit_task`)**: Fix diagnostics until `blocks_submit == false` (`status: "ok"`), confirm evaluation assumptions (`construction_period`, `discount_rate`, `construction_payments`, etc.) with the engineer, and submit.
 6. **Read Compact Sealed Evidence (`get_task_result` → `get_task_result_series`)**: `get_task_result` returns sealed **`planning_objective`** (e.g., `maximize system.after_tax_npv`), compact **`financial_summary`** (`npv`, `irr`, `dynamic_payback`, etc.), `planning_solution`, `hourly_refs_summary` (row and series counts), and **`available_financial_sections`** (`15` on-demand financial sections), with paginated hourly slices via `get_task_result_series`.
 
@@ -146,8 +146,9 @@ pIES MCP uses **summary-first, expand-on-demand** reads so AI assistants stay fa
 
 #### 2. `8` Built-In Prompts, Guide Resources &amp; 3-Channel Self-Correction
 
-- **8 Built-In Prompts**: `inspect_project`, `model_energy_project`, `clean_excel_to_dataset`, `configure_planning`, `review_before_submission`, `analyze_task_results`, `author_device_model`, and `author_algorithm_plugin`.
-- **5 Guide Resources &amp; Manual Template**: `pies://guide/{start,concepts,modeling,results,extensions}`, `pies://semantics/platform`, `14` public schemas (`pies://contracts/*.json`), plus the resource template **`pies://manual/{locale}/{doc_id}`**.
+- **8 Built-In Prompts**: `inspect_project`, `model_energy_project` (guides checking evaluator `indicators` / `factor_presets` / `parameter_presets` and `parameters_schema` before populating typed `evaluators[].parameters` bindings), `clean_excel_to_dataset`, `configure_planning`, `review_before_submission`, `analyze_task_results`, `author_device_model`, and `author_algorithm_plugin` (branched by `plugin_kind`: `evaluator` covers static `indicators` and bilingual `ies.evaluation-report@1.0.0`, while `algorithm` covers `factor_presets` / `parameter_presets`, entity/factor bindings, and reading `time_axis.step_hours`, `unit_conversions`, and `series_manifest.parameters`).
+- **5 Guide Resources &amp; Manual Template**: `pies://guide/{start,concepts,modeling,results,extensions}` (`pies://guide/modeling` and `pies://guide/extensions` both reflect evaluator discovery, Copy-on-Pick presets, and typed bindings), `pies://semantics/platform`, `14` public schemas (`pies://contracts/*.json`), plus the resource template **`pies://manual/{locale}/{doc_id}`**.
+- **Summary-First Plugin Discovery (`list_available_plugins` / `get_local_artifact`)**: Default summary responses include `indicators`, `factor_presets`, and `parameter_presets` when declared; passing `detail="full"` (or `plugin_ref` to `list_available_plugins`) expands full `parameters_schema` with `unit`, `project_reference`, `factor_reference`, and `data_reference` annotations.
 - **3-Channel Diagnostic Self-Correction**:
   1. **Protocol/Schema (`-32602`)**: inspect `error.data.errors[].path` and `message` to fix invalid arguments;
   2. **Business Tool Error (`isError: true`)**: inspect `error.code`, `error.location.field`, and `error.fix_hint` to fix draft, config, or scope issues;
@@ -160,6 +161,9 @@ pIES MCP uses **summary-first, expand-on-demand** reads so AI assistants stay fa
 
 > **Example 2 (Sensitivity Sweep &amp; Evidence-Backed Summary)**:
 > "Without altering my frozen baseline project, prepare candidate variants for PV upper bounds of `400 kWp`, `600 kWp`, and `800 kWp`, ask for my confirmation before calling `submit_task`, and compare after-tax incremental NPV, IRR, and payback via `get_task_result` to draft an executive summary strictly from sealed evidence."
+
+> **Example 3 (Carbon Evaluator Port Binding &amp; Copy-on-Pick Preset)**:
+> "Call `list_available_plugins(kind='evaluator')` to inspect `ies.evaluator.carbon_reliability@1.1.0` (or `ies.evaluator.sample_carbon@1.1.0`), check its declared `indicators` and `factor_presets`, and expand `parameters_schema` via `plugin_ref`. Then inspect the project's grid import ports, renewable generators, and electric loads via `get_project`, Copy-on-Pick the `0.5703 kgCO2/kWh` grid factor preset into `evaluators[].parameters`, save the calculation config, and run `validate_project`. Wait for my go-ahead before submitting, then summarize the bilingual carbon and reliability report via `get_task_result`."
 
 ---
 

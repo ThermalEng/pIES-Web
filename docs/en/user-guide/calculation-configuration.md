@@ -75,21 +75,52 @@ With the official generator, you do not need artificial capacity bounds solely f
 
 ---
 
-## 3. Calculation Config (Solvers, Parameters & Parallel Evaluators)
+## 3. Calculation Config (Solvers, Schema-Driven Parameter Bindings & Parallel Evaluators)
 
-Open **Setup → Calc Config** to configure solver and evaluator execution settings (**evaluation years, discount rate, and data-generator recipes do not live here**—data synthesis runs in **Data**, and evaluation timing/discount rate are confirmed at task submission). The configuration covers the solve mode, engine selection, precision, runtime limit, and post-solve evaluators:
+Open **Setup → Calc Config** to configure solver and post-solve evaluation execution settings (**evaluation years, discount rate, and data-generator recipes do not live here**—data synthesis runs in **Data**, while evaluation timing and discount rate are confirmed at task submission). Building on the **Form editor / Full YAML document** dual view, **Calc Config** renders a schema-driven parameter and typed-binding workbench directly from each plugin's declaration:
 
-1. **① Dual-view switcher &amp; stage plugin selectors**:
-   - **Form editor vs. Full YAML document**: Toggle cleanly at the top (the YAML editor also accepts pasted JSON directly). The upper Form card holds core settings (`mode`, `precision`, `time_limit_seconds`, `seed`, `outputs`); the lower card automatically lists all installed and ready plugins enabled for your account:
-     - **Staged (`generator` + `solver`) or Unified (`algorithm`)**: Pick one mutually exclusive path; selecting a plugin renders its parameter inputs automatically and syncs them into slotted `options` (`{"generator": {...}, "solver": {...}}` or `{"algorithm": {...}}`).
-     - **Inline JSON &amp; guidance popovers**: Click **Edit in JSON** on object/array parameters or **View in YAML document** to edit raw YAML; hover or focus dotted-underlined paths/labels for detailed parameter guidance and examples.
-     - **Parallel evaluators (`evaluators[]`)**: Compose `0..N` post-solve plugins (at most **1** primary financial evaluator such as `ies.evaluator.finance@1.2.0`, plus unlimited generic report evaluators; `[]` skips evaluation and returns the engineering solution directly), each with per-evaluator `parameters`.
-   - **Full YAML document**: Directly edit the complete calculation configuration (custom `outputs`, explicit plugin versions, or raw `options`) with two-way sync back to the Form editor.
-2. **② Save calculation config**: Click **Save calculation config** in the top right to commit the revision (e.g., `v1`). **Newly created projects start with an unsaved blank Calculation Config**—you must save it explicitly before **Validation** can pass or tasks can be submitted.
+1. **① Top `Form editor / Full YAML document` toggle**:
+   - **Form editor**: The upper card configures core settings (`mode`, `precision`, `time_limit_seconds`, `seed`, and `outputs` checkboxes); the lower card hosts the **Stage Plugin Catalog & Parameters** panel. Instead of requiring raw JSON for everything, the form automatically generates numeric inputs with physical unit badges, canvas device/port dropdowns, factor-source switches, and structured add/remove rows (click **+ Add item** or **Remove**).
+   - **Inline JSON &amp; guidance popovers**: For unannotated generic object or array fields, click **Edit in JSON** to open a two-way synced inline editor, or switch to **Full YAML document** (YAML 1.2 natively accepts pasted JSON); hover or focus dotted-underlined parameter labels to view engineering guidance.
+   - **Pre-switch &amp; pre-save error guard**: If a numeric input or inline JSON editor has validation errors, the UI prompts you to fix parameter input errors before switching views or saving so invalid edits are never silently discarded.
+2. **② Stage plugin selector &amp; pre-selection indicator preview**:
+   - **Staged (`generator` + `solver`) or Unified (`algorithm`)**: Pick one mutually exclusive path; selecting a plugin renders its schema-driven parameter inputs and syncs them into slotted `options` (`{"generator": {...}, "solver": {...}}` or `{"algorithm": {...}}`).
+   - **Parallel evaluators &amp; pre-run indicator transparency**: When you select an evaluator under **Select Evaluator plugin**, a read-only **Declared indicators** preview strip immediately renders below **Add evaluator** showing every output indicator name and physical unit—giving full visibility before running any computation (read-only transparency without per-indicator toggles or thresholds). Each task permits at most **1** primary financial evaluator (such as official `ies.evaluator.finance@1.2.0`), while generic report evaluators (carbon, reliability, custom domains) are unlimited; `[]` skips evaluation and returns the engineering solution directly.
+3. **③ Top-right `Save calculation config` button &amp; dataset protection**:
+   - Click **Save calculation config** in the top right to commit the revision (e.g., `v1`), validating all entity, port, and factor bindings automatically. **Newly created projects start with an unsaved blank Calculation Config**—you must save it explicitly before **Validation** can pass or tasks can be submitted.
+   - Any dynamic factor dataset currently referenced by Calc Config is protected from accidental deletion (`409 DATA-DAG-002`) and is automatically included and remapped across project clones and `.zip` package exports/imports (keeping references intact even before the target instance installs the evaluator plugin).
 
 <figure class="pies-figure">
-  <img src="/images/en/b07-05-calc-config.png" alt="Calc Config page showing callout 1 on Form editor / Full YAML document toggle and stage plugin selectors, and callout 2 on Save calculation config button" />
-  <figcaption>Figure 4-4: Setup → Calc Config (① Form/YAML views &amp; plugin selectors, ② Save calculation config).</figcaption>
+  <img src="/images/en/b07-05-calc-config.png" alt="Calc Config page showing callout 1 on Form editor / Full YAML document toggle, callout 2 on stage plugin selector with evaluator picker and declared indicator preview, and callout 3 on Save calculation config button" />
+  <figcaption>Figure 4-4: Setup → Calc Config (① Form/YAML toggle, ② stage plugin selectors &amp; declared indicator preview, ③ Save calculation config button).</figcaption>
+</figure>
+
+### Schema-Driven Parameter Bindings & Copy-on-Pick Presets (Carbon Evaluator Example)
+
+Three plain-language concepts govern schema-driven evaluators and binding-enabled algorithms:
+
+- **Declared Output Indicators**: The catalog of output metric names and physical units declared by an evaluator plugin, previewed read-only right in **Calc Config** before solving.
+- **Parameter Binding**: Connecting plugin inputs in the form directly to live project canvas devices, ports, or compatible dynamic dataset columns—without hand-typing internal IDs.
+- **Copy-on-Pick Preset**: Applying a plugin-bundled parameter or reference factor preset copies concrete values and units straight into your project's config without keeping any runtime back-reference to the plugin; future plugin upgrades never silently alter saved project parameters.
+
+Expanding a configured evaluator card (such as `ies.evaluator.carbon_reliability@1.1.0`) exposes three zero-code binding regions:
+
+1. **① Top `Declared indicators` preview &amp; `Parameter presets (Copy-on-Pick)` bar**:
+   - Displays read-only badges for every declared indicator (e.g., total CO2 emissions in `tCO2`, supply reliability in `%`, renewable electricity share in `%`).
+   - When a plugin ships whole-parameter templates, pick one in **Parameter presets (Copy-on-Pick)** and click **Apply preset** to populate default selector lists in one click.
+2. **② Canvas device / port binding dropdown rows**:
+   - Inside structured binding arrays (such as `emission_bindings` port-factor rows, or `renewable_devices` / `demand_devices` device lists), click **+ Add item** to pick eligible canvas devices or ports filtered automatically by device category or port direction (e.g., `grid.electricity_import`, gas boundaries, PV, or loads), with automatic duplicate prevention.
+   - If a bound device is later deleted from the canvas, the dropdown flags the stale target as **`(not in draft)`** so you can rebind it cleanly.
+   - **Automatic time-step inheritance**: Evaluators and algorithms inherit the project baseline's time step (`step_hours`) automatically—no manual `step_hours` entry is needed.
+3. **③ `Factor source` switch (`Constant` / `Dataset column`) &amp; `Copy from reference factor preset…` picker**:
+   - Each binding lets you toggle **Factor source** between **Constant** and **Dataset column**:
+     - Under **Constant**, enter a numeric value and unit manually or pick from **Copy from reference factor preset…** (for example, national grid average `0.5703 kgCO2/kWh` or pipeline natural gas `2.162 kgCO2/m³`); presets matching the bound port's carrier and product dimension appear first.
+     - Under **Dataset column** (such as hourly marginal grid emission factors), the dropdown automatically excludes unaligned raw datasets (`data_raw`) and dimensionally incompatible columns, showing only valid `data_repeat`, `data_full`, or `price_series` columns.
+   - **Automatic dimensional check**: Both the form and backend validate **`port aggregate × factor unit = target result dimension`** (for example, an hourly-integrated electricity port in `kW × h = kWh` multiplied by `kgCO2/kWh` or compatible `tCO2/MWh` yields `kgCO2`), catching unit mismatches early.
+
+<figure class="pies-figure">
+  <img src="/images/en/b07-05b-evaluator-bindings.png" alt="Schema-driven evaluator parameter bindings and Copy-on-Pick factor presets" />
+  <figcaption>Figure 4-5: Schema-driven evaluator parameter bindings and Copy-on-Pick factor presets (① Declared indicators preview &amp; Parameter presets Copy-on-Pick bar, ② canvas device/port binding rows, ③ Factor source switch &amp; reference factor preset picker).</figcaption>
 </figure>
 
 ### Official Baseline &amp; Replaceable Reference Plugins
@@ -102,7 +133,7 @@ The official plugins preinstalled and enabled out of the box include:
   - `ies.solver.highs@1.16.1` (HiGHS mathematical solver);
   - `ies.evaluator.finance@1.2.0` (primary financial evaluator computing after-tax cash flows, depreciation, taxes, and financial KPIs consistently with modeled device economics).
 
-You can also install official replaceable reference plugins from `pIES-Market` or locally: `ies.solver.highspy_ref` (external `highspy` `.mps` solver), `ies.algorithm.economic_dispatch` (iterative unified dispatch reference), and `ies.evaluator.carbon_reliability` / `ies.evaluator.sample_carbon` (carbon and reliability evaluation plugins).
+You can also install official replaceable reference plugins from `pIES-Market` or locally: `ies.solver.highspy_ref` (external `highspy` `.mps` solver), `ies.algorithm.economic_dispatch` (iterative unified dispatch reference), and **`ies.evaluator.carbon_reliability@1.1.0`** / **`ies.evaluator.sample_carbon@1.1.0`** (self-describing carbon and reliability evaluators declaring indicator catalogs and Copy-on-Pick reference factor presets, supporting constant or dynamic time-series bindings and bilingual evaluation reports).
 
 > Note: Rebuilding containers on already-initialized instances never overwrites local official plugins silently; see [Chapter 7: Accounts, Administration, and Troubleshooting](/en/user-guide/administration-and-troubleshooting) for online and offline upgrade instructions.
 

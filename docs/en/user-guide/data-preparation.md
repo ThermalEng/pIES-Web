@@ -32,7 +32,7 @@ Before uploading or generating data, keep two core concepts in mind (full defini
 </figure>
 
 ::: warning Downstream Dependency Delete Guard (`409 DATA-DAG-002`)
-Datasets referenced by downstream generator recipes cannot be deleted directly (rejected with `409 DATA-DAG-002`). Update or remove downstream references first before deleting the upstream dataset.
+Datasets referenced by downstream generator recipes or by the latest Calculation Config (evaluator/algorithm dynamic factor bindings) cannot be deleted directly (rejected with `409 DATA-DAG-002`). Update or remove those downstream generator or **Calc Config** references first before deleting the dataset.
 :::
 
 ---
@@ -56,7 +56,7 @@ Once uploaded or generated, datasets are bound directly by column inside **Syste
 - **Device predefined interface series**: In **System Modeling**, open the device's **Physical &amp; Data** tab and select both a **dataset version** and a specific **`column`** under **Predefined Interface Bindings**; any multi-column dataset with matching resolution and units can be shared across multiple devices (seed CSVs auto-imported from dropped prototypes are labeled as prototype seed data).
   - `data_repeat`: Accepts only exact **1-day, 1-week, or 365-day (non-leap)** modulo repeating cycles (`24` / `168` / `8,760` steps at `1h`, `48` / `336` / `17,520` at `30min`, `96` / `672` / `35,040` at `15min`);
   - `data_full`: Must match the exact full Gregorian operating-horizon step count (use a data generator emitting `data_full` for leap-year Feb 29 alignment or multi-year growth);
-  - `data_raw`: Serves strictly as upstream input to data generators and cannot be bound directly to device ports.
+  - `data_raw`: Serves strictly as upstream input to data generators and cannot be bound directly to device ports or evaluator/algorithm dynamic factors in Calculation Config.
 - **Energy price series**: After a price CSV passes validation, return to **System Modeling**, open an **`existing` device** (including virtual boundary devices) under the **Economics** tab, and select the price series directly from the dropdown under `energy_tariffs`:
   - **`time_series`**: Supports `data_repeat` (exact 1-day, 1-week, or 365-day cycles) or `data_full` (full operating horizon), including negative spot prices;
   - **`monthly_daily`**: Binds one full single-day curve per calendar month `"1"`–`"12"` (`24`/`48`/`96` points for `1h`/`30min`/`15min`; multiple months may reuse the same price dataset, leap-year Feb 29 reuses month `"2"`, and compatible price units mixed across months—such as `CNY/kWh` and `CNY/MWh`—are normalized automatically during calculation preparation).

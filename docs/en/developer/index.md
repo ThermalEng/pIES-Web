@@ -22,9 +22,10 @@ pIES is designed around a strict separation of concerns: **backend services and 
 1. **Proportionate Defense for Engineering &amp; Scientific Software**:
    - pIES is designed for single-host, small-team, and trusted-organization low-frequency engineering workflows—not internet-scale high-frequency trading or distributed multi-region HA clusters.
    - State integrity applies to single-module business transactions; cross-resource database and filesystem actions never masquerade as distributed ACID transactions, and unsupported failure modes never fail silently—they fail loudly and let users retry cleanly.
-2. **Strict Unidirectional Dependencies**:
+2. **Strict Unidirectional Dependencies (Modeling vs. Evaluation Separation)**:
    - Backend dependency flow is strictly `api / worker → application → domain modules → core`; frontend flow is strictly `app / pages → features → shared`.
    - Modules never import underscore-prefixed private symbols, another module's `repository` / `persistence` / ORM models, or raw object-storage paths across boundaries, keeping public contracts decoupled from internal implementation.
+   - **Pure Schema-Driven Rendering &amp; Unidirectional Dependency (`ADR-0022`)**: `ies.device-model` and `ies.assembly` stay strictly technical + financial without carrying downstream evaluator factors (copying only an optional `category` enum onto assembly device instances for in-project filtering). Carbon, reliability, and other evaluation parameters or factor bindings live exclusively in `CalculationConfig` (`evaluators[].parameters` and `options.algorithm`), where `parameters_schema` automatically drives canvas entity/port selectors and constant/dynamic-dataset-column controls with zero hardcoded plugin IDs or indicator IDs in the frontend.
 3. **Boundary-Only Validation**:
    - Structural, type, unit-dimension, and domain validation happens exclusively at true external boundaries (HTTP/MCP inputs, CSV/YAML uploads, extension ingestion, assembly gate, and plugin `/work/out` outputs). Internal handoffs trust validated typed objects.
    - Cryptographic checksum verification (`sha256`) occurs **once** before ingesting artifacts downloaded from remote `pIES-Market` (`index.json`); once stored behind an opaque `ObjectId`, databases, snapshots, and runtime handoffs never store, recompute, or re-verify digests.
@@ -33,11 +34,11 @@ pIES is designed around a strict separation of concerns: **backend services and 
 5. **Immutable Snapshots &amp; Sealed Evidence**:
    - Submitting a compute task freezes an immutable `CalcSnapshot@1.0.0` (canonical assembly, instance mathematical contributions, materialized datasets, effective finance snapshot, 12-field calculation config, and evaluation confirmation). Running tasks and retries read only the snapshot, insulated from ongoing draft edits.
    - Completed runs commit append-only **Sealed Evidence**, serving as the sole authoritative source for UI results, Excel exports, and AI reports. Historical evidence is never recomputed or rewritten against newer drafts.
-6. **Single Active Version Policy &amp; Copy-on-Drop Isolation**:
+6. **Single Active Version Policy, Copy-on-Drop &amp; Copy-on-Pick Isolation**:
    - The local catalog maintains exactly **1 active version** per `(kind, stable_id)`—no multi-version coexistence matrix or runtime migration dispatcher.
-   - **Device prototypes** deep-copy into self-contained project nodes via **Copy-on-Drop**, ensuring catalog upgrades or uninstalls never lock or break existing projects. **Data generators** materialize immutable `DatasetVersion` CSVs, while **solver/evaluator plugins** are pinned by exact `<ID>@<version>` inside `CalculationConfig` and frozen into `CalcSnapshot`.
+   - **Device prototypes** deep-copy into self-contained project nodes via **Copy-on-Drop**, ensuring catalog upgrades or uninstalls never lock or break existing projects. **Data generators** materialize immutable `DatasetVersion` CSVs, while **solver/evaluator plugins** are pinned by exact `<ID>@<version>` inside `CalculationConfig` and frozen into `CalcSnapshot`. Picking built-in plugin **`factor_presets` / `parameter_presets`** applies strict **Copy-on-Pick** value copying—writing concrete values and units directly into `CalculationConfig` with zero runtime preset back-references—so historical project reproducibility stays unaffected by plugin upgrades.
 7. **Dual Authoritative Unit-Conversion Boundaries**:
-   - **Forward conversion**: Platform input flattening and `GeneratorProvider` convert business units into internal SI / solver units.
+   - **Forward conversion**: Platform input flattening and `GeneratorProvider` convert business units into internal SI / solver units; stage input staging also populates `/work/in/request.json` `unit_conversions` for parameter, dataset-column, schema-constraint, and `indicators[].unit` values, while save, precheck, and submission gates validate product-dimension compatibility.
    - **Reverse conversion**: The **`backend` bounded-subprocess `ResultAdapter`** (`spawn` streaming) is the **sole boundary** converting 0-based solver primal solutions back into business units (`ies.engineering-solution@1.0.0`). Implicit conversion inside equation parsers, `SolverRuntime`, or business services is strictly forbidden.
 
 <figure class="pies-figure">
@@ -62,7 +63,7 @@ The backend (`backend/iesplan/`) is organized along stable domain and infrastruc
 | **`assembly`** | `backend/iesplan/assembly/` | 4-stage synchronous validation gate (structure → model/data → graph/system → `existing`/`new` economics &amp; planning), port transitive-closure bus partitioning, issues `ValidatedAssemblyArtifact` | Querying ORM or sessions, choosing `generator`/`solver`/precision, generating solver inputs or commands |
 | **`generators`** | `backend/iesplan/computation/generators/` (&amp; `ies.generator.highs_milp`) | Consumes 6 frozen inputs, derives unified bounds, encodes discrete/piecewise tax &amp; tariff logic, converts to SI, deterministically emits `Solver Bundle` + `variable_map` | DB queries, object store I/O, network calls, spawning solver binaries inside `generate`, skipping capability checks |
 | **`solver-runtime`** | `backend/iesplan/computation/runtime/` | Validates Bundle manifest &amp; relative paths, executes stage commands in `--network=none` containers via `job_runner`, tracks cancel/timeout/OOM, issues `ExecutionReceipt` | Interpreting assembly semantics, building models, converting units, shell string interpolation, implicit retries |
-| **`engines` (`computation`)** | `backend/iesplan/computation/` | Orchestrates data-generator DAG stage inputs, full-horizon `MaterializedSet`, `ResultAdapter` bounded `spawn` restoration, and parallel `evaluators[]` execution | Reading HTTP sessions or live drafts, re-verifying unmodified or third-party solver models, failing core runs on evaluator errors |
+| **`engines` (`computation`)** | `backend/iesplan/computation/` | Orchestrates data-generator DAG stage inputs, full-horizon `MaterializedSet` &amp; parameter series (`/work/in/series/parameters/*.csv`), `time_axis`/`unit_conversions` injection, `ResultAdapter` bounded `spawn` restoration, and parallel `evaluators[]` execution | Reading HTTP sessions or live drafts, re-verifying unmodified or third-party solver models, failing core runs on evaluator errors |
 | **`finance`** | `backend/iesplan/finance/` | Merges `FinanceProfile` + `FinanceOverrides` into immutable `EffectiveFinanceConfig`, lifecycle after-tax cashflows, `tax_categories`, straight-line depreciation, NPV/IRR evaluation | Runtime lookups into global device library defaults, dynamic profile inheritance, guessing tax categories by device name |
 | **`storage`** | `backend/iesplan/storage/` | Opaque `ObjectId`/`ObjectHandle`, chunked streaming I/O, reference manifests (`object_refs`) &amp; `ObjectOwner` protection, orphan preview &amp; direct cleanup | Understanding project version or dataset semantics, exposing physical filesystem paths to business layers or API |
 | **`application`** | `backend/iesplan/application/` | Enforces `ActorContext` authorization &amp; DB `commit`/`rollback` transaction boundaries, orchestrates cross-module use cases (incl. `clone`, `datasets`, `packages`, `application.worker`) | Device equation or financial math, faking distributed cross-resource ACID across PostgreSQL and BlobStore |
@@ -71,7 +72,7 @@ The backend (`backend/iesplan/`) is organized along stable domain and infrastruc
 | **`persistence`** | Domain `persistence.py`/`tables.py` &amp; `backend/iesplan/migrations/` | Domain-owned ORM schemas, FK/uniqueness constraints, append-only Repository interfaces, and versioned Alembic migrations | Returning lazy-loaded ORM graphs across modules, calling global `commit`/`rollback` inside repositories |
 
 ::: tip Immutable Results Module (`results`)
-Alongside the modules listed above, `backend/iesplan/results/` owns immutable `EvidencePackage` persistence, rebuildable `evidence_projection` read indexes, single-solution selection markers, and read-only result projections for financial and self-describing evaluation blocks.
+Alongside the modules listed above, `backend/iesplan/results/` owns immutable `EvidencePackage` persistence, rebuildable `evidence_projection` read indexes, single-solution selection markers, and read-only result projections plus localized Excel exports for financial and bilingual self-describing evaluation blocks (`ies.evaluation-report@1.0.0`).
 :::
 
 ### Three End-to-End Business Chains
@@ -97,10 +98,11 @@ Frontend imports strictly follow `app / pages → features → shared`:
 
 ### UI Conventions &amp; Contract-Driven Frontend
 
-1. **Visual Conventions for Reports &amp; Extensions**:
-   - The pIES workbench supports both light and dark themes; custom `metrics`, `charts`, and `tables` emitted by `evaluator` plugins render automatically through the platform's native SVG and table components.
+1. **Bilingual Self-Describing Reports &amp; Visual Conventions**:
+   - The pIES workbench supports both light and dark themes; `ies.evaluation-report@1.0.0` supports both plain strings and bilingual `{"zh-CN", "en-US"}` localized objects (covering `title`, `summary`, `metrics[].label`, `charts[]`, and `tables[]` including text cells), so both frontend Results tabs and backend Excel exports render automatically in the active UI or export language (falling back when a locale is omitted) through the platform's native SVG and table components.
    - Energy carriers maintain consistent semantic colors (electricity `#165dcc`, heat `#d9481e`, cooling `#0891b2`, gas `#b4820b`), and financial/engineering table columns enforce `tabular-nums` right alignment so third-party evaluation reports match built-in result views.
-2. **Contract-Driven Semantics &amp; Diagnostics**:
+2. **Pure Schema-Driven Config Rendering &amp; Single-Source Diagnostics**:
+   - **Calc Config** renders pre-run read-only `indicators`, Copy-on-Pick `factor_presets` / `parameter_presets`, canvas `project_reference` (`device` / `device_interface`) selectors, and constant or dynamic-dataset-column `factor_reference` / `data_reference` controls directly from each evaluator or unified algorithm's `parameters_schema`—with **zero hardcoded plugin IDs or indicator IDs** in the frontend.
    - Field definition and engineering-impact popovers read directly from **`GET /api/deployment/semantics`** (backed by `contracts/schemas/platform-semantics-1.0.0.json`), while new-form defaults come from **`GET /api/deployment/defaults`**.
    - All diagnostic and error banners render from **`contracts/diagnostics/messages-1.0.0.json`** using server-provided `code`, `message_key`, `params`, and `fix_hint_key`—never masking failed requests as empty states.
    - Structured forms and full YAML editors (accepting pasted JSON) operate on the same backend documents without silently stripping valid fields.

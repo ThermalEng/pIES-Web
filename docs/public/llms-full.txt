@@ -79,7 +79,8 @@ All metrics below come from real pIES solver runs (documented with reproducible 
   5 Data Generators (sample load synthesis, TOU tariff builder, repeat/growth extrapolation, seasonal joint synthesis, cross-resolution resampling), 1 Full-Horizon MILP Matrix Generator, 1 Open-Source HiGHS Solver, 1 Full Tax-Finance Evaluator.
 - **9 Additional Official Reference Artifacts in `pIES-Market`** (`https://market.pies.maopao.fun/`):
   - 5 Reference Devices: Absorption Chiller, Gas CHP Unit, Sample Solar PV Device, Thermal Energy Storage Tank, Wind Turbine.
-  - 4 Reference Plugins: Python HiGHS Reference Solver, Economic Dispatch Reference, Carbon & Reliability Evaluator, Sample Carbon Evaluator.
+  - 4 Reference Plugins: Python HiGHS Reference Solver, Economic Dispatch Reference, Carbon & Reliability Evaluator (`@1.1.0`), Sample Carbon Evaluator (`@1.1.0`).
+- **Schema-Driven Evaluator Parameter Bindings & Bilingual Reports**: In **Calc Config**, evaluators and binding-enabled algorithms preview declared output indicators before solving, support Copy-on-Pick parameter and reference factor presets, and bind canvas devices/ports alongside constant or dynamic dataset columns (`data_repeat`, `data_full`, `price_series`, excluding `data_raw`) with automatic dimensional validation (`port aggregate × factor unit = target dimension`), preflight binding checks (`VALID-CONFIG-002`), dataset deletion protection (`409 DATA-DAG-002`), and automatic ID remapping on clone/export. Non-financial evaluators automatically mount dedicated locale-adaptive Chinese/English report tabs (`?tab=eval:<evaluator>`) and localized Excel worksheets.
 - **Zero-SDK Customization**: Author custom device prototypes (`.device.yaml`), regional `FinanceProfile` tax presets, data generators, evaluators, or solvers using open public contracts with isolated container execution (`--network=none` self-tests).
 
 ---

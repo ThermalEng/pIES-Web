@@ -23,6 +23,9 @@ This glossary ensures strict Chinese–English terminology parity across the pIE
 | Difference Comparison Evaluation | 差额对比评价 | With-project vs. without-project comparison where candidate and frozen baseline are each taxed under their own rules before computing after-tax net cash flow difference `CF_c - CF_b`. |
 | Sealed Evidence | 封存证据 | Immutable, read-only package of solver outputs, financial cash flows, hourly dispatch series, and frozen input snapshots—the single source of truth for Excel and AI reports. |
 | Zero-SDK Plugin | 零 SDK 插件 | Standalone CLI computation plugin built purely against public JSON/CSV file contracts with zero pIES SDK dependency, executed inside ephemeral network-isolated containers. |
+| Declared Output Indicators | 声明输出指标 | Static catalog of output KPI labels and physical units declared by an evaluator plugin, previewed read-only in **Calc Config** before solving so engineers know what outputs the plugin delivers. |
+| Parameter Binding | 参数绑定 | Typing plugin inputs in **Calc Config** directly to live project canvas devices, ports, or compatible dynamic dataset columns, with automatic candidate filtering and dimensional validation (`port aggregate × factor unit = target dimension`). |
+| Copy-on-Pick Preset | 值拷贝预设 | Plugin-bundled parameter or reference factor template that copies concrete values and units straight into the project config upon selection without storing a back-reference, insulating saved projects from plugin upgrades. |
 | Single Active Version Policy | 单活动版本策略 | Local catalog policy keeping exactly one active version per `(kind, stable_id)`; upgrades never break existing Copy-on-Drop canvas nodes or previously sealed results. |
 | MCP Credential | MCP 协同凭证 | Scoped Bearer token for external AI clients connecting to `/api/mcp`. Read/modeling only by default; compute submission and scheme selection require explicit opt-in. |
 
@@ -37,6 +40,8 @@ This glossary ensures strict Chinese–English terminology parity across the pIE
 | Help Center | 帮助中心 | Global top navigation (offline bilingual manual) |
 | System Modeling / Data | 系统建模 / 数据管理 | Project workbench · Inputs |
 | Calc Config / Planning Config / Finance | 计算配置 / 规划配置 / 财务配置 | Project workbench · Setup |
+| Declared indicators / Parameter presets (Copy-on-Pick) | 输出指标 / 参数预设（Copy-on-Pick 值拷贝） | Calc Config · Evaluator &amp; algorithm parameters |
+| Factor source (Constant / Dataset column) | 因子来源（常数值 / 动态数据集列） | Calc Config · Parameter binding row |
 | Validation / Tasks | 校验 / 任务中心 | Project workbench · Execution |
 | Results / Versions / Exports | 结果分析 / 版本历史 / 导出 | Project workbench · Outputs |
 | Physical & Data / Economics / Advanced: Ports & Equations | 物理参数 / 经济参数 / 高级：端口与方程 | System Modeling · Right inspector tabs |

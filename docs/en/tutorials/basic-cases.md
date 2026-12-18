@@ -165,7 +165,7 @@ Case 2 models a **cost-minimization electro-thermal campus**: all electricity (`
 
 <figure class="pies-figure">
   <img src="/images/en/b08-hp-planning.png" alt="Case 2 Planning Config page showing callout 1 on minimize objective expression and callout 2 on hp_cap bounds" />
-  <figcaption>Figure 6: Case 2 Planning Config (① cost-minimization objective expression, ② <code>hp_cap</code> bounds `[50, 1000] kW`).</figcaption>
+  <figcaption>Figure 6: Case 2 Planning Config (① cost-minimization objective expression, ② <code>hp_cap</code> bounds <code>[50, 1000] kW</code>).</figcaption>
 </figure>
 
 3. **Validate & solve**: Run **Validation** (`Passed · 0 diagnostics`), then submit `optimization` in **Tasks** (`construction_period = 0`, `operation_years = 1`, `evaluation_years = 1`, `discount_rate = 0.08`, `[{"t": 0, "ratio": 1}]`, `absolute`), converging in `5.11 s`.
@@ -217,6 +217,10 @@ Case 2 models a **cost-minimization electro-thermal campus**: all electricity (`
    - **`no_solution`** (Case 2): Every cash flow is negative (`-140,000.00`, `-361,160.69`), so cash flows never change sign and no real IRR exists. **Neither status indicates a solver error.**
 3. **Layer Fixed and Flow-Driven O&amp;M Cleanly**
    - Inside a new device's **Economics** tab (`maintenance[]`), combine capacity-proportional `annual_constant` charges (`28 CNY/kW/a`) with metered `interface_flow` charges (`0.008 CNY/kWh` on `electricity_in`) whenever wear-and-tear scales with actual dispatch hours.
+
+::: tip Extension Tip: Add Carbon & Reliability Evaluation Alongside Finance
+Beyond the built-in full-tax financial evaluator, you can install carbon and reliability or third-party evaluators from **Extensions**, bind canvas ports and reference factor presets (or dynamic hourly carbon-factor datasets) directly via dropdowns in **Calc Config**, and output bilingual carbon and reliability reports in the same run—see [Chapter 4: Calculation Configuration](/en/user-guide/calculation-configuration).
+:::
 
 ---
 

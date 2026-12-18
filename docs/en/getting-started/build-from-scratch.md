@@ -139,10 +139,14 @@ Scroll down to **Named constraints**:
 
 <figure class="pies-figure">
   <img src="/images/en/b06-04b-planning-constraint.png" alt="Named constraints card showing callout 1 on battery_2h_ratio constraint (bat_energy == 2 h * bat_power)" />
-  <figcaption>Figure 6: Enforce a 2-hour storage duration ratio under Named constraints (① `battery_2h_ratio`).</figcaption>
+  <figcaption>Figure 6: Enforce a 2-hour storage duration ratio under Named constraints (① <code>battery_2h_ratio</code>).</figcaption>
 </figure>
 
 Open **Setup → Calc Config** (a newly created project starts with an unsaved blank configuration): select and enter `Mode = planning`, `Generator ref = ies.generator.highs_milp@1.3.1`, `Solver = ies.solver.highs@1.16.1`, `Evaluators = [ies.evaluator.finance@1.2.0]`, `Precision = medium`, `Time limit (s) = 300`, and `Outputs = ["solution"]`, then click **Save calculation config**. Finally, open **Execution → Validation → Run validation** and confirm **Passed · 0 diagnostics**.
+
+::: tip Extension Tip: Add Carbon & Reliability Reports in the Same Solve
+Beyond the built-in full-tax financial evaluator, you can install carbon and reliability or third-party evaluators from **Extensions**, bind canvas ports and reference factor presets (or dynamic hourly carbon-factor datasets) via dropdowns in **Calc Config**, and output bilingual Chinese/English carbon and reliability tabs alongside financial results in a single solve—see [Chapter 4: Calculation Configuration](/en/user-guide/calculation-configuration).
+:::
 
 ---
 

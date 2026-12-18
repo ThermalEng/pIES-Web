@@ -23,6 +23,9 @@ description: pIES 对外文档与软件界面统一使用的工程术语、中�
 | 差额对比评价 | Difference Comparison Evaluation | 有/无项目对比模式：候选方案与冻结基准方案分别按各自税务规则计税，再计算税后现金流差额 `CF_c - CF_b`。 |
 | 封存证据 | Sealed Evidence | 计算完成后冻结保存的求解结果、财务现金流、逐时序列与输入快照，只读不可篡改，是 Excel 导出与 AI 报告的唯一事实来源。 |
 | 零 SDK 插件 | Zero-SDK Plugin | 无需引入任何 pIES 私有开发库，仅按公开 JSON/CSV 文件契约编写并在断网临时容器中运行的独立命令行计算插件。 |
+| 声明输出指标 | Declared Output Indicators | 评价器插件在清单中静态声明的产出指标名称与物理单位目录，在「计算配置」选中评价器时即可提前只读预览，无需试算即可明确结果维度。 |
+| 参数绑定 | Parameter Binding | 在「计算配置」表单中直接将插件参数关联到当前画布中的设备实例、端口或兼容动态数据集列的机制，系统自动筛选候选并校验「端口聚合量 × 因子单位 = 目标结果量纲」。 |
+| 值拷贝预设 | Copy-on-Pick Preset | 插件内建的参数或参考因子推荐模板；点选应用时将数值与单位直接拷贝写入当前项目配置，不保留回指插件的动态引用，后续插件升级不会静默改动历史项目参数。 |
 | 单活动版本策略 | Single Active Version Policy | 同一设备原型或插件在本实例目录仅保留 1 个当前生效版本；升级覆盖后不影响已拖入项目的设备节点和已封存历史结果。 |
 | MCP 协同凭证 | MCP Credential | 供外部 AI 助手连接 `/api/mcp` 的受限 Bearer 令牌，默认仅开放读写与建模，勾选授权后才允许提交计算与选定方案。 |
 
@@ -37,6 +40,8 @@ description: pIES 对外文档与软件界面统一使用的工程术语、中�
 | 帮助中心 | Help Center | 顶部主导航（离线双语手册） |
 | 系统建模 / 数据管理 | System Modeling / Data | 项目工作台 · 建模输入 |
 | 计算配置 / 规划配置 / 财务配置 | Calc Config / Planning Config / Finance | 项目工作台 · 参数设定 |
+| 输出指标 / 参数预设（Copy-on-Pick 值拷贝） | Declared indicators / Parameter presets (Copy-on-Pick) | 计算配置 · 评价器与算法参数区 |
+| 因子来源（常数值 / 动态数据集列） | Factor source (Constant / Dataset column) | 计算配置 · 参数绑定行 |
 | 校验 / 任务中心 | Validation / Tasks | 项目工作台 · 运行求解 |
 | 结果分析 / 版本历史 / 导出 | Results / Versions / Exports | 项目工作台 · 输出归档 |
 | 物理参数 / 经济参数 / 高级：端口与方程 | Physical & Data / Economics / Advanced: Ports & Equations | 系统建模 · 右侧设备属性栏 |

@@ -21,7 +21,7 @@ Before dispatching an optimization run, open **Execution → Validation** to ver
    - **Device-bound economics**: Strict `existing` vs. `new` separation and valid `tax_category` references.
    - **Dataset & price bindings**: Step length, time-resolution alignment, and whether **Data Generator DAGs** are up to date.
    - **Regional finance setup**: Consistency across `FinanceProfile` and `FinanceOverrides`.
-   - **Planning & calculation configs**: Valid decision-variable bindings, bounded constraint expressions, and a saved **Calc Config**.
+   - **Planning & calculation configs**: Valid decision-variable bindings, bounded constraint expressions, saved **Calc Config**, and valid entity/port/factor bindings for evaluators and algorithms (if a bound device was deleted, a port changed, or a factor unit/dataset column became incompatible, preflight emits **`VALID-CONFIG-002`** blocking the run and pointing back to [Chapter 4: Calculation Configuration](/en/user-guide/calculation-configuration) to re-select valid devices/ports, compatible units, or non-`data_raw` dataset columns and re-save).
 2. **②** Inspect the validation result card. Outcomes are **Passed**, **Warnings**, or **Blocked**. Any blocking diagnostic disables task submission; once **Passed · 0 diagnostics** appears, the project is ready for execution.
    *(Note: Passing validation proves structural and rule completeness; whether a mathematically feasible or optimal solution exists is still determined by the solver during execution.)*
 3. **③** Click **Tasks** in the left navigation (or the adjacent shortcut button) to open task scheduling.
@@ -125,6 +125,8 @@ Returning to **Tasks**, click any row in **Task list** to inspect its stage prog
 | :--- | :--- | :--- |
 | **Abort a queued or running job** | Click **Cancel task** in task details | Transitions through **Cancelling**, stops the isolated compute container, and enters **Cancelled** |
 | **Invalid input, constraint, or stale dataset** (`TASK-REQ-010` / `TASK-REQ-015`) | Fix the root cause and **submit a new task** | Re-run **Regenerate All** in [Data Preparation](/en/user-guide/data-preparation) for stale generator datasets, or fix ratios summing to `1` |
+| **Binding preflight failure (`VALID-CONFIG-002`)** | Open **Calc Config**, rebind valid devices/ports (watch for `(not in draft)`), compatible factor units, or non-`data_raw` dataset columns, and click **Save calculation config** | Deleting or modifying canvas devices, ports, or datasets invalidates existing plugin bindings until re-saved |
+| **Dataset deletion blocked (`409 DATA-DAG-002`)** | Remove downstream generator or **Calc Config** factor references (and re-save) before deleting the dataset in **Data** | Datasets referenced by generator recipes or Calc Config are protected from deletion |
 | **Core solve interrupted by host reboot / outage** | Click **Retry task** in task details | Reuses the original frozen snapshot and committed stage checkpoints (mid-solve interruptions restart from the generated bundle) |
 | **Core solve succeeded, single evaluator failed** | Open **Results → Overview** and click **Retry Evaluator** | Creates an independent retry task that re-runs **only that evaluator** on the sealed engineering solution—without re-running the MILP solver or overriding the project's latest task pointer |
 | **`Resource exhausted` (OOM)** | Ask an admin to raise container memory limits, then **Retry task** | Inspect **Runtime resources (latest stage observation)** first to gauge headroom |

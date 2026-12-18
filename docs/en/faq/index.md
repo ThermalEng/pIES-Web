@@ -119,8 +119,8 @@ This FAQ compiles common troubleshooting solutions across installation, project 
 
 - **Cause**:
   - **`400 DATA-DAG-001`**: Cycle detection found a dependency cycle or self-loop among generator recipes.
-  - **`409 DATA-DAG-002`**: Downstream delete protection blocked removal because at least one generator recipe still references that dataset.
-- **Fix**: For `DATA-DAG-001`, break the circular reference so upstream-to-downstream data flow forms a strict DAG. For `DATA-DAG-002`, update or delete downstream generator recipes before deleting the upstream dataset.
+  - **`409 DATA-DAG-002`**: Delete protection blocked removal because at least one downstream generator recipe (or a dynamic factor binding in **Calc Config**) still references that dataset.
+- **Fix**: For `DATA-DAG-001`, break the circular reference so upstream-to-downstream data flow forms a strict DAG. For `DATA-DAG-002`, update or delete downstream generator recipes (or remove the reference in **Calc Config** as detailed in **Q20**) before deleting the upstream dataset.
 
 ### Q18: Why does task submission fail with `400 TASK-REQ-010` (generator dataset not generated or stale)?
 
@@ -132,28 +132,36 @@ This FAQ compiles common troubleshooting solutions across installation, project 
 - **Cause**: `data_repeat` enforces fixed modulo repeating cycles of exactly **1 day, 1 week, or 365 days (non-leap)** (`24`, `168`, or `8,760` rows at `1h`). Multi-year spans containing Feb 29 (such as `2028`, totaling `43,824` hours over 5 years) require calendar-aligned `data_full` inputs.
 - **Fix**: Use **`data_full`** mode for leap-year alignment or annual escalation—either generated automatically by `data_generator` plugins from the project `start_year` or uploaded as an exact full-horizon CSV.
 
+### Q20: Why does deleting a dataset fail with `409 DATA-DAG-002` saying it is referenced by Calc Config?
+
+- **Cause**: When an evaluator or unified algorithm binds a dynamic dataset column in **Calc Config** (such as an hourly grid emission factor column), pIES protects that dataset from deletion (`409 DATA-DAG-002`) so reproducible evaluations cannot break silently.
+- **Fix**:
+  1. Open **Setup → Calc Config** and expand the evaluator or algorithm parameter row holding the reference;
+  2. Switch **Factor source** back to **Constant**, pick another dataset column, or remove that binding row / evaluator;
+  3. Click **Save calculation config** to commit a new revision, then return to **Data** and delete the dataset.
+
 ---
 
 ## 5. Finance, Planning & Solver Convergence
 
-### Q20: Why does the 1-year starter package report negative NPV and `IRR = out_of_domain` vs. `no_solution`?
+### Q21: Why does the 1-year starter package report negative NPV and `IRR = out_of_domain` vs. `no_solution`?
 
 - **Cause**: Both are mathematically precise financial status tags—never solver bugs:
   - **`out_of_domain`**: Operating inflows are positive (`+116,760.00 CNY` in `campus-pv-gas.zip`), yet 1 year is too short to recover upfront CAPEX (`150,000.00 CNY`), leaving only a negative root (`-22.16%`). pIES restricts IRR searches to `≥ 0`.
   - **`no_solution`**: All net cash flows across the horizon are strictly negative (e.g., `campus-heat-pump.zip` or a grid-only baseline), so no sign change or mathematical IRR root exists.
 - **Fix**: For realistic investment studies, set `operation_years` to **10–25 years** at project creation, or run **Difference (`difference`)** evaluation comparing your retrofit candidate against a frozen baseline (see [Build from Scratch](/en/getting-started/build-from-scratch) and [Two Starter Cases](/en/tutorials/basic-cases)).
 
-### Q21: Why does solving become very slow after enabling `monthly_tiered` tariffs?
+### Q22: Why does solving become very slow after enabling `monthly_tiered` tariffs?
 
 - **Cause**: Under `monthly_tiered` billing, **decreasing purchase tiers or increasing sale tiers** are **non-convex piecewise-linear** costs, requiring extra binary variables and weakening LP relaxations for generic MILP solvers.
 - **Fix**: Prefer convex increasing purchase tiers or TOU (`time_series` / `monthly_daily`) tariffs for multi-decade planning. When non-convex tiers are truly required, shorten the horizon or raise `Time limit (s)` in **Calc Config**.
 
-### Q22: Why do storage optimization runs iterate slowly or oscillate with simultaneous valley charging and export?
+### Q23: Why do storage optimization runs iterate slowly or oscillate with simultaneous valley charging and export?
 
 - **Cause**: Whenever `export_price >= valley_import_price`, LP relaxations can chase synthetic buy-low-sell-immediately arbitrage cycles across grid and storage nodes, inflating branch-and-bound exploration.
 - **Fix**: In **System Modeling → Grid Connection → Economics**, keep the export tariff strictly below the lowest valley import tariff (e.g., `0.32 < 0.35 CNY/kWh` in [Build from Scratch](/en/getting-started/build-from-scratch)), or set max export power to `0` / disconnect `electricity_export` if grid feed-in is prohibited.
 
-### Q23: Why does task submission fail with `400 TASK-REQ-015` (evaluation years or payment ratio mismatch)?
+### Q24: Why does task submission fail with `400 TASK-REQ-015` (evaluation years or payment ratio mismatch)?
 
 - **Cause**: `TASK-REQ-015` indicates an invalid **Evaluation confirmation** input (no silent fallbacks):
   1. `evaluation_years` must equal `construction_period + operation_years` (`E = K + N`);
@@ -163,38 +171,55 @@ This FAQ compiles common troubleshooting solutions across installation, project 
   5. Under **Difference (`difference`)** comparison, the selected baseline task must be completed in the same currency with a valid financial evaluation.
 - **Fix**: Verify each of the five items in the submission modal and resubmit.
 
-### Q24: Why does **Validation** report that **Calc Config** is unsaved on a brand-new project?
+### Q25: Why does **Validation** report that **Calc Config** is unsaved on a brand-new project?
 
 - **Cause**: New projects deliberately start with a blank, unsaved **Calc Config** rather than silently guessing solver or precision settings.
 - **Fix**: Open **Setup → Calc Config**, select `Mode` (e.g., `planning`), `Generator` (`ies.generator.highs_milp@1.3.1`), `Solver` (`ies.solver.highs@1.16.1`), `Evaluators` (`[ies.evaluator.finance@1.2.0]`), `Precision`, `Time limit (s)`, and `Outputs`, then click **Save calculation config** before running **Validation**.
 
-### Q25: How do I handle timeouts, out-of-memory (OOM) failures, or single-evaluator errors? Can I retry just the evaluator?
+### Q26: How do I handle timeouts, out-of-memory (OOM) failures, or single-evaluator errors? Can I retry just the evaluator?
 
 - **Fix**: Follow the task diagnostic location:
   - **Timeout**: If a feasible incumbent was found before timeout, you can already review it in **Results** (though global optimality is unproven). Otherwise raise `Time limit (s)` in **Calc Config** (up to `pies.toml` `max_timeout_seconds = 172800`) or simplify horizon/non-convexities and submit a new run.
   - **OOM / `resource_exhausted`**: Check **Runtime resources** in task details, ask an admin to increase Docker host/container memory limits and `pies.toml` caps, then click **Retry task** (resumes committed stage checkpoints; mid-solve interruptions restart from the generated bundle).
   - **Single evaluator failure (`evaluator_retry`)**: Your sealed engineering solution remains intact! Open **Results**, click **Retry Evaluator** on the failed evaluator card, and pIES spawns an independent `evaluator_retry` sub-task reusing the sealed solution without re-running MILP.
 
-### Q26: Why does the final operating year jump in net cash flow, and does salvage still apply when `income_tax.enabled = false`?
+### Q27: Why does the final operating year jump in net cash flow, and does salvage still apply when `income_tax.enabled = false`?
 
 - **Cause**: When a capital tax category sets **`salvage_recovery = true`** and its depreciation life exceeds the project operating horizon (e.g., 10-year `equip_10y` straight-line depreciation on a 5-year project), undepreciated book value at horizon end is automatically credited under **Financials & Cash Flows → End-of-horizon salvage recoveries (`salvage_recoveries`)**.
 - **Key rule**: **Book depreciation and terminal salvage recovery are strictly independent of `income_tax.enabled`**—disabling corporate income tax skips CIT tax shields and payments only, leaving book salvage recovery intact.
+
+### Q28: How do I fix `VALID-CONFIG-002` (invalid or incompatible device, port, factor unit, or dataset column binding in Calc Config)?
+
+- **Cause**: `VALID-CONFIG-002` reports that an entity, port, or factor binding stored in **Calc Config** is no longer valid or dimensionally compatible against the current project draft and datasets—typically due to one of four issues:
+  1. **Deleted or renamed canvas device/port**: A previously bound device was deleted or rewired on the canvas (flagged as `(not in draft)` in the **Calc Config** dropdown);
+  2. **Incompatible dimensional product**: The factor unit (or bound dataset column unit) multiplied by the port's aggregated physical quantity does not match the target output dimension (e.g., hourly electricity integration in `kW × h = kWh` requires a compatible factor such as `kgCO2/kWh` or `tCO2/MWh` to produce `kgCO2`);
+  3. **Missing column or `data_raw` reference**: A referenced dynamic dataset column changed, or a raw `data_raw` dataset was referenced in YAML;
+  4. **Duplicate target**: Two rows in a unique binding list reference the same device or port.
+- **Fix**: Open **Setup → Calc Config**, follow the diagnostic's field path to re-select valid canvas devices/ports, choose a dimension-compatible Copy-on-Pick reference factor preset or unit, or select a valid `data_repeat` / `data_full` / `price_series` dataset column, click **Save calculation config**, and re-run **Validation**.
+
+### Q29: How do I configure dynamic hourly factors (such as time-varying grid emission factors) for evaluators, and why cannot `data_raw` datasets be selected directly?
+
+- **Why `data_raw` is excluded**: Just like device ports in System Modeling (**Q16**), `data_raw` holds unaligned raw imports intended strictly as upstream staging inputs for Data Generators (`data_generator`). To keep every evaluation step synchronized with the project's calendar and leap-year axis, the **Dataset column** dropdown in **Calc Config** automatically hides `data_raw` and dimensionally incompatible columns, showing only validated `data_repeat`, `data_full`, or `price_series` dataset columns.
+- **Step-by-step setup**:
+  1. In **Data**, prepare a `data_repeat`, `data_full`, or `price_series` dataset containing your factor column with a compatible unit (e.g., `kgCO2/kWh` or `tCO2/MWh`); if starting from raw CSV data in `data_raw`, process it through a `resample` or `naive` generator first until it reports **Up to date** and **Good quality**;
+  2. Open **Setup → Calc Config**, add or expand a binding-enabled evaluator (such as `ies.evaluator.carbon_reliability@1.1.0`), and click **+ Add item** to select the target port (such as `grid.electricity_import`);
+  3. Toggle **Factor source** from **Constant** to **Dataset column**, pick your dynamic factor column from the filtered dropdown, and click **Save calculation config** (see [Chapter 4: Calculation Configuration](/en/user-guide/calculation-configuration)).
 
 ---
 
 ## 6. Extensions, Custom Models & Plugins
 
-### Q27: Uploading a device or plugin returns `409` conflict—how do I re-upload after a `build_failed` attempt?
+### Q30: Uploading a device or plugin returns `409` conflict—how do I re-upload after a `build_failed` attempt?
 
 - **Cause**: Under pIES's **single active version** rule, uploading the exact same `(kind, stable_id, version/revision)` over an existing `ready` artifact always returns `409` conflict. When a prior plugin submission ends in **`build_failed`**, **MCP `import_plugin_package`** permits same-version in-place replacement, whereas the Web UI upload endpoint still returns `409` on identical versions.
 - **Fix**: If an active `ready` version exists, bump `version` or `revision`. If the prior plugin failed (`build_failed`), fix the packaging or dependency issue and either re-submit at the same version via **MCP `import_plugin_package`**, or bump `version` (e.g., `1.0.0 → 1.0.1`) when re-uploading in **Extensions → My Creations / Drafts**.
 
-### Q28: Why does my non-admin upload stay stuck in `pending` without starting a container build?
+### Q31: Why does my non-admin upload stay stuck in `pending` without starting a container build?
 
 - **Cause**: Your administrator has enabled `local_upload_requires_approval = true` (which applies uniformly in both `local` and `online` modes). Non-admin local uploads pass static validation and wait in the pending queue until reviewed.
 - **Fix**: Ask an administrator to open **Extensions → Sources & Approval** and approve the submission. Only upon approval does the system build the container image and execute the `--network=none` self-test.
 
-### Q29: How do `local` vs. `online` market modes work offline, and how do custom plugins install PyPI packages?
+### Q32: How do `local` vs. `online` market modes work offline, and how do custom plugins install PyPI packages?
 
 - **Cause**: Administrators configure the orthogonal `market_mode` (`local` vs. `online`) and `pip_index_url` settings in **Extensions → Sources & Approval**:
   - In `local` mode, pIES makes **zero outbound requests** to remote markets;
@@ -202,7 +227,7 @@ This FAQ compiles common troubleshooting solutions across installation, project 
   - Plugins with `requirements.txt` install dependencies solely via `--index-url <pip_index_url>` when `pip_index_url` is set.
 - **Fix**: Keep `market_mode = local` for air-gapped deployments; if plugins require extra Python dependencies, host an internal PyPI mirror and set its URL in **Sources & Approval → `pip_index_url`**.
 
-### Q30: What file size and ZIP archive limits apply to device models and algorithm plugins?
+### Q33: What file size and ZIP archive limits apply to device models and algorithm plugins?
 
 - **Cause**: Both the Web UI and `/api/mcp` enforce identical package size and entry caps:
 
@@ -218,27 +243,27 @@ This FAQ compiles common troubleshooting solutions across installation, project 
 
 ## 7. AI Assistants & MCP Collaboration
 
-### Q31: Why does `GET /api/mcp` return `405 Method Not Allowed` in a browser or `curl`?
+### Q34: Why does `GET /api/mcp` return `405 Method Not Allowed` in a browser or `curl`?
 
 - **Cause**: `/api/mcp` is a **stateless Streamable HTTP JSON-RPC 2.0** endpoint that accepts `POST` requests only (`Allow: POST`), returning `405` for `GET` and `DELETE`.
 - **Fix**: Configure your Streamable HTTP MCP client with `POST http://<host>:<port>/api/mcp` and header `Authorization: Bearer pies_mcp_<your_token_here>`, or test with a `POST` JSON-RPC `initialize` payload (see [MCP Quick Start](/en/ai-mcp/mcp-quick-start)).
 
-### Q32: Why does calling `/api/projects` with a `pies_mcp_...` token fail with `401` (`AUTH-SESS-001`)?
+### Q35: Why does calling `/api/projects` with a `pies_mcp_...` token fail with `401` (`AUTH-SESS-001`)?
 
 - **Cause**: pIES enforces strict **bidirectional credential isolation**: MCP tokens work **only** on `POST /api/mcp` and are rejected with `401 AUTH-SESS-001` on standard REST `/api/*` endpoints (conversely, browser session cookies are rejected on `/api/mcp`).
 - **Fix**: Route AI operations through `/api/mcp`'s 59 annotated tools (such as `list_projects` and `get_project`) instead of raw REST routes.
 
-### Q33: Why do `submit_task` or `cancel_task` calls over MCP fail with `PERM-DENIED-001`?
+### Q36: Why do `submit_task` or `cancel_task` calls over MCP fail with `PERM-DENIED-001`?
 
 - **Cause**: Newly created MCP credentials default to **read & modeling only** (`allow_task_submission = false`), permitting project creation, pure-payload uploads, draft edits, validation, and reading sealed results while blocking compute execution and scheme adoption.
 - **Fix**: Issue a new token in **Settings → MCP Credentials** with **Allow compute task submission & scheme selection** checked and update your AI client config. Note that project deletion, `/admin` governance/approvals, password changes, and token management are never exposed via MCP.
 
-### Q34: Can my AI assistant pass a local workstation path (e.g., `C:\data\load.csv`) for the pIES server to read?
+### Q37: Can my AI assistant pass a local workstation path (e.g., `C:\data\load.csv`) for the pIES server to read?
 
 - **Cause**: Because pIES runs inside containers, MCP enforces **pure-payload transfer**—no MCP tool accepts server or host filesystem paths.
 - **Fix**: Have your local AI client read the CSV, `.device.yaml`, or plugin source on your workstation and send its UTF-8 text, file map, or Base64 bytes inside the MCP tool payload.
 
-### Q35: Why cannot an OAuth-only MCP client connect to `/api/mcp`, and does revoking a token kill running jobs?
+### Q38: Why cannot an OAuth-only MCP client connect to `/api/mcp`, and does revoking a token kill running jobs?
 
 - **Cause & Boundary**:
   1. **No dynamic OAuth handshake**: `/api/mcp` uses scoped static Bearer headers (`Authorization: Bearer <token>`) and does not run a dynamic OAuth authorization server. Connect with an MCP client supporting Streamable HTTP + custom `Authorization` headers.

@@ -19,7 +19,7 @@ Click **View results** on a completed run from [Chapter 5: Validation and Tasks]
 - **Absent results & network retries**: Unfinished or infeasible tasks display an explicit business explanation; if a transient network glitch interrupts loading, click **Retry** to re-fetch without re-running the computation.
 - **Level-1 charts, Level-2 tables & dynamic evaluator tabs**:
   - The pinned header hosts **Result summary**, the evidence selector, a quick **Export Excel** action, and an **Export center** link;
-  - Below sit **4 fixed top-level tabs** (**Overview / Financials & Cash Flows / Process & Tax / Engineering & Curves**) plus **dynamic evaluator tabs** (each installed evaluator plugin producing a custom report automatically receives its own tab after **Engineering & Curves**, falling back to **Overview** when switching to a task without that evaluator);
+  - Below sit **4 fixed top-level tabs** (**Overview / Financials & Cash Flows / Process & Tax / Engineering & Curves**) plus **dynamic evaluator tabs** (each installed evaluator plugin producing a self-describing report automatically receives its own tab after **Engineering & Curves**—addressable via `?tab=eval:<evaluator>`—with bilingual titles, summaries, indicators, charts, and tables adapting automatically to your active UI language; switching to a task without that evaluator falls back to **Overview**);
   - High-volume sequences open as Level-1 charts; click **View data table** in a card header to drill into a filtered, paginated Level-2 table preserving exact sealed decimals with breadcrumb navigation.
 
 ---
@@ -73,9 +73,9 @@ Switch to **Financials & Cash Flows** to trace construction outlays, operating c
 
 ---
 
-## 4. Engineering Curves & Dynamic Evaluator Tabs
+## 4. Engineering Curves & Bilingual Dynamic Evaluator Tabs
 
-Switch to **Engineering & Curves** to inspect electric/thermal/cooling balances, emissions boundaries, and full contiguous dispatch series:
+Switch to **Engineering &amp; Curves** to inspect **physical energy balances (electric/thermal/cooling balances and device capacity metrics) and full contiguous hourly power/SOC dispatch curves** (specialized post-solve metrics such as carbon emissions and supply reliability live in their own dynamically mounted evaluator tabs rather than mixing into core physical results):
 
 1. **①** The raw-step dispatch plot supports interactive legend toggles per series (automatically listing overlapping series such as PV output and grid export). Use the window controls to page across **up to `1,000` contiguous raw steps per view** (**Previous window / Next window / Starting step**) while **preserving true demand peaks without smoothing raw step data**, or click **View step data table** to inspect exact row-by-row values.
    *(Note: Device series group by instance and variable name; auxiliary system series are labeled `System <block>.<variable>`, and legacy sealed evidence packages remain readable verbatim.)*
@@ -85,7 +85,16 @@ Switch to **Engineering & Curves** to inspect electric/thermal/cooling balances,
   <figcaption>Figure 3: Engineering &amp; Curves tab (① raw-step multi-energy dispatch plot and legend toggles preserving peak demand).</figcaption>
 </figure>
 
-When non-financial evaluation plugins run alongside solving, each automatically mounts its own top-level tab displaying the plugin's summary text, KPI cards, charts, and data tables.
+When non-financial evaluation plugins (such as `ies.evaluator.carbon_reliability@1.1.0`) run alongside solving, click **View report** on **Overview** or switch directly to the dedicated tab right of **Engineering &amp; Curves** (`?tab=eval:<evaluator>`) to view a **locale-adaptive Chinese/English** evaluation report:
+
+1. **① Dynamically mounted evaluator tab in the top result tab bar**: The tab label reads directly from the plugin report title and updates automatically when toggling UI languages.
+2. **② Locale-adaptive headline indicator cards**: Displays core metrics such as total CO2 emissions, annual average emissions, supply reliability, and renewable share in your active UI language.
+3. **③ Automatically rendered charts or breakdown tables**: Renders plugin-declared charts (with localized axes and legends) and detailed statistics tables; when exporting to Excel from **Exports**, the dedicated evaluator worksheet likewise adapts to the chosen **Report language** (**Chinese** or **English**).
+
+<figure class="pies-figure">
+  <img src="/images/en/b07-06b-evaluator-report.png" alt="Dynamically mounted bilingual carbon and reliability evaluator report tab" />
+  <figcaption>Figure 4: Dynamically mounted bilingual carbon and reliability evaluator report tab (① dynamic evaluator tab in top result tab bar, ② locale-adaptive headline KPI cards, ③ automatically rendered evaluation chart or breakdown table).</figcaption>
+</figure>
 
 ---
 
@@ -106,7 +115,7 @@ Use the header shortcut or open **Outputs → Exports** in the sidebar. Every do
 
 <figure class="pies-figure">
   <img src="/images/en/b05-06-export-excel.png" alt="Exports page showing callout 1 on Report language selector, callout 2 on Export Excel report button, and callout 3 on Export full project package card" />
-  <figcaption>Figure 4: Export deliverables backed by Sealed Evidence (① Report language, ② 21-sheet Excel report, ③ Full project package).</figcaption>
+  <figcaption>Figure 5: Export deliverables backed by Sealed Evidence (① Report language, ② 21-sheet Excel report, ③ Full project package).</figcaption>
 </figure>
 
 ### Excel Workbook Sheet Structure
@@ -115,7 +124,7 @@ Use the header shortcut or open **Outputs → Exports** in the sidebar. Every do
 | :--- | :--- |
 | **Core overview sheets** | Task overview, solver status, equipment configuration, environmental summary, and engineering summary |
 | **Sealed financial sheets**<br />*(when a primary financial evaluator ran)* | **Financial Summary (`财务摘要`)** (evaluation perspective and description, construction payments, operating breakdown, annual after-tax cash flows, baseline comparison, pool VAT, refunds, income tax, depreciation, loss carry-forward, NPV/IRR/payback), **Sealed Construction Decisions (`建设决策`)**, **Monthly Max Capacity Bills (`最大容量费账单`)**, **Monthly Tiered Bills (`阶梯计价账单`)**, **Sealed Salvage Recoveries (`期末残值回收`)**, **Sealed Cost & Revenue Items (`经济明细`)**, **Sealed Named Amounts (`命名金额`)**, **Sealed Cash Movement Occurrences (`收付发生项`)**, **Sealed Payments Including Post-horizon (`收付支付计划`)**, **Sealed Asset Bases (`资产基础`)**, **Sealed Book Values (`资产账面值`)** (not cash recoveries), **Category VAT Recognition (`科目级增值税`)** (not pool payments), and **Sealed Derived Tax Accruals and Payments (`派生税费`)** |
-| **Step series & evaluator sheets** | Full un-decimated **Step Series Catalog** and **Step Series Values**, plus a dedicated worksheet for each non-financial evaluation report |
+| **Step series & evaluator sheets** | Full un-decimated **Step Series Catalog** and **Step Series Values**, plus a dedicated worksheet for each non-financial evaluation report with bilingual labels resolved to the chosen **Report language** |
 
 ### Export Troubleshooting
 

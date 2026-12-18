@@ -27,7 +27,7 @@ pIES strictly separates **declarative device physics &amp; default economics** f
 | **Code Execution** | **Prohibited** (static schema, AST, and unit validation only) | **Allowed** inside controlled builds &amp; `--network=none` sandboxes |
 | **Private SDK Dependency** | None | **Zero private SDK** (public JSON / CSV file contracts only) |
 | **Archive Limits** | Single YAML `≤ 2 MiB`; `.device.zip` `≤ 16 MiB` compressed / `≤ 64 MiB` uncompressed / `≤ 200` files | `≤ 50 MiB` compressed / `≤ 200 MiB` uncompressed / `≤ 1,000` entries (no `Dockerfile`) |
-| **Official `pIES-Market` Refs** | Reference prototype: `ies.device.solar_pv_sample@r3` | Reference plugins: `ies.data_generator.sample_load@1.0.0`, `ies.solver.highspy_ref@1.1.0`, `ies.evaluator.sample_carbon@1.0.1` |
+| **Official `pIES-Market` Refs** | Reference prototype: `ies.device.solar_pv_sample@r3` | Reference plugins: `ies.data_generator.sample_load@1.0.0`, `ies.solver.highspy_ref@1.1.0`, `ies.evaluator.sample_carbon@1.1.0`, `ies.evaluator.carbon_reliability@1.1.0` |
 
 <figure class="pies-figure">
   <img src="/images/diagrams/b11-extension-pipeline-en.svg" alt="pIES dual-track extension pipeline diagram: Track A shows declarative device prototypes with static validation, approval, and Copy-on-Drop zero uninstall lock; Track B shows five Zero-SDK plugin families passing controlled build, offline self-test, and ephemeral sandbox execution" />
@@ -45,6 +45,17 @@ Open **Extensions** in the top navigation bar to browse, filter, author, and man
 <figure class="pies-figure">
   <img src="/images/en/b11-01-extensions-market.png" alt="Extensions Market and Installed view showing callout 1 on top tabs and Device Models 11 / Algorithm Plugins 8 sub-tabs, callout 2 on the multi-criteria filter bar, and callout 3 on an installed official device card with Pin, palette toggle, and Details link" />
   <figcaption>Figure 2: Extensions → Market &amp; Installed (① top &amp; sub-tabs, ② filter bar, ③ card controls &amp; Details entry).</figcaption>
+</figure>
+
+Clicking **Details** on any evaluator plugin card (such as the full official reference `ies.evaluator.carbon_reliability@1.1.0` or `ies.evaluator.sample_carbon@1.1.0`) and switching to the **Specs &amp; Parameters** tab exposes its output KPIs, presets, and parameter bindings transparently before running a task:
+
+1. **①** **Declared Output Indicators** card: previews `indicators[]` (ID, localized name, canonical unit, and description) so engineers know exactly what metrics the evaluator produces upfront.
+2. **②** **Built-in Reference Factor Presets** and **Built-in Parameter Presets** cards: showcase bundled reference factors (`factor_presets[]` with carrier, value, unit, and basis) and portable parameter templates (`parameter_presets[]`), applied in **Calc Config** via **Copy-on-Pick**.
+3. **③** **Binding / Unit** column in **Configurable Parameters Schema**: surfaces declared `project_reference` (canvas device/port filters), `factor_reference` (paired port &amp; product-dimension checks), `data_reference`, and scalar `unit` constraints per field.
+
+<figure class="pies-figure">
+  <img src="/images/en/b11-01b-artifact-detail-evaluator.png" alt="Evaluator artifact detail page showing specs and parameter bindings" />
+  <figcaption>Figure 3: Evaluator artifact Specs &amp; Parameters tab (① Declared Output Indicators, ② Built-in Reference Factor &amp; Parameter Presets, ③ Binding / Unit column in Configurable Parameters Schema).</figcaption>
 </figure>
 
 ---
@@ -181,7 +192,7 @@ economics:
 
 <figure class="pies-figure">
   <img src="/images/en/b11-02-extensions-create.png" alt="Extensions My Creations / Drafts view showing callout 1 on Device Package Editor with Switch to YAML toggle and callout 2 on the Validate button" />
-  <figcaption>Figure 3: Author and statically validate a device prototype in Device Package Editor (① form/YAML workbench, ② Validate before saving).</figcaption>
+  <figcaption>Figure 4: Author and statically validate a device prototype in Device Package Editor (① form/YAML workbench, ② Validate before saving).</figcaption>
 </figure>
 
 ### Equivalent MCP Static Validation &amp; Local Import
@@ -216,7 +227,7 @@ Calling `import_device_model` (`source_origin: "local_upload"`) returns the crea
 
 ## Hands-On 2: Author &amp; Validate a Zero-SDK Evaluator Plugin (`.algorithm.zip`)
 
-This walkthrough builds **Peak Grid Import Audit Evaluator** (`acme.evaluator.peak_grid_audit@1.0.0`). After the primary solver finishes, the plugin reads `grid_import_kw` from `/work/in/solution.json` and writes peak import power (kW), cumulative electricity purchase (kWh), and threshold exceedance counts to `/work/out/evaluation_report.json`.
+This walkthrough builds **Peak Grid Import Audit Evaluator** (`acme.evaluator.peak_grid_audit@1.0.0`). After the primary solver finishes, the plugin reads `grid_import_kw` from `/work/in/solution.json`, reads platform-injected `time_axis.step_hours` and `unit_conversions` directly from `/work/in/request.json` (no manual `step_hours` parameter needed), and writes a bilingual `{"zh-CN", "en-US"}` `ies.evaluation-report@1.0.0` covering peak import power (`kW`), cumulative electricity purchase (`kWh`), and threshold exceedances (`-`) to `/work/out/evaluation_report.json`.
 
 Download the complete example package [**`example-peak-audit.algorithm.zip`**](/downloads/example-peak-audit.algorithm.zip) (written in pure Python 3.12 stdlib with zero private `iesplan` SDK).
 
@@ -241,21 +252,21 @@ tests/
 
 ### 2. Manifest `plugin.yaml`
 
-Declares contract inputs/outputs, CLI entrypoint `python3 evaluate.py`, container resource limits, and offline self-test fixtures:
+Declares contract inputs/outputs, static `indicators`, `unit`-annotated `parameters_schema`, CLI entrypoint `python3 evaluate.py`, container resource limits, and offline self-test fixtures:
 
 ```yaml
 schema: ies.algorithm-plugin
 schema_version: "1.0.0"
 plugin_id: acme.evaluator.peak_grid_audit
-version: 1.0.0
+version: "1.0.0"
 kind: evaluator
 name:
   zh_cn: 峰值购电审计评价器
   en_us: Peak Grid Import Audit Evaluator
-description: Zero-SDK evaluator reporting peak grid import power and annual electricity purchase.
+description: Zero-SDK evaluator reporting peak grid import power, annual electricity purchase, and threshold exceedances.
 license: MPL-2.0
 compatibility:
-  pies: ">=1.10.0,<2.0.0"
+  pies: ">=1.12.0,<2.0.0"
 consumes:
   - ies.engineering-solution@1.0.0
 produces:
@@ -263,6 +274,31 @@ produces:
 outputs:
   - metrics
   - tables
+indicators:
+  - id: peak_grid_import_kw
+    label:
+      zh-CN: 峰值外购电功率
+      en-US: Peak Grid Import Power
+    unit: kW
+    description:
+      zh-CN: 评价期内所有电网购电序列在单步上的最大购电功率。
+      en-US: Maximum single-step grid import power across the evaluation horizon.
+  - id: total_electricity_purchase_kwh
+    label:
+      zh-CN: 累计外购电量
+      en-US: Total Electricity Purchase
+    unit: kWh
+    description:
+      zh-CN: 按平台 time_axis.step_hours 积分得到的评价期累计外购电量。
+      en-US: Cumulative grid electricity purchase integrated using platform time_axis.step_hours.
+  - id: steps_above_threshold
+    label:
+      zh-CN: 越限步数
+      en-US: Steps Above Threshold
+    unit: "-"
+    description:
+      zh-CN: 购电功率严格大于 peak_threshold_kw 阈值的离散时间步数。
+      en-US: Count of discrete steps where grid import power strictly exceeds peak_threshold_kw.
 runtime:
   entrypoint:
     - python3
@@ -273,24 +309,11 @@ parameters_schema:
   type: object
   additionalProperties: false
   properties:
-    step_hours:
-      type: number
-      exclusiveMinimum: 0
-      default: 1.0
-      engineering_semantics:
-        label:
-          zh-CN: 计算步长
-          en-US: Step duration
-        description:
-          zh-CN: 工程解每步对应的小时数 Δt（单位：h），用于对购电功率积分求取外购电量。
-          en-US: Hours Δt per step used to integrate grid import power into total electricity purchase.
-        impact:
-          zh-CN: 须与项目时间分辨率保持一致（1h 填 1.0、30min 填 0.5、15min 填 0.25）。
-          en-US: Match project resolution (1.0 for 1h, 0.5 for 30min, 0.25 for 15min).
     peak_threshold_kw:
       type: number
       minimum: 0
       default: 400.0
+      unit: kW
       engineering_semantics:
         label:
           zh-CN: 尖峰告警阈值
@@ -321,6 +344,8 @@ extensions: {}
 
 ### 3. CLI Entrypoint `evaluate.py` (Pure Python 3.12 Stdlib)
 
+Reads `time_axis.step_hours` and `unit_conversions` from `/work/in/request.json` and emits bilingual `{"zh-CN", "en-US"}` strings in `ies.evaluation-report@1.0.0` (automatically localized by the frontend Results tabs and Excel export):
+
 ```python
 """Zero-SDK peak grid import audit evaluator (`acme.evaluator.peak_grid_audit@1.0.0`)."""
 
@@ -339,13 +364,16 @@ def _read_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _load_parameters(work_in: Path) -> dict[str, Any]:
+def _load_request_and_parameters(work_in: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    req: dict[str, Any] = {}
     params: dict[str, Any] = {}
     req_path = work_in / "request.json"
     if req_path.is_file():
-        req = _read_json(req_path)
-        if isinstance(req, Mapping) and isinstance(req.get("parameters"), Mapping):
-            params.update(req["parameters"])
+        raw_req = _read_json(req_path)
+        if isinstance(raw_req, Mapping):
+            req = dict(raw_req)
+            if isinstance(raw_req.get("parameters"), Mapping):
+                params.update(raw_req["parameters"])
     params_path = work_in / "parameters.json"
     if params_path.is_file():
         raw_params = _read_json(params_path)
@@ -354,7 +382,18 @@ def _load_parameters(work_in: Path) -> dict[str, Any]:
                 params.update(raw_params["parameters"])
             else:
                 params.update(raw_params)
-    return params
+    return req, params
+
+
+def _unit_to_kw(unit: str, unit_conversions: Mapping[str, Any]) -> float:
+    if unit == "kW":
+        return 1.0
+    spec = unit_conversions.get(unit)
+    if not isinstance(spec, Mapping) or "to_si" not in spec:
+        raise ValueError(f"Missing unit_conversions entry for {unit!r}")
+    kw_spec = unit_conversions.get("kW")
+    kw_to_si = float(kw_spec["to_si"]) if isinstance(kw_spec, Mapping) and "to_si" in kw_spec else 1000.0
+    return float(spec["to_si"]) / kw_to_si
 
 
 def evaluate(work_in: Path, work_out: Path) -> None:
@@ -363,8 +402,14 @@ def evaluate(work_in: Path, work_out: Path) -> None:
     if not isinstance(solution, Mapping):
         raise TypeError("evaluator /work/in/solution.json must be a JSON object")
 
-    parameters = _load_parameters(work_in)
-    step_hours = float(parameters.get("step_hours", 1.0))
+    request, parameters = _load_request_and_parameters(work_in)
+    time_axis = request.get("time_axis") if isinstance(request.get("time_axis"), Mapping) else {}
+    step_hours = float(time_axis.get("step_hours", 1.0))
+    unit_conversions = (
+        request.get("unit_conversions")
+        if isinstance(request.get("unit_conversions"), Mapping)
+        else {}
+    )
     threshold_kw = float(parameters.get("peak_threshold_kw", 400.0))
 
     solver_summary = solution.get("solver_summary") or {}
@@ -379,11 +424,12 @@ def evaluate(work_in: Path, work_out: Path) -> None:
         for entry in raw_series.values():
             if not isinstance(entry, Mapping):
                 continue
-            if entry.get("variable_id") == "grid_import_kw" and entry.get("unit") == "kW":
+            if entry.get("variable_id") == "grid_import_kw":
+                unit = str(entry.get("unit") or "kW")
+                scale_kw = _unit_to_kw(unit, unit_conversions)
                 instance_id = str(entry.get("instance_id") or "grid")
-                vals = [float(v) for v in (entry.get("values") or ())]
-                per_instance.setdefault(instance_id, [])
-                if not per_instance[instance_id]:
+                vals = [float(v) * scale_kw for v in (entry.get("values") or ())]
+                if instance_id not in per_instance:
                     per_instance[instance_id] = vals
                 else:
                     per_instance[instance_id] = [
@@ -404,48 +450,84 @@ def evaluate(work_in: Path, work_out: Path) -> None:
 
     peak_kw = max(combined_steps) if combined_steps else 0.0
     exceed_count = sum(1 for v in combined_steps if v > threshold_kw)
-    summary = (
-        f"Peak grid import {round(peak_kw, 2):.2f} kW across {len(combined_steps)} steps; "
-        f"electricity purchase {round(total_kwh, 2):.2f} kWh "
-        f"({exceed_count} steps > {round(threshold_kw, 1):.1f} kW)."
-    )
 
     report = {
         "schema": "ies.evaluation-report",
         "schema_version": "1.0.0",
-        "title": "Peak Grid Import Audit Report",
+        "title": {
+            "zh-CN": "峰值购电审计评价报告",
+            "en-US": "Peak Grid Import Audit Report",
+        },
         "evaluator": PLUGIN_REF,
-        "summary": summary,
+        "summary": {
+            "zh-CN": (
+                f"共 {len(combined_steps)} 步，峰值购电 {round(peak_kw, 2):.2f} kW；"
+                f"累计外购电量 {round(total_kwh, 2):.2f} kWh"
+                f"（{exceed_count} 步 > {round(threshold_kw, 1):.1f} kW）。"
+            ),
+            "en-US": (
+                f"Peak grid import {round(peak_kw, 2):.2f} kW across {len(combined_steps)} steps; "
+                f"electricity purchase {round(total_kwh, 2):.2f} kWh "
+                f"({exceed_count} steps > {round(threshold_kw, 1):.1f} kW)."
+            ),
+        },
         "metrics": [
             {
                 "id": "peak_grid_import_kw",
-                "label": "Peak Grid Import Power",
+                "label": {
+                    "zh-CN": "峰值外购电功率",
+                    "en-US": "Peak Grid Import Power",
+                },
                 "value": round(peak_kw, 6),
                 "unit": "kW",
             },
             {
                 "id": "total_electricity_purchase_kwh",
-                "label": "Annual Electricity Purchase",
+                "label": {
+                    "zh-CN": "累计外购电量",
+                    "en-US": "Total Electricity Purchase",
+                },
                 "value": round(total_kwh, 6),
                 "unit": "kWh",
             },
             {
                 "id": "steps_above_threshold",
-                "label": "Steps Above Threshold",
+                "label": {
+                    "zh-CN": "越限步数",
+                    "en-US": "Steps Above Threshold",
+                },
                 "value": exceed_count,
-                "unit": "steps",
+                "unit": "-",
             },
         ],
         "charts": [],
         "tables": [
             {
                 "id": "grid_import_summary",
-                "title": "Grid Connection Import Summary",
+                "title": {
+                    "zh-CN": "电网连接购电汇总",
+                    "en-US": "Grid Connection Import Summary",
+                },
                 "columns": [
-                    {"id": "instance_id", "label": "Grid Connection"},
-                    {"id": "peak_kw", "label": "Peak Import", "unit": "kW"},
-                    {"id": "purchase_kwh", "label": "Electricity Purchase", "unit": "kWh"},
-                    {"id": "steps_above_threshold", "label": "Steps > Threshold", "unit": "steps"},
+                    {
+                        "id": "instance_id",
+                        "label": {"zh-CN": "并网节点", "en-US": "Grid Connection"},
+                    },
+                    {
+                        "id": "peak_kw",
+                        "label": {"zh-CN": "峰值购电", "en-US": "Peak Import"},
+                        "unit": "kW",
+                    },
+                    {
+                        "id": "purchase_kwh",
+                        "label": {"zh-CN": "累计购电量", "en-US": "Electricity Purchase"},
+                        "unit": "kWh",
+                    },
+                    {
+                        "id": "steps_above_threshold",
+                        "label": {"zh-CN": "越限步数", "en-US": "Steps > Threshold"},
+                        "unit": "-",
+                    },
                 ],
                 "rows": rows,
             }
@@ -477,18 +559,26 @@ Before zipping and uploading, run your fixtures locally without Docker or a live
 PIES_WORK_IN=tests/minimal/in PIES_WORK_OUT=/tmp/peak_audit_out python3 evaluate.py
 ```
 
-Given the 4-step fixture `[250.0, 420.0, 600.0, 330.0]` (`step_hours = 1.0`, `peak_threshold_kw = 400.0`) in `tests/minimal/in/solution.json`, the output matches `tests/minimal/expected/evaluation_report.json` field-for-field:
+Given the 4-step fixture `[250.0, 420.0, 600.0, 330.0]` (`request.json` provides `time_axis.step_hours = 1.0` and `unit_conversions`; `peak_threshold_kw = 400.0`) in `tests/minimal/in/`, the output matches `tests/minimal/expected/evaluation_report.json` field-for-field:
 
 | Metric ID | Expected Output | Unit |
 | :--- | ---: | :--- |
 | `peak_grid_import_kw` | `600.0` | `kW` |
 | `total_electricity_purchase_kwh` | `1,600.0` | `kWh` |
-| `steps_above_threshold` | `2` | `steps` (`> 400.0 kW`) |
+| `steps_above_threshold` | `2` | `-` (`> 400.0 kW`) |
 
 Once zipped as `example-peak-audit.algorithm.zip`, validate and submit via either route:
 
 - **Web UI upload**: Under **Extensions → My Creations / Drafts**, scroll down to the **Upload plugin .algorithm.zip** card, pick the archive via **Choose .algorithm.zip package** (optionally enter a 64-hex SHA-256), and click **Upload plugin**.
 - **MCP validation &amp; import**: Call side-effect-free `validate_plugin_package` first (example passing return: `valid: true`, `file_count: 8`, `test_count: 1`, `requirements_rel: null`, `entrypoint: ["python3", "evaluate.py"]`), then submit with `import_plugin_package`.
+
+### 5. Going Further: Canvas Port Bindings, Copy-on-Pick Presets &amp; Dynamic Series
+
+When authoring reusable evaluators across arbitrary project topologies (see official references `ies.evaluator.sample_carbon@1.1.0` and `ies.evaluator.carbon_reliability@1.1.0`), **avoid hardcoding variable IDs** such as `grid_import_kw` and adopt the `v1.12.0` typed binding primitives:
+
+1. **Bind canvas devices or ports with `project_reference`**: Annotate target fields in `parameters_schema` with `project_reference` (`kind: "device_interface"` or `"device"`, optionally scoped by `allowed_categories`, `allowed_interface_types`, `allowed_carriers`, `unit_compatible_with`, and `unique_targets`) so **Calc Config** renders project-filtered dropdowns and passes concrete `{"instance_id", "interface"}` selections at runtime.
+2. **Pair factors with `factor_reference` &amp; `factor_presets`**: Annotate the paired factor field with `factor_reference` (`port_field`, `port_aggregation: "integrate_step" | "sum_step"`, `product_unit_compatible_with: "kgCO2"`, and `allowed_modes: [data_repeat, data_full, price_series]`) and publish `factor_presets` (e.g., `0.5703 kgCO2/kWh`, `2.162 kgCO2/m³`) in `plugin.yaml`. Engineers can either Copy-on-Pick a preset into `CalculationConfig` or bind a dynamic hourly factor column from **Data**.
+3. **Consume `time_axis.step_hours`, `unit_conversions`, and `series_manifest.parameters`**: Read `time_axis.step_hours` (or `step_s`) and `unit_conversions` directly from `/work/in/request.json` for exact cross-unit scaling (`kW`/`MW`, `kgCO2`/`tCO2`), and look up dynamic dataset columns by `param_path` (e.g., `"emission_factor"` or `"emission_bindings.0.factor"`) in `series_manifest.parameters` to read `/work/in/series/parameters/<slot>.csv` (`step,value`). See [Public Contracts &amp; File Formats](/en/developer/contracts) and the official `ies.evaluator.carbon_reliability@1.1.0` source for a complete production template.
 
 ---
 

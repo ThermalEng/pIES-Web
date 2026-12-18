@@ -139,10 +139,14 @@ description: 完整手把手教程：从空白新建项目开始，串联数据�
 
 <figure class="pies-figure">
   <img src="/images/zh/b06-04b-planning-constraint.png" alt="命名规划约束卡片：标注①battery_2h_ratio 约束（bat_energy == 2 h * bat_power）" />
-  <figcaption>图 6：在「命名规划约束」添加 2 小时储能倍率联合约束（① 启用 `battery_2h_ratio`）。</figcaption>
+  <figcaption>图 6：在「命名规划约束」添加 2 小时储能倍率联合约束（① 启用 <code>battery_2h_ratio</code>）。</figcaption>
 </figure>
 
 随后进入 **「参数设定 → 计算配置」**（新建项目的计算配置初始为空白未保存状态，请务必显式填写后保存）：设置 `计算模式 = planning`、`生成器精确引用 = ies.generator.highs_milp@1.3.1`、`求解器 = ies.solver.highs@1.16.1`、`并联评价器列表 = [ies.evaluator.finance@1.2.0]`、`计算精度 = medium`、`时间限制（秒） = 300`、`输出请求 = ["solution"]`，并点击 **「保存计算配置」**。完成后点击左侧「运行求解 → 校验 → 运行校验」，确认返回 **「通过 · 0 条诊断」**。
+
+::: tip 拓展建议：一次求解同步输出碳排与可靠性报告
+除内置全税制财务评价器外，您还可在 **「扩展中心」** 安装碳排与供电可靠性等第三方评价器并在 **「计算配置」** 中直接下拉绑定画布端口与参考因子预设（或动态分时碳因子数据集），一次求解即可在结果页同步生成中英文双语碳排与可靠性报告，操作细节见 [第 4 章：计算配置](/zh/user-guide/calculation-configuration)。
+:::
 
 ---
 
