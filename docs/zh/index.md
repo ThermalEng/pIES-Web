@@ -3,8 +3,8 @@ layout: home
 
 hero:
   name: "pIES"
-  text: "开源综合能源系统规划与经济测算工作台"
-  tagline: "可视化建模 · 8,760 小时全周期寻优与经济测算 · AI 助手直连，4 小时出报告"
+  text: "新一代通用综合能源计算平台"
+  tagline: "免费开源 · 可视化多能建模 · 8,760 小时全周期寻优与财税评价 · AI 直连，4 小时出报告"
   image:
     light: /images/brand/logo-mark-color.svg
     dark: /images/brand/logo-mark-white.svg

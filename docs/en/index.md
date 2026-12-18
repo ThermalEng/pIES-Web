@@ -3,8 +3,8 @@ layout: home
 
 hero:
   name: "pIES"
-  text: "Open-Source Integrated Energy System Planning & Financial Workbench"
-  tagline: "Visual Modeling · 8,760-Hour Lifecycle Optimization & Finance · Direct AI Connection, Report Ready in 4 Hours"
+  text: "Next-Gen General IES Computing Platform"
+  tagline: "Free & Open Source · Visual Multi-Energy Modeling · 8,760-Hour Lifecycle Optimization & Tax Finance · AI-Connected, Reports in 4 Hours"
   image:
     light: /images/brand/logo-mark-color.svg
     dark: /images/brand/logo-mark-white.svg
