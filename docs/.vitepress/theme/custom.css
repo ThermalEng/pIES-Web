@@ -84,6 +84,8 @@
   --ies-shadow-md: 0 4px 14px rgb(15 23 42 / 0.09);
   --ies-shadow-lg: 0 12px 32px rgb(15 23 42 / 0.15);
   --ies-focus-ring-color: #165dcc;
+  --ies-scrollbar-thumb: rgb(102 112 133 / 0.28);
+  --ies-scrollbar-thumb-hover: rgb(102 112 133 / 0.48);
   --ies-transition: 140ms ease;
 
   /* ── VitePress Token Mapping (Light) ──────────────────────────────────── */
@@ -227,6 +229,8 @@
   --ies-neutral-text: #c5d1e0;
 
   --ies-focus-ring-color: #72b6ff;
+  --ies-scrollbar-thumb: rgb(152 169 190 / 0.28);
+  --ies-scrollbar-thumb-hover: rgb(152 169 190 / 0.48);
   --ies-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.26);
   --ies-shadow-md: 0 6px 18px rgb(0 0 0 / 0.4);
   --ies-shadow-lg: 0 14px 36px rgb(0 0 0 / 0.54);
@@ -569,4 +573,41 @@
 /* Keep light/dark SVG brand logo crisp */
 .VPNavBarTitle .logo {
   height: 24px;
+}
+
+/* Left documentation sidebar: sleek auto-hiding scrollbar */
+.VPSidebar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.VPSidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.VPSidebar::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 999px;
+}
+
+.VPSidebar:hover::-webkit-scrollbar-thumb,
+.VPSidebar.is-scrolling::-webkit-scrollbar-thumb {
+  background-color: var(--ies-scrollbar-thumb);
+}
+
+.VPSidebar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--ies-scrollbar-thumb-hover);
+}
+
+/* Firefox fallback (scoped so Chromium 121+ preserves ::-webkit-scrollbar) */
+@supports not selector(::-webkit-scrollbar) {
+  .VPSidebar {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  .VPSidebar:hover,
+  .VPSidebar.is-scrolling {
+    scrollbar-color: var(--ies-scrollbar-thumb) transparent;
+  }
 }

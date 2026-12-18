@@ -14,14 +14,11 @@ hero:
       text: Install Guide
       link: /en/getting-started/installation
     - theme: alt
-      text: Quick Start
-      link: /en/getting-started/quick-start
-    - theme: alt
-      text: Build from Scratch
-      link: /en/getting-started/build-from-scratch
-    - theme: alt
       text: Product Overview
       link: /en/overview/product-introduction
+    - theme: alt
+      text: Quick Start
+      link: /en/getting-started/quick-start
 
 features:
   - title: Free & Local-First

@@ -40,5 +40,21 @@ export default {
       const clickedLocale = localeFromPath(new URL(link.href, window.location.origin).pathname)
       if (clickedLocale) saveLocalePreference(clickedLocale)
     })
+
+    // Show sidebar scrollbar briefly while actively scrolling, then auto-hide when idle.
+    let sidebarScrollTimer: number | undefined
+    document.addEventListener(
+      'scroll',
+      (event) => {
+        const el = event.target as HTMLElement | null
+        if (!el || !el.classList?.contains('VPSidebar')) return
+        el.classList.add('is-scrolling')
+        window.clearTimeout(sidebarScrollTimer)
+        sidebarScrollTimer = window.setTimeout(() => {
+          el.classList.remove('is-scrolling')
+        }, 900)
+      },
+      { capture: true, passive: true },
+    )
   },
 }

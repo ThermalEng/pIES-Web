@@ -14,14 +14,11 @@ hero:
       text: 安装指南
       link: /zh/getting-started/installation
     - theme: alt
-      text: 首次计算快速入门
-      link: /zh/getting-started/quick-start
-    - theme: alt
-      text: 从零建立项目教程
-      link: /zh/getting-started/build-from-scratch
-    - theme: alt
       text: 产品概览
       link: /zh/overview/product-introduction
+    - theme: alt
+      text: 首次计算快速入门
+      link: /zh/getting-started/quick-start
 
 features:
   - title: 免费开源 · 本地可控
