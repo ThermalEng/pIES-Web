@@ -552,6 +552,11 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#0e5cad' }],
     ['meta', { name: 'darkreader-lock', content: '' }],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/images/brand/favicon.svg' }],
+    [
+      'script',
+      {},
+      `if(typeof window!=='undefined'&&window.location.hostname==='pies.maopao.fun'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i+"?ref=bwt";y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zutfctt2vb");}`,
+    ],
   ],
 
   themeConfig: {
