@@ -5,7 +5,7 @@
   "description": "pIES Official Bilingual Documentation Site (VitePress)",
   "type": "module",
   "scripts": {
-    "build": "vitepress build docs",
+    "build": "vitepress build docs && node -e \"import('node:fs').then(fs => fs.rmSync('docs/.vitepress/dist/index.html', { force: true }))\"",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
