@@ -69,6 +69,10 @@ pIES 单机与内网部署采用**控制面与算力沙箱分离**的容器栈�
 | Debian 系统包 | 清华 TUNA Debian 镜像 | `deb.debian.org` | `PIES_DEBIAN_MIRROR` |
 | 社区市场与投稿接口 | 统一官方入口：`market.pies.maopao.fun` / `api.pies.maopao.fun` | 统一官方入口：`market.pies.maopao.fun` / `api.pies.maopao.fun` | 安装后在「扩展中心 → 源与审批」调整 |
 
+::: tip 自动回退容错
+在未显式指定自定义 `PIES_REPO_URL` / `PIES_DOCKER_REGISTRY` 的前提下，安装脚本内置两层自动回退：源码拉取失败时自动在 Gitee 与 GitHub 之间切换重试；Docker 构建前先用轻量基础镜像探测连通性，主源不可达时依次自动切换备用国内镜像（`docker.1ms.run/library/`）或官方源（若国际模式直连 Docker Hub 不可达，也会自动补全国内 PyPI / npm / Debian 加速源）并写回 `.env`。
+:::
+
 ### Windows（PowerShell 或双击 `.bat`）
 
 1. **远程一条命令安装**（打开 Windows PowerShell 粘贴回车，默认使用 `8080` 端口并在就绪后自动打开浏览器）：

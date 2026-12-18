@@ -69,6 +69,10 @@ The one-command installers verify Docker & Compose v2, clone or download the rep
 | Debian packages | `deb.debian.org` | Tsinghua TUNA Debian mirror | `PIES_DEBIAN_MIRROR` |
 | Community market & submission API | Unified: `market.pies.maopao.fun` / `api.pies.maopao.fun` | Unified: `market.pies.maopao.fun` / `api.pies.maopao.fun` | Configurable in **Extensions → Sources & Approval** |
 
+::: tip Automatic Mirror Failover
+Unless you explicitly override `PIES_REPO_URL` or `PIES_DOCKER_REGISTRY`, the installer includes two built-in failover layers: if the primary source clone/archive fails, it automatically retries the opposite host (GitHub ↔ Gitee); before `docker compose up --build`, it probes the Docker base registry via a lightweight pull and automatically falls back across `docker.m.daocloud.io/library/`, `docker.1ms.run/library/`, and Docker Hub official (and automatically enables CN PyPI / npm / Debian mirrors if `global` mode had to fall back to a China Docker mirror), persisting the working selection into `.env`.
+:::
+
 ### Windows (PowerShell or Double-Click `.bat`)
 
 1. **Remote one-liner** (paste into PowerShell; defaults to port `8080` and opens your browser automatically once ready):
