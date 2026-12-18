@@ -1,20 +1,18 @@
 ---
-title: 25-Year Engineering Case Validation Report (B09)
-description: Rigorous 25-year (438,288-step, 30-min) anonymized industrial park PV and battery validation report covering lossless 1.7.0 → v1.11.0 contract migration, 22.6×–27.7× solver speedup, double-precision physical/tax reconciliation, and constructive lower-bound proof for coupled 25-year storage.
+title: 25-Year Engineering Case Validation Report
+description: Rigorous 25-year (438,288-step, 30-min) anonymized industrial park PV and battery validation report covering full-horizon modeling structure, solver performance and memory efficiency on pIES v1.11.0, double-precision physical/tax reconciliation, and constructive lower-bound proof for coupled 25-year storage.
 ---
 
 # 25-Year Engineering Case Validation Report
 
-<span class="pies-badge">Target Release Baseline v2.0.0</span> &nbsp; <span class="pies-badge">Verified Against pIES v1.11.0 (PR #156 / 7210af15)</span>
+<span class="pies-badge">25-Year Full-Horizon Benchmark (438,288 Steps)</span> &nbsp; <span class="pies-badge">Verified on pIES v1.11.0</span>
 
-::: info Verification Scope, Anonymization &amp; Release Baseline
-- **Target Release vs. Live Verification Baseline**: Prepared for the **`v2.0.0`** public release documentation baseline; all timing, memory, solver, and reconciliation figures below were measured live on **`pIES v1.11.0` (`PR #156` / commit `7210af15`)** on `2026-12-17` (UTC).
+::: info Verification Scope, Dataset &amp; Compute Environment
+- **Environment &amp; Run Date**: All runtime, peak RAM, solver, and reconciliation figures below were measured on **`pIES v1.11.0`** (`2026-12-17` UTC).
 - **Official Plugin Suite**: `ies.generator.highs_milp@1.3.1` + `ies.solver.highs@1.16.1` + `ies.evaluator.finance@1.2.0`, executed with official defaults (`acceleration.mode = "on_demand_mutex"`, `mode = "planning"`, `precision = "medium"`, `seed = 42`, `outputs = ["solution"]`).
 - **Container Envelope**: **`16 GiB` stage memory cap / `8` CPU cores**, serialized across all four 25-year scenarios with **0 OOM events**.
-- **Strict Anonymization**: All project identifiers are anonymized as **Anonymized Industrial Park**; zero proprietary names, real passwords, API tokens, or host paths appear anywhere in the inputs or outputs.
+- **Benchmark Dataset**: This validation uses an anonymized industrial park dataset ("Anonymized Industrial Park") with complete load, PV, TOU tariff, and financial/tax specifications published for independent reproduction.
 :::
-
-<!-- TODO(v2.0.0): V2-05 Append converged 25-year Case 2B/2C optimal runs here if solver upgrades land prior to final v2.0.0 release -->
 
 ## Headline Verification Metrics
 
@@ -27,7 +25,7 @@ description: Rigorous 25-year (438,288-step, 30-min) anonymized industrial park 
   <div class="pies-kpi-item">
     <div class="pies-kpi-label">Solver Speedup</div>
     <div class="pies-kpi-value pies-kpi-value--pos">22.6×–27.7×</div>
-    <div class="pies-kpi-sub">Case 1 (22.59×) / Case 2A (27.71×) vs. 1.7.0</div>
+    <div class="pies-kpi-sub">Case 1 (22.59×) / Case 2A (27.71×) vs. v1.7.0</div>
   </div>
   <div class="pies-kpi-item">
     <div class="pies-kpi-label">Max Physical Residual</div>
@@ -42,44 +40,43 @@ description: Rigorous 25-year (438,288-step, 30-min) anonymized industrial park 
 </div>
 
 <figure class="pies-figure">
-  <img src="/images/diagrams/b09-25y-verification-architecture-en.svg" alt="B09 25-year engineering verification architecture showing the anonymized 5-device industrial park electrical bus and 7 source-allocation equations on the left, the 4-scenario matrix (Cases 1, 2A, 2B, 2C) on the right, and the 1.7.0 to v1.11.0 speedup and double-precision tolerance proof band at the bottom" />
+  <img src="/images/diagrams/b09-25y-verification-architecture-en.svg" alt="25-year engineering verification architecture showing the anonymized 5-device industrial park electrical bus and 7 source-allocation equations on the left, the 4-scenario matrix (Cases 1, 2A, 2B, 2C) on the right, and the v1.7.0 to v1.11.0 speedup and double-precision tolerance proof band at the bottom" />
   <figcaption>Figure 1: End-to-end 25-year (438,288-step) validation architecture—anonymized 5-device bus modeling, 4-scenario matrix, and double-precision independent audit.</figcaption>
 </figure>
 
 ---
 
-## 1. Verification Objectives, Environment & Version Baseline
+## 1. Verification Objectives, Modeling Structure & Compute Environment
 
 Typical-day spreadsheets often miss multi-decade battery state-of-charge (SOC) continuity, leap-year calendar drift on February 29, monthly maximum demand peaks, and multi-year VAT input-credit carryforwards. This validation study stresses pIES on a **full-horizon 25-year (`438,288`-step, 30-minute) industrial park PV and battery benchmark** across three pillars:
 
-1. **Lossless Public Contract Migration**: Verify that the legacy `1.6.0 / 1.7.0` engineering specification migrates faithfully onto `1.8.0–1.11.0` public contracts (device-bound economics, self-contained device nodes, and the 4-field project baseline) via `/api/mcp` with zero engine code edits, zero shortcuts, and zero artificial capacity caps;
-2. **Performance & Memory Proof**: Benchmark wall-clock runtime, stage breakdown, peak RAM, and batch hourly curve retrieval on `v1.11.0` (post-PR #119 / PR #156) directly against the `1.7.0` (pre-PR-#119) historical baseline;
+1. **Full-Horizon Industrial Park Modeling**: Represent the complete 25-year PV + battery park cleanly using device-bound economics, self-contained device nodes, the immutable 4-field project baseline, and 7 electrical bus source-allocation equations—with zero typical-day approximations or artificial capacity caps;
+2. **Performance & Memory Proof**: Benchmark wall-clock runtime, stage breakdown, peak RAM, and batch hourly curve retrieval on `pIES v1.11.0` directly against `pIES v1.7.0`, and verify the `insufficient_evidence` timeout safety gate;
 3. **Independent Double-Precision Audit & Honest Convergence Reporting**: Recompute every physical equation across all `438,288` steps and every financial/tax line across all `26` years (`312` tax months) in pure Python without importing any pIES code, and provide a rigorous mathematical root-cause diagnosis plus constructive lower-bound proof for the two 25-year coupled battery runs (`Case 2B` and `Case 2C`).
 
-### 1.1 `1.7.0` Historical Baseline vs. `v1.11.0` Verification Environment
+### 1.1 `v1.7.0` vs. `v1.11.0` Compute Environment & Solver Baseline
 
-| Comparison Dimension | `1.7.0` Legacy Baseline (Pre-PR #119) | `v1.11.0` Live Baseline (PR #156 / `7210af15`) | Engineering Significance |
+| Comparison Dimension | `pIES v1.7.0` Historical Baseline | `pIES v1.11.0` Verification Environment | Engineering Significance |
 | :--- | :--- | :--- | :--- |
-| **Runtime Build & Release Alignment** | Historical `1.7.0` benchmark runs | `pIES v1.11.0` (`7210af15`), targeting public `v2.0.0` | Establishes verified numerical & performance baseline for `v2.0.0` |
 | **Official Plugin Suite** | `highs_milp@1.0.1` + `highs@1.7.3` + `finance@1.0.0` | `highs_milp@1.3.1` + `highs@1.16.1` + `finance@1.2.0` | Upgraded matrix builder, HiGHS engine, and difference-mode tax evaluator |
-| **Modeling & Data Contracts** | Legacy timing fields, `_N` external refs, CSV `# device_id` | Immutable 4-field baseline (`1.10.0`), self-contained nodes (`1.9.0`), device-agnostic CSVs | Clean Copy-on-Drop isolation and multi-device CSV reuse |
-| **Economics & Tax Layering** | Monolithic profile mixing asset prices & project refs | Reusable regional profile (`1.8.0`) + device-bound economics + `FinanceOverrides` | Decouples regional tax rules from project-specific CAPEX & tariffs |
+| **Modeling & Data Structure** | Legacy timing fields and external prototype references | Immutable 4-field baseline, self-contained nodes, device-agnostic CSVs | Clean Copy-on-Drop isolation and multi-device CSV reuse |
+| **Economics & Tax Layering** | Monolithic profile mixing asset prices & project refs | Reusable regional profile + device-bound economics + `FinanceOverrides` | Decouples regional tax rules from project-specific CAPEX & tariffs |
 | **Hourly Curve Retrieval** | 26 sequential single-field `/hourly` calls (`121–155 s`) | Single-pass paginated `GET /result/hourly?fields=...&limit=50000` | Streams all 19 × 438,288 steps in `~22–25 s` (`>5×` faster) |
 | **Timeout Safety Gate** | `1,800 s` timeout emitted idle zero-dispatch pseudo-feasible KPIs | Strictly seals `insufficient_evidence` & skips financial evaluator | Eliminates misleading negative-NPV artifacts from unconverged runs |
 
-### 1.2 Contract Migration Audit (`1.6.0 / 1.7.0` → `v1.11.0`)
+### 1.2 Key 25-Year Modeling Structure & Formulation
 
-| Migration Layer | Legacy `1.7.0` Form | `v1.11.0` Public Contract Form (`1.8.0`–`1.10.0`) | Mathematical Equivalence Proof |
-| :--- | :--- | :--- | :--- |
-| **Baseline & 14 CSVs** | Legacy time params; `# device_id` headers | Immutable `project_baseline`; `# device_id` stripped, 14 canonical CSVs preserved via `clone_project` | Annual load `17,802,560.0 kWh`, PV `762.0 h` exact match |
-| **Self-Contained Nodes (`1.9.0`)** | External refs + `kind` field | 5 inline nodes with `asset_origin`; `grid` retains `electricity_export[t] × electricity_import[t] = 0`; `pv_existing`/`pv_new` keep AC cap & curtailment eqs; uncapped `battery` | 438,288-step equation residual `≤ 3.03 × 10⁻⁹ kW` |
-| **Regional Tax Profile (`1.8.0`)** | Mixed prices & project refs in profile | Project-agnostic `cn-industrial-25y-benchmark` (`tax_inclusive`): 8 tax categories, `main_pool` VAT credit, `10%` surtax, `25%` CIT | Zero project-specific refs; 0 validation diagnostics |
-| **Device-Bound Economics & Optional Gate** | External `finance_binding` + 4 manual `cost_occurrence` items | Case 1 `pv_new.economics` embeds CAPEX & 7 split `annual_constant` O&M items gated by `z ∈ {0, 1}` via optional unit `pv_build`; roof reinforcement sets `residual_ratio = "1"`, `salvage_recovery = false` (0 depreciation) + `5%` (`17,500 z`) terminal recovery via `FinanceOverrides.net_cashflows` | Depreciation, VAT credit, and salvage match `1.7.0` to `0.0 CNY` |
-| **BESS Replacements & Tariffs (`1.8.0`)** | Top-level `maintenance_expenses` + `tariff_bindings` / `demand_bindings` | Case 2 `grid.economics.energy_tariffs` embeds 12-month `monthly_daily` TOU, `33 CNY/(kW·mo)` `max_capacity_charge`, and `0.4026 CNY/kWh` export; `battery.economics` embeds `1,360 C` CAPEX, `30 C/yr` O&M, and Year 10/20 `816 C` (`overhaul_10y`) | Identical 26-year tax & depreciation recursion |
-| **Cross-Device Settlement & Working Capital** | Global `amounts` / `cash_movements` in profile | `FinanceOverrides` maps 7 `system_equations`-linked `cash_movements` (Case 1 `0.62` / `0.4026`; Case 2 factory `0.62` PV purchase) + `net_cashflows` working capital | Annual net cash flow error `≤ 1.86 × 10⁻⁹ CNY` |
+| Modeling Layer | Benchmark Configuration & Formulation | Verification Outcome |
+| :--- | :--- | :--- |
+| **Baseline & 14 Canonical CSVs** | Immutable `project_baseline` (`30min`, `2026`, `25 yr`, `single`, `CNY`) with 14 device-agnostic CSVs (`17,802,560.0 kWh/yr` load, `762.0 h/yr` PV yield, 12 monthly TOU schedules) | Annual load `17,802,560.0 kWh` and PV `762.0 h` exact match |
+| **Self-Contained Device Nodes** | 5 inline nodes tagged with `asset_origin`; `grid` enforces `electricity_export[t] × electricity_import[t] = 0`; `pv_existing`/`pv_new` keep AC cap & curtailment equations; uncapped `battery` | 438,288-step equation residual `≤ 3.03 × 10⁻⁹ kW` |
+| **Regional Tax Profile** | Project-agnostic `cn-industrial-25y-benchmark` (`tax_inclusive`): 8 tax categories, `main_pool` VAT credit, `10%` surtax, `25%` CIT | Zero project-specific coupling; 0 validation diagnostics |
+| **Device-Bound Economics & Optional Gate** | Case 1 `pv_new.economics` embeds CAPEX & 7 split `annual_constant` O&M items gated by `z ∈ {0, 1}` via optional unit `pv_build`; roof reinforcement sets `residual_ratio = "1"`, `salvage_recovery = false` (0 depreciation) + `5%` (`17,500 z`) terminal recovery via `FinanceOverrides.net_cashflows` | Depreciation, VAT credit, and salvage error `0.0 CNY` |
+| **BESS Replacements & Tariffs** | Case 2 `grid.economics.energy_tariffs` embeds 12-month `monthly_daily` TOU, `33 CNY/(kW·mo)` `max_capacity_charge`, and `0.4026 CNY/kWh` export; `battery.economics` embeds `1,360 C` CAPEX, `30 C/yr` O&M, and Year 10/20 `816 C` (`overhaul_10y`) | Exact match with independent 26-year tax & depreciation recursion |
+| **Cross-Device Settlement & Working Capital** | `FinanceOverrides` maps 7 `system_equations`-linked `cash_movements` (Case 1 `0.62` / `0.4026`; Case 2 factory `0.62` PV purchase) + `net_cashflows` working capital | Annual net cash flow error `≤ 1.86 × 10⁻⁹ CNY` |
 
 ::: warning Critical Modeling Check: Preserving the Grid Import/Export Mutual Exclusion Equation
-During an initial Case 2A trial run, omitting the built-in `electricity_export[t] × electricity_import[t] = 0` mutual exclusion constraint from the self-contained `grid` node allowed the solver to simultaneously import cheap grid power while exporting existing PV power during daytime hours—artificially inflating the 25-year factory baseline NPV from `-135,502,701.69 CNY` to `-126,382,606.07 CNY` (a **`9,120,095.62 CNY`** distortion). Restoring the grid mutex equation immediately aligned Case 2A with the `1.7.0` reference across all **14 significant digits**.
+When configuring the custom self-contained `grid` node in Case 2A, omitting the built-in `electricity_export[t] × electricity_import[t] = 0` mutual exclusion constraint allows the solver to simultaneously import cheap grid power while exporting existing PV power during daytime hours—artificially inflating the 25-year factory baseline NPV from `-135,502,701.69 CNY` to `-126,382,606.07 CNY` (a **`9,120,095.62 CNY`** distortion). Retaining the grid mutex equation eliminates this arbitrage and aligns Case 2A with the independent financial reference across all **14 significant digits**.
 :::
 
 ---
@@ -88,7 +85,7 @@ During an initial Case 2A trial run, omitting the built-in `electricity_export[t
 
 ### 2.1 Immutable 4-Field Baseline & 14 Canonical Datasets
 
-- **4-Field Project Baseline (`1.10.0`)**: `resolution = "30min"` (`Δt = 0.5 h`), `start_year = 2026`, `operation_years = 25`, `scenario_mode = "single"`, `currency = "CNY"`.
+- **4-Field Project Baseline**: `resolution = "30min"` (`Δt = 0.5 h`), `start_year = 2026`, `operation_years = 25`, `scenario_mode = "single"`, `currency = "CNY"`.
 - **Full-Calendar Step Count**: Spanning `2026–2050`, including `6` leap years (`2028`, `2032`, `2036`, `2040`, `2044`, `2048`), totaling `9,131` calendar days × `48` steps/day = **`438,288` contiguous 30-minute steps**.
 - **Evaluation Horizon & Financing**: Construction period `K = 1` year (`100%` construction outlay at `t = 1`, `t = 0` is `0`), operation period `N = 25` years (`t = 2..26`), evaluation period `E = 26` years (`312` tax months); `100%` equity financed, after-tax discount rate `r = 6.3%`, `tax_inclusive` price basis.
 - **14 Anonymized CSV Inputs**:
@@ -97,7 +94,7 @@ During an initial Case 2A trial run, omitting the built-in `electricity_export[t
   - **12 Monthly TOU Tariff CSVs (`monthly_daily`, 48 steps/day)**: Peak-to-valley price ratio **`2.90–5.31`** across all 12 months.
   - **Grid Limits & Demand Charge**: `20,000 kW` (`20 MW`) import/export cap, **`33 CNY/(kW·mo)`** natural-month maximum demand charge, and **`0.4026 CNY/kWh`** surplus grid export tariff.
 
-### 2.2 Five Self-Contained Devices (`1.9.0`)
+### 2.2 Five Self-Contained Devices
 
 | Device | Asset Origin | Physical Specs &amp; Operational Bounds | Physical Equations &amp; Constraints | Economic Role (Case 1 vs. Case 2) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -130,20 +127,20 @@ To settle distinct electricity flows under separate bilateral prices (e.g., `0.6
 | **Working Capital** | `30 q` (`110,400.00 CNY` at `q* = 3,680`), outflow `t = 2`, recovery `t = 26` | `15 C` (`75,000.00 CNY` in Case 2B), outflow `t = 2`, recovery `t = 26` |
 | **VAT, Surtax &amp; CIT** | `13%` VAT (`power_trade`, `om_vat_13`), `9%` (`pv_equip_20y`), `6%` (`om_vat_6`), `0%` (`om_no_vat`); `main_pool` credit; `10%` surtax (`5% + 5%`); `25%` CIT (`0` loss carryforward) | `13%` VAT (`power_trade`), `9%` (`battery_cap_10y`, `overhaul_10y`); `main_pool` credit; `10%` surtax; `25%` CIT |
 | **Depreciation &amp; Salvage** | Equipment: 20-yr straight-line ex-VAT, `5%` salvage recovered (`565,504.59 CNY`); reinforcement: 0 depreciation (`residual_ratio = "1"`, `salvage_recovery = false`) + `5%` (`17,500 z`) recovery via `net_cashflows` | Initial battery: 10-yr straight-line ex-VAT, `5%` salvage (`311,926.61 CNY` in 2B); replacements: 10-yr straight-line ex-VAT, `0%` salvage |
-| **Comparison Mode** | `absolute` | Case 2A is `absolute` frozen baseline; Cases 2B &amp; 2C use `difference` vs. `T18 / E11` (`CF_c − CF_b`) |
+| **Comparison Mode** | `absolute` | Case 2A is `absolute` frozen baseline; Cases 2B &amp; 2C use `difference` vs. Case 2A (`CF_c − CF_b`) |
 
 ---
 
-## 3. Four-Scenario Verification Results & `1.7.0 → v1.11.0` Performance
+## 3. Four-Scenario Verification Results & `v1.7.0 → v1.11.0` Performance
 
-### 3.1 Master Scenario Matrix (`pIES v1.11.0 / PR #156`)
+### 3.1 Master Scenario Matrix (`pIES v1.11.0`)
 
-| Scenario | Project / Task / Evidence | Budget &amp; Wall-Clock | Stage Breakdown (Gen / Solve / Eval) | Peak RAM (`16 GiB` Cap) | `math_status` / Reason / `Gap` | Optimal Sizing | Sealed After-Tax NPV (CNY) | Sealed After-Tax IRR |
-| :--- | :--- | ---: | ---: | ---: | :--- | :--- | ---: | ---: |
-| **Case 1**: 25-Yr New PV Sizing (Investor) | `P10 / T17 / E10` | `900 s` / **`321.5 s` (`5m 21s`)** | `215.2 s` / **`73.9 s`** / `32.5 s` | `5.01 GiB` (`0 OOM`) | **`solved` / `optimal` / `0.0`** | `q* = 3,680.0 kWp`, `z* = 1` | **`+827,273.96`** | **`7.0597%`** (`normal`) |
-| **Case 2A**: 25-Yr Factory Baseline (No BESS) | `P11 / T18 / E11` | `600 s` / **`227.8 s` (`3m 48s`)** | `199.4 s` / **`6.0 s`** / `22.4 s` | `6.96 GiB` (`0 OOM`) | **`solved` / `optimal` / `0.0`** | `C = 0 kWh`, `P = 0 kW` | **`-135,502,701.69`** | `null` (`no_solution`) |
-| **Case 2B**: 25-Yr Fixed `5 MWh / 2.5 MW` BESS (vs. `T18`) | `P12 / T19 / E12` | `900 s` / `1,205.8 s` (`20m 06s`) | `302.4 s` / `902.1 s` / `1.3 s` (`skipped`) | `9.34 GiB` (`0 OOM`) | `not_solved` / `time_limit` / `null` (`insufficient_evidence`) | No full-mutex feasible solution in `900 s` | `null` (`outcome_not_normal`, safely skipped) | `null` |
-| **Case 2C**: 25-Yr Free-Size `2h` BESS (`C = 2P`, vs. `T18`) | `P13 / T20 / E13` | `900 s` / `1,653.5 s` (`27m 34s`) | `750.7 s` / `901.5 s` / `1.3 s` (`skipped`) | `8.38 GiB` (`0 OOM`) | `not_solved` / `time_limit` / `null` (`insufficient_evidence`) | No full-mutex feasible solution in `900 s` | `null` (`outcome_not_normal`, safely skipped) | `null` |
+| Scenario | Budget &amp; Wall-Clock | Stage Breakdown (Gen / Solve / Eval) | Peak RAM (`16 GiB` Cap) | `math_status` / Reason / `Gap` | Optimal Sizing | Sealed After-Tax NPV (CNY) | Sealed After-Tax IRR |
+| :--- | ---: | ---: | ---: | :--- | :--- | ---: | ---: |
+| **Case 1**: 25-Yr New PV Sizing (Investor) | `900 s` / **`321.5 s` (`5m 21s`)** | `215.2 s` / **`73.9 s`** / `32.5 s` | `5.01 GiB` (`0 OOM`) | **`solved` / `optimal` / `0.0`** | `q* = 3,680.0 kWp`, `z* = 1` | **`+827,273.96`** | **`7.0597%`** (`normal`) |
+| **Case 2A**: 25-Yr Factory Baseline (No BESS) | `600 s` / **`227.8 s` (`3m 48s`)** | `199.4 s` / **`6.0 s`** / `22.4 s` | `6.96 GiB` (`0 OOM`) | **`solved` / `optimal` / `0.0`** | `C = 0 kWh`, `P = 0 kW` | **`-135,502,701.69`** | `null` (`no_solution`) |
+| **Case 2B**: 25-Yr Fixed `5 MWh / 2.5 MW` BESS (vs. Case 2A) | `900 s` / `1,205.8 s` (`20m 06s`) | `302.4 s` / `902.1 s` / `1.3 s` (`skipped`) | `9.34 GiB` (`0 OOM`) | `not_solved` / `time_limit` / `null` (`insufficient_evidence`) | No full-mutex feasible solution in `900 s` | `null` (`outcome_not_normal`, safely skipped) | `null` |
+| **Case 2C**: 25-Yr Free-Size `2h` BESS (`C = 2P`, vs. Case 2A) | `900 s` / `1,653.5 s` (`27m 34s`) | `750.7 s` / `901.5 s` / `1.3 s` (`skipped`) | `8.38 GiB` (`0 OOM`) | `not_solved` / `time_limit` / `null` (`insufficient_evidence`) | No full-mutex feasible solution in `900 s` | `null` (`outcome_not_normal`, safely skipped) | `null` |
 
 ### 3.2 Live Sealed Results in Web UI (Case 1 & Case 2A)
 
@@ -161,7 +158,7 @@ Inspecting **Results → Overview** in the live web workbench confirms exact agr
 
 - **Case 2A (Figure 3)**:
   - **①** The solver status strip certifies **Optimality proven** and **`Gap: 0.0%`** in just **`6.0 s`** solve time;
-  - **②** The financial KPI strip reports the frozen 25-year no-storage factory baseline **`NPV = -135,502,701.69 CNY`** and **`IRR = No solution` (`no_solution`)**, serving as the frozen reference (`T18 / E11`) for Cases 2B and 2C.
+  - **②** The financial KPI strip reports the frozen 25-year no-storage factory baseline **`NPV = -135,502,701.69 CNY`** and **`IRR = No solution` (`no_solution`)**, serving as the frozen reference for Cases 2B and 2C.
   - **Additional verified figures**: 25-year load `445,341,040.00 kWh`, grid import `407,927,654.72 kWh`, existing PV generation `47,375,137.32 kWh` (`9,961,752.04 kWh` exported); 300 monthly demand peaks span `3,600.00–5,600.00 kW` (mean `4,265.36 kW`, Year-1 demand bill `1,681,164.50 CNY`). Because pure-expense cash flows remain strictly negative (`VAT paid = 0.00 CNY`, `CIT = 0.00 CNY`), `irr_status = "no_solution"` is reported transparently rather than fabricating `0%`.
 
 <figure class="pies-figure">
@@ -169,25 +166,25 @@ Inspecting **Results → Overview** in the live web workbench confirms exact agr
   <figcaption>Figure 3: Case 2A Results → Overview (① 6.0 s Optimality proven &amp; Gap 0.0%, ② frozen baseline NPV -135.50M CNY &amp; IRR No solution).</figcaption>
 </figure>
 
-### 3.3 `1.7.0` vs. `v1.11.0` Performance & Memory Comparison
+### 3.3 `v1.7.0` vs. `v1.11.0` Performance & Memory Comparison
 
-| Benchmark Dimension | `1.7.0` (Pre-PR #119 Baseline) | `v1.11.0` (`PR #156` Measured) | Speedup / Resource Gain |
+| Benchmark Dimension | `v1.7.0` Baseline | `v1.11.0` Measured | Speedup / Resource Gain |
 | :--- | :--- | :--- | :--- |
 | **Case 1 Wall-Clock / Solve** | Web `46m 41s` (solve `1,668 s`); MCP `1,800 s` timeout | Total **`5m 21s`** (`321.5 s`), solve **`73.9 s`** (`Gap = 0.0`) | **`8.71×`** total speedup, **`22.59×`** solve speedup, exact digit parity |
 | **Case 2A Wall-Clock / Solve** | `18m 34s`–`18m 49s` (solve `166 s`, peak RAM `5.7 GiB`) | Total **`3m 48s`** (`227.8 s`), solve **`6.0 s`** (`Gap = 0.0`) | **`4.89×`** total speedup, **`27.71×`** solve speedup, 14-digit NPV match |
 | **Case 2B Matrix Gen &amp; Peak RAM** | Gen `18–19 min`, `1,800 s` idle stall, `13.33 GiB` RAM | Gen **`5m 02s`** (`302.4 s`), peak **`9.34 GiB`** (`0 OOM`) | **`3.67×`** gen speedup, **`-30.0%`** RAM, safe `insufficient_evidence` gate |
 | **Case 2C Matrix Gen &amp; Peak RAM** | Gen `18–19 min`, `1,800 s` `C = 0` stall, `14.19 GiB` RAM | Gen **`12m 31s`** (`750.7 s`), peak **`8.38 GiB`** (`0 OOM`) | **`1.52×`** gen speedup, **`-40.9%`** RAM (`~30%–41%` lower peak RAM) |
-| **25-Yr Full Hourly Retrieval** | 26 serial single-field `/hourly` calls (`121–155 s`) | Paginated `GET /result/hourly` (19 × 438,288 steps in **`~22–25 s`**) | **`> 5×`** faster, eliminating single-worker blocking |
+| **25-Yr Full Hourly Retrieval** | 26 serial single-field `/hourly` calls (`121–155 s`) | Paginated `GET /result/hourly` (19 × 438,288 steps in **`~22–25 s`**) | **`> 5×`** faster bulk export |
 
 ---
 
 ## 4. Full 438,288-Step Physical & 26-Year Financial Audit Tolerances
 
-To avoid circular self-validation, an independent pure-Python verifier (importing zero pIES modules or solver libraries) pulled all `18–19` × `438,288` curves in a single pass via `GET /result/hourly?fields=...&limit=50000` (`~22–25 s` per task vs. `121–155 s` in `1.7.0`) and recomputed every physical invariant and 26-year (`312`-month) tax recursion from scratch.
+To avoid circular self-validation, an independent pure-Python verifier (importing zero pIES modules or solver libraries) pulled all `18–19` × `438,288` curves in a single pass via `GET /result/hourly?fields=...&limit=50000` (`~22–25 s` per task vs. `121–155 s` in `v1.7.0`) and recomputed every physical invariant and 26-year (`312`-month) tax recursion from scratch.
 
 ### 4.1 Full `438,288`-Step Physical Conservation & Invariants (Zero Sampling)
 
-| Audited Invariant | Case 1 (`T17`) Max Residual / Excess | Case 2A (`T18`) Max Residual / Excess | Strict Audit Threshold | Status |
+| Audited Invariant | Case 1 Max Residual / Excess | Case 2A Max Residual / Excess | Strict Audit Threshold | Status |
 | :--- | ---: | ---: | ---: | :--- |
 | Public Electrical Bus Balance (`kW`) | `9.09 × 10⁻¹³` | `3.03 × 10⁻⁹` | `< 1.0 × 10⁻⁵` | **PASS** |
 | Input Load Curve Step Fidelity (`kW`) | `0.0` | `0.0` | `< 1.0 × 10⁻⁵` | **PASS** |
@@ -201,7 +198,7 @@ To avoid circular self-validation, an independent pure-Python verifier (importin
 
 ### 4.2 Full 26-Year (`t = 0..26`) Financial & Tax Reconciliation
 
-| Audited Line Item | Case 1 (`T17`) pIES Sealed | Case 1 Independent | Case 1 Abs / Rel Error | Case 2A (`T18`) Abs / Rel Error | Status |
+| Audited Line Item | Case 1 pIES Sealed | Case 1 Independent | Case 1 Abs / Rel Error | Case 2A Abs / Rel Error | Status |
 | :--- | ---: | ---: | ---: | ---: | :--- |
 | Initial CAPEX Total (`CNY`) | `12,678,000.00` | `12,678,000.00` | `0.0` / `0.0` | `0.0` / `0.0` | **PASS** |
 | Annual Fixed O&amp;M Total (`CNY/yr`) | `277,874.00` | `277,874.00` | `0.0` / `0.0` | `0.0` / `0.0` | **PASS** |
@@ -220,7 +217,7 @@ To avoid circular self-validation, an independent pure-Python verifier (importin
 
 | Audit Category | Target Acceptance Tolerance | Worst Observed Deviation | Margin Above Criterion |
 | :--- | ---: | ---: | :--- |
-| **Full-Horizon Physical Balance** | `≤ 10⁻⁶ kW` (script threshold `< 10⁻⁵ kW`) | `3.03 × 10⁻⁹ kW` (`9.09 × 10⁻¹³ kW` in Case 1) | Exceeds criterion by **330×–1,100,000×** |
+| **Full-Horizon Physical Balance** | `≤ 10⁻⁶ kW` (audit threshold `< 10⁻⁵ kW`) | `3.03 × 10⁻⁹ kW` (`9.09 × 10⁻¹³ kW` in Case 1) | Exceeds criterion by **330×–1,100,000×** |
 | **Annual Cash Flow &amp; Tax Recursion** | `≤ 10⁻⁴ CNY` | `1.86 × 10⁻⁹ CNY` (`≤ 9.31 × 10⁻⁸` credit balance) | Exceeds criterion by **~5 orders of magnitude** |
 | **26-Year After-Tax NPV Relative Error** | `≤ 10⁻⁹` | `6.75 × 10⁻¹⁵` (`4.40 × 10⁻¹⁶` in Case 2A) | Exceeds criterion by **5–6 orders of magnitude** (IEEE 754 floor) |
 
@@ -234,11 +231,11 @@ To avoid circular self-validation, an independent pure-Python verifier (importin
 
 ### 5.1 Transparent Timeout Handling (`insufficient_evidence` Gate)
 
-Within the **`900 s`** single-run solver time limit, both Case 2B (`P12 / T19`, peak RAM `9.34 GiB`) and Case 2C (`P13 / T20`, peak RAM `8.38 GiB`) completed cleanly with **0 OOM** and reported `math_status = "not_solved"` / `termination_reason = "time_limit"`:
+Within the **`900 s`** single-run solver time limit, both Case 2B (peak RAM `9.34 GiB`) and Case 2C (peak RAM `8.38 GiB`) completed cleanly with **0 OOM** and reported `math_status = "not_solved"` / `termination_reason = "time_limit"`:
 
 - Business outcome is strictly sealed as **`insufficient_evidence`** with **`financial_absence = "outcome_not_normal"`**;
 - `ies.evaluator.finance@1.2.0` is safely **`skipped`**, preventing un-converged relaxation iterates from polluting official KPI cards;
-- By contrast, `1.7.0` timed out at `1,800 s` and still routed an idle zero-discharge stall (`-13,191,618.46 CNY` / `-1,839,216.21 CNY`) into financial reporting.
+- By contrast, `v1.7.0` timed out at `1,800 s` and still routed an idle zero-discharge stall (`-13,191,618.46 CNY` / `-1,839,216.21 CNY`) into financial reporting.
 
 ### 5.2 Exact Mathematical Root Cause of the 25-Year Storage Bottleneck
 
@@ -253,7 +250,7 @@ Why does Case 2A prove global optimality in **`6.0 s`** across the exact same `4
 
 To determine conclusively whether `2 h` storage delivers positive after-tax incremental value under the `6.3%` discount rate and Year `10 / 20` `60%` replacements, we built a pure-Python **100% physically feasible single-cycle/day peak-shaving & valley-filling heuristic** (strictly enforcing SOC limits, `η_ch = 0.90 / η_dis = 0.98`, charge/discharge mutex, grid import/export mutex, and zero battery grid export) and evaluated it through the exact Case 2A 26-year tax engine:
 
-1. **Idle Storage Cost Floor & Exact Explanation of `1.7.0` Numbers**: For `5,000 kWh / 2,500 kW` with zero charging/discharging over 25 years, total discounted CAPEX, O&M, two `60%` replacements, working capital, and salvage yield **`-11,352,402.25 CNY`**. Adding `1.7.0`'s `-1,839,216.21 CNY` existing-PV mis-dispatch (the `1.7.0` Case 2C `C = 0` artifact) reproduces `1.7.0` Case 2B's `-13,191,618.46 CNY` to 13 significant digits—proving the legacy negative value was purely an unconverged stall.
+1. **Idle Storage Cost Floor & Exact Explanation of `v1.7.0` Numbers**: For `5,000 kWh / 2,500 kW` with zero charging/discharging over 25 years, total discounted CAPEX, O&M, two `60%` replacements, working capital, and salvage yield **`-11,352,402.25 CNY`**. Adding `v1.7.0`'s `-1,839,216.21 CNY` existing-PV mis-dispatch (the `v1.7.0` Case 2C `C = 0` artifact) reproduces `v1.7.0` Case 2B's `-13,191,618.46 CNY` to 13 significant digits—proving the legacy negative value was purely an unconverged stall.
 2. **Feasible `2 h` Storage Sweep (`C = 2P`, `1–6 MWh`)**: With monthly TOU peak-to-valley ratios of `2.90–5.31` (net single-cycle arbitrage margin `0.468–0.923 CNY/kWh`), even a conservative 1-cycle/day feasible dispatch guarantees strictly positive incremental NPV and IRR across the entire `1–6 MWh` sweep:
 
 | Battery Sizing (`C / P`) | Annual Arbitrage Saving (CNY/yr) | Annual Demand Shave (CNY/yr) | Gross Annual Bill Saving (CNY/yr) | Annual Discharge (MWh/yr) | 25-Yr Incremental NPV Lower Bound (CNY) | Incremental IRR Lower Bound |
@@ -280,4 +277,4 @@ To determine conclusively whether `2 h` storage delivers positive after-tax incr
 - Hands-on 5-year PV + battery difference modeling in ~1 minute: [**Build a Project from Scratch**](/en/getting-started/build-from-scratch)
 - Compare NPV maximization vs. total-cost minimization: [**Two Starter Case Tutorials**](/en/tutorials/basic-cases)
 - Explore pIES contracts, plugin architecture, and container boundaries: [**Developer Handbook**](/en/developer/)
-- Review authoritative UI labels &amp; v2.0.0 tracking items: [**Bilingual Glossary**](/en/reference/glossary) · [**v2.0.0 Release Checklist**](/en/reference/v2-checklist)
+- Review authoritative UI labels: [**Bilingual Glossary**](/en/reference/glossary)

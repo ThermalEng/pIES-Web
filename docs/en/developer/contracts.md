@@ -1,14 +1,12 @@
 ---
-title: Public Contracts, File Formats & Versioning Policy (B10)
-description: "Single-source public contract specification for pIES: semantic HTTP responses, 8-field error envelope, 400/422 & diagnostic taxonomy, numeric/time/unit/YAML rules, complete 14-file contracts/ inventory, size limits, 10 public file formats, and v2.0.0 versioning policy."
+title: Public Contracts, File Formats & Versioning Policy
+description: "Single-source public contract specification for pIES: semantic HTTP responses, 8-field error envelope, 400/422 & diagnostic taxonomy, numeric/time/unit/YAML rules, complete 14-file contracts/ inventory, size limits, 10 public file formats, and contract evolution policy."
 ---
 
 # Public Contracts, File Formats &amp; Versioning Policy
 
-<span class="pies-badge">Target Release Baseline v2.0.0</span> &nbsp; <span class="pies-badge">Verified Against pIES v1.11.0 (PR #156)</span>
-
 ::: info Reference Scope &amp; Prerequisites
-- **Single Source of Truth**: Every field name, limit, HTTP status rule, and grammar below is verified directly against `contracts/` (`schemas/`, `diagnostics/`, `public_format.py`) and `manual/developer-guide/zh-CN/` on **`pIES v1.11.0` (PR #156)**.
+- **Single Source of Truth**: Every field name, limit, HTTP status rule, and grammar below aligns directly with the public schemas, diagnostic catalogs, and format helpers in `contracts/` (`schemas/`, `diagnostics/`, `public_format.py`).
 - **Architecture Context**: Read [**Developer Handbook &amp; System Architecture**](/en/developer/) ([ZH](/zh/developer/)) first if you have not yet reviewed the 4-layer platform isolation model and backend module boundaries.
 :::
 
@@ -16,7 +14,7 @@ description: "Single-source public contract specification for pIES: semantic HTT
 
 ## 1. Single-Source Public Boundary (`contracts/`)
 
-`contracts/` at the repository root is the sole authoritative public format boundary shared across **pIES Backend (`backend/iesplan`)**, the **Stateless Market Submission Gateway (`market_gateway/pies_market_gateway`)**, and **pIES-Market (`market/pies_market` and standalone `ThermalEng/pIES-Market` pinning `contracts.ref`)**. `contracts/public_format.py` uses **only the Python standard library and PyYAML**, with zero imports from `iesplan`.
+`contracts/` at the repository root is the sole authoritative public format boundary shared across the **pIES Backend**, the **Market Submission Gateway**, and **`pIES-Market`**. `contracts/public_format.py` uses **only the Python standard library and PyYAML**, with zero imports from internal `iesplan` modules.
 
 ### HTTP &amp; JSON Response Conventions
 
@@ -28,7 +26,7 @@ description: "Single-source public contract specification for pIES: semantic HTT
 
 ### 8-Field Standard Error Envelope
 
-Every error response is produced exclusively via `error_envelope()` in `iesplan/core/errors.py` (never hand-assembled literals) and contains **exactly 8 fields**:
+Every error response conforms strictly to a **fixed 8-field standard error envelope**:
 
 ```json
 {
@@ -159,34 +157,27 @@ These exact contract validators power both the Web forms and `/api/mcp` gates. B
 
 ---
 
-## 4. Contract Evolution &amp; `v2.0.0` Compatibility / Migration Policy
+## 4. Contract Versioning &amp; Evolution Policy
 
-### Current `1.x` Pre-Freeze Policy (Active Baseline)
+### Current Public Contract Stability Guarantees
 
-Under Sections 2.2 and 7.8 of the Architecture Constitution, prior to the public **`v2.0.0`** release:
+1. **Unified `"1.0.0"` Contract Baseline**: All 13 JSON Schemas in `contracts/schemas/`, `platform-semantics-1.0.0.json`, `messages-1.0.0.json`, `ies.assembly`, `ies.device-data`, `ies.price-series`, `ies.finance-*`, and `ies.project-package` adhere to a single `"1.0.0"` specification with no silent legacy aliases or implicit runtime downgrades. Incompatible inputs fail explicitly with actionable diagnostic codes and fix hints.
+2. **Immutable Historical Sealed Evidence**: Frozen `CalcSnapshot` records and committed `Evidence` packages remain strictly read-only for traceability and are never rewritten or re-solved across upgrades.
+3. **Single Active Version Policy &amp; Project Isolation**: Locally installed device prototypes and plugins maintain 1 active version per `(kind, stable_id)`. Existing projects stay insulated because dropped device nodes deep-copy via **Copy-on-Drop**, data generators materialize immutable `DatasetVersion` CSVs, and solver/evaluator plugins pin explicit `<ID>@<version>` identifiers inside frozen snapshots.
 
-1. **All Proprietary Schemas Pinned to `"1.0.0"`**: All 13 JSON Schemas in `contracts/schemas/`, `platform-semantics-1.0.0.json`, `messages-1.0.0.json`, `ies.assembly`, `ies.device-data`, `ies.price-series`, `ies.finance-*`, and `ies.project-package` use `"1.0.0"` and represent a **single current contract**.
-2. **No Multi-Version Compatibility Matrix or Legacy Aliases**: Development updates producers, consumers, official samples, and tests in lockstep. Incompatible drafts or malformed legacy inputs fail explicitly with actionable diagnostics—no runtime auto-downgrades or silent compatibility shims exist.
-3. **Sealed Historical Evidence Stays Read-Only**: Frozen `CalcSnapshot` records and committed `Evidence` packages are preserved strictly read-only for traceability and are never rewritten or re-solved under newer schema revisions.
-4. **Local Catalog Single Active Version (Plan B)**: Locally installed device prototypes and plugins keep 1 active version per `(kind, stable_id)`; existing projects stay insulated because device nodes deep-copy on canvas drop.
+### Semantic Versioning (SemVer) Evolution Rules
 
-### Planned `v2.0.0` Public Release Policy Framework
+Public JSON Schemas, external API/MCP envelopes, and archive formats follow strict Semantic Versioning:
 
-Upon reaching the **`v2.0.0`** public release milestone, contract governance transitions to formal external stability guarantees:
-
-- **Strict SemVer Evolution**:
-  - **`MAJOR`**: Breaking structural, semantic, or validation-tightening changes—requires an approved Architecture Decision Record (ADR) prior to implementation;
-  - **`MINOR`**: Backward-compatible optional field additions or additive enum capabilities;
-  - **`PATCH`**: Clarifications, tighter regex documentation, or non-breaking bugfixes.
-- **`v2.0.0` Freeze Criteria**: Freeze all public JSON Schemas, `/api/*` and `/api/mcp` external envelopes, `.device.zip` / `.algorithm.zip` packaging rules, and `.zip` project package transfer contracts alongside finalized cross-major compatibility and data migration tooling policies.
-
-<!-- TODO(v2.0.0): V2-03 Finalize public contract boundary freeze and formal cross-version compatibility & data migration policy before v2.0.0 release -->
+- **`MAJOR`**: Breaking structural, semantic, or validation-tightening changes—accompanied by explicit version increments and clear migration guidance;
+- **`MINOR`**: Backward-compatible optional field additions or additive enum capabilities;
+- **`PATCH`**: Clarifications, tighter regex specifications, or non-breaking bugfixes.
 
 ---
 
 ## 5. Next Steps
 
-- Review the 4-layer platform boundaries, 14 backend modules, and Docker test workflows: [**Developer Handbook &amp; System Architecture**](/en/developer/) ([ZH](/zh/developer/))
+- Review the 4-layer platform boundaries, backend modules, and extension validation workflows: [**Developer Handbook &amp; System Architecture**](/en/developer/) ([ZH](/zh/developer/))
 - Author and self-test `.device.yaml` prototypes and `.algorithm.zip` plugins: [**Device Models &amp; Zero-SDK Plugins**](/en/developer/models-and-plugins)
 - Connect external AI assistants and inspect progressive diagnostic channels: [**MCP Quick Start**](/en/ai-mcp/mcp-quick-start)
-- Check remaining pre-release items and terminology alignment: [**v2.0.0 Release Checklist**](/en/reference/v2-checklist) and [**Bilingual Glossary**](/en/reference/glossary)
+- Check authoritative engineering terms and verbatim UI labels: [**Bilingual Glossary**](/en/reference/glossary)

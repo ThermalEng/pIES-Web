@@ -1,6 +1,6 @@
 ---
 title: "Chapter 4: Calculation Configuration"
-description: pIES User Guide Chapter 4—configuring Regional Tax Profiles and Project Overrides (YAML), planning objectives, variables, and named constraints, and the 12-field Calculation Config with parallel evaluators.
+description: pIES User Guide Chapter 4—configuring Regional Tax Profiles and Project Overrides (YAML), planning objectives, variables, and named constraints, and configuring solvers, precision, and parallel evaluators.
 ---
 
 # Chapter 4: Calculation Configuration
@@ -75,40 +75,38 @@ With the official generator, you do not need artificial capacity bounds solely f
 
 ---
 
-## 3. Calculation Config (12-Field Contract, Stage Catalog & Parallel Evaluators)
+## 3. Calculation Config (Solvers, Parameters & Parallel Evaluators)
 
-Open **Setup → Calc Config** to configure solver execution plugins (**evaluation years, discount rate, and data-generator recipes do not live here**—data synthesis runs in **Data**, and evaluation timing/discount rate are confirmed at task submission). Calculation Config follows the **12 required top-level fields** of the unidirectional pipeline contract:
+Open **Setup → Calc Config** to configure solver and evaluator execution settings (**evaluation years, discount rate, and data-generator recipes do not live here**—data synthesis runs in **Data**, and evaluation timing/discount rate are confirmed at task submission). The configuration covers the solve mode, engine selection, precision, runtime limit, and post-solve evaluators:
 
 1. **① Dual-view switcher &amp; stage plugin selectors**:
-   - **Form editor vs. Full YAML document**: Toggle cleanly at the top (YAML 1.2 accepts pasted JSON directly). The upper Form card holds core settings (`mode`, `precision`, `time_limit_seconds`, `seed`, `outputs`); the lower card queries `/api/ecosystem/stage-catalog` and displays all ready plugins enabled for your account with full parity between official and third-party plugins:
-     - **Staged (`generator` + `solver`) XOR Unified (`algorithm`)**: Pick one mutually exclusive path; selecting a plugin renders scalar fields from `parameters_schema` and syncs into slotted `options` (`{"generator": {...}, "solver": {...}}` or `{"algorithm": {...}}`).
-     - **Inline JSON &amp; guidance popovers**: Click **Edit in JSON** on object/array parameters or **View in YAML document** to edit raw YAML; hover or focus dotted-underlined paths/labels for two-layer engineering guidance.
-     - **Parallel evaluators (`evaluators[]`)**: Compose `0..N` post-solve plugins (at most **1** primary financial evaluator producing `ies.financial-evaluation@1.0.0`, such as `ies.evaluator.finance@1.2.0`, plus unlimited generic `ies.evaluation-report@1.0.0` evaluators; `[]` skips evaluation and returns the engineering solution directly), each with per-evaluator `parameters`.
-   - **Full YAML document**: Directly edit all 12 fields (custom `outputs`, unlisted plugin refs, or raw `options`) with two-way sync back to Form editor.
+   - **Form editor vs. Full YAML document**: Toggle cleanly at the top (the YAML editor also accepts pasted JSON directly). The upper Form card holds core settings (`mode`, `precision`, `time_limit_seconds`, `seed`, `outputs`); the lower card automatically lists all installed and ready plugins enabled for your account:
+     - **Staged (`generator` + `solver`) or Unified (`algorithm`)**: Pick one mutually exclusive path; selecting a plugin renders its parameter inputs automatically and syncs them into slotted `options` (`{"generator": {...}, "solver": {...}}` or `{"algorithm": {...}}`).
+     - **Inline JSON &amp; guidance popovers**: Click **Edit in JSON** on object/array parameters or **View in YAML document** to edit raw YAML; hover or focus dotted-underlined paths/labels for detailed parameter guidance and examples.
+     - **Parallel evaluators (`evaluators[]`)**: Compose `0..N` post-solve plugins (at most **1** primary financial evaluator such as `ies.evaluator.finance@1.2.0`, plus unlimited generic report evaluators; `[]` skips evaluation and returns the engineering solution directly), each with per-evaluator `parameters`.
+   - **Full YAML document**: Directly edit the complete calculation configuration (custom `outputs`, explicit plugin versions, or raw `options`) with two-way sync back to the Form editor.
 2. **② Save calculation config**: Click **Save calculation config** in the top right to commit the revision (e.g., `v1`). **Newly created projects start with an unsaved blank Calculation Config**—you must save it explicitly before **Validation** can pass or tasks can be submitted.
 
 <figure class="pies-figure">
   <img src="/images/en/b07-05-calc-config.png" alt="Calc Config page showing callout 1 on Form editor / Full YAML document toggle and stage plugin selectors, and callout 2 on Save calculation config button" />
-  <figcaption>Figure 4-4: Setup → Calc Config (① Form/YAML views &amp; stage plugin catalog, ② Save calculation config).</figcaption>
+  <figcaption>Figure 4-4: Setup → Calc Config (① Form/YAML views &amp; plugin selectors, ② Save calculation config).</figcaption>
 </figure>
 
 ### Official Baseline &amp; Replaceable Reference Plugins
 
-The official plugins preinstalled offline on cold start (`1.10.0` baseline / verified `v1.11.0` suite) include:
+The official plugins preinstalled and enabled out of the box include:
 
 - **Data generators (`data_generator`, used in Data)**: `ies.data_generator.sample_load@1.0.0`, `ies.data_generator.tou_tariff@1.0.0`, `ies.data_generator.naive@1.0.0`, `ies.data_generator.seasonal_joint@1.0.0`, and `ies.data_generator.resample@1.0.0`;
 - **Solve &amp; evaluation stage plugins (used in Calc Config)**:
-  - `ies.generator.highs_milp@1.3.1` (MILP bundle generator consuming self-contained project nodes and frozen datasets, supporting device-bound economics, convex/non-convex monthly tiers, max-capacity charges, composable maintenance, and terminal salvage recovery);
+  - `ies.generator.highs_milp@1.3.1` (MILP bundle generator reading self-contained project nodes and frozen datasets, supporting device-bound economics, convex/non-convex monthly tiers, max-capacity charges, composable maintenance, and terminal salvage recovery);
   - `ies.solver.highs@1.16.1` (HiGHS mathematical solver);
-  - `ies.evaluator.finance@1.2.0` (primary financial evaluator matching generator semantics with hand-calculation parity).
+  - `ies.evaluator.finance@1.2.0` (primary financial evaluator computing after-tax cash flows, depreciation, taxes, and financial KPIs consistently with modeled device economics).
 
-You can also install official zero-SDK replaceable sample plugins from `pIES-Market` or locally: `ies.solver.highspy_ref` (external `highspy` `.mps` solver), `ies.algorithm.economic_dispatch` (iterative unified dispatch reference), and `ies.evaluator.carbon_reliability` / `ies.evaluator.sample_carbon` (self-describing carbon and reliability evaluators).
+You can also install official replaceable reference plugins from `pIES-Market` or locally: `ies.solver.highspy_ref` (external `highspy` `.mps` solver), `ies.algorithm.economic_dispatch` (iterative unified dispatch reference), and `ies.evaluator.carbon_reliability` / `ies.evaluator.sample_carbon` (carbon and reliability evaluation plugins).
 
 > Note: Rebuilding containers on already-initialized instances never overwrites local official plugins silently; see [Chapter 7: Accounts, Administration, and Troubleshooting](/en/user-guide/administration-and-troubleshooting) for online and offline upgrade instructions.
 
-<!-- TODO(v2.0.0): Verify bundled official plugin exact versions and public contract freeze references upon v2.0.0 release -->
-
-### Quick Reference for the 12 Calculation Config Fields
+### Quick Reference for Calculation Config Fields
 
 | Field | Guidance |
 | :--- | :--- |

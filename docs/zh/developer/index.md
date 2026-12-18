@@ -1,32 +1,30 @@
 ---
 title: 扩展架构与契约边界
-description: pIES 生态扩展与系统边界指南：核心系统不变量、四层平台与契约边界、模块职责概览、前端设计系统及 Docker 优先测试验证工作流。
+description: pIES 生态扩展与系统边界指南：核心系统不变量、四层平台与契约边界、模块职责概览、契约驱动界面及扩展验证自检工作流。
 ---
 
 # 扩展架构与契约边界
 
-<span class="pies-badge">目标发布口径 v2.0.0</span> &nbsp; <span class="pies-badge">实测基线 pIES v1.11.0（PR #156）</span>
-
 ::: info 本区定位：生态扩展 vs 核心源码贡献
 - **官网开发者专区面向生态与扩展开发者**：帮助你理解 pIES 的执行隔离、公共契约与系统边界，快速开发自定义设备原型（`.device.yaml`）、零 SDK 算法插件（`.algorithm.zip`）或接入外部系统与 AI 客户端（MCP）。
-- **核心源码贡献者请查阅 GitHub 仓库**：如需修改 pIES 后端/前端核心代码，完整的《架构宪法》（`ARCHITECTURE_CONSTITUTION.md`）、14 篇后端内部模块详细规范（`modules/*.md`）与前端实现细则随源码维护在 [ThermalEng/pIES `manual/developer-guide/`](https://github.com/ThermalEng/pIES/tree/master/manual/developer-guide)。
+- **核心源码贡献**：如需参与 pIES 后端或前端核心代码开发，请参阅 [ThermalEng/pIES](https://github.com/ThermalEng/pIES) 仓库中的开发者文档与模块说明。
 - **配套专题**：查阅完整 JSON Schema 清单与文件格式规范，见 [**公共契约与文件格式**](/zh/developer/contracts)（[EN](/en/developer/contracts)）；动手开发首个扩展请直接进入 [**设备模型及插件入门**](/zh/developer/models-and-plugins)。
 :::
 
 ---
 
-## 1. 架构宪法与核心不变量
+## 1. 核心架构原则与系统不变量
 
-pIES 的全部设计与代码审查以仓库内 **`manual/developer-guide/zh-CN/ARCHITECTURE_CONSTITUTION.md`**（现行 `1.28.1`）为最高准则。其根本出发点非常明确：**业务语义由后端与声明式文档统一拥有，计算能力与数据契约通过稳定边界彻底解耦**。
+pIES 的系统设计遵循一条清晰的核心原则：**业务语义由后端与声明式文档统一拥有，计算能力与数据契约通过稳定边界彻底解耦**。
 
 ### 七条不可突破的系统不变量
 
 1. **面向工程科研软件的适度防御原则**：
    - pIES 定位为面向专业人员的单机、小团体及可信组织内部低频操作的工程科研工作台，不以公网高频交易系统或分布式高可用集群为设计目标。
-   - 状态完整性只约束单一模块内的正常业务事务发布，不伪造跨数据库与文件系统的分布式 ACID 事务，也不针对假想并发竞争或外部磁盘篡改堆砌冗余锁、双写修复状态机或静默兜底。超出支持范围的故障直接可见报错并允许用户重操作。
-2. **严格单向依赖与静态 AST 门禁**：
+   - 状态完整性约束于单一模块内的正常业务事务发布，不伪造跨数据库与文件系统的分布式 ACID 事务，也不针对假想故障静默兜底。超出支持范围的故障直接可见报错并允许用户重操作。
+2. **严格单向依赖边界**：
    - 后端依赖方向严格固定为 `api / worker → application → 领域模块 → core`，前端为 `app / pages → features → shared`。
-   - 跨模块严禁导入私有下划线符号、对方的 `repository` / `persistence` / ORM 模型或拼装对象存储路径；上述规则由无业务依赖的纯 AST 测试 **`backend/tests/test_architecture_gates.py`** 在 CI 中强制门禁。
+   - 跨模块严禁导入私有下划线符号、其他模块的 `repository` / `persistence` / ORM 模型或拼装原始对象存储路径，确保公共契约与内部实现长期解耦。
 3. **校验只设在真实外部边界**：
    - 仅在外部输入（HTTP/MCP 请求、YAML/CSV 上传、插件包入库、装配入口）及第三方插件 `/work/out` 输出边界执行结构、数据类型、量纲与领域契约校验；内部模块之间的交接直接信任已通过边界的类型化数据。
    - 外部完整性校验（SHA-256）**仅**在从远端 `pIES-Market` 下载入库前比对 `index.json` 声明值一次；入库获得不可变 `ObjectId` 后，数据库、计算快照与内部交接一律不再存储、重算或比对摘要。
@@ -35,7 +33,7 @@ pIES 的全部设计与代码审查以仓库内 **`manual/developer-guide/zh-CN/
 5. **不可变计算快照与封存证据**：
    - 提交求解任务时一次性冻结 `CalcSnapshot@1.0.0`（含规范装配、设备贡献、已物化数据集、有效财务快照、12 字段计算配置与评价确认）；任务执行与重试只读取快照，不受后续草稿编辑影响。
    - 计算结束后提交只追加（append-only）的**封存证据（Sealed Evidence）**，它是结果分析、Excel 导出与 AI 汇报的唯一事实源，严禁在事后用当前草稿重算或改写历史证据。
-6. **单当前生效版本策略（Plan B）与 Copy-on-Drop 隔离**：
+6. **单当前生效版本策略与 Copy-on-Drop 隔离**：
    - 实例本地目录按 `(kind, stable_id)` 仅维护 **1 个当前生效版本**，不支持同 ID 多版本并存与复杂跨版本兼容矩阵。
    - **设备原型**拖入画布即通过 **Copy-on-Drop** 完整克隆为项目内自包含节点，目录升级或卸载不锁定也不影响已有项目；**数据生成器**产出不可变 `DatasetVersion` CSV，历史数据集不受插件升级影响；**求解与评价插件**在计算配置中按精确 `<ID>@<版本>` 引用并冻结进快照。
 7. **两处唯一且分离的单位换算边界**：
@@ -51,11 +49,11 @@ pIES 的全部设计与代码审查以仓库内 **`manual/developer-guide/zh-CN/
 
 ## 2. 后端模块职责地图与三条业务主链
 
-后端源码位于 `backend/iesplan/`，按稳定的领域与基础设施边界划分职责。`manual/developer-guide/zh-CN/modules/` 详细规范了 **14 个核心后端模块文档**（此外在 `architecture.md` 与 `module-development.md` 中单列了负责封存证据查询与单解采纳的 `results` 领域模块，下文一并标明）：
+后端源码位于 `backend/iesplan/`，按稳定的领域与基础设施边界划分职责。下表概览主要后端模块及负责不可变封存证据的 `results` 领域边界：
 
-### 后端 14 个核心模块职责速览
+### 后端核心模块职责速览
 
-| 模块（文档章节） | 代码边界 | 核心职责（拥有什么） | 严格禁止跨越的边界（不负责什么） |
+| 模块 | 代码边界 | 核心职责（拥有什么） | 严格禁止跨越的边界（不负责什么） |
 | :--- | :--- | :--- | :--- |
 | **`bootstrap`** | `backend/iesplan/bootstrap/` | 读取并校验 TOML 部署配置（`pies.toml`），构建数据库/Redis/存储连接，静态发现与交叉核对 Provider，聚合发布 `readyz` | 实现领域规则、读取模块内部注册表或合并全局单例表、启动期篡改业务数据 |
 | **`core`** | `backend/iesplan/core/` | 无业务状态的公共语言：`AppError`、`Diagnostic` 稳定码与 `error_envelope()`、纯单位换算、连续 `step` 轴、安全 YAML 解析、密码哈希原语 | 导入任何业务模块、读写环境变量、访问数据库或对象存储、静态设备/求解器注册表 |
@@ -73,7 +71,7 @@ pIES 的全部设计与代码审查以仓库内 **`manual/developer-guide/zh-CN/
 | **`persistence`** | 各领域 `persistence.py`/`tables.py` 与 `backend/iesplan/migrations/` | 领域专属 ORM 表结构、外键与唯一约束、只增不改（append-only）Repository 接口及版本化 Alembic 迁移 | 跨模块共享 ORM 模型懒加载图、在 Repository 内执行全局事务提交 |
 
 ::: tip 关于不可变结果域 `results`
-除上述 14 个模块手册章节目外，`backend/iesplan/results/` 独立承担不可变证据包（`EvidencePackage`）、可重建查询投影（`evidence_projection`）、单解采纳标记以及并联财务评价/自描述评价报告的只读展示投影。
+除上表所列模块外，`backend/iesplan/results/` 独立承担不可变证据包（`EvidencePackage`）、可重建查询投影（`evidence_projection`）、单解采纳标记以及并联财务评价/自描述评价报告的只读展示投影。
 :::
 
 ### 三条核心业务主链
@@ -97,45 +95,33 @@ pIES 的全部设计与代码审查以仓库内 **`manual/developer-guide/zh-CN/
 - **`features`**：按业务能力垂直自治，严格隔离 `ResponseContract`（服务端 JSON）、`RequestContract`（提交 DTO）、`FrontendModel`（视图领域模型）与 `FormState`（未提交输入文本），并通过纯函数 **`mappers`** 完成展示换算（例如 `8` ↔ `0.08` 百分比转换与展示单位换算），附带纯逻辑单元测试。Feature 之间严禁互相导入内部表单或缓存。
 - **`shared`**：业务无关的 HTTP 客户端、错误信封解析器、i18n 与通用基础组件。
 
-### 视觉单一事实源与契约驱动 UI
+### 报表展示约定与契约驱动 UI
 
-1. **视觉与令牌同源（`frontend/DESIGN.md` + `frontend/src/styles.css`）**：
-   - 全站（含本静态文档站）统一采用 **「蓝色系工程工作台（Blue Engineering Workbench）」** 风格，所有色值、字号、圆角与间距定义于 `frontend/src/styles.css` 的 `--ies-*` CSS 变量。
-   - **双主题表面**：浅色模式为冷灰底板 `#f5f7fa` + 纯白表面 `#ffffff` + 主品牌蓝 `#165dcc`；深色模式采用 3 阶中性深炭灰 `#0f141c` → `#161d27` → `#1e2734` 配稳重亮蓝 `#1a66d1`。
-   - **载能色与科研图表解耦**：电（`#165dcc`）、热（`#d9481e`）、冷（`#0891b2`）、气（`#b4820b`）由 `--ies-carrier-*` 维护；科研图表使用等明度 `--ies-viz-*` 色板，数值列统一启用 `font-variant-numeric: tabular-nums` 并右对齐；每个独立页面严格保持单一 `<h1>`。
+1. **评价报表与载能色视觉约定**：
+   - pIES 工作台支持浅色与深色双主题；第三方评价插件输出的 `metrics`、`charts` 与 `tables` 由前端原生 SVG 通用渲染器按平台统一色板自动呈现。
+   - 四类能源载体保持固定色标（电 `#165dcc` / 热 `#d9481e` / 冷 `#0891b2` / 气 `#b4820b`），工程与财务数值列统一采用等宽数字（`tabular-nums`）右对齐展示，确保扩展报告与内置结果页视觉一致。
 2. **动态消费后端语义与单源诊断**：
-   - 表单旁字段说明与工程影响提示气泡统一消费公开端点 **`GET /api/deployment/semantics`**（单一权威源 `contracts/schemas/platform-semantics-1.0.0.json`），新建默认值读取 **`GET /api/deployment/defaults`**（源自 `backend/deploy/pies.toml`）。
+   - 表单旁字段说明与工程影响提示气泡统一消费公开端点 **`GET /api/deployment/semantics`**（单一权威源 `contracts/schemas/platform-semantics-1.0.0.json`），新建默认值读取 **`GET /api/deployment/defaults`**。
    - 所有错误提示与校验诊断条统一消费 **`contracts/diagnostics/messages-1.0.0.json`**，依据服务端返回的 `code`、`message_key`、`params` 与 `fix_hint_key` 渲染双语提示，不将网络失败或授权异常伪装成“暂无数据”。
    - 表单视图与完整 YAML 编辑器双向同步操作同一后端契约，切换视图时保留合法字段、插件原始参数类型与精确十进制财务字符串原文。
 3. **离线构建期帮助中心**：
-   - `frontend/scripts/generate-help.mjs` 在前端构建期读取仓库 `manual/SUMMARY.md`、`manual/SUMMARY.<locale>.md` 及 `manual/{user-guide,developer-guide,changelog}/` 生成只读 `manifest.json`，并由 React 安全渲染（禁止 `dangerouslySetInnerHTML`），保证数据库或后端不可用时帮助中心仍可独立浏览。
+   - 前端在构建期将内置双语帮助文档编译为只读静态资源，并由 React 安全渲染（禁用 `dangerouslySetInnerHTML`），保证数据库或后端暂不可用时帮助中心仍可独立浏览。
 
 ---
 
-## 4. Docker 优先开发与验证工作流
+## 4. 扩展与插件校验及自检工作流
 
-根据《架构宪法》第 14 条，**所有构建、测试、代码检查、数据库迁移验证及浏览器端到端验收必须在 Docker 容器中运行**，禁止在宿主机全局安装项目运行依赖。
+pIES 对设备原型与零 SDK 插件实施**本地离线测试 + 静态预检 + 断网容器自检**的多层验证机制，帮助扩展开发者在发布至 `pIES-Market` 或上传实例前提前发现结构、量纲与运行问题：
 
-### 为什么必须坚持 Docker 优先与环境隔离
-
-- **环境一致性与零污染**：求解器（`HiGHS`）、`PostgreSQL 16`、`Node` 与 Playwright Chromium 均锁定在镜像内，避免宿主机 Python/C++ 依赖漂移。
-- **开发库与测试库彻底隔离**：所有自动化测试脚本自动分配随机 Compose 项目名（`pies-test-*`）、临时数据目录与隔离 PostgreSQL 容器（每条测试独立 Schema），绝不触碰本地开发实例数据。
-- **本地与 CI 共用入口**：本地开发与 GitHub Actions 统一调用 `.github/ci/` 下的同一套测试选择器与入口脚本（可用 `bash .github/ci/plan.sh` 按当前改动预览受影响测试分片）。
-
-### 分层验证命令清单（仓库根目录执行）
-
-| 验证层次 | 运行入口命令（Docker 隔离执行） | 典型覆盖目标 |
+| 验证阶段 | 推荐命令 / 入口 | 校验范围与效果 |
 | :--- | :--- | :--- |
-| **架构与协议基线门禁** | `bash .github/ci/test-backend.sh tests/test_architecture_gates.py tests/test_protocol_baseline.py` | 静态 AST 跨模块依赖检查、8 字段错误信封与响应包装键基线 |
-| **后端单测、契约与 PG 事务** | `bash .github/ci/test-backend.sh tests/test_calculation_config_schema.py tests/test_tasks_api.py tests/test_task_retry_pg.py` | Schema 往返校验、权限状态码、PostgreSQL 事务与断点重试（自动拉起隔离 PG 容器） |
-| **前端纯逻辑与 Mapper 测试** | `bash .github/ci/test-frontend-logic.sh` | 前端 `mappers` 单位/百分比换算、表单序列化与状态机逻辑 |
-| **`job_runner` 容器隔离测试** | `bash .github/ci/test-job-runner.sh` | 5 项固定容器代理操作、断网执行、超时中止与 `cleanup_stage` 回收 |
-| **官方计算套件与 Ruff 检查** | `bash .github/ci/test-plugins.sh tests/official_suite` | `ruff check` 与官方原型/生成器/HiGHS 求解/财务评价完整数值对账链 |
-| **全栈冷启动与浏览器 E2E** | `bash .github/ci/test-stack.sh` 或指定用例 `bash .github/ci/test-stack.sh offline-demo-closure.spec.ts` | 空库冷启动播种、`readyz` 就绪及 Playwright 真实浏览器拖拽/连线/求解/导出验收 |
-| **扩展制品与 Market 自检** | `python -m pies_market.check_pr --market-root . --docker-selftest --json` | 发布者归属、设备/插件静态 Schema 校验及 `--network=none` 容器离线 `tests/` 自检 |
+| **本地离线 CLI 自检** | `PIES_WORK_IN=tests/minimal/in PIES_WORK_OUT=/tmp/out <entrypoint>` | 直接按契约目录运行插件入口命令，逐字段比对 `tests/` 中的预期输出（无需启动 pIES 或 Docker） |
+| **工作台 / MCP 静态预检** | 界面 **「静态校验」** 或 MCP `validate_device_model` / `validate_plugin_package` | 零副作用校验 YAML 1.2 安全子集、闭合 Schema、单位文法、方程量纲、SVG 安全性与 ZIP 路径规范 |
+| **隔离容器与 Market 自检** | `python -m pies_market.check_pr --market-root . --docker-selftest --json` | 校验发布者命名空间归属、设备/插件静态 Schema，并在 `--network=none` 容器中执行插件 `tests/` 自检夹具 |
+| **实例受控构建与入库自检** | 通过 Web 上传或 MCP `import_plugin_package` 提交 | 管理员审批通过后（若开启审批门禁），平台基于 `pies-plugin-base` 执行受控构建并在 `--network=none` 容器内自动运行 `tests/`，通过后转为 `ready` |
 
-::: warning 浏览器验收铁律
-凡涉及画布拖放、端口连线、属性编辑、数据绑定或结果导出等用户可见 GUI 行为，合并前**必须**通过 Docker 内的 Playwright 真实浏览器验收（从页面入口用可访问语义定位器操作，禁止用状态注入跳过被测步骤），纯 HTTP 契约测试不能替代浏览器验收。
+::: tip 插件自检夹具（`tests/`）编写建议
+每个 `.algorithm.zip` 插件包应在 `plugin.yaml` 中声明至少一组离线可复现的 `tests/` 测试夹具（包含 `in/` 输入契约文件与 `expected/` 期望输出）。保持夹具精简并覆盖边界条件（如零值、缺省参数或越限场景），即可在本地与容器自检阶段快速完成回归验证。
 :::
 
 ---

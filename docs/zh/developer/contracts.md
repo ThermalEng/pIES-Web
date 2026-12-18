@@ -1,14 +1,12 @@
 ---
-title: 公共契约、文件格式与演进策略（B10）
-description: pIES 单一权威公共契约参考：HTTP/JSON 响应与 8 字段错误信封、400/422 规则与诊断码分类、数值/时间/纯单位语法、contracts/ 全量 14 份契约文件清单与体积限额、十大公开文件格式速查及 v2.0.0 契约演进政策。
+title: 公共契约、文件格式与演进策略
+description: pIES 单一权威公共契约参考：HTTP/JSON 响应与 8 字段错误信封、400/422 规则与诊断码分类、数值/时间/纯单位语法、contracts/ 全量 14 份契约文件清单与体积限额、十大公开文件格式速查及契约版本演进策略。
 ---
 
 # 公共契约、文件格式与演进策略
 
-<span class="pies-badge">目标发布口径 v2.0.0</span> &nbsp; <span class="pies-badge">实测基线 pIES v1.11.0（PR #156）</span>
-
 ::: info 本篇定位与阅读前提
-- **单一事实源**：本页所有字段、限额、状态码与语法规则均直接核对自 `contracts/`（`schemas/`、`diagnostics/`、`public_format.py`）与 `manual/developer-guide/zh-CN/` 现行契约正文，实测基线为 **`pIES v1.11.0`（PR #156）**。
+- **单一事实源**：本页汇集 `contracts/`（`schemas/`、`diagnostics/`、`public_format.py`）中全部公开契约字段、限额、状态码与语法规则。
 - **架构上下文**：若尚未了解四层平台隔离边界与后端模块职责，请先阅读 [**开发者手册与系统架构**](/zh/developer/)（[EN](/en/developer/)）。
 :::
 
@@ -16,7 +14,7 @@ description: pIES 单一权威公共契约参考：HTTP/JSON 响应与 8 字段�
 
 ## 1. 单一权威公共边界（`contracts/`）
 
-仓库根目录的 `contracts/` 是 **pIES 后端（`backend/iesplan`）**、**无状态投稿网关（`market_gateway/pies_market_gateway`）** 与 **公共制品市场（`market/pies_market` 及独立仓 `ThermalEng/pIES-Market`）** 共用的唯一公共契约事实源。独立 Market 仓库通过 `contracts.ref` 锁定 pIES 完整提交 SHA 并在 Docker CI 中只读挂载该目录，**`contracts/public_format.py` 仅依赖 Python 标准库与 PyYAML，严禁反向导入任何 `iesplan` 业务代码**。
+仓库根目录的 `contracts/` 是 **pIES 后端**、**无状态投稿网关** 与 **公共制品市场（`pIES-Market`）** 共用的唯一公共契约事实源。**`contracts/public_format.py` 仅依赖 Python 标准库与 PyYAML，不依赖任何 `iesplan` 内部业务代码**。
 
 ### HTTP 与 JSON 响应约定
 
@@ -28,7 +26,7 @@ description: pIES 单一权威公共契约参考：HTTP/JSON 响应与 8 字段�
 
 ### 8 字段标准错误信封
 
-所有错误响应统一由 `iesplan/core/errors.py` 的 `error_envelope()` 构造，禁止在路由内手拼字典字面量，字段集严格固定为以下 **8 个键**：
+所有错误响应均采用结构严格固定的 **8 字段标准错误信封**：
 
 ```json
 {
@@ -159,34 +157,27 @@ description: pIES 单一权威公共契约参考：HTTP/JSON 响应与 8 字段�
 
 ---
 
-## 4. 契约演进与 `v2.0.0` 兼容迁移政策
+## 4. 契约版本规范与演进策略
 
-### 当前 `1.x` 预发布阶段（契约冻结前）现行策略
+### 现行公共契约稳定性准则
 
-根据《架构宪法》第 2.2 条与第 7.8 条，在产品 **`v2.0.0` 正式公开发布前**：
+1. **统一 `"1.0.0"` 契约基线**：目前 `contracts/schemas/` 下全部 13 份 Schema、`platform-semantics-1.0.0.json`、`messages-1.0.0.json`、`ies.assembly`、`ies.device-data`、`ies.price-series`、`ies.finance-*` 及 `ies.project-package` 均采用统一的 `"1.0.0"` 公共契约，不设隐式降级或静默字段别名；不兼容的输入按当前结构、单位与业务规则返回明确诊断码与修复提示。
+2. **历史封存证据永久只读**：已冻结的历史 `CalcSnapshot` 与已封存的 `Evidence` 保持只读留存供审计追溯，不会随程序升级被原地改写或强迫重算。
+3. **单当前生效版本策略与项目隔离**：本地目录针对同一 `(kind, stable_id)` 仅保留 1 个当前生效版本。已拖入项目的设备节点因 **Copy-on-Drop** 已内联固化，不受后续原型库升级影响；数据生成器产出不可变 `DatasetVersion` CSV，求解与评价插件在计算配置中按精确 `<ID>@<version>` 绑定并冻结入快照。
 
-1. **全仓自有契约标识统一固定为 `"1.0.0"`**：目前 `contracts/schemas/` 全部 13 份 Schema、`platform-semantics-1.0.0.json`、`messages-1.0.0.json`、`ies.assembly`、`ies.device-data`、`ies.price-series`、`ies.finance-*` 及 `ies.project-package` 均锁定为 `"1.0.0"`，仅维护**唯一一套当前契约**。
-2. **不维护多版本兼容矩阵与静默别名**：开发迭代时同步更新生产者、消费者、官方套件样例与测试；不兼容的旧草稿或旧格式输入按当前结构、单位与业务规则明确报错拒绝，不建设运行期自动降级或旧字段兼容分支。
-3. **历史封存证据严格只读**：已冻结的历史 `CalcSnapshot` 与已封存的 `Evidence` 保持原样只读留存供追溯展示，绝不用新版程序原地改写或强迫重算历史格式。
-4. **本地目录单活动版本（Plan B）**：`devices` 与计算插件按 `(kind, stable_id)` 在本地保留唯一当前生效条目；已拖入项目的设备节点因 Copy-on-Drop 已内联固化，不受后续原型库覆盖升级影响。
+### 语义化版本（SemVer）演进规则
 
-### 规划中的 `v2.0.0` 正式公开发布契约演进框架
+公开 JSON Schema、外部 HTTP / MCP 信封与归档格式遵循标准语义化版本演进规则：
 
-面向 **`v2.0.0`** 正式公开发布及后续生命周期，契约治理将遵循以下既定演进框架：
-
-- **严格 SemVer 契约分级**：
-  - **`MAJOR`（主版本递增）**：破坏性字段删改、语义变化或必填收缩，必须先提交架构决策记录（ADR）获批后方可执行；
-  - **`MINOR`（次版本递增）**：向后兼容的可选字段扩展或新枚举能力增量；
-  - **`PATCH`（修订号递增）**：文档澄清、正则精确化或无破坏性缺陷修复。
-- **2.0.0 正式契约冻结准则**：在 `v2.0.0` 正式发版前，冻结全部公开 JSON Schema、`/api/*` 与 `/api/mcp` 外部边界、`.device.zip` / `.algorithm.zip` 归档规范及 `.zip` 项目包交换格式，并定稿面向公众部署的跨大版本数据迁移与升级保障策略。
-
-<!-- TODO(v2.0.0): V2-03 待 v2.0.0 正式发布前完成公开契约边界冻结及正式跨版本兼容/数据迁移政策定稿 -->
+- **`MAJOR`（主版本递增）**：涉及破坏性结构调整、字段删改、语义变化或必填约束收紧，需伴随明确的版本号递增与迁移说明；
+- **`MINOR`（次版本递增）**：向后兼容的可选字段扩展或新增枚举能力；
+- **`PATCH`（修订号递增）**：文档澄清、正则精确化或无破坏性缺陷修复。
 
 ---
 
 ## 5. 下一步推荐
 
-- 了解 4 层架构边界、14 个后端模块分工与 Docker 测试命令：返回 [**开发者手册与系统架构**](/zh/developer/)（[EN](/en/developer/)）
+- 了解 4 层架构边界、后端模块分工与扩展校验工作流：返回 [**开发者手册与系统架构**](/zh/developer/)（[EN](/en/developer/)）
 - 按步骤动手构建设备原型与零 SDK 容器插件：前往 [**设备模型及插件入门**](/zh/developer/models-and-plugins)
 - 核对 MCP 工具调用、Prompts 与三通道诊断自纠错闭环：前往 [**MCP 快速入门**](/zh/ai-mcp/mcp-quick-start)
-- 查看 `v2.0.0` 发布前其余待收口条目：查阅 [**v2.0.0 发布收口清单**](/zh/reference/v2-checklist) 与 [**中英文术语表**](/zh/reference/glossary)
+- 核对全平台规范术语与中英文界面文案：查阅 [**中英文术语表**](/zh/reference/glossary)

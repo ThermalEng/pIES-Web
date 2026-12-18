@@ -1,17 +1,13 @@
 ---
-title: 安装部署指南（B04）
+title: 安装部署指南
 description: pIES 单机与团队内网部署指南：覆盖部署前提、容器架构、一条命令安装、手动 Docker Compose 编排、pies.toml 默认参数、首次登录改密、官方插件升级、三件套备份恢复与启动排障。
 ---
 
 # 安装部署指南
 
-<span class="pies-badge">目标发布口径 v2.0.0</span> &nbsp; <span class="pies-badge">实测基线 pIES v1.11.0（PR #156）</span>
-
 ::: info 部署目标与适用范围
-本指南面向**一线能源工程师**（个人笔记本一条命令安装）与 **IT / 运维人员**（团队内网服务器手动 Docker Compose 编排）。所有容器服务与计算引擎均封装在 Docker 中，**宿主机无需安装 Python、Node.js、PostgreSQL 或数学求解器**。文中所涉命令与界面均基于 **`pIES v1.11.0`（含 PR #156）** 源码与实机核验，对外统一对应目标版本口径 **`v2.0.0`**。
+本指南面向**一线能源工程师**（个人笔记本一条命令安装）与 **IT / 运维人员**（团队内网服务器手动 Docker Compose 编排）。所有容器服务与计算引擎均封装在 Docker 中，**宿主机无需安装 Python、Node.js、PostgreSQL 或数学求解器**。
 :::
-
-<!-- TODO(v2.0.0): V2-01 正式打 Tag 后将安装脚本与克隆示例切换为 v2.0.0 正式发布入口；V2-04 补齐全新清洁环境端到端实测签收记录 -->
 
 ---
 
@@ -54,8 +50,6 @@ pIES 单机与内网部署采用**控制面与算力沙箱分离**的容器栈�
 | `redis` | `redis:7-alpine` | 可重建状态缓存；数据卷 `./data/redis` | 内部 `6379`；可重建，非权威源；`unless-stopped` |
 | `plugin_base` | `./docker/Dockerfile.plugin-base` | **一次性初始化服务**：构建预装 `numpy`、`highspy==1.16.1`、`pyyaml` 的通用插件基础镜像 `pies-plugin-base:latest` | `restart: "no"`（One-shot，退出即完成） |
 
-*(注：`docker-compose.yml` 另定义有可选的端到端验收服务 `e2e`，默认启动不会拉起。)*
-
 ---
 
 ## 3. 方式一：一条命令安装（推荐普通用户）
@@ -64,7 +58,7 @@ pIES 单机与内网部署采用**控制面与算力沙箱分离**的容器栈�
 
 **端口解析优先级**：**命令行参数（`--port` / `-Port`）＞ 环境变量 `PIES_PORT` ＞ 已有 `.env` 中的 `PIES_PORT` ＞ 默认 `8080`**。
 
-**国内外双源说明**：安装脚本本身由官网 `https://pies.maopao.fun/scripts/` 直接托管（避免国内用户第一步就依赖 `raw.githubusercontent.com`）。传入 `PIES_MIRROR=cn`（或 `--mirror cn` / `-Mirror cn`）时，脚本自动写入 `.env` 并启用中国大陆构建加速源（**不修改宿主机全局 Docker 配置**，也不改变计算插件 `--network=none` 离线执行约束）：
+**国内外镜像源说明**：中国大陆用户可传入 `PIES_MIRROR=cn`（或 `--mirror cn` / `-Mirror cn`），脚本会自动在 `.env` 中配置国内代码与构建加速源（**不修改宿主机全局 Docker 配置**，也不改变计算插件 `--network=none` 离线执行约束）；国内外安装均接入同一个官方社区市场：
 
 | 资源项 | 中国大陆（`PIES_MIRROR=cn`） | 国际默认（`PIES_MIRROR=global`） | 可单独覆盖的环境变量 |
 | :--- | :--- | :--- | :--- |
@@ -176,7 +170,7 @@ PIES_DEFAULT_ADMIN_PASSWORD=pies-admin-initial
 
 ### 4.2 可选覆盖运行参数（`backend/deploy/pies.toml`）
 
-`backend/deploy/pies.toml`（容器内路径 `/app/deploy/pies.toml`）是所有非秘密运行参数的**唯一权威默认源**。如需调整并发槽位或求解上限，可复制该文件到宿主机（如 `./pies.toml`），再通过挂载覆盖环境变量 `PIES_DEPLOY_CONFIG_FILE`（缺文件或非法键将在启动时直接报错退出，不会回退第二套默认值）：
+`backend/deploy/pies.toml`（容器内路径 `/app/deploy/pies.toml`）是所有非秘密运行参数的**默认运行参数配置文件**。如需调整并发槽位或求解上限，可复制该文件到宿主机（如 `./pies.toml`），再通过环境变量 `PIES_DEPLOY_CONFIG_FILE` 挂载覆盖（若指定文件缺失或存在非法配置键，服务将在启动时报错提示）：
 
 | 配置节 | 参数键名 | 默认值 | 工程含义 |
 | :--- | :--- | ---: | :--- |
@@ -283,11 +277,9 @@ curl -fsS http://localhost:8080/api/readyz
 
 ### 7.2 手动备份与恢复（核心三件套）
 
-::: info v2.0.0 备份与清洁环境验收口径说明
-在当前实测基线中，服务端暂未内置网页端一键备份按键；有效备份必须同时覆盖 **① PostgreSQL 数据库**、**② 受管对象存储目录（`./data`）** 与 **③ 部署配置及密钥（`.env` 及自定义 `pies.toml`）**（`./data/redis` 与 `./data/stages` 属于可重建或运行期临时状态）。以下手工命令已在服务端实机验证；**`v2.0.0` 正式版本规划的单机一键一致性备份/恢复/回滚工具**及清洁机端到端签收将随后续发版补齐。
+::: info 备份范围说明
+目前网页端暂未提供一键备份按钮，需通过服务端命令行执行备份。一次完整有效的备份必须同时覆盖以下三项持久化资产：**① PostgreSQL 数据库**、**② 受管对象存储目录（`./data`）** 与 **③ 部署配置及密钥（`.env` 及自定义 `pies.toml`）**（`./data/redis` 与 `./data/stages` 属于可重建缓存或运行期临时目录，无需备份）。
 :::
-
-<!-- TODO(v2.0.0): V2-02 补充 v2.0.0 单机一键一致性备份/恢复/回滚工具用法；V2-04 补齐全新清洁环境端到端实测签收记录 -->
 
 以下命令均在 pIES 部署根目录（包含 `docker-compose.yml` 与 `.env` 的目录）执行：
 
@@ -392,5 +384,4 @@ curl -fsS "http://127.0.0.1:${PIES_PORT:-8080}/api/readyz"
 - 从空白工作区动手搭建 5 年期光储与差额优化项目：[**从零建立项目教程**](/zh/getting-started/build-from-scratch)
 - 查看安装、建模、数据与求解排障完整汇总：[**安装及使用常见问题 FAQ**](/zh/faq/)
 - 接入外部 AI 助手或开发自定义设备与插件：[**MCP 快速入门**](/zh/ai-mcp/mcp-quick-start) · [**设备模型与插件入门**](/zh/developer/models-and-plugins)
-- 核对公开版本待收口状态：[**v2.0.0 发布收口清单**](/zh/reference/v2-checklist)
 

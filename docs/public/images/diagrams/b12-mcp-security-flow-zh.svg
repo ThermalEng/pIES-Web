@@ -33,7 +33,7 @@
     <rect x="30" y="22" width="4" height="32" rx="2" fill="#165dcc"/>
     <text x="44" y="38" class="sans" font-size="18" font-weight="700" fill="#202938">pIES Streamable HTTP MCP 协同链路与双层权限交集模型</text>
     <text x="44" y="57" class="sans" font-size="12.5" fill="#556070">外部 AI 经无状态 POST /api/mcp 接入，仅接受纯载荷传参，有效权限严格收敛于 P_MCP = P_user ∩ P_token</text>
-    <rect id="hdr-badge" data-role="pill" x="1081.0" y="22.0" width="149.0" height="26.0" rx="6.0" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/><text x="1155.5" y="39.0" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">B12 · MCP 安全与权限</text>
+    <rect id="hdr-badge" data-role="pill" x="1081.0" y="22.0" width="149.0" height="26.0" rx="6.0" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/><text x="1155.5" y="39.0" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">MCP 安全与权限</text>
     <line x1="30" y1="68" x2="1230" y2="68" stroke="#e2e6ed" stroke-width="1"/>
   </g>
   <g id="col-client">

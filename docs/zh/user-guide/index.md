@@ -1,19 +1,15 @@
 ---
 title: pIES 使用手册
-description: pIES v2.0.0 官方图文使用手册（8 章功能参考）：面向一线能源、暖通、电气与咨询规划工程师的界面模块查阅指南。
+description: pIES 官方图文使用手册（8 章功能参考）：按工作台功能模块编排的界面操作与工程应用查阅指南。
 ---
 
 # pIES 使用手册
 
-<span class="pies-badge">目标发布口径 v2.0.0</span> &nbsp; <span class="pies-badge">实测基线 pIES v1.11.0（PR #156）</span>
-
 ::: info 本手册与“快速上手”“内置帮助中心”的分工
-- **刚接触 pIES，想一步步跟着跑通？** 请先走线性入门路线：[安装部署指南](/zh/getting-started/installation) → [首次计算快速入门（5 分钟）](/zh/getting-started/quick-start) → [从零建立项目教程](/zh/getting-started/build-from-scratch)。
-- **使用中想按页面查具体功能与按钮？** 本手册按工作台功能模块拆分为 8 章图文参考，所有页面名称、按钮文案均与实机界面（**`pIES v1.11.0` / PR #156**）100% 一致，术语对照见 [中英文术语表](/zh/reference/glossary)。
-- **在断网内网环境使用？** pIES 软件包内自带纯文本「帮助中心」（`/help`），供离线速查界面规则与格式规范，并同步作为 AI 助手（MCP）的运行时知识库；带标注截图的图文教程与案例包以本官网文档为准。
+- **刚接触 pIES，想一步步跟着跑通？** 请先按步骤入门：[安装部署指南](/zh/getting-started/installation) → [首次计算快速入门（5 分钟）](/zh/getting-started/quick-start) → [从零建立项目教程](/zh/getting-started/build-from-scratch)。
+- **使用中想按页面查具体功能与按钮？** 本手册按工作台功能模块拆分为 8 章图文参考，页面名称与按钮文案对应软件实际界面，术语对照见 [中英文术语表](/zh/reference/glossary)。
+- **在断网内网环境使用？** pIES 安装包内自带「帮助中心」（`/help`），可在离线环境下速查界面规则与格式规范，同时也供外部 AI 助手在协助建模时读取参考；带标注截图的图文教程与案例包请查阅本官网文档。
 :::
-
-<!-- TODO(v2.0.0): v2.0.0 正式发版时核对全手册页头版本徽章、下载链接与发布收口状态 -->
 
 ## 工作台导航与登录会话速览
 
@@ -41,7 +37,7 @@ description: pIES v2.0.0 官方图文使用手册（8 章功能参考）：面�
 | 第 1 章 | [项目与访问权限](/zh/user-guide/projects-and-access) | 项目筛选、归档与删除、轻量克隆项目、项目包分享导入与不可变版本固化恢复 |
 | 第 2 章 | [系统建模](/zh/user-guide/system-modeling) | 设备选框与 Copy-on-Drop、解锁端口与方程、设备内聚经济（`existing` / `new`）、扩展中心与连线规则 |
 | 第 3 章 | [数据准备](/zh/user-guide/data-preparation) | 数据生成器 DAG 插入与拓扑再生、标准步长 CSV 上传、建模绑定与质量曲线预览 |
-| 第 4 章 | [计算配置](/zh/user-guide/calculation-configuration) | 地区财税预设与项目覆盖、规划目标/决策变量/命名约束，以及 12 字段计算配置与并联评价器 |
+| 第 4 章 | [计算配置](/zh/user-guide/calculation-configuration) | 地区财税预设与项目覆盖、规划目标/决策变量/命名约束，以及求解器、评价器与运行参数配置 |
 | 第 5 章 | [校验与任务](/zh/user-guide/validation-and-tasks) | 全项目前置校验、评价参数确认、绝对评价与差额对比选择、任务提交与队列排障 |
 | 第 6 章 | [结果与导出](/zh/user-guide/results-and-exports) | 解读求解状态、税后现金流与税务过程、第三方评价报告、逐时曲线、应用方案与 Excel 导出 |
 | 第 7 章 | [账户、管理与故障排查](/zh/user-guide/administration-and-troubleshooting) | 个人设置、管理员账号管理、扩展源与审批、只读审计日志、版本升级与常见报错排查 |
@@ -51,4 +47,4 @@ description: pIES v2.0.0 官方图文使用手册（8 章功能参考）：面�
 
 - **部署与快速上手**：[安装部署指南](/zh/getting-started/installation) · [首次计算快速入门（5 分钟跑通）](/zh/getting-started/quick-start) · [从零建立项目教程（5 年光储差额优化）](/zh/getting-started/build-from-scratch)
 - **案例、扩展与 AI 协同**：[两个基础案例教程](/zh/tutorials/basic-cases) · [设备模型及插件入门](/zh/developer/models-and-plugins) · [MCP 快速入门](/zh/ai-mcp/mcp-quick-start)
-- **参考与排障**：[安装及使用 FAQ](/zh/faq/) · [中英文术语表](/zh/reference/glossary) · [v2.0.0 发布收口清单](/zh/reference/v2-checklist) · [返回文档首页](/zh/)
+- **参考与排障**：[安装及使用 FAQ](/zh/faq/) · [中英文术语表](/zh/reference/glossary) · [返回文档首页](/zh/)

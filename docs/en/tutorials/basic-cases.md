@@ -1,17 +1,13 @@
 ---
-title: Two Starter Case Tutorials (B08)
-description: Complete walkthrough of both official A05 starter packages (Campus PV & Gas Heating vs. Campus Heat Pump), comparing NPV maximization vs. cost minimization, device-bound economics, fixed vs. variable O&M, IRR semantics, and verified sealed numbers.
+title: Two Starter Case Tutorials
+description: Complete walkthrough of both official starter packages (Campus PV & Gas Heating vs. Campus Heat Pump), comparing NPV maximization vs. cost minimization, device-bound economics, fixed vs. variable O&M, IRR semantics, and expected optimization results.
 ---
 
 # Two Starter Case Tutorials
 
-<span class="pies-badge">Target Release Baseline v2.0.0</span> &nbsp; <span class="pies-badge">Verified Against pIES v1.11.0 (PR #156)</span>
-
-::: info Verification Scope &amp; Baseline
-Every parameter, objective expression, hourly aggregate, financial line item, and Excel export size on this page was verified end-to-end on **`pIES v1.11.0` (including PR #156)**. Together, these two official starter packages illustrate pIES's two core planning paradigms: **after-tax NPV maximization** and **total-cost minimization**.
+::: info Guide Scope &amp; Modeling Paradigms
+Built around both official starter packages shipped with `pIES v1.11.0`, this guide walks through pIES's two core planning paradigms side by side: **after-tax NPV maximization** and **total-cost minimization**, covering parameters, objective expressions, and expected financial results.
 :::
-
-<!-- TODO(v2.0.0): Verify release-page download links for both starter packages upon v2.0.0 release tagging -->
 
 ## Side-by-Side Comparison & Downloads
 
@@ -19,20 +15,20 @@ Every parameter, objective expression, hourly aggregate, financial line item, an
 | :--- | :--- | :--- |
 | **Starter Package** | [**`campus-pv-gas.zip`**](/downloads/campus-pv-gas.zip) | [**`campus-heat-pump.zip`**](/downloads/campus-heat-pump.zip) |
 | **4-Field Baseline &amp; Currency** | `1h` / `2025` / `1 yr` / `single` / `CNY` | `1h` / `2025` / `1 yr` / `single` / `CNY` |
-| **Model Size** | 5 devices · 3 connections (`datasets = []`) | 4 devices · 3 connections (`datasets = []`) |
+| **Model Size** | 5 devices · 3 connections (constant inputs, no external CSV) | 4 devices · 3 connections (constant inputs, no external CSV) |
 | **Energy Carriers** | <span class="pies-carrier pies-carrier--elec">Electricity</span> <span class="pies-carrier pies-carrier--heat">Heat</span> <span class="pies-carrier pies-carrier--gas">Gas</span> | <span class="pies-carrier pies-carrier--elec">Electricity</span> <span class="pies-carrier pies-carrier--heat">Heat</span> |
 | **Planning Objective** | **Maximize** `system.after_tax_npv` | **Minimize** `grid1__electricity_import__energy_purchase + hp1__construction + hp1__maintenance` |
 | **Decision Variable &amp; Bounds** | `pv_cap` (`pv1.rated_capacity_kwp`) ∈ `[50, 200] kWp` | `hp_cap` (`hp1.rated_heat_kw`) ∈ `[50, 1000] kW` |
 | **O&amp;M Structure** | Annual fixed O&amp;M only (`30 CNY/kWp/a`) | Fixed O&amp;M (`28 CNY/kW/a`) + **Variable port-flow O&amp;M** (`0.008 CNY/kWh`) |
-| **Verified Optimal Size** | `50.0 kWp` (`Gap = 0.0%` · `5.16 s`) | `50.0 kW` (`Gap = 0.0%` · `5.11 s`) |
+| **Expected Optimal Size** | `50.0 kWp` (`Gap = 0.0%` · `5.16 s`) | `50.0 kW` (`Gap = 0.0%` · `5.11 s`) |
 | **Construction Total (CAPEX)** | `150,000.00 CNY` | `140,000.00 CNY` |
 | **Year-1 Operating Net Cash Flow** | `+116,760.00 CNY` (net solar export revenue) | `-361,160.69 CNY` (grid electricity + O&amp;M) |
 | **1-Year After-Tax NPV** | `-41,888.89 CNY` | `-474,408.04 CNY` |
 | **IRR Status** | `out_of_domain` (Out of domain) | `no_solution` (No solution) |
 
 <figure class="pies-figure">
-  <img src="/images/diagrams/b08-cases-topology-en.svg" alt="A05 starter cases comparison diagram showing Case 1 Campus PV and Gas Heating on the left and Case 2 Campus Heat Pump on the right" />
-  <figcaption>Figure 1: Side-by-side comparison of topology, Existing/New asset boundaries, device-bound economics, and verified MILP outcomes.</figcaption>
+  <img src="/images/diagrams/b08-cases-topology-en.svg" alt="Both official starter packages comparison diagram showing Case 1 Campus PV and Gas Heating on the left and Case 2 Campus Heat Pump on the right" />
+  <figcaption>Figure 1: Side-by-side comparison of topology, Existing/New asset boundaries, device-bound economics, and expected MILP outcomes.</figcaption>
 </figure>
 
 ---
@@ -41,7 +37,7 @@ Every parameter, objective expression, hourly aggregate, financial line item, an
 
 ### 1.1 Scenario & 4-Field Baseline
 
-Case 1 models a **revenue-generating campus multi-energy system**: a newly planned solar PV array exports all generation to the grid at `0.60 CNY/kWh`, while an existing gas supply and gas boiler serve a constant `10 kW` campus heating demand (`87,600 kWh/a`). For zero-friction onboarding, no external CSV datasets are attached (`datasets = []`); irradiance, temperature, and heat demand use `constant` values inside device `predefined_interfaces`.
+Case 1 models a **revenue-generating campus multi-energy system**: a newly planned solar PV array exports all generation to the grid at `0.60 CNY/kWh`, while an existing gas supply and gas boiler serve a constant `10 kW` campus heating demand (`87,600 kWh/a`). For zero-friction onboarding, no external CSV datasets are required; irradiance, temperature, and heat demand use `constant` values inside device `predefined_interfaces`.
 
 - **4-Field Project Baseline**: `resolution = 1h` (`8,760` steps), `start_year = 2025`, `operation_years = 1`, `scenario_mode = single`, `currency = CNY`.
 
@@ -97,11 +93,11 @@ Case 1 models a **revenue-generating campus multi-energy system**: a newly plann
   <figcaption>Figure 4: Case 1 Engineering &amp; Curves (① step-window controls, ② constant 8,760-step dispatch series).</figcaption>
 </figure>
 
-### 1.5 Case 1 Verified Results
+### 1.5 Case 1 Expected Results
 
-| Verified Metric | Sealed Value | Engineering &amp; Financial Basis |
+| Metric | Expected Value | Engineering &amp; Financial Basis |
 | :--- | ---: | :--- |
-| Wall-clock time / Status / Gap | `5.16 s` · `optimal` · `0.0%` | Exact `5.155 s`; `highs_milp@1.3.1` + `highs@1.16.1` |
+| Wall-clock time / Status / Gap | `5.16 s` · `optimal` · `0.0%` | Typical runtime `~5.16 s`; `highs_milp@1.3.1` + `highs@1.16.1` |
 | Optimal PV Capacity (`pv_cap`) | `50.0 kWp` | Converges to lower bound of `[50, 200] kWp` on a 1-yr horizon |
 | Construction Total (CAPEX) | `150,000.00 CNY` | `50.0 kWp × 3,000 CNY/kWp` (paid at `t = 0`) |
 | Annual PV Export Energy | `219,000.00 kWh` | `50.0 kWp × (500 / 1000) × 8,760 h` (`25.0 kW` constant) |
@@ -111,9 +107,9 @@ Case 1 models a **revenue-generating campus multi-energy system**: a newly plann
 | Year-1 Operating Net Cash Flow | `+116,760.00 CNY` | `Year 0 = -150,000.00 CNY`, `Year 1 = +116,760.00 CNY` |
 | 1-Year After-Tax NPV (`8%`) | `-41,888.89 CNY` | `-150,000.00 + 116,760.00 / 1.08 = -41,888.8889 CNY` |
 | IRR &amp; Payback | `out_of_domain` / `not_recovered` | Single-year inflows leave only a negative IRR root (`-22.16%`) |
-| Bilingual Excel Export | `21` sheets (`report-5-3.xlsx`) | ZH `271,451 bytes` (~`271 KB`), EN `271,445 bytes` (~`271 KB`) |
+| Bilingual Excel Export | `21` sheets (`report-<project_id>-<task_id>.xlsx`) | Complete ZH &amp; EN engineering and financial workbooks (~`271 KB`) |
 
-> **Excel Workbook Note**: Because `outputs` is set to `["solution"]`, the **主要指标** (Key Metrics) sheet shows no metric rows (`metrics_summary = null`); all core figures live in **求解状态**, **设备配置**, **财务摘要**, **建设决策**, **经济明细**, **步序列目录**, and **步序列值**.
+> **Excel Workbook Note**: Because `outputs` is set to `["solution"]` (without separate summary metrics enabled), the **主要指标** (Key Metrics) sheet contains no summary metric rows; all core figures live in **求解状态**, **设备配置**, **财务摘要**, **建设决策**, **经济明细**, **步序列目录**, and **步序列值**.
 
 ::: tip Extending Case 1 to a Multi-Year Profitable Study
 Over 1 year, each kWp generates `2,628 − 30 = 2,598 CNY/kWp` net cash (`2,405.56 CNY/kWp` discounted at `8%`), which is below the `3,000 CNY/kWp` upfront CAPEX—so maximizing 1-year NPV picks the `50.0 kWp` lower bound. To convert this into a profitable **10–25 year** feasibility study:
@@ -130,7 +126,7 @@ Over 1 year, each kWp generates `2,628 − 30 = 2,598 CNY/kWp` net cash (`2,405.
 
 Case 2 models a **cost-minimization electro-thermal campus**: all electricity (`50 kW` constant base electric load plus heat pump power) is purchased from the grid at `0.70 CNY/kWh`, while a newly installed heat pump (`COP = 3.5`) meets a constant `30 kW` heat load (`262,800 kWh/a`). This case highlights **custom total-cost objective expressions** and **combined fixed + variable port-flow O&amp;M**.
 
-- **4-Field Project Baseline**: `resolution = 1h` (`8,760` steps), `start_year = 2025`, `operation_years = 1`, `scenario_mode = single`, `currency = CNY`, `datasets = []`.
+- **4-Field Project Baseline**: `resolution = 1h` (`8,760` steps), `start_year = 2025`, `operation_years = 1`, `scenario_mode = single`, `currency = CNY` (constant inputs, no external CSV datasets).
 
 ### 2.2 Devices, Connections & Device-Bound Economics
 
@@ -191,11 +187,11 @@ Case 2 models a **cost-minimization electro-thermal campus**: all electricity (`
   <figcaption>Figure 8: Case 2 Engineering &amp; Curves (① steady electro-thermal dispatch &amp; overlap detection).</figcaption>
 </figure>
 
-### 2.5 Case 2 Verified Results
+### 2.5 Case 2 Expected Results
 
-| Verified Metric | Sealed Value | Engineering &amp; Financial Basis |
+| Metric | Expected Value | Engineering &amp; Financial Basis |
 | :--- | ---: | :--- |
-| Wall-clock time / Status / Gap | `5.11 s` · `optimal` · `0.0%` | Exact `5.109 s`; `highs_milp@1.3.1` + `highs@1.16.1` |
+| Wall-clock time / Status / Gap | `5.11 s` · `optimal` · `0.0%` | Typical runtime `~5.11 s`; `highs_milp@1.3.1` + `highs@1.16.1` |
 | Objective Value (Total Cost) | `501,160.69 CNY` | Exact `501,160.6857 CNY` (`CAPEX + electricity + fixed & variable O&M`) |
 | Optimal Heat Pump (`hp_cap`) | `50.0 kW` | Lower bound of `[50, 1000] kW`, fully serving `30 kW` heat load |
 | Construction Total (CAPEX) | `140,000.00 CNY` | `50.0 kW × 2,800 CNY/kW` |
@@ -207,7 +203,7 @@ Case 2 models a **cost-minimization electro-thermal campus**: all electricity (`
 | Year-1 Operating Net Cash Flow | `-361,160.69 CNY` | `Year 0 = -140,000.00 CNY`, `Year 1 = -361,160.6857 CNY` |
 | 1-Year After-Tax NPV (`8%`) | `-474,408.04 CNY` | `-140,000.00 - 361,160.6857 / 1.08 = -474,408.0423 CNY` |
 | IRR &amp; Payback | `no_solution` / `not_recovered` | Strictly negative cash flow sequence has zero real IRR roots |
-| Bilingual Excel Export | `21` sheets (`report-6-4.xlsx`) | ZH `251,989 bytes` (~`252 KB`), EN `251,982 bytes` (~`252 KB`) |
+| Bilingual Excel Export | `21` sheets (`report-<project_id>-<task_id>.xlsx`) | Complete ZH &amp; EN engineering and financial workbooks (~`252 KB`) |
 
 ---
 

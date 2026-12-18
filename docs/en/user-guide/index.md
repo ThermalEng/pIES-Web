@@ -1,19 +1,15 @@
 ---
 title: pIES User Manual
-description: Official illustrated pIES v2.0.0 User Manual (8 functional reference chapters) for frontline energy, HVAC, electrical, and planning engineers.
+description: Official illustrated pIES User Manual (8 functional reference chapters) organized by workbench module for engineering modeling, calculation, and analysis.
 ---
 
 # pIES User Manual
 
-<span class="pies-badge">Target Release Baseline v2.0.0</span> &nbsp; <span class="pies-badge">Verified Against pIES v1.11.0 (PR #156)</span>
-
 ::: info How This Manual Relates to Tutorials &amp; Built-In Help
-- **New to pIES and want a guided walkthrough?** Follow the linear onboarding path first: [Installation &amp; Deployment](/en/getting-started/installation) → [Quick Start (5-Minute Run)](/en/getting-started/quick-start) → [Build a Project from Scratch](/en/getting-started/build-from-scratch).
-- **Looking up a specific screen, field, or control?** This manual is organized into 8 illustrated reference chapters matching every live screen on **`pIES v1.11.0` (PR #156)** (aligned with **`v2.0.0`**). See the [Bilingual Glossary](/en/reference/glossary) for exact EN–ZH terms.
-- **Working in an offline / air-gapped environment?** The pIES container ships a lightweight plain-text **Help Center** (`/help`) for offline rule lookup and AI assistant (MCP) grounding. Annotated screenshots, tutorials, and downloadable cases live here on the online documentation site.
+- **New to pIES and want a guided walkthrough?** Follow the step-by-step tutorials first: [Installation &amp; Deployment](/en/getting-started/installation) → [Quick Start (5-Minute Run)](/en/getting-started/quick-start) → [Build a Project from Scratch](/en/getting-started/build-from-scratch).
+- **Looking up a specific screen, field, or control?** This manual is organized into 8 illustrated reference chapters aligned with the pIES workbench screens and controls. See the [Bilingual Glossary](/en/reference/glossary) for exact EN–ZH terms.
+- **Working in an offline / air-gapped environment?** pIES includes a built-in **Help Center** (`/help`) for offline rule and format lookups, which connected AI assistants can also read as a reference during modeling. Annotated screenshots, tutorials, and downloadable cases live here on the online documentation site.
 :::
-
-<!-- TODO(v2.0.0): Verify release badges, download links, and checklist sign-off across all User Manual pages upon v2.0.0 tag cut -->
 
 ## Workbench Navigation &amp; Session Overview
 
@@ -41,7 +37,7 @@ After signing in, the top global navigation provides cross-project tools, while 
 | Chapter 1 | [Projects and Access](/en/user-guide/projects-and-access) | Project filtering, archiving &amp; deletion, lightweight cloning, `.zip` package sharing, and immutable version restore |
 | Chapter 2 | [System Modeling](/en/user-guide/system-modeling) | Device Palette &amp; Copy-on-Drop, unlocking ports/equations, device-bound economics (`existing` / `new`), Extensions, and wiring rules |
 | Chapter 3 | [Data Preparation](/en/user-guide/data-preparation) | Data Generator DAGs &amp; topological regeneration, canonical step CSV uploads, modeling bindings, and profile inspection |
-| Chapter 4 | [Calculation Configuration](/en/user-guide/calculation-configuration) | Regional Tax Profiles &amp; Project Overrides, planning objective/variables/named constraints, and 12-field Calc Config with parallel evaluators |
+| Chapter 4 | [Calculation Configuration](/en/user-guide/calculation-configuration) | Regional Tax Profiles &amp; Project Overrides, planning objective/variables/named constraints, and solver, evaluator &amp; runtime configuration |
 | Chapter 5 | [Validation and Tasks](/en/user-guide/validation-and-tasks) | Full project preflight validation, evaluation confirmation, absolute vs. difference mode, task submission, and queue diagnostics |
 | Chapter 6 | [Results and Exports](/en/user-guide/results-and-exports) | Interpreting solver optimality, after-tax cash flows, self-describing evaluator reports, dispatch curves, Apply scheme, and Excel exports |
 | Chapter 7 | [Accounts, Administration, and Troubleshooting](/en/user-guide/administration-and-troubleshooting) | Personal settings, admin account management, extension sources &amp; approval, read-only audit logs, upgrades, and troubleshooting |
@@ -51,4 +47,4 @@ After signing in, the top global navigation provides cross-project tools, while 
 
 - **Deployment & Onboarding**: [Installation & Deployment](/en/getting-started/installation) · [Quick Start (5-Minute Run)](/en/getting-started/quick-start) · [Build a Project from Scratch (5-Year PV + Storage)](/en/getting-started/build-from-scratch)
 - **Cases, Extensions & AI**: [Two Starter Case Tutorials](/en/tutorials/basic-cases) · [Device Models & Plugins](/en/developer/models-and-plugins) · [MCP Quick Start](/en/ai-mcp/mcp-quick-start)
-- **Reference & Support**: [Installation & Usage FAQ](/en/faq/) · [Bilingual Glossary](/en/reference/glossary) · [v2.0.0 Release Checklist](/en/reference/v2-checklist) · [Documentation Home](/en/)
+- **Reference & Support**: [Installation & Usage FAQ](/en/faq/) · [Bilingual Glossary](/en/reference/glossary) · [Documentation Home](/en/)

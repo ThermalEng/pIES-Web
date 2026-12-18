@@ -40,15 +40,13 @@ features:
 
 <div style="margin-top: 24px;">
 
-<span class="pies-badge">v2.0.0 Target Release Baseline</span> &nbsp; Verified against `pIES v1.11.0` (PR #156) · Open-source under **MPL-2.0** · [GitHub Repository](https://github.com/ThermalEng/pIES) · [View v2.0.0 Release Checklist](/en/reference/v2-checklist)
-
-<!-- TODO(v2.0.0): Update baseline notice above with the official v2.0.0 GitHub Release URL upon tag cut -->
+<span class="pies-badge">Open Source · MPL-2.0</span> &nbsp; Integrated Energy Planning for Campuses, Plants &amp; Buildings · [GitHub Repository](https://github.com/ThermalEng/pIES) · [Live Interactive Demo](https://demo.pies.maopao.fun/)
 
 </div>
 
 ## 10-Year Campus Showcase Highlights
 
-All KPIs and screenshots below come from a live **pIES v1.10.0+ / v1.11.0** verified run of our **10-year industrial campus PV + battery + heat pump study** (87,648 continuous hourly steps, comparing an existing utility grid + gas boiler baseline against a jointly optimized retrofit with difference financial evaluation):
+All KPIs and screenshots below come from a live run of our **10-year industrial campus PV + battery + heat pump study** (87,648 continuous hourly steps, comparing an existing utility grid + gas boiler baseline against a jointly optimized retrofit with difference financial evaluation):
 
 <div class="pies-kpi-strip">
   <div class="pies-kpi-item">
@@ -79,8 +77,8 @@ All KPIs and screenshots below come from a live **pIES v1.10.0+ / v1.11.0** veri
 </div>
 
 <figure class="pies-figure">
-  <img src="/images/brand/pies-workbench-tour.gif" alt="pIES live workflow tour (verified on v1.10.0+ / v1.11.0 baseline): multi-energy canvas to 8,760-hour data inspection, 11-year cash flow & financial KPIs, optimal capacity sizing, dark-mode dispatch curves, and AI MCP setup" />
-  <figcaption>End-to-end pIES workbench tour (verified baseline: pIES v1.10.0+ / v1.11.0): multi-energy topology assembly, hourly profile inspection, global optimal sizing, 11-year cash flows, dark-mode dispatch curves, and AI MCP integration.</figcaption>
+  <img src="/images/brand/pies-workbench-tour.gif" alt="pIES live workflow tour: multi-energy canvas to 8,760-hour data inspection, 11-year cash flow & financial KPIs, optimal capacity sizing, dark-mode dispatch curves, and AI MCP setup" />
+  <figcaption>End-to-end pIES workbench tour: multi-energy topology assembly, hourly profile inspection, global optimal sizing, 11-year cash flows, dark-mode dispatch curves, and AI MCP integration.</figcaption>
 </figure>
 
 ## Live Workbench Showcase
@@ -130,7 +128,7 @@ The only host prerequisite is **Docker and Docker Compose v2** running locally, 
 - **All Platforms Overview**: [Get Docker (Official Guide)](https://docs.docker.com/get-started/get-docker/)
 :::
 
-Installer scripts are hosted directly on `pies.maopao.fun`. Both installation profiles share the same official public market (`https://market.pies.maopao.fun/`) and submission gateway (`https://api.pies.maopao.fun`).
+Choose the command matching your network below (both connect to the same official community market at `market.pies.maopao.fun`):
 
 **Windows (PowerShell)**
 
@@ -156,13 +154,11 @@ curl -fsSL https://pies.maopao.fun/scripts/install.sh | PIES_MIRROR=cn bash
 ```
 :::
 
-<!-- TODO(v2.0.0): Verify whether one-command installer defaults should pin to --tag v2.0.0 once v2.0.0 is tagged -->
-
 ::: tip Ready-Made Offline Examples, Tutorial CSV &amp; Official Skill
 Once pIES is running, import either starter package in **Project Workspace**, follow the from-scratch tutorial CSV, or download the official MCP workflow Skill:
 - [Campus PV and Gas Heating (`campus-pv-gas.zip`)](/downloads/campus-pv-gas.zip) — paired with [Quick Start](/en/getting-started/quick-start)
 - [Campus Heat Pump (`campus-heat-pump.zip`)](/downloads/campus-heat-pump.zip) — paired with [Two Starter Cases](/en/tutorials/basic-cases)
-- [Office Campus Solar Irradiance CSV (`b06-solar-irradiance-1h.data.csv`)](/downloads/b06-solar-irradiance-1h.data.csv) — paired with [Build from Scratch](/en/getting-started/build-from-scratch)
+- [Office Campus Solar Irradiance CSV (`office-solar-irradiance-1h.data.csv`)](/downloads/office-solar-irradiance-1h.data.csv) — paired with [Build from Scratch](/en/getting-started/build-from-scratch)
 - [Official AI MCP Workflow Skill (`pies-mcp-workflow.zip`)](/downloads/pies-mcp-workflow.zip) — paired with [MCP Quick Start](/en/ai-mcp/mcp-quick-start)
 - [Sample Device Prototype (`example-electric-heater.device.yaml`)](/downloads/example-electric-heater.device.yaml) · [Zero-SDK Evaluator Plugin (`example-peak-audit.algorithm.zip`)](/downloads/example-peak-audit.algorithm.zip) — paired with [Device Models &amp; Plugins](/en/developer/models-and-plugins)
 :::
@@ -183,7 +179,6 @@ Once pIES is running, import either starter package in **Project Workspace**, fo
 | [Installation &amp; Usage FAQ](/en/faq/) | Actionable troubleshooting across installation, baselines, modeling, data DAGs, finance/solver, Extensions, and MCP |
 | [Knowledge Base](/en/knowledge/) | Full-horizon MILP planning fundamentals, TOU tariffs & after-tax difference evaluation, and PV + storage sizing practice |
 | [Online Interactive Demo (demo.pies.maopao.fun)](https://demo.pies.maopao.fun/) | Zero-install authentic workbench preview with 4 anonymized precomputed projects (topology, datasets, optimal sizing, cash flows, dispatch curves & sealed Excel; login `demo` / `pies-demo-2026`) |
-| [Product Introduction](/en/overview/product-introduction) | Unified positioning, three standard descriptions, 6-step workflow, full 11-device &amp; 8-plugin inventory, and showcase summary |
+| [Product Introduction](/en/overview/product-introduction) | Core value propositions, 6-step workflow, full 11-device &amp; 8-plugin inventory, and 10-year campus showcase summary |
 | [Capabilities, Scenarios &amp; Boundaries](/en/overview/capabilities-and-boundaries) | Target vs. non-target fit, 7 core module capabilities, explicit hard limits, and typical scenario quick reference |
 | [Bilingual Glossary](/en/reference/glossary) | Authoritative English–Chinese engineering terminology and verbatim UI control labels |
-| [v2.0.0 Release Checklist](/en/reference/v2-checklist) | Tracking gates between the verified `pIES v1.11.0` baseline and the upcoming `v2.0.0` public release |

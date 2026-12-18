@@ -1,15 +1,12 @@
 ---
-title: Device Models & Zero-SDK Plugins Quick Start (B11)
-description: End-to-end guide to pIES's two extension tracks—declarative Self-Contained Device Prototypes (.device.yaml / .device.zip) and Zero-SDK isolated container plugins (.algorithm.zip)—with verified examples, static validation, MCP imports, and approval governance.
+title: Device Models & Zero-SDK Plugins Quick Start
+description: End-to-end guide to pIES's two extension tracks—declarative Self-Contained Device Prototypes (.device.yaml / .device.zip) and Zero-SDK isolated container plugins (.algorithm.zip)—with complete YAML/Python examples, static validation, MCP imports, and approval governance.
 ---
 
 # Device Models &amp; Zero-SDK Plugins Quick Start
 
-<span class="pies-badge">Target Release Baseline v2.0.0</span> &nbsp; <span class="pies-badge">Verified Against pIES v1.11.0 (PR #156)</span>
-
 ::: info Guide Scope &amp; Direct Downloads
 - **Audience**: Energy, HVAC, electrical, and software engineers adding custom device templates, synthetic data generators, solvers, or post-solve evaluators.
-- **Versioning Note**: Written to the public **`v2.0.0`** documentation baseline while strictly verifying every schema check, MCP payload, and self-test output live on **`pIES v1.11.0` (PR #156)**.
 - **Reproducible Starter Artifacts**:
   - Example 1 (Self-Contained Device Prototype): [**`example-electric-heater.device.yaml`**](/downloads/example-electric-heater.device.yaml) (electric heater with properties, ports, equation, and default CAPEX/O&amp;M)
   - Example 2 (Zero-SDK Evaluator Plugin): [**`example-peak-audit.algorithm.zip`**](/downloads/example-peak-audit.algorithm.zip) (peak grid import audit evaluator written in pure Python 3.12 stdlib)
@@ -54,7 +51,7 @@ Open **Extensions** in the top navigation bar to browse, filter, author, and man
 
 ## Hands-On 1: Author &amp; Validate a Self-Contained Device Prototype (`.device.yaml`)
 
-This walkthrough builds a `200 kW` **Electric Heater** (`acme.device.electric_heater`, electric-to-heat efficiency `0.98`). Download [**`example-electric-heater.device.yaml`**](/downloads/example-electric-heater.device.yaml) or copy the verified YAML below:
+This walkthrough builds a `200 kW` **Electric Heater** (`acme.device.electric_heater`, electric-to-heat efficiency `0.98`). Download [**`example-electric-heater.device.yaml`**](/downloads/example-electric-heater.device.yaml) or copy the complete example YAML below:
 
 ```yaml
 schema: ies.device-model
@@ -189,7 +186,7 @@ economics:
 
 ### Equivalent MCP Static Validation &amp; Local Import
 
-AI workflows can validate and import the same prototype via `/api/mcp` using `validate_device_model` (zero side effects) followed by `import_device_model` (verified live on `pIES v1.11.0`):
+AI workflows can validate and import the same prototype via `/api/mcp` using `validate_device_model` (zero side effects) followed by `import_device_model`. Example `validate_device_model` response:
 
 ```json
 {
@@ -213,7 +210,7 @@ AI workflows can validate and import the same prototype via `/api/mcp` using `va
 }
 ```
 
-Calling `import_device_model` (`source_origin: "local_upload"`) created entry `id = 20` (`ref = "acme.device.electric_heater@1"`, `kind = "device_model"`), entering **`approval_status = "pending"`** and **`install_status = "pending"`** because approval is enabled on the test host (see the governance section below).
+Calling `import_device_model` (`source_origin: "local_upload"`) returns the created entry's `id`, `ref = "acme.device.electric_heater@1"`, and `kind = "device_model"`, entering **`approval_status = "pending"`** and **`install_status = "pending"`** when instance approval is enabled (see [Approval Gate, Offline Self-Test &amp; Single Active Version](#approval-gate-offline-self-test-amp-single-active-version) below).
 
 ---
 
@@ -221,7 +218,7 @@ Calling `import_device_model` (`source_origin: "local_upload"`) created entry `i
 
 This walkthrough builds **Peak Grid Import Audit Evaluator** (`acme.evaluator.peak_grid_audit@1.0.0`). After the primary solver finishes, the plugin reads `grid_import_kw` from `/work/in/solution.json` and writes peak import power (kW), cumulative electricity purchase (kWh), and threshold exceedance counts to `/work/out/evaluation_report.json`.
 
-Download the complete verified package [**`example-peak-audit.algorithm.zip`**](/downloads/example-peak-audit.algorithm.zip) (written in pure Python 3.12 stdlib with zero private `iesplan` SDK).
+Download the complete example package [**`example-peak-audit.algorithm.zip`**](/downloads/example-peak-audit.algorithm.zip) (written in pure Python 3.12 stdlib with zero private `iesplan` SDK).
 
 ### 1. Required ZIP Package Tree
 
@@ -482,7 +479,7 @@ PIES_WORK_IN=tests/minimal/in PIES_WORK_OUT=/tmp/peak_audit_out python3 evaluate
 
 Given the 4-step fixture `[250.0, 420.0, 600.0, 330.0]` (`step_hours = 1.0`, `peak_threshold_kw = 400.0`) in `tests/minimal/in/solution.json`, the output matches `tests/minimal/expected/evaluation_report.json` field-for-field:
 
-| Metric ID | Verified Output | Unit |
+| Metric ID | Expected Output | Unit |
 | :--- | ---: | :--- |
 | `peak_grid_import_kw` | `600.0` | `kW` |
 | `total_electricity_purchase_kwh` | `1,600.0` | `kWh` |
@@ -491,35 +488,33 @@ Given the 4-step fixture `[250.0, 420.0, 600.0, 330.0]` (`step_hours = 1.0`, `pe
 Once zipped as `example-peak-audit.algorithm.zip`, validate and submit via either route:
 
 - **Web UI upload**: Under **Extensions → My Creations / Drafts**, scroll down to the **Upload plugin .algorithm.zip** card, pick the archive via **Choose .algorithm.zip package** (optionally enter a 64-hex SHA-256), and click **Upload plugin**.
-- **MCP validation &amp; import**: Call side-effect-free `validate_plugin_package` first (verified return: `valid: true`, `file_count: 8`, `test_count: 1`, `requirements_rel: null`, `entrypoint: ["python3", "evaluate.py"]`), then submit with `import_plugin_package`.
+- **MCP validation &amp; import**: Call side-effect-free `validate_plugin_package` first (example passing return: `valid: true`, `file_count: 8`, `test_count: 1`, `requirements_rel: null`, `entrypoint: ["python3", "evaluate.py"]`), then submit with `import_plugin_package`.
 
 ---
 
 ## Approval Gate, Offline Self-Test &amp; Single Active Version
 
-Every submitted artifact flows through instance governance, isolated image building, and **Plan B Single Active Version** checks (verified live on `pIES v1.11.0 / PR #156`):
+Every submitted artifact flows through instance governance, isolated image building, and **Single Active Version** checks:
 
 1. **Approval Gate (`local_upload_requires_approval`)**:
-   - On instances configured with `local_upload_requires_approval = true`, member submissions such as `acme.device.electric_heater@1` (`id = 20`) and `acme.evaluator.peak_grid_audit@1.0.0` (`id = 21`) stop at **`approval_status = "pending"`** and **`install_status = "pending"`** (`installed = false`, `enabled = false`).
+   - On instances configured with `local_upload_requires_approval = true`, member submissions such as `acme.device.electric_heater@1` and `acme.evaluator.peak_grid_audit@1.0.0` stop at **`approval_status = "pending"`** and **`install_status = "pending"`** (`installed = false`, `enabled = false`).
    - **Zero premature container builds**: No Docker image build is triggered until an administrator reviews the queue and clicks **Approve** under **Extensions → Sources &amp; Approval**.
 2. **Controlled Build &amp; `--network=none` Offline Self-Test**:
    - Once approved (or when uploaded by an admin / with approval disabled), declarative device prototypes become **`ready`** immediately, while algorithm plugins undergo a controlled build atop `pies-plugin-base` (with `--network=none` when zero external dependencies exist) followed by executing bundled `tests/` inside a **`--network=none`** container.
-   - Passing all fixtures moves the artifact to **`ready`** (verified on prebuilt `ies.data_generator.naive@1.0.0` with `diagnostics.selftest = "passed"` and build logs), making it installable by any team member via `install_local_artifact`.
+   - Passing all fixtures moves the artifact to **`ready`** (for example, built-in `ies.data_generator.naive@1.0.0` reports `diagnostics.selftest = "passed"` along with build logs), making it installable by any team member via `install_local_artifact`.
 3. **`build_failed` Fixes &amp; `409` Same-Version Conflict Protection**:
    - If build or offline self-testing fails (`install_status = "build_failed"`), inspect the sanitized diagnostics, fix the package, and re-submit—MCP `import_plugin_package` supports replacing a `build_failed` entry at the same version, or increment `version` when re-uploading in the Web UI.
    - **No silent overwrites**: Re-submitting the exact same `stable_id` and active `version` / `revision` returns HTTP **`409` Conflict**; upgrades must bump `version` / `revision`.
-4. **Single Active Version Policy (Plan B)**:
+4. **Single Active Version Policy**:
    - The local catalog maintains strictly **one active version** per `(kind, stable_id)`. Upgrading replaces the catalog pointer atomically without disturbing existing Copy-on-Drop canvas nodes or previously sealed historical results.
-
-<!-- TODO(v2.0.0): V2-03 Verify recommended compatibility.pies version constraint syntax after v2.0.0 public contract freeze -->
 
 ---
 
 ## Next Steps
 
 - Connect an AI client to validate and import prototypes or plugins over `/api/mcp`: read [**MCP Quick Start**](/en/ai-mcp/mcp-quick-start)
-- Check authoritative definitions for Self-Contained Device Prototype, Zero-SDK Plugin, and Plan B: consult [**Bilingual Glossary**](/en/reference/glossary)
-- Review platform extension boundaries and the `v2.0.0` contract roadmap: see [**Capabilities, Scenarios &amp; Boundaries**](/en/overview/capabilities-and-boundaries) and [**v2.0.0 Release Checklist**](/en/reference/v2-checklist)
+- Check authoritative definitions for Self-Contained Device Prototype, Zero-SDK Plugin, and Single Active Version Policy: consult [**Bilingual Glossary**](/en/reference/glossary)
+- Review platform extension boundaries and contract architecture: see [**Capabilities, Scenarios &amp; Boundaries**](/en/overview/capabilities-and-boundaries)
 
 
 

@@ -1,17 +1,13 @@
 ---
-title: Installation & Deployment Guide (B04)
+title: Installation & Deployment Guide
 description: Practical single-host and team deployment guide for pIES—covering prerequisites, container architecture, one-command installers, manual Docker Compose setup, pies.toml defaults, official plugin upgrades, backups, and troubleshooting.
 ---
 
 # Installation & Deployment Guide
 
-<span class="pies-badge">Target Release Baseline v2.0.0</span> &nbsp; <span class="pies-badge">Verified Against pIES v1.11.0 (PR #156)</span>
-
-::: info Deployment Scope & Verification Baseline
-This guide serves both **frontline energy engineers** (one-command local workstation setup) and **IT / DevOps deployers** (team intranet Docker Compose deployment). Every runtime, solver, and plugin sandbox runs inside containers—**no host Python, Node.js, PostgreSQL, or solver license installation is required**. All commands and screenshots are verified against **`pIES v1.11.0` (PR #156)** and aligned with the **`v2.0.0`** public release baseline.
+::: info Deployment Scope
+This guide serves both **frontline energy engineers** (one-command local workstation setup) and **IT / DevOps deployers** (team intranet Docker Compose deployment). Every runtime, solver, and plugin sandbox runs inside containers—**no host Python, Node.js, PostgreSQL, or solver license installation is required**.
 :::
-
-<!-- TODO(v2.0.0): Update installer branch/tag URLs upon v2.0.0 tag cut (V2-01) and add final clean-room sign-off record (V2-04) -->
 
 ---
 
@@ -54,8 +50,6 @@ pIES enforces strict separation between the web control plane and compute execut
 | `redis` | `redis:7-alpine` | Rebuildable state cache; volume `./data/redis` | Internal `6379`; rebuildable; `unless-stopped` |
 | `plugin_base` | `./docker/Dockerfile.plugin-base` | **One-shot init service**: builds `pies-plugin-base:latest` (`numpy`, `highspy==1.16.1`, `pyyaml`, zero private SDK) | `restart: "no"` (exits after build) |
 
-*(Note: `docker-compose.yml` also defines an optional `e2e` profile service that is not started by default.)*
-
 ---
 
 ## 3. Method 1: One-Command Install (Recommended)
@@ -64,7 +58,7 @@ The one-command installers verify Docker & Compose v2, clone or download the rep
 
 **Port precedence**: **CLI flag (`--port` / `-Port`) &gt; `PIES_PORT` env var &gt; existing `.env` `PIES_PORT` &gt; default `8080`**.
 
-**Dual-source acceleration**: Installer scripts are served directly from `https://pies.maopao.fun/scripts/` so users in China Mainland do not need `raw.githubusercontent.com` on step 1. Passing `PIES_MIRROR=cn` (or `--mirror cn` / `-Mirror cn`) persists domestic build mirrors in `.env` **without modifying host-global Docker settings** and without altering `--network=none` plugin sandbox isolation:
+**Regional mirror selection**: Users in China Mainland can pass `PIES_MIRROR=cn` (or `--mirror cn` / `-Mirror cn`) to configure domestic repository and package mirrors in `.env` **without modifying host-global Docker settings** or altering `--network=none` plugin sandbox isolation. Both profiles share the same official community market:
 
 | Resource | International (`PIES_MIRROR=global`, default) | China Mainland (`PIES_MIRROR=cn`) | Override Env Var |
 | :--- | :--- | :--- | :--- |
@@ -176,7 +170,7 @@ PIES_DEFAULT_ADMIN_PASSWORD=pies-admin-initial
 
 ### 4.2 Optional Runtime Overrides (`backend/deploy/pies.toml`)
 
-`backend/deploy/pies.toml` (mounted inside `backend` at `/app/deploy/pies.toml`) is the **sole authoritative source** of non-secret application defaults. To override slots or solver limits, mount a copy and point `PIES_DEPLOY_CONFIG_FILE` to it (missing files or invalid keys fail fast on startup with no silent fallback):
+`backend/deploy/pies.toml` (mounted inside `backend` at `/app/deploy/pies.toml`) holds the **default runtime settings** for non-secret application parameters. To override slots or solver limits, mount a copy and point `PIES_DEPLOY_CONFIG_FILE` to it (missing files or invalid keys fail fast on startup):
 
 | Section | Key | Default | Engineering Meaning |
 | :--- | :--- | ---: | :--- |
@@ -281,11 +275,9 @@ Drain all `queued` / `running` / `cancelling` tasks before upgrading (sealed his
 
 ### 7.2 Manual 3-Piece Backup & Restore Commands
 
-::: info Upcoming v2.0.0 Backup Tool & Clean-Room Verification
-The current UI does not expose a web backup button. A valid backup must capture all three authoritative assets: **① PostgreSQL database (`postgres`)**, **② managed object storage (`./data` excluding `postgres`, `stages`, and `redis`)**, and **③ `.env` plus any custom `pies.toml`**. The **`v2.0.0` roadmap** adds a single-host consistent backup, restore, and rollback CLI tool alongside final clean-room installation sign-off.
+::: info Backup Scope
+The web UI does not currently expose a one-click backup button; backups are performed from the host command line. A valid backup must capture all three authoritative assets: **① PostgreSQL database (`postgres`)**, **② managed object storage (`./data` excluding `postgres`, `stages`, and `redis`)**, and **③ `.env` plus any custom `pies.toml`**.
 :::
-
-<!-- TODO(v2.0.0): Add v2.0.0 single-host consistent backup/restore/rollback CLI instructions (V2-02) and clean-room fresh-install verification sign-off (V2-04) -->
 
 Run all commands below from your pIES deployment root (where `docker-compose.yml` and `.env` live):
 
@@ -380,5 +372,4 @@ curl -fsS "http://127.0.0.1:${PIES_PORT:-8080}/api/readyz"
 - Build a 5-year PV + battery project from scratch: [**Build a Project from Scratch**](/en/getting-started/build-from-scratch)
 - Look up setup, modeling, data, solver, and MCP solutions: [**Installation & Usage FAQ**](/en/faq/)
 - Connect external AI assistants or author custom models/plugins: [**MCP Quick Start**](/en/ai-mcp/mcp-quick-start) · [**Device Models & Plugins**](/en/developer/models-and-plugins)
-- Review release sign-off gates: [**v2.0.0 Release Checklist**](/en/reference/v2-checklist)
 

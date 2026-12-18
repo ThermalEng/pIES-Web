@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 650" width="1220" height="650" role="img" aria-labelledby="b06-title b06-desc">
   <title id="b06-title">From-Scratch Project Architecture: Baseline, Generator DAG &amp; Bound Modeling</title>
-  <desc id="b06-desc">Verified Project 9 (Office Campus PV+Storage · 5 yr / 43,824 steps): baseline, DAG data, bindings, and diff-mode solve</desc>
+  <desc id="b06-desc">Office Campus PV+Storage Tutorial (5 yr / 43,824 steps): baseline, DAG data, bindings, and diff-mode solve</desc>
   <defs>
     <style>
       .sans { font-family: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; }
@@ -29,9 +29,9 @@
   <g id="diagram-header">
     <rect x="30" y="22" width="4" height="32" rx="2" fill="#165dcc"/>
     <text x="44" y="38" class="sans" font-size="18" font-weight="700" fill="#202938">From-Scratch Project Architecture: Baseline, Generator DAG &amp; Bound Modeling</text>
-    <text x="44" y="57" class="sans" font-size="12.5" fill="#556070">Verified Project 9 (Office Campus PV+Storage · 5 yr / 43,824 steps): baseline, DAG data, bindings, and diff-mode solve</text>
+    <text x="44" y="57" class="sans" font-size="12.5" fill="#556070">Office Campus PV+Storage Tutorial (5 yr / 43,824 steps): baseline, DAG data, bindings, and diff-mode solve</text>
     <rect x="994.9" y="22.0" width="195.1" height="26.0" rx="6.0" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/>
-<text x="1092.4" y="39.4" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">B06 · Project 9 Verified</text>
+<text x="1092.4" y="39.4" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">5-Yr Tutorial</text>
     <line x1="30" y1="68" x2="1190" y2="68" stroke="#e2e6ed" stroke-width="1"/>
   </g>
   <g id="stage-1">
@@ -109,7 +109,7 @@
     <circle cx="570" cy="338" r="4.5" fill="#165dcc" stroke="#ffffff" stroke-width="1.5"/>
     <rect x="270" y="392" width="128" height="80" rx="7" fill="#ffffff" stroke="#cdd4df" stroke-width="1.3"/>
     <text x="279" y="410" class="sans" font-size="10.5" font-weight="700" fill="#556070">Step CSV Upload</text>
-    <text x="279" y="426" class="mono" font-size="8.6" font-weight="600" fill="#202938">b06-solar-irradiance</text>
+    <text x="279" y="426" class="mono" font-size="8.6" font-weight="600" fill="#202938">office-solar-irradiance</text>
     <text x="279" y="438" class="mono" font-size="8.6" font-weight="600" fill="#202938">-1h.data.csv</text>
     <text x="279" y="458" class="sans" font-size="9.5" fill="#667085">8,760 steps · step=0…</text>
     <line x1="398" y1="432" x2="410" y2="432" stroke="#667085" stroke-width="1.8" marker-end="url(#arr-slate)"/>

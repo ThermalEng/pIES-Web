@@ -1,32 +1,30 @@
 ---
 title: Extension Architecture & System Boundaries
-description: "pIES ecosystem extension & architecture overview: core invariants, 4-layer platform boundaries, backend module orientation, frontend design system, and Docker-first verification."
+description: "pIES ecosystem extension & architecture overview: core invariants, 4-layer platform boundaries, backend module orientation, contract-driven UI conventions, and extension validation."
 ---
 
 # Extension Architecture &amp; System Boundaries
 
-<span class="pies-badge">Target Release Baseline v2.0.0</span> &nbsp; <span class="pies-badge">Verified Against pIES v1.11.0 (PR #156)</span>
-
 ::: info Scope: Ecosystem Extensions vs. Core Source Contributions
 - **This online Developer section is for ecosystem &amp; extension authors**: understand pIES execution isolation, public contracts, and system boundaries to build custom device prototypes (`.device.yaml`), zero-SDK algorithm plugins (`.algorithm.zip`), or external integrations and AI workflows (MCP).
-- **Contributing to pIES core source code?** The full Architecture Constitution (`ARCHITECTURE_CONSTITUTION.md`), 14 detailed internal backend module specs (`modules/*.md`), and frontend internals are maintained directly alongside the source code in [ThermalEng/pIES `manual/developer-guide/`](https://github.com/ThermalEng/pIES/tree/master/manual/developer-guide).
+- **Contributing to pIES core source code?** If you are working on pIES backend or frontend internals, refer to the developer documentation inside the [ThermalEng/pIES](https://github.com/ThermalEng/pIES) repository.
 - **Companion References**: See [**Public Contracts &amp; File Formats**](/en/developer/contracts) ([ZH](/zh/developer/contracts)) for the 14 JSON Schemas and file specs, or start building right away with [**Device Models &amp; Zero-SDK Plugins**](/en/developer/models-and-plugins).
 :::
 
 ---
 
-## 1. Architecture Constitution &amp; Core Invariants
+## 1. Core Architectural Principles &amp; System Invariants
 
-All design, implementation, and code review in pIES is governed by **`manual/developer-guide/zh-CN/ARCHITECTURE_CONSTITUTION.md`** (active revision `1.28.1`). Its core premise is strict separation of concerns: **backend services and declarative documents own business semantics exclusively, while compute engines and data formats communicate strictly across public boundaries**.
+pIES is designed around a strict separation of concerns: **backend services and declarative documents own business semantics exclusively, while compute engines and data formats communicate strictly across public boundaries**.
 
 ### Seven Non-Negotiable System Invariants
 
 1. **Proportionate Defense for Engineering &amp; Scientific Software**:
    - pIES is designed for single-host, small-team, and trusted-organization low-frequency engineering workflows—not internet-scale high-frequency trading or distributed multi-region HA clusters.
-   - State integrity applies to single-module business transactions; cross-resource database + filesystem actions never masquerade as distributed ACID transactions, and reviewers/developers must not introduce speculative locks, redundant validation, or auto-recovery state machines for unsupported failure modes. Unsupported failures fail loudly and let users retry cleanly.
-2. **Strict Unidirectional Dependencies &amp; Static AST Gates**:
+   - State integrity applies to single-module business transactions; cross-resource database and filesystem actions never masquerade as distributed ACID transactions, and unsupported failure modes never fail silently—they fail loudly and let users retry cleanly.
+2. **Strict Unidirectional Dependencies**:
    - Backend dependency flow is strictly `api / worker → application → domain modules → core`; frontend flow is strictly `app / pages → features → shared`.
-   - Importing underscore-prefixed private symbols, another module's `repository` / `persistence` / ORM models, or building raw object-storage paths across boundaries is prohibited and enforced statically by the zero-dependency AST gate suite **`backend/tests/test_architecture_gates.py`**.
+   - Modules never import underscore-prefixed private symbols, another module's `repository` / `persistence` / ORM models, or raw object-storage paths across boundaries, keeping public contracts decoupled from internal implementation.
 3. **Boundary-Only Validation**:
    - Structural, type, unit-dimension, and domain validation happens exclusively at true external boundaries (HTTP/MCP inputs, CSV/YAML uploads, extension ingestion, assembly gate, and plugin `/work/out` outputs). Internal handoffs trust validated typed objects.
    - Cryptographic checksum verification (`sha256`) occurs **once** before ingesting artifacts downloaded from remote `pIES-Market` (`index.json`); once stored behind an opaque `ObjectId`, databases, snapshots, and runtime handoffs never store, recompute, or re-verify digests.
@@ -35,7 +33,7 @@ All design, implementation, and code review in pIES is governed by **`manual/dev
 5. **Immutable Snapshots &amp; Sealed Evidence**:
    - Submitting a compute task freezes an immutable `CalcSnapshot@1.0.0` (canonical assembly, instance mathematical contributions, materialized datasets, effective finance snapshot, 12-field calculation config, and evaluation confirmation). Running tasks and retries read only the snapshot, insulated from ongoing draft edits.
    - Completed runs commit append-only **Sealed Evidence**, serving as the sole authoritative source for UI results, Excel exports, and AI reports. Historical evidence is never recomputed or rewritten against newer drafts.
-6. **Single Active Version Policy (Plan B) &amp; Copy-on-Drop Isolation**:
+6. **Single Active Version Policy &amp; Copy-on-Drop Isolation**:
    - The local catalog maintains exactly **1 active version** per `(kind, stable_id)`—no multi-version coexistence matrix or runtime migration dispatcher.
    - **Device prototypes** deep-copy into self-contained project nodes via **Copy-on-Drop**, ensuring catalog upgrades or uninstalls never lock or break existing projects. **Data generators** materialize immutable `DatasetVersion` CSVs, while **solver/evaluator plugins** are pinned by exact `<ID>@<version>` inside `CalculationConfig` and frozen into `CalcSnapshot`.
 7. **Dual Authoritative Unit-Conversion Boundaries**:
@@ -51,11 +49,11 @@ All design, implementation, and code review in pIES is governed by **`manual/dev
 
 ## 2. Backend Module Responsibility Map &amp; Three Core Chains
 
-The backend (`backend/iesplan/`) is organized along stable domain and infrastructure boundaries. Fourteen dedicated module handbooks live under `manual/developer-guide/zh-CN/modules/` (paired with `results` under `backend/iesplan/results/`, documented in `architecture.md` and `module-development.md`):
+The backend (`backend/iesplan/`) is organized along stable domain and infrastructure boundaries. The table below summarizes the core backend modules alongside the immutable `results` domain:
 
-### 14 Backend Modules at a Glance
+### Core Backend Modules at a Glance
 
-| Module (`modules/` Ref) | Code Boundary | Core Responsibility (Owns) | Strictly Out of Scope (Does Not Own) |
+| Module | Code Boundary | Core Responsibility (Owns) | Strictly Out of Scope (Does Not Own) |
 | :--- | :--- | :--- | :--- |
 | **`bootstrap`** | `backend/iesplan/bootstrap/` | Parses and validates TOML deployment config (`pies.toml`), opens DB/Redis/storage pools, statically discovers &amp; cross-checks providers, aggregates `readyz` | Implementing domain rules, reading private module registries or merging a global singleton, mutating business data on startup |
 | **`core`** | `backend/iesplan/core/` | Stateless shared language: `AppError`, stable `Diagnostic` codes &amp; `error_envelope()`, pure unit conversions, contiguous `step` timelines, safe YAML, crypto primitives | Importing any business module, reading env vars, touching DB or object storage, static device/solver registries |
@@ -73,7 +71,7 @@ The backend (`backend/iesplan/`) is organized along stable domain and infrastruc
 | **`persistence`** | Domain `persistence.py`/`tables.py` &amp; `backend/iesplan/migrations/` | Domain-owned ORM schemas, FK/uniqueness constraints, append-only Repository interfaces, and versioned Alembic migrations | Returning lazy-loaded ORM graphs across modules, calling global `commit`/`rollback` inside repositories |
 
 ::: tip Immutable Results Module (`results`)
-Alongside the 14 handbooks under `modules/`, `backend/iesplan/results/` owns immutable `EvidencePackage` persistence, rebuildable `evidence_projection` read indexes, single-solution selection markers, and read-only result projections for financial and self-describing evaluation blocks.
+Alongside the modules listed above, `backend/iesplan/results/` owns immutable `EvidencePackage` persistence, rebuildable `evidence_projection` read indexes, single-solution selection markers, and read-only result projections for financial and self-describing evaluation blocks.
 :::
 
 ### Three End-to-End Business Chains
@@ -97,45 +95,33 @@ Frontend imports strictly follow `app / pages → features → shared`:
 - **`features`**: Vertical domain slices isolating `ResponseContract`, `RequestContract`, `FrontendModel`, and `FormState`. Pure, unit-tested **`mappers`** handle display-only formatting (`8` ↔ `0.08` percentages and display units) while the backend remains authoritative. Features never import another feature's internal forms or caches.
 - **`shared`**: Business-agnostic HTTP client, error-envelope parser, formatting, i18n, and core UI primitives.
 
-### Single Visual Token Source &amp; Contract-Driven UI
+### UI Conventions &amp; Contract-Driven Frontend
 
-1. **Unified Visual Tokens (`frontend/DESIGN.md` + `frontend/src/styles.css`)**:
-   - Both the live application and this documentation site follow the **Blue Engineering Workbench** aesthetic, governed by `--ies-*` CSS custom properties in `frontend/src/styles.css`.
-   - **Dual Themes**: Light mode uses a cool neutral canvas `#f5f7fa`, crisp `#ffffff` surfaces, and brand blue `#165dcc`; dark mode uses a 3-step low-blue charcoal ladder (`#0f141c` → `#161d27` → `#1e2734`) with calm brand blue `#1a66d1` primary buttons.
-   - **Carrier &amp; Scientific Palettes**: Energy carriers (`#165dcc` electricity, `#d9481e` heat, `#0891b2` cooling, `#b4820b` gas) and equal-luminance chart tokens (`--ies-viz-*`) remain strictly decoupled from alert red/green. Financial and engineering tables enforce `font-variant-numeric: tabular-nums` right alignment, and every standalone page enforces a single `<h1>`.
+1. **Visual Conventions for Reports &amp; Extensions**:
+   - The pIES workbench supports both light and dark themes; custom `metrics`, `charts`, and `tables` emitted by `evaluator` plugins render automatically through the platform's native SVG and table components.
+   - Energy carriers maintain consistent semantic colors (electricity `#165dcc`, heat `#d9481e`, cooling `#0891b2`, gas `#b4820b`), and financial/engineering table columns enforce `tabular-nums` right alignment so third-party evaluation reports match built-in result views.
 2. **Contract-Driven Semantics &amp; Diagnostics**:
-   - Field definition and engineering-impact popovers read directly from **`GET /api/deployment/semantics`** (backed by `contracts/schemas/platform-semantics-1.0.0.json`), while new-form defaults come from **`GET /api/deployment/defaults`** (sourced from `backend/deploy/pies.toml`).
+   - Field definition and engineering-impact popovers read directly from **`GET /api/deployment/semantics`** (backed by `contracts/schemas/platform-semantics-1.0.0.json`), while new-form defaults come from **`GET /api/deployment/defaults`**.
    - All diagnostic and error banners render from **`contracts/diagnostics/messages-1.0.0.json`** using server-provided `code`, `message_key`, `params`, and `fix_hint_key`—never masking failed requests as empty states.
    - Structured forms and full YAML editors (accepting pasted JSON) operate on the same backend documents without silently stripping valid fields.
 3. **Static Build-Time Help Center**:
-   - `frontend/scripts/generate-help.mjs` compiles `manual/SUMMARY.md`, `manual/SUMMARY.<locale>.md`, and `manual/{user-guide,developer-guide,changelog}/` into a read-only `manifest.json` rendered safely via React (no `dangerouslySetInnerHTML`), keeping documentation accessible even when backend services are offline.
+   - Built-in bilingual help content compiles at build time into a read-only static manifest rendered safely via React (no `dangerouslySetInnerHTML`), keeping documentation accessible even when backend services are offline.
 
 ---
 
-## 4. Docker-First Development &amp; Verification Workflow
+## 4. Extension Validation &amp; Self-Testing Workflow
 
-Per Article 14 of the Architecture Constitution, **all compilation, linting, unit tests, PostgreSQL migration checks, and Playwright browser tests run inside Docker containers**—never installing project runtime dependencies directly onto the host.
+pIES validates third-party device prototypes and Zero-SDK plugins through a layered workflow—**local `tests/` fixtures, static preflight validation, and `--network=none` container self-tests**—so authors catch schema, unit, and runtime errors before submitting to `pIES-Market` or uploading to an instance:
 
-### Why Docker-First Isolation Matters
-
-- **Zero Host Drift**: Solvers (`HiGHS`), `PostgreSQL 16`, `Node`, and Playwright Chromium run inside pinned container images.
-- **Zero Test/Dev Contamination**: Every test wrapper generates an isolated Compose project name (`pies-test-*`), temporary data directory, and ephemeral PostgreSQL instance (per-test schema isolation), never touching your local dev stack.
-- **Local–CI Parity**: Local runs and GitHub Actions invoke the exact same `.github/ci/` entrypoints (use `bash .github/ci/plan.sh` to preview affected test shards from your working diff).
-
-### Verification Tiers &amp; Runnable Entrypoints (Repo Root)
-
-| Verification Tier | Docker-Isolated Command (Repo Root) | Scope Verified |
+| Validation Stage | Command / Entrypoint | What It Verifies |
 | :--- | :--- | :--- |
-| **Architecture &amp; Protocol Gates** | `bash .github/ci/test-backend.sh tests/test_architecture_gates.py tests/test_protocol_baseline.py` | Static AST cross-module dependency gates, 8-field error envelope, response wrapper baseline |
-| **Backend Unit, Contract &amp; PG** | `bash .github/ci/test-backend.sh tests/test_calculation_config_schema.py tests/test_tasks_api.py tests/test_task_retry_pg.py` | Schema round-trips, auth/status semantics, isolated PostgreSQL transactions &amp; checkpoint retry |
-| **Frontend Logic &amp; Mappers** | `bash .github/ci/test-frontend-logic.sh` | Pure frontend mappers (units/percentages), form serialization, and state helpers |
-| **`job_runner` Container Isolation** | `bash .github/ci/test-job-runner.sh` | 5 fixed container proxy ops, `--network=none` execution, cancel/timeout, `cleanup_stage` |
-| **Official Plugin Suite &amp; Ruff** | `bash .github/ci/test-plugins.sh tests/official_suite` | `ruff check` plus end-to-end official prototype, generator, HiGHS, and financial reconciliation chains |
-| **Full-Stack Cold Start &amp; E2E** | `bash .github/ci/test-stack.sh` or targeted `bash .github/ci/test-stack.sh offline-demo-closure.spec.ts` | Clean-DB bootstrap, `readyz`, and real Chromium Playwright E2E (drag-drop, wiring, solve, Excel export) |
-| **Extension &amp; Market PR Gate** | `python -m pies_market.check_pr --market-root . --docker-selftest --json` | Publisher ownership, device/plugin static schemas, and `--network=none` container `tests/` execution |
+| **Local Offline CLI Run** | `PIES_WORK_IN=tests/minimal/in PIES_WORK_OUT=/tmp/out <entrypoint>` | Runs your plugin CLI locally against bundled `tests/` fixtures and compares `/work/out` against `expected/` (no running pIES server or Docker needed) |
+| **Workbench / MCP Preflight** | UI **Validate** button or MCP `validate_device_model` / `validate_plugin_package` | Side-effect-free validation of YAML 1.2 safety, closed JSON Schemas, unit grammar, equation dimensions, safe SVG, and ZIP archive paths |
+| **Isolated Container &amp; Market Check** | `python -m pies_market.check_pr --market-root . --docker-selftest --json` | Verifies publisher namespace ownership, static device/plugin schemas, and executes bundled `tests/` inside `--network=none` containers |
+| **Instance Build &amp; Offline Self-Test** | Web upload or MCP `import_plugin_package` | After optional admin approval, pIES builds the plugin atop `pies-plugin-base` and re-runs `tests/` inside a `--network=none` sandbox before marking it `ready` |
 
-::: warning Mandatory Browser Verification for GUI Changes
-Any change touching canvas drag-and-drop, port wiring, property/economics editing, data binding, or exports **must** pass Docker-hosted Playwright E2E verification from real UI entrypoints using accessible locators (never bypassing tested flows via state injection). HTTP contract tests alone do not substitute for browser E2E.
+::: tip Best Practices for Bundled `tests/` Fixtures
+Declare at least one deterministic `tests/` fixture (`in/` inputs and `expected/` outputs) inside `plugin.yaml`. Keeping fixtures compact while covering edge cases (such as zero values, defaults, or threshold crossings) makes local and container regression checks fast before packaging.
 :::
 
 ---

@@ -48,7 +48,7 @@ Co-optimized storage simultaneously monetizes three streams:
 
 In single-bus PV + storage models, check the export feed-in tariff against the lowest valley import tariff:
 - If export price exceeds valley import price without source-allocation restrictions, an unconstrained LP/MILP will buy valley grid power solely to export it back for artificial profit;
-- Keep export prices realistic (typically below valley import, e.g., `0.32 < 0.35 CNY/kWh`), and in multi-party industrial models add explicit **bus source-allocation equations** (as in [B09](/en/tutorials/engineering-validation)) to prohibit battery-to-grid export structurally.
+- Keep export prices realistic (typically below valley import, e.g., `0.32 < 0.35 CNY/kWh`), and in multi-party industrial models add explicit **bus source-allocation equations** (as in [the 25-Year Engineering Validation study](/en/tutorials/engineering-validation)) to prohibit battery-to-grid export structurally.
 
 ---
 

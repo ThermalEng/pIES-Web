@@ -22,7 +22,7 @@ description: 系统讲解综合能源项目经济评价中的关键工程实务�
 C_demand = Σ_{m=1..M} ( p_demand × max_{t ∈ T_m} P_grid_imp(t) )
 ```
 
-**工程意义**：在规划模型中纳入月最大需量费后，储能不仅可以通过「谷充峰放」赚取峰谷价差，还能在月度尖峰负荷时刻集中放电拉低需量上限。例如在 [B06 办公园区案例](/zh/getting-started/build-from-scratch)中，400 kWh / 200 kW 储能实现 **107.85 kW** 削峰，显著提升了项目 IRR。
+**工程意义**：在规划模型中纳入月最大需量费后，储能不仅可以通过「谷充峰放」赚取峰谷价差，还能在月度尖峰负荷时刻集中放电拉低需量上限。例如在 [5 年期办公园区案例](/zh/getting-started/build-from-scratch)中，400 kWh / 200 kW 储能实现 **107.85 kW** 削峰，显著提升了项目 IRR。
 
 ---
 
@@ -42,8 +42,8 @@ C_demand = Σ_{m=1..M} ( p_demand × max_{t ∈ T_m} P_grid_imp(t) )
 
 | 评价模式 | 适用业务场景 | 现金流定义 | 典型案例 |
 | :--- | :--- | :--- | :--- |
-| **绝对评价（`absolute`）** | 独立能源投资方（如 EMC 光伏电站），本身有明确的对外售能收入流 | 候选方案自身税后现金流 `CF_c(t)` | [25 年光伏投资方规划（B09 Case 1）](/zh/tutorials/engineering-validation) |
-| **差额评价（`difference`）** | 园区/工厂自建光储或热泵改造，原系统存在刚性用能支出，改造收益体现为**电费/能源费节省** | 候选方案减去冻结基准方案：`ΔCF(t) = CF_c(t) − CF_b(t)` | [办公园区 5 年光储改造（B06）](/zh/getting-started/build-from-scratch) |
+| **绝对评价（`absolute`）** | 独立能源投资方（如 EMC 光伏电站），本身有明确的对外售能收入流 | 候选方案自身税后现金流 `CF_c(t)` | [25 年工程验证报告（Case 1）](/zh/tutorials/engineering-validation) |
+| **差额评价（`difference`）** | 园区/工厂自建光储或热泵改造，原系统存在刚性用能支出，改造收益体现为**电费/能源费节省** | 候选方案减去冻结基准方案：`ΔCF(t) = CF_c(t) − CF_b(t)` | [5 年期办公园区案例](/zh/getting-started/build-from-scratch) |
 
 > **实操提示**：若园区存在刚性电负荷（如年用电 `222 万 kWh`），无论是否建光储，总现金流每一年都为负。只有先跑出并冻结「纯电网基准方案」，再对「光储改造方案」执行差额评价，才能得到真实的增量税后 NPV、项目投资 IRR 与投资回收期。
 
@@ -61,4 +61,4 @@ C_demand = Σ_{m=1..M} ( p_demand × max_{t ∈ T_m} P_grid_imp(t) )
 ## 延伸阅读
 
 - 对照绝对评价与成本最小化建模：[两个基础案例教程](/zh/tutorials/basic-cases)
-- 在线交互查看 B06 逐年增量现金流与期末残值对账：[pIES 在线交互演示](https://demo.pies.maopao.fun/)
+- 在线交互查看 5 年期办公园区案例逐年增量现金流与期末残值对账：[pIES 在线交互演示](https://demo.pies.maopao.fun/)

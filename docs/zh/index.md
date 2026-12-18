@@ -40,15 +40,13 @@ features:
 
 <div style="margin-top: 24px;">
 
-<span class="pies-badge">v2.0.0 目标发布口径</span> &nbsp; 当前实测基线：`pIES v1.11.0`（含 PR #156） · 基于 **MPL-2.0** 开源发布 · [GitHub 源码](https://github.com/ThermalEng/pIES) · [查看 v2.0.0 发布收口清单](/zh/reference/v2-checklist)
-
-<!-- TODO(v2.0.0): v2.0.0 正式发版后，将页面顶部的基线说明切换为正式 v2.0.0 Release 链接 -->
+<span class="pies-badge">开源免费 · MPL-2.0</span> &nbsp; 面向园区、厂区与建筑级综合能源规划 · [GitHub 源码](https://github.com/ThermalEng/pIES) · [在线交互演示](https://demo.pies.maopao.fun/)
 
 </div>
 
 ## 10 年期园区实算效果一览
 
-以下指标与实景画面均取自 **pIES v1.10.0+ / v1.11.0** 实测基线中真实运行的 **「低碳示范园区光储热综合能源规划」** 算例（10 年运营期 / 87,648 小时连续步长，完成现状电网 + 燃气锅炉基准模拟与光储热联合优化差额对比）：
+以下指标与实景画面均取自真实运行的 **「低碳示范园区光储热综合能源规划」** 算例（10 年运营期 / 87,648 小时连续步长，完成现状电网 + 燃气锅炉基准模拟与光储热联合优化差额对比）：
 
 <div class="pies-kpi-strip">
   <div class="pies-kpi-item">
@@ -79,8 +77,8 @@ features:
 </div>
 
 <figure class="pies-figure">
-  <img src="/images/brand/pies-workbench-tour.gif" alt="pIES 实景工作流演示（基于 v1.10.0+ / v1.11.0 实测基线）：多能拓扑画布到 8,760 小时数据体检、11 年现金流与财务指标、全局最优装机方案、深色工程调度曲线及 AI 协同接入" />
-  <figcaption>pIES 全流程实景工作流演示（实测基线：pIES v1.10.0+ / v1.11.0）：从多能系统建模、时序数据体检到全局最优配置、11 年现金流、深色调度曲线与 AI 协同配置。</figcaption>
+  <img src="/images/brand/pies-workbench-tour.gif" alt="pIES 实景工作流演示：多能拓扑画布到 8,760 小时数据体检、11 年现金流与财务指标、全局最优装机方案、深色工程调度曲线及 AI 协同接入" />
+  <figcaption>pIES 全流程实景工作流演示：从多能系统建模、时序数据体检到全局最优配置、11 年现金流、深色调度曲线与 AI 协同配置。</figcaption>
 </figure>
 
 ## 核心工作台实景
@@ -130,7 +128,7 @@ pIES 开箱预装 **11 款通用设备模型**与 **8 款官方核心插件**（
 - **中文图文指南**：[《Docker — 从入门到实践》全平台安装教程](https://yeasy.gitbook.io/docker_practice/install)
 :::
 
-安装脚本由官网统一托管，无需先访问 `raw.githubusercontent.com`；国内外安装仅切换代码与依赖下载源，均连接同一个官方社区市场（`https://market.pies.maopao.fun/`）。
+请按所在网络环境选择以下安装命令（国内外安装均接入同一官方社区市场 `market.pies.maopao.fun`）：
 
 **Windows（PowerShell）**
 
@@ -156,13 +154,11 @@ curl -fsSL https://pies.maopao.fun/scripts/install.sh | bash
 ```
 :::
 
-<!-- TODO(v2.0.0): 待 v2.0.0 正式发布打 Tag 后，核对安装脚本默认拉取标签是否切换为 --tag v2.0.0 -->
-
 ::: tip 立即下载离线示范项目包、教程 CSV 与官方 Skill
 安装就绪后，可在「项目工作台」点击导入以下离线示范包体验完整优化流程，或配合教程从零建项、在「系统设置」接入 AI 助手：
 - [园区光伏与燃气供热示范包（`campus-pv-gas.zip`）](/downloads/campus-pv-gas.zip) — 配套 [首次计算快速入门](/zh/getting-started/quick-start)
 - [园区热泵供热示范包（`campus-heat-pump.zip`）](/downloads/campus-heat-pump.zip) — 配套 [两个基础案例教程](/zh/tutorials/basic-cases)
-- [办公园区太阳辐照度序列（`b06-solar-irradiance-1h.data.csv`）](/downloads/b06-solar-irradiance-1h.data.csv) — 配套 [从零建立项目教程](/zh/getting-started/build-from-scratch)
+- [办公园区太阳辐照度序列（`office-solar-irradiance-1h.data.csv`）](/downloads/office-solar-irradiance-1h.data.csv) — 配套 [从零建立项目教程](/zh/getting-started/build-from-scratch)
 - [官方 AI 协同工作流 Skill 包（`pies-mcp-workflow.zip`）](/downloads/pies-mcp-workflow.zip) — 配套 [MCP 快速入门](/zh/ai-mcp/mcp-quick-start)
 - [最小设备原型示例（`example-electric-heater.device.yaml`）](/downloads/example-electric-heater.device.yaml) · [零 SDK 评价器插件示例（`example-peak-audit.algorithm.zip`）](/downloads/example-peak-audit.algorithm.zip) — 配套 [设备模型及插件入门](/zh/developer/models-and-plugins)
 :::
@@ -183,7 +179,6 @@ curl -fsSL https://pies.maopao.fun/scripts/install.sh | bash
 | [安装及使用 FAQ](/zh/faq/) | 覆盖安装、基线、建模、数据 DAG、财税求解、扩展中心与 MCP 的高频故障可执行排查清单 |
 | [专业知识库](/zh/knowledge/) | 全周期 MILP 规划建模基础、分时电价与全税制差额财评、园区光储协同选型与调度工程要点 |
 | [在线交互演示（demo.pies.maopao.fun）](https://demo.pies.maopao.fun/) | 免安装纯前端体验原版工作台与 4 套脱敏预计算项目（拓扑、数据、容量解、现金流、逐时波形与封存 Excel；演示账号 `demo` / `pies-demo-2026`） |
-| [标准产品介绍](/zh/overview/product-introduction) | 一句话定位、三档标准对外口径、6 步核心工作流、预装 11 设备与 8 插件全表及示范算例说明 |
+| [产品介绍](/zh/overview/product-introduction) | 产品核心价值、6 步标准工作流、预装 11 款设备与 8 款插件清单及 10 年期园区算例展示 |
 | [功能、场景与能力边界](/zh/overview/capabilities-and-boundaries) | 适合谁/不适合谁、7 大核心模块能力清单、明确硬限制与典型应用场景速查 |
 | [中英文术语表](/zh/reference/glossary) | 平台核心工程术语与软件界面导航、按钮、页签的中英文对照规范 |
-| [v2.0.0 发布收口清单](/zh/reference/v2-checklist) | 实测基线（`pIES v1.11.0`）与目标公开发布版本 `v2.0.0` 的待收口项跟踪表 |

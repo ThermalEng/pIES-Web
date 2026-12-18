@@ -21,7 +21,7 @@ Commercial and industrial electricity bills typically combine:
 C_demand = Σ_{m=1..M} ( p_demand × max_{t ∈ T_m} P_grid_imp(t) )
 ```
 
-Including monthly demand charges inside the optimization allows storage to stack peak-shaving savings on top of TOU arbitrage—such as shaving **107.85 kW** in the [B06 5-Year Office Campus case](/en/getting-started/build-from-scratch).
+Including monthly demand charges inside the optimization allows storage to stack peak-shaving savings on top of TOU arbitrage—such as shaving **107.85 kW** in the [5-Year Office Campus Case](/en/getting-started/build-from-scratch).
 
 ---
 
@@ -39,8 +39,8 @@ Engineering feasibility studies commonly quote tariffs, CAPEX, and O&M on a **ta
 
 | Evaluation Mode | Typical Use Case | Cash Flow Definition | Reference Case |
 | :--- | :--- | :--- | :--- |
-| **Absolute (`absolute`)** | Standalone investor / EMC asset with direct external revenue streams | Candidate after-tax cash flow `CF_c(t)` | [25-Year PV Investor Plan (B09 Case 1)](/en/tutorials/engineering-validation) |
-| **Difference (`difference`)** | Campus/factory retrofit where value comes from **avoided energy bills** against a rigid baseline load | Candidate minus frozen baseline: `ΔCF(t) = CF_c(t) − CF_b(t)` | [5-Year Office PV + Storage (B06)](/en/getting-started/build-from-scratch) |
+| **Absolute (`absolute`)** | Standalone investor / EMC asset with direct external revenue streams | Candidate after-tax cash flow `CF_c(t)` | [25-Year Engineering Validation (Case 1)](/en/tutorials/engineering-validation) |
+| **Difference (`difference`)** | Campus/factory retrofit where value comes from **avoided energy bills** against a rigid baseline load | Candidate minus frozen baseline: `ΔCF(t) = CF_c(t) − CF_b(t)` | [5-Year Office Campus Case](/en/getting-started/build-from-scratch) |
 
 > **Practical Rule**: When a campus carries rigid baseline electric demand, total cash flow is negative every year under every option. Run and freeze a grid-only baseline first, then evaluate candidate upgrades in `difference` mode to obtain true incremental NPV, IRR, and payback.
 

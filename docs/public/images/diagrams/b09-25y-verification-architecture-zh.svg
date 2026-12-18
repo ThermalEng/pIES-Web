@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 792" width="1260" height="792" role="img" aria-labelledby="b09-zh-title b09-zh-desc">
-  <title id="b09-zh-title">B09 工程验证架构：25 年（438,288 步）工业园区算例与双精度对账证明</title>
+  <title id="b09-zh-title">工程验证架构：25 年（438,288 步）工业园区算例与双精度对账证明</title>
   <desc id="b09-zh-desc">展示脱敏工业园区 5 设备电力母线与 7 条来源守恒方程、4 个递进场景（Case 1/2A/2B/2C）实测验证矩阵，以及 1.7.0 至 v1.11.0 的性能跃升与全量物理/财税对账容差证明。</desc>
   <defs>
     <style>
@@ -24,10 +24,10 @@
 
   <g id="diagram-header">
     <rect x="30" y="20" width="4" height="34" rx="2" fill="#165dcc"/>
-    <text x="44" y="36" class="sans" font-size="18" font-weight="700" fill="#202938">B09 工程验证架构：25 年（438,288 步）园区光储算例与对账证明</text>
+    <text x="44" y="36" class="sans" font-size="18" font-weight="700" fill="#202938">工程验证架构：25 年（438,288 步）园区光储算例与对账证明</text>
     <text x="44" y="55" class="sans" font-size="12" fill="#556070">1.7.0 算例无损迁至 pIES v1.11.0 公开契约 · 4 场景实测矩阵 · 性能提速与双精度容差独立核验</text>
     <rect id="hdr-badge" data-role="pill" x="1050" y="21" width="180" height="26" rx="6" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/>
-    <text x="1140" y="38" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">B09 · 25 年全周期实测</text>
+    <text x="1140" y="38" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">25 年工程验证</text>
     <line x1="30" y1="68" x2="1230" y2="68" stroke="#e2e6ed" stroke-width="1"/>
   </g>
 

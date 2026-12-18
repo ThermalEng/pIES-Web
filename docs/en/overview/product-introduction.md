@@ -1,37 +1,17 @@
 ---
-title: Product Introduction (B01)
-description: Unified public positioning, Free/Easy/Flexible pillars, three standard descriptions, key highlights, 6-step workflow, community ecosystem, and verified showcase highlights for pIES.
+title: Product Introduction
+description: Overview of pIES, Free/Easy/Flexible core values, key highlights, 6-step workflow, energy carriers, preinstalled 11 devices & 8 plugins, community ecosystem, and 10-year campus showcase.
 ---
 
 # Product Introduction
 
-<span class="pies-badge">Target Release Baseline v2.0.0</span> &nbsp; <span class="pies-badge">Verified Against pIES v1.11.0 (PR #156)</span>
+## Overview
 
-::: info Versioning &amp; Verification Notice
-This page defines the unified public product narrative for **pIES `v2.0.0`**. Every feature list, workflow screenshot, device prototype, and numerical result cited here has been verified end-to-end on the **`pIES v1.11.0` (including PR #156)** mainline build. Pre-release items awaiting final `v2.0.0` tagging are marked with `<!-- TODO(v2.0.0) -->` and tracked in the [v2.0.0 Release Checklist](/en/reference/v2-checklist).
-:::
-
-<!-- TODO(v2.0.0): Add official v2.0.0 GitHub Release download URL, official documentation domain, and release date once tagged -->
-
-## One-Sentence Positioning & Standard Descriptions
-
-### One-Sentence Positioning
-
-**pIES is a free, easy-to-use, and flexible open-source integrated energy system planning and financial workbench—featuring visual modeling, 8,760-hour lifecycle optimization and finance, and direct AI connection for 4-hour report delivery.**
-
-### Three Core Pillars
+**pIES** is an open-source integrated energy system planning and financial workbench built for frontline energy, HVAC, electrical, and consulting engineers—uniting **visual modeling, 8,760-hour lifecycle optimization and finance, and direct AI connection for 4-hour report delivery** around three core values:
 
 - **Free**: Open-source under MPL-2.0 with zero commercial license fees; models, data, and computation stay locally under your control.
 - **Easy to Use**: Zero-code visual modeling with a built-in industrial solver and full tax-finance engine; connect your AI assistant directly to go from raw data to a feasibility report in 4 hours.
 - **Flexible**: Device models, regional tax/finance presets, data generators, and solvers are completely modular—combine or customize any component without black-box lock-in.
-
-### Three Standard Tiers of Copy
-
-| Tier | Intended Context | Authoritative Public Copy |
-| :--- | :--- | :--- |
-| **1. Elevator Pitch**<br />(~40 words) | Introductions, summary cards, quick briefings | pIES is a free, easy-to-use, and flexible open-source workbench for integrated energy system planning: visual modeling, 8,760-hour lifecycle optimization and finance, and direct AI connection for 4-hour report delivery. |
-| **2. Website &amp; Overview Copy**<br />(~125 words) | Homepage overview, brochure lead, repository intro | Built for industrial parks, campuses, and building-scale multi-energy studies, **pIES (`v2.0.0`)** is free, open-source, zero-code, and launches locally with one Docker command. Engineers assemble electricity, heat, cooling, and gas networks visually and enter CAPEX, O&amp;M, and tariffs directly on each device. Its built-in HiGHS solver optimizes 10–25 years of 8,760-hour operation and sizing while computing VAT credit pools, depreciation, income tax, and difference cash flows—pairing directly with AI assistants to deliver reports in 4 hours and supporting custom devices, regional finance presets, data generators, and solvers through an open ecosystem. |
-| **3. Press &amp; Pilot Invitation Copy**<br />(~240 words) | Technical articles, community announcements, pilot onboarding | Released under the **Mozilla Public License 2.0 (MPL-2.0)**, pIES brings visual multi-energy modeling, industrial HiGHS mixed-integer linear programming (MILP) optimization, full-horizon after-tax financial evaluation, and reproducible dataset DAG management into one local browser workbench built around three principles: free, easy to use, and flexible. Out of the box, pIES ships 11 self-contained generic device prototypes and 8 core data, generator, solver, and evaluator plugins—expandable through zero-SDK containerized plugins and a stateless `/api/mcp` server (59 annotated tools, 8 validated prompts, and 5 read-only guide resources). In a verified 10-year campus PV + battery + heat pump study spanning 87,648 hourly steps, pIES certified global optimality (`Gap = 0.0%`); connected directly to an AI assistant, engineers can clean raw spreadsheets, run multi-scenario comparisons, and draft evidence-backed reports in 4 hours with every KPI traced to immutable sealed evidence. |
 
 ---
 
@@ -98,7 +78,7 @@ pIES is built on an open, modular architecture that is **ready out of the box an
   <figcaption>Figure 3: The global Extensions workspace managing local device prototypes, computation plugins, and pIES-Market artifacts.</figcaption>
 </figure>
 
-### 1. Preinstalled 11 Generic Device Prototypes (`r3`, `tier: generic`)
+### 1. Preinstalled 11 Generic Device Prototypes
 
 | # | English Name | Chinese Name | Prototype ID | Physical Role &amp; Typical Modeling Use |
 | :---: | :--- | :--- | :--- | :--- |
@@ -116,7 +96,7 @@ pIES is built on an open, modular architecture that is **ready out of the box an
 
 ### 2. Preinstalled 8 Official Plugins
 
-| Plugin Kind (`kind`) | Count | Artifact ID &amp; Verified Version | Responsibility |
+| Plugin Kind (`kind`) | Count | Artifact ID &amp; Version | Responsibility |
 | :--- | :---: | :--- | :--- |
 | Data Generator (`data_generator`) | 5 | `ies.data_generator.sample_load@1.0.0`<br />`ies.data_generator.tou_tariff@1.0.0`<br />`ies.data_generator.naive@1.0.0`<br />`ies.data_generator.seasonal_joint@1.0.0`<br />`ies.data_generator.resample@1.0.0` | Parametric sample load synthesis, TOU tariff generation, single-column repeat/growth extrapolation, seasonal joint generation, and cross-resolution resampling |
 | Matrix Generator (`generator`) | 1 | `ies.generator.highs_milp@1.3.1` | Compiles multi-energy equations, device-bound economics, and planning rules into standard MPS MILP formulations |
@@ -127,14 +107,14 @@ pIES is built on an open, modular architecture that is **ready out of the box an
 
 When your study requires specialized conversion units, carbon accounting, or reference solvers, install any of these 9 official reference artifacts from `pIES-Market` via **Extensions**:
 
-- **5 Reference Device Prototypes (`r3`)**: Absorption Chiller (`ies.device.absorption_chiller`), Gas CHP Unit (`ies.device.chp`), Sample Solar PV Device (`ies.device.solar_pv_sample`), Thermal Energy Storage Tank (`ies.device.thermal_storage`), and Wind Turbine (`ies.device.wind_turbine`).
+- **5 Reference Device Prototypes**: Absorption Chiller (`ies.device.absorption_chiller`), Gas CHP Unit (`ies.device.chp`), Sample Solar PV Device (`ies.device.solar_pv_sample`), Thermal Energy Storage Tank (`ies.device.thermal_storage`), and Wind Turbine (`ies.device.wind_turbine`).
 - **4 Reference Algorithm &amp; Evaluator Plugins**: Reference Python HiGHS Solver (`ies.solver.highspy_ref@1.1.0`), Economic Dispatch Reference (`ies.algorithm.economic_dispatch@1.1.0`), Carbon &amp; Reliability Evaluator (`ies.evaluator.carbon_reliability@1.0.1`), and Sample Carbon Evaluator (`ies.evaluator.sample_carbon@1.0.1`).
 
 ---
 
-## Verified Showcase Run & Instant Examples
+## 10-Year Campus Showcase & Instant Examples
 
-The figures below summarize a live **pIES v1.10.0+ / v1.11.0** run of our **10-year industrial campus PV + battery + heat pump planning study** (87,648 continuous hourly steps), evaluating **① existing utility grid + gas boiler baseline** against **② jointly optimized PV + battery + air-source heat pump** under after-tax difference evaluation:
+The figures below summarize a live run of our **10-year industrial campus PV + battery + heat pump planning study** (87,648 continuous hourly steps), evaluating **① existing utility grid + gas boiler baseline** against **② jointly optimized PV + battery + air-source heat pump** under after-tax difference evaluation:
 
 <div class="pies-kpi-strip">
   <div class="pies-kpi-item">
@@ -159,7 +139,7 @@ The figures below summarize a live **pIES v1.10.0+ / v1.11.0** run of our **10-y
   </div>
 </div>
 
-| Evaluation Metric | Verified Result | Engineering &amp; Financial Basis |
+| Evaluation Metric | Result | Engineering &amp; Financial Basis |
 | :--- | ---: | :--- |
 | Horizon &amp; Time Steps | 87,648 steps | `1h` continuous hourly resolution across 10 years |
 | Optimal PV Capacity | 1,200 kWp | Jointly solved by `highs_milp@1.3.1` + `highs@1.16.1` |
@@ -191,7 +171,7 @@ Download either starter project package below and import it from **Project Works
 
 ## AI MCP Collaboration & Open-Source License
 
-### Built-In MCP Collaboration (`pIES v1.11.0`)
+### Built-In MCP Collaboration
 
 pIES exposes a stateless Streamable HTTP MCP endpoint (`/api/mcp`, JSON-RPC 2.0) so external AI clients can assist with spreadsheet cleanup, draft modeling, and multi-scenario analysis without repository access:
 

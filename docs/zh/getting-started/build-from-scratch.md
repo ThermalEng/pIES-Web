@@ -1,23 +1,19 @@
 ---
-title: 从零建立项目教程（B06）
+title: 从零建立项目教程
 description: 完整手把手教程：从空白新建项目开始，串联数据生成器 DAG、标准 CSV 上传、画布拓扑与内聚经济、区域财税、储能 2 小时约束、基准与差额优化对比，在约 1 分钟内跑出真实正 NPV、IRR 与削峰调度曲线。
 ---
 
 # 从零建立项目教程
 
-<span class="pies-badge">目标发布口径 v2.0.0</span> &nbsp; <span class="pies-badge">实测基线 pIES v1.11.0（PR #156）</span>
-
 ::: info 教程目标与核心收获
 - **典型场景**：**办公园区光储规划入门**（`2026` 年起、5 年连续运营期共 `43,824` 步、分辨率 `1h`、`CNY` 结算）。
 - **为什么选择 5 年期**：完整呈现真实多年期光储规划、储能 2 小时倍率约束、25% 企业所得税、10 年直线折旧及期末残值回收，且在普通笔记本/单机上 **约 1 分钟** 即可完成全部求解（纯电网基准 `21.39 s` + 光储差额优化 `59.09 s`）。
-- **前置下载**：点击下载本教程使用的标准化太阳辐照度文件 [**`b06-solar-irradiance-1h.data.csv`**](/downloads/b06-solar-irradiance-1h.data.csv)（`8,760` 步全年每小时倾角辐照序列，年累计辐照量 `1,309.55 kWh/m²`）；电负荷与分时电价直接在界面通过内置数据生成器一键合成。
+- **前置下载**：点击下载本教程使用的标准化太阳辐照度文件 [**`office-solar-irradiance-1h.data.csv`**](/downloads/office-solar-irradiance-1h.data.csv)（`8,760` 步全年每小时倾角辐照序列，年累计辐照量 `1,309.55 kWh/m²`）；电负荷与分时电价直接在界面通过内置数据生成器一键合成。
 :::
 
-<!-- TODO(v2.0.0): v2.0.0 正式发布时核对正式 GitHub Release 中 b06-solar-irradiance-1h.data.csv 下载路径与发布说明 -->
+## 预期成果一览
 
-## 实测可复现成果一览
-
-严格按照下文操作，您将获得与 **`pIES v1.11.0`（PR #156）** 实测完全一致的全局最优配置与财务收益指标：
+按以下步骤完成建模与求解，您将获得如下全局最优配置与财务收益指标：
 
 <div class="pies-kpi-strip">
   <div class="pies-kpi-item">
@@ -48,7 +44,7 @@ description: 完整手把手教程：从空白新建项目开始，串联数据�
 
 <figure class="pies-figure">
   <img src="/images/diagrams/b06-scratch-dag-zh.svg" alt="从零新建项目全链路架构图：展示四字段基线锁定、数据生成器 DAG 与 CSV 上传、四设备交流母线建模以及差额评价求解封存" />
-  <figcaption>图 1：B06 从零建立项目全链路架构——基线锁定、数据生成器 DAG、设备内聚经济与差额优化闭环。</figcaption>
+  <figcaption>图 1：从零建立项目全链路架构——基线锁定、数据生成器 DAG、设备内聚经济与差额优化闭环。</figcaption>
 </figure>
 
 ---
@@ -71,10 +67,10 @@ description: 完整手把手教程：从空白新建项目开始，串联数据�
 
 进入左侧 **「建模输入 → 数据管理」**，本步同时使用「官方数据生成器」与「标准步长 CSV 上传」准备 3 份基础数据：
 
-1. **①** 点击 **「插入数据生成器」**，依次添加以下两份生成器配方，再点击 **「上传数据」** 导入下载好的 [**`b06-solar-irradiance-1h.data.csv`**](/downloads/b06-solar-irradiance-1h.data.csv)：
-   - **办公园区逐时电负荷（`office_electric_load`）**：选择插件 `ies.data_generator.sample_load@1.0.0`，参数填 `peak_kw = 360`、`base_ratio = 0.25`、`seasonal_amp = 0.15`、`weekday_factor = 1.15`、`annual_growth_rate = 0.0`，输出模式选 `data_repeat` / `year`（365 天 8,760 行重复年序列，实测生成年用电 `2,225,511.92 kWh`、峰值 `475.17 kW`、谷值 `65.12 kW`）。
+1. **①** 点击 **「插入数据生成器」**，依次添加以下两份生成器配方，再点击 **「上传数据」** 导入下载好的 [**`office-solar-irradiance-1h.data.csv`**](/downloads/office-solar-irradiance-1h.data.csv)：
+   - **办公园区逐时电负荷（`office_electric_load`）**：选择插件 `ies.data_generator.sample_load@1.0.0`，参数填 `peak_kw = 360`、`base_ratio = 0.25`、`seasonal_amp = 0.15`、`weekday_factor = 1.15`、`annual_growth_rate = 0.0`，输出模式选 `data_repeat` / `year`（365 天 8,760 行重复年序列，生成年用电 `2,225,511.92 kWh`、峰值 `475.17 kW`、谷值 `65.12 kW`）。
    - **分时购电电价（`grid_tou_tariff`）**：选择插件 `ies.data_generator.tou_tariff@1.0.0`，参数填 `unit = CNY/kWh`、`peak_price = 1.10`、`flat_price = 0.72`、`valley_price = 0.35`、`annual_escalation = 0.0`，输出模式选 `data_repeat` / `day`（24 行典型日重复 `ies.price-series`，峰谷价差 `0.75 CNY/kWh`）。
-   - **屋面太阳辐照度（`office_solar_irradiance`）**：点击「上传数据」上传 `b06-solar-irradiance-1h.data.csv`（8,760 行标准 `ies.device-data` / `data_repeat` / `1h`，单位 `W/m2`，峰值 `876.7 W/m²`，年总辐照量 `1,309.55 kWh/m²`）。
+   - **屋面太阳辐照度（`office_solar_irradiance`）**：点击「上传数据」上传 `office-solar-irradiance-1h.data.csv`（8,760 行标准 `ies.device-data` / `data_repeat` / `1h`，单位 `W/m2`，峰值 `876.7 W/m²`，年总辐照量 `1,309.55 kWh/m²`）。
 2. **②** 点击右上角 **「重新生成全部」**，系统将按数据生成器 DAG 拓扑顺序在隔离容器中物化并发布不可变数据集版本。
 3. **③** 在下方数据集列表中确认 `office_electric_load` 与 `grid_tou_tariff` 状态为 **「已同步」**（手工上传的 `office_solar_irradiance` 显示 **「源数据」**），且三者均通过校验显示 **「质量良好」**。
 
@@ -158,11 +154,11 @@ description: 完整手把手教程：从空白新建项目开始，串联数据�
 
 1. **第 1 次提交（现状纯电网基准）**：
    - 先在「规划配置」将 `pv_cap`、`bat_energy`、`bat_power` 的上下界临时均设为 `[0, 0]` 并保存（或在设备参数为 `0` 时提交 `calc` 计算任务），在「任务中心」以 **`绝对评价 (absolute)`** 提交。
-   - 实测耗时 **`21.39 s`** 完成（`Gap = 0.0%`）：全年纯电网购电 `2,225,511.92 kWh`、最高需量 `475.17 kW`，年均电费与需量支出约 **`193.90 万 CNY/a`**，5 年期纯成本现值 **`NPV = -7,171,634.41 CNY`**（基准纯支出无 IRR，显示 `no_solution`）。
+   - 耗时 **`21.39 s`** 完成（`Gap = 0.0%`）：全年纯电网购电 `2,225,511.92 kWh`、最高需量 `475.17 kW`，年均电费与需量支出约 **`193.90 万 CNY/a`**，5 年期纯成本现值 **`NPV = -7,171,634.41 CNY`**（基准纯支出无 IRR，显示 `no_solution`）。
 2. **第 2 次提交（光储联合规划 · 差额对比）**：
    - 回到「规划配置」恢复边界 `pv_cap ∈ [0, 600] kWp`、`bat_energy ∈ [0, 400] kWh`、`bat_power ∈ [0, 200] kW` 并保存；
    - 在「任务中心」选择任务类型 **`optimization`**，在「评价比较模式」选择 **「差额对比 (`difference`)」**，从「已完成基准任务」下拉框选中刚才完成的纯电网基准任务后点击 **「提交任务」**。
-   - 实测耗时 **`59.09 s`** 收敛完成（对偶间隙 `3.29e-16`，界面展示 `Gap: 0.0%`）。
+   - 耗时 **`59.09 s`** 收敛完成（对偶间隙 `3.29e-16`，界面展示 `Gap: 0.0%`）。
 
 打开光储优化任务的 **「结果分析 → 总览」**：
 
@@ -170,8 +166,8 @@ description: 完整手把手教程：从空白新建项目开始，串联数据�
 - **②** 顶部 **核心财务 KPI 卡片** 展示差额评价成果：增量税后 **`NPV = +1,504,269.97 CNY`**、项目投资 **`IRR = 26.2%`**（精确封存值为 **`26.21%`**）、**静态回收期 `4.14 年`**、**动态回收期 `4.76 年`**。
 
 <figure class="pies-figure">
-  <img src="/images/zh/b06-05-results-overview.png" alt="B06 结果分析总览页：标注①求解状态条显示已证明最优 1,504,269.97 CNY、②增量财务 KPI 卡片显示 NPV、IRR 26.2% 与回收期" />
-  <figcaption>图 7：B06 光储差额优化「结果分析 → 总览」（① 最优性证明，② 增量税后 NPV / IRR / 回收期 KPI）。</figcaption>
+  <img src="/images/zh/b06-05-results-overview.png" alt="光储差额优化结果分析总览页：标注①求解状态条显示已证明最优 1,504,269.97 CNY、②增量财务 KPI 卡片显示 NPV、IRR 26.2% 与回收期" />
+  <figcaption>图 7：光储差额优化「结果分析 → 总览」（① 最优性证明，② 增量税后 NPV / IRR / 回收期 KPI）。</figcaption>
 </figure>
 
 ### 逐年增量税后现金流与期末残值对账表
@@ -201,13 +197,13 @@ description: 完整手把手教程：从空白新建项目开始，串联数据�
    - **月最大需量削峰**：电网月峰值需量由 `475.17 kW` 降至 **`367.32 kW`**（成功削峰 **`107.85 kW`**，首年需量电费由 `192,605.14 CNY` 降至 `148,719.02 CNY`）。
 
 <figure class="pies-figure">
-  <img src="/images/zh/b06-06-results-curves.png" alt="B06 工程与曲线页签：标注①展示光伏出力、储能充放电削峰与电网购电功率的连续步序列调度波形" />
-  <figcaption>图 8：B06「工程与曲线」实景（① 白天光伏消纳、谷充峰放与需量削峰逐时调度波形）。</figcaption>
+  <img src="/images/zh/b06-06-results-curves.png" alt="工程与曲线页签：标注①展示光伏出力、储能充放电削峰与电网购电功率的连续步序列调度波形" />
+  <figcaption>图 8：「工程与曲线」实景（① 白天光伏消纳、谷充峰放与需量削峰逐时调度波形）。</figcaption>
 </figure>
 
 ### 固化方案与导出报告
 
-1. 在「结果分析」右上角可点击 **「采用此结果」** 标记推荐方案，并点击 **「应用方案」** 将最优装机（`600.0 kWp` / `400.0 kWh` / `200.0 kW`）写回工作区草稿，再去「版本历史」固化一个里程碑版本（如 `v1.0-b06-tutorial`）。
+1. 在「结果分析」右上角可点击 **「采用此结果」** 标记推荐方案，并点击 **「应用方案」** 将最优装机（`600.0 kWp` / `400.0 kWh` / `200.0 kW`）写回工作区草稿，再去「版本历史」固化一个里程碑版本（如 `v1.0-pv-storage`）。
 2. 前往左侧 **「输出归档 → 导出」**，一键导出中文或英文 21 页签完整 Excel 计算书及完整项目 `.zip` 归档包。
 
 ---

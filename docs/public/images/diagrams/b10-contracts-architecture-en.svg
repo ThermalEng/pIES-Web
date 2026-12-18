@@ -29,7 +29,7 @@
     <text x="44" y="36" class="sans" font-size="18" font-weight="700" fill="#202938">pIES 4-Layer Architecture &amp; Single-Source Contract Boundaries</text>
     <text x="44" y="55" class="sans" font-size="12" fill="#556070">Shows unidirectional isolation across Entry Adapters, Control Plane &amp; Authoritative Contracts, Ephemeral Offline Containers, and Immutable Persistence</text>
     <rect id="hdr-badge" data-role="pill" x="1042" y="20" width="188" height="26" rx="6" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/>
-    <text x="1136.0" y="37" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">B10 · Platform &amp; Contracts</text>
+    <text x="1136.0" y="37" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">Platform &amp; Contracts</text>
     <line x1="30" y1="68" x2="1230" y2="68" stroke="#e2e6ed" stroke-width="1"/>
   </g>
 

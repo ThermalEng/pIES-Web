@@ -1,15 +1,12 @@
 ---
-title: 设备模型与零 SDK 插件入门（B11）
-description: 手把手掌握 pIES 两种扩展方式：声明式自包含设备原型（.device.yaml / .device.zip）与零 SDK 断网容器插件（.algorithm.zip），含实测 YAML/Python 样例、静态校验、MCP 导入与审批机制说明。
+title: 设备模型与零 SDK 插件入门
+description: 手把手掌握 pIES 两种扩展方式：声明式自包含设备原型（.device.yaml / .device.zip）与零 SDK 断网容器插件（.algorithm.zip），含完整 YAML/Python 样例、静态校验、MCP 导入与审批机制说明。
 ---
 
 # 设备模型与零 SDK 插件入门
 
-<span class="pies-badge">目标发布口径 v2.0.0</span> &nbsp; <span class="pies-badge">实测基线 pIES v1.11.0（PR #156）</span>
-
 ::: info 本篇定位与前置下载
 - **适用对象**：需要新增自定义设备模板、自研数据合成器、求解器或后置评价指标的能源工程师与二次开发者。
-- **版本说明**：本篇遵循 **`v2.0.0`** 对外文档口径；文中全部校验结果、接口响应与自检数值均已在 **`pIES v1.11.0`（PR #156）** 运行实例实测跑通。
 - **直接下载可复现样例**：
   - 样例一（自包含设备原型）：[**`example-electric-heater.device.yaml`**](/downloads/example-electric-heater.device.yaml)（电锅炉，含参数、端口、方程与默认经济参数）
   - 样例二（零 SDK 评价器插件）：[**`example-peak-audit.algorithm.zip`**](/downloads/example-peak-audit.algorithm.zip)（峰值购电审计评价器，纯 Python 3.12 标准库实现）
@@ -54,7 +51,7 @@ pIES 严格将**「设备物理与默认经济数据声明」**与**「可执行
 
 ## 实战一：从零编写并验证一个自包含设备原型（`.device.yaml`）
 
-本实战以一台 `200 kW`、电热转换效率 `0.98` 的 **电锅炉（电热器）**（`acme.device.electric_heater`）为例，直接下载 [**`example-electric-heater.device.yaml`**](/downloads/example-electric-heater.device.yaml) 或复制下方经过实机零错误校验的完整 YAML：
+本实战以一台 `200 kW`、电热转换效率 `0.98` 的 **电锅炉（电热器）**（`acme.device.electric_heater`）为例，直接下载 [**`example-electric-heater.device.yaml`**](/downloads/example-electric-heater.device.yaml) 或复制下方完整示例 YAML：
 
 ```yaml
 schema: ies.device-model
@@ -187,9 +184,9 @@ economics:
   <figcaption>图 3：在「设备包编辑器」编辑并静态校验设备原型（① 表单/YAML 双模编辑器，② 先点击「静态校验」再保存）。</figcaption>
 </figure>
 
-### 等价 MCP 工具校验与导入实测
+### 等价 MCP 工具校验与导入
 
-如果团队由 AI 助手辅助编写设备原型，也可通过 `/api/mcp` 依次调用 `validate_device_model`（纯静态零写库）和 `import_device_model`（以下为 `pIES v1.11.0` 实测返回）：
+如果团队由 AI 助手辅助编写设备原型，也可通过 `/api/mcp` 依次调用 `validate_device_model`（纯静态零写库）和 `import_device_model`，示例返回如下：
 
 ```json
 {
@@ -213,7 +210,7 @@ economics:
 }
 ```
 
-随后调用 `import_device_model`（`source_origin: "local_upload"`），返回条目 `id = 20`、`ref = "acme.device.electric_heater@1"`、`kind = "device_model"`，且在开启审批门禁的实例上返回 **`approval_status = "pending"`**、**`install_status = "pending"`**（详见第 4 节）。
+随后调用 `import_device_model`（`source_origin: "local_upload"`），将返回新创建条目的 `id`、`ref = "acme.device.electric_heater@1"` 与 `kind = "device_model"`；在开启审批门禁的实例上返回 **`approval_status = "pending"`**、**`install_status = "pending"`**（详见下方 [审批开关、离线自检与单活动版本规则](#审批开关、离线自检与单活动版本规则)）。
 
 ---
 
@@ -221,7 +218,7 @@ economics:
 
 本实战以「峰值购电审计评价器」（`acme.evaluator.peak_grid_audit@1.0.0`）为例：在主求解器完成工程优化后，从 `/work/in/solution.json` 提取全系统电网购电功率序列 `grid_import_kw`，统计**峰值购电功率（kW）**、**累计外购电量（kWh）**与**超过设定阈值的步数**，并将报告写入 `/work/out/evaluation_report.json`。
 
-可点击下载完整实测归档包 [**`example-peak-audit.algorithm.zip`**](/downloads/example-peak-audit.algorithm.zip)（仅依赖 Python 3.12 标准库，零私有 `iesplan` 依赖）。
+可点击下载完整示例归档包 [**`example-peak-audit.algorithm.zip`**](/downloads/example-peak-audit.algorithm.zip)（仅依赖 Python 3.12 标准库，零私有 `iesplan` 依赖）。
 
 ### 1. 规范 ZIP 包目录结构
 
@@ -482,7 +479,7 @@ PIES_WORK_IN=tests/minimal/in PIES_WORK_OUT=/tmp/peak_audit_out python3 evaluate
 
 测试夹具 `tests/minimal/in/solution.json` 提供 `4` 步示例序列 `[250.0, 420.0, 600.0, 330.0]`（`step_hours = 1.0`、`peak_threshold_kw = 400.0`），运行后输出与 `tests/minimal/expected/evaluation_report.json` 逐字段精确一致：
 
-| 审计指标 ID | 实测输出数值 | 单位 |
+| 审计指标 ID | 预期输出数值 | 单位 |
 | :--- | ---: | :--- |
 | `peak_grid_import_kw` | `600.0` | `kW` |
 | `total_electricity_purchase_kwh` | `1,600.0` | `kWh` |
@@ -491,16 +488,16 @@ PIES_WORK_IN=tests/minimal/in PIES_WORK_OUT=/tmp/peak_audit_out python3 evaluate
 打包为 `example-peak-audit.algorithm.zip` 后，可通过以下两种方式完成校验与上传：
 
 - **Web 界面上传**：在 **「扩展中心 → 我的创作/草稿」** 向下滚动到 **「上传算法插件 .algorithm.zip」** 卡片，点击 **「选择 .algorithm.zip 包」**（可选填 64 位十六进制 SHA-256 校验值），再点击 **「上传插件包」**。
-- **MCP 工具预校验与导入**：先调用零副作用工具 `validate_plugin_package`（实测通过返回 `valid: true`、`file_count: 8`、`test_count: 1`、`requirements_rel: null`、`entrypoint: ["python3", "evaluate.py"]`），确认无误后再调用 `import_plugin_package`。
+- **MCP 工具预校验与导入**：先调用零副作用工具 `validate_plugin_package`（校验通过返回 `valid: true`、`file_count: 8`、`test_count: 1`、`requirements_rel: null`、`entrypoint: ["python3", "evaluate.py"]`），确认无误后再调用 `import_plugin_package`。
 
 ---
 
 ## 审批开关、离线自检与单活动版本规则
 
-上传或导入本地制品后，平台会严格按照实例策略、受控构建与 **Plan B 单活动版本策略** 执行治理闭环（以下状态流转均经 `pIES v1.11.0 / PR #156` 实机验证）：
+上传或导入本地制品后，平台会严格按照实例策略、受控构建与 **单活动版本策略** 执行治理闭环：
 
 1. **审批门禁（`local_upload_requires_approval`）**：
-   - 在实测实例开启 `local_upload_requires_approval = true` 的情况下，普通成员提交的 `acme.device.electric_heater@1`（`id = 20`）与 `acme.evaluator.peak_grid_audit@1.0.0`（`id = 21`）会进入 **`approval_status = "pending"`**、**`install_status = "pending"`** 的待审核队列（`installed = false`、`enabled = false`）。
+   - 当实例开启 `local_upload_requires_approval = true` 时，普通成员提交的本地设备原型与插件（如 `acme.device.electric_heater@1` 与 `acme.evaluator.peak_grid_audit@1.0.0`）会进入 **`approval_status = "pending"`**、**`install_status = "pending"`** 的待审核队列（`installed = false`、`enabled = false`）。
    - **安全铁律**：在管理员进入 **「扩展中心 → 源与审批」** 点击 **「通过」** 之前，系统**不会触发任何容器构建**。
 2. **受控构建与 `--network=none` 离线自检**：
    - 管理员审批通过后（或由管理员直接上传 / 实例关闭审批开关时），对于声明式设备原型直接进入 **`ready`** 状态；对于算法插件，平台基于 `pies-plugin-base` 执行受控构建（无依赖插件构建阶段亦全程 `--network=none`），随后在 **`--network=none`** 隔离容器中运行包内 `tests/` 测试用例。
@@ -508,18 +505,16 @@ PIES_WORK_IN=tests/minimal/in PIES_WORK_OUT=/tmp/peak_audit_out python3 evaluate
 3. **`build_failed` 重传与 `409` 同版本冲突保护**：
    - 若插件在构建或断网自检阶段报错（`install_status = "build_failed"`），请根据诊断详情修复压缩包后重新提交：通过 MCP `import_plugin_package` 可原地替换同版本的失败构建记录，或在 Web 上传时同步升级 `version`。
    - **一旦处于就绪等已生效状态，禁止静默覆盖**：重复提交完全相同的 `stable_id` 与精确 `version` / `revision`，后端一律返回 HTTP **`409` Conflict**，必须显式递增版本号。
-4. **单活动版本策略（Plan B）**：
+4. **单活动版本策略**：
    - 本地目录针对同一 `(kind, stable_id)` 仅保留 **1 个当前生效版本**（不支持同 ID 多版本并存）；升级至更高版本/修订号时，将原子替换目录中的活动条目，但**不会影响**此前通过 Copy-on-Drop 拖入项目画布的设备节点，也**不会篡改**历史任务的只读**封存证据**。
-
-<!-- TODO(v2.0.0): V2-03 核对 compatibility.pies 约束在 v2.0.0 正式契约冻结后的推荐写法 -->
 
 ---
 
 ## 下一步推荐
 
 - 让 AI 助手直接协助编写、校验并导入设备模型与插件：前往 [**MCP 快速入门**](/zh/ai-mcp/mcp-quick-start)
-- 核对自包含设备原型、零 SDK 插件与 Plan B 的规范定义：查阅 [**中英文术语表**](/zh/reference/glossary)
-- 了解平台整体扩展能力与版本契约演化路线：阅读 [**功能、场景与能力边界**](/zh/overview/capabilities-and-boundaries) 与 [**v2.0.0 发布收口清单**](/zh/reference/v2-checklist)
+- 核对自包含设备原型、零 SDK 插件与单活动版本策略的规范定义：查阅 [**中英文术语表**](/zh/reference/glossary)
+- 了解平台整体扩展能力与契约边界：阅读 [**功能、场景与能力边界**](/zh/overview/capabilities-and-boundaries)
 
 
 

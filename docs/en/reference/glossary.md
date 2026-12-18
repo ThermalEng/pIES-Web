@@ -23,7 +23,7 @@ This glossary ensures strict Chinese–English terminology parity across the pIE
 | Difference Comparison Evaluation | 差额对比评价 | With-project vs. without-project comparison where candidate and frozen baseline are each taxed under their own rules before computing after-tax net cash flow difference `CF_c - CF_b`. |
 | Sealed Evidence | 封存证据 | Immutable, read-only package of solver outputs, financial cash flows, hourly dispatch series, and frozen input snapshots—the single source of truth for Excel and AI reports. |
 | Zero-SDK Plugin | 零 SDK 插件 | Standalone CLI computation plugin built purely against public JSON/CSV file contracts with zero pIES SDK dependency, executed inside ephemeral network-isolated containers. |
-| Single Active Version (Plan B) | 单活动版本策略 | Local catalog policy keeping exactly one active version per `(kind, stable_id)`; upgrades never break existing Copy-on-Drop canvas nodes or previously sealed results. |
+| Single Active Version Policy | 单活动版本策略 | Local catalog policy keeping exactly one active version per `(kind, stable_id)`; upgrades never break existing Copy-on-Drop canvas nodes or previously sealed results. |
 | MCP Credential | MCP 协同凭证 | Scoped Bearer token for external AI clients connecting to `/api/mcp`. Read/modeling only by default; compute submission and scheme selection require explicit opt-in. |
 
 ## Verbatim UI Navigation & Controls

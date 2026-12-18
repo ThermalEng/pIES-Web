@@ -1,23 +1,19 @@
 ---
-title: Build a Project from Scratch (B06)
+title: Build a Project from Scratch
 description: End-to-end hands-on tutorial from an empty workspace—combining Data Generator DAGs, canonical CSV upload, 4-device bus modeling, device-bound economics, a 2-hour battery ratio constraint, and baseline vs. difference optimization in ~1 minute.
 ---
 
 # Build a Project from Scratch
 
-<span class="pies-badge">Target Release Baseline v2.0.0</span> &nbsp; <span class="pies-badge">Verified Against pIES v1.11.0 (PR #156)</span>
-
 ::: info Tutorial Goal &amp; Expected Outcome
 - **Engineering Scenario**: **Office Campus PV + Storage Tutorial** (`start_year = 2026`, `5` operation years = `43,824` hourly steps, `1h` resolution, `CNY`).
 - **Why 5 Years**: Captures real multi-year dispatch, a 2-hour battery C-rate constraint, 25% corporate income tax, 10-year straight-line depreciation, and terminal salvage recovery while solving end-to-end in **~1 minute** on a standard host (`21.39 s` baseline + `59.09 s` optimization).
-- **Required Download**: Download the canonical solar irradiance CSV [**`b06-solar-irradiance-1h.data.csv`**](/downloads/b06-solar-irradiance-1h.data.csv) (`8,760` hourly POA steps, `1,309.55 kWh/m²` annual irradiation). Load and TOU tariff series are generated directly inside pIES.
+- **Required Download**: Download the canonical solar irradiance CSV [**`office-solar-irradiance-1h.data.csv`**](/downloads/office-solar-irradiance-1h.data.csv) (`8,760` hourly POA steps, `1,309.55 kWh/m²` annual irradiation). Load and TOU tariff series are generated directly inside pIES.
 :::
 
-<!-- TODO(v2.0.0): Verify release-page URL for b06-solar-irradiance-1h.data.csv once v2.0.0 is tagged -->
+## Expected Results
 
-## Verified Reproducible Results
-
-Follow the steps below to reproduce the exact global optimum and financial metrics verified on **`pIES v1.11.0` (PR #156)**:
+Follow the steps below to obtain the following global optimum and financial metrics:
 
 <div class="pies-kpi-strip">
   <div class="pies-kpi-item">
@@ -48,7 +44,7 @@ Before building, review how the 4-field baseline, Data Generator DAG, device-bou
 
 <figure class="pies-figure">
   <img src="/images/diagrams/b06-scratch-dag-en.svg" alt="From-scratch project architecture diagram showing locked 4-field baseline, Data Generator DAG and CSV upload, 4-device electric bus modeling, and difference-mode solve" />
-  <figcaption>Figure 1: End-to-end B06 pipeline—immutable baseline, Data Generator DAG, device-bound economics, and sealed difference evaluation.</figcaption>
+  <figcaption>Figure 1: End-to-end project pipeline—immutable baseline, Data Generator DAG, device-bound economics, and sealed difference evaluation.</figcaption>
 </figure>
 
 ---
@@ -71,10 +67,10 @@ Sign in to pIES, open **Project Workspace**, and click **New project**:
 
 Navigate to **Inputs → Data** to combine built-in data generators with a canonical step CSV:
 
-1. **①** Click **Insert Data Generator** twice to configure the load and TOU price recipes, then click **Upload data** to upload [**`b06-solar-irradiance-1h.data.csv`**](/downloads/b06-solar-irradiance-1h.data.csv):
+1. **①** Click **Insert Data Generator** twice to configure the load and TOU price recipes, then click **Upload data** to upload [**`office-solar-irradiance-1h.data.csv`**](/downloads/office-solar-irradiance-1h.data.csv):
    - **Office Electric Load (`office_electric_load`)**: Choose `ies.data_generator.sample_load@1.0.0` with `peak_kw = 360`, `base_ratio = 0.25`, `seasonal_amp = 0.15`, `weekday_factor = 1.15`, `annual_growth_rate = 0.0`, and output mode `data_repeat` / `year` (8,760-hour canonical `ies.device-data`: `2,225,511.92 kWh/yr`, peak `475.17 kW`, trough `65.12 kW`).
    - **Grid TOU Tariff (`grid_tou_tariff`)**: Choose `ies.data_generator.tou_tariff@1.0.0` with `unit = CNY/kWh`, `peak_price = 1.10`, `flat_price = 0.72`, `valley_price = 0.35`, `annual_escalation = 0.0`, and output mode `data_repeat` / `day` (24-row daily repeating `ies.price-series`).
-   - **Rooftop Solar Irradiance (`office_solar_irradiance`)**: Upload `b06-solar-irradiance-1h.data.csv` (8,760-row `ies.device-data` / `data_repeat` / `1h` in `W/m2`, peak `876.7 W/m²`, total `1,309.55 kWh/m²`).
+   - **Rooftop Solar Irradiance (`office_solar_irradiance`)**: Upload `office-solar-irradiance-1h.data.csv` (8,760-row `ies.device-data` / `data_repeat` / `1h` in `W/m2`, peak `876.7 W/m²`, total `1,309.55 kWh/m²`).
 2. **②** Click **Regenerate All** to execute the DAG in topological order inside isolated containers and publish immutable dataset versions.
 3. **③** Verify in the dataset list that `office_electric_load` and `grid_tou_tariff` report **Up to date** (`office_solar_irradiance` shows **Source**) and all three display **Good quality**.
 
@@ -167,8 +163,8 @@ Open **Results → Overview** for the difference run:
 - **②** The incremental KPI strip reports after-tax **`NPV = +1,504,269.97 CNY`**, **`IRR = 26.2%`** (exact sealed **`26.21%`** / `0.262148`), **Static payback `4.14 yr`**, and **Dynamic payback `4.76 yr`**.
 
 <figure class="pies-figure">
-  <img src="/images/en/b06-05-results-overview.png" alt="B06 Results Overview showing callout 1 on Optimality proven 1,504,269.97 CNY solver strip and callout 2 on incremental NPV, IRR 26.2%, and payback KPIs" />
-  <figcaption>Figure 7: B06 difference-mode Results → Overview (① Optimality proven strip, ② incremental NPV, IRR, and payback KPIs).</figcaption>
+  <img src="/images/en/b06-05-results-overview.png" alt="PV + storage difference-mode Results Overview showing callout 1 on Optimality proven 1,504,269.97 CNY solver strip and callout 2 on incremental NPV, IRR 26.2%, and payback KPIs" />
+  <figcaption>Figure 7: PV + storage difference-mode Results → Overview (① Optimality proven strip, ② incremental NPV, IRR, and payback KPIs).</figcaption>
 </figure>
 
 ### Year-by-Year Incremental Cash Flows & Terminal Salvage
@@ -198,13 +194,13 @@ Switch to **Engineering &amp; Curves** to verify all `43,824` hourly dispatch st
    - **Monthly peak demand shaving**: Peak grid import drops from `475.17 kW` to **`367.32 kW`** (**`-107.85 kW`**, lowering Year-1 demand charges from `192,605.14 CNY` to `148,719.02 CNY`).
 
 <figure class="pies-figure">
-  <img src="/images/en/b06-06-results-curves.png" alt="B06 Engineering and Curves tab showing callout 1 on hourly dispatch plot with PV generation, battery peak shaving, and reduced grid import" />
-  <figcaption>Figure 8: B06 Engineering &amp; Curves (① hourly PV self-consumption, valley-to-peak battery cycling, and demand shaving).</figcaption>
+  <img src="/images/en/b06-06-results-curves.png" alt="Engineering and Curves tab showing callout 1 on hourly dispatch plot with PV generation, battery peak shaving, and reduced grid import" />
+  <figcaption>Figure 8: Engineering &amp; Curves (① hourly PV self-consumption, valley-to-peak battery cycling, and demand shaving).</figcaption>
 </figure>
 
 ### Adopt, Apply Scheme & Export
 
-1. Click **Adopt this result** in **Results**, then click **Apply scheme** to write `600.0 kWp / 400.0 kWh / 200.0 kW` back to the workspace draft and optionally freeze a named snapshot in **Versions** (e.g., `v1.0-b06-tutorial`).
+1. Click **Adopt this result** in **Results**, then click **Apply scheme** to write `600.0 kWp / 400.0 kWh / 200.0 kW` back to the workspace draft and optionally freeze a named snapshot in **Versions** (e.g., `v1.0-pv-storage`).
 2. Open **Exports** to download 21-sheet Chinese/English Excel workbooks or a portable `.zip` project package.
 
 ---

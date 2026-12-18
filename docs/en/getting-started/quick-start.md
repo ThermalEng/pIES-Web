@@ -1,22 +1,18 @@
 ---
-title: "Quick Start: Your First Calculation (B05)"
+title: "Quick Start: Your First Calculation"
 description: Complete your first end-to-end calculation in 5 minutes—download campus-pv-gas.zip, import it, inspect the topology, run validation, solve a 1-year optimization, and export bilingual Excel reports.
 ---
 
 # Quick Start: Your First Calculation
 
-<span class="pies-badge">Target Release Baseline v2.0.0</span> &nbsp; <span class="pies-badge">Verified Against pIES v1.11.0 (PR #156)</span>
-
 ::: info Goal &amp; Expected Duration
 - **Goal**: Complete a full closed-loop run in **~5 minutes**—from downloading a starter project package to importing, inspecting the canvas, preflight validation, MILP optimization, reading sealed results, and exporting an Excel workbook (solver + financial evaluation take **~5.2 s**).
-- **Prerequisites**: Access to a running pIES instance (default `http://localhost:18110`) signed in with an engineer or owner account, plus the official starter package [**`campus-pv-gas.zip`**](/downloads/campus-pv-gas.zip) (uses built-in constant irradiance and heat demand, so no external CSV is needed).
+- **Prerequisites**: Access to a running pIES instance (default `http://localhost:8080`) signed in with an engineer or owner account, plus the official starter package [**`campus-pv-gas.zip`**](/downloads/campus-pv-gas.zip) (uses built-in constant irradiance and heat demand, so no external CSV is needed).
 :::
 
-<!-- TODO(v2.0.0): Verify official GitHub Release download URL for campus-pv-gas.zip upon v2.0.0 release tagging -->
+## Expected Results
 
-## Verify Your Run in 5 Seconds
-
-After importing the starter package and running the 1-year `optimization` task, your sealed results should match the numbers below (verified on `pIES v1.11.0`):
+After importing the starter package and running the 1-year `optimization` task, your sealed results should match the numbers below:
 
 <div class="pies-kpi-strip">
   <div class="pies-kpi-item">
@@ -112,7 +108,7 @@ On the **Tasks** page, click **+ Submit task** to open the submission modal and 
 Back on the **Tasks** list view:
 
 1. **①** You can click **+ Submit task** anytime to launch additional scenarios or sensitivity runs.
-2. **②** After roughly **5 seconds** (`5.16 s` measured), the task row transitions to **Completed** (with solver termination `optimal`).
+2. **②** After roughly **5 seconds** (`~5.2 s`), the task row transitions to **Completed** (with solver termination `optimal`).
 3. **③** Click **View results** in the right-hand detail panel to inspect the sealed outputs.
 
 <figure class="pies-figure">
@@ -137,7 +133,7 @@ Under **Outputs → Results**, every chart and figure comes strictly from read-o
 
 ::: tip Why does a 1-year demo package report negative NPV, pv_cap at the 50 kWp lower bound, and IRR = out_of_domain?
 This behavior is completely expected mathematically and financially—not a solver or configuration error:
-1. **Intentional 1-year smoke-test horizon**: `campus-pv-gas.zip` fixes `operation_years = 1` so new users can experience the complete modeling, MILP solving, and financial accounting pipeline in ~5 seconds without preparing multi-year CSVs.
+1. **Intentional 1-year quick-demo horizon**: `campus-pv-gas.zip` fixes `operation_years = 1` so new users can experience the complete modeling, MILP solving, and financial accounting pipeline in ~5 seconds without preparing multi-year CSVs.
 2. **One year of inflows cannot recover upfront CAPEX**: At `50.0 kWp` and constant `500 W/m²` irradiance, annual PV generation (`219,000 kWh`) yields `+131,400.00 CNY` in electricity sales. Subtracting boiler heat purchases (`13,140.00 CNY`) and fixed PV O&amp;M (`1,500.00 CNY`) leaves **`+116,760.00 CNY`** in Year-1 net operating cash flow. Discounted at `8%` (`+108,111.11 CNY`), this is still below the `150,000.00 CNY` upfront CAPEX, producing `NPV = -41,888.89 CNY`. Because each kWp returns `2,405.56 CNY/kWp` discounted in Year 1 versus `3,000 CNY/kWp` CAPEX, maximizing NPV puts `pv_cap` at its lower bound (`50.0 kWp`).
 3. **Meaning of `out_of_domain`**: With `-150,000` followed by `+116,760`, only a negative mathematical IRR root (`-22.16%`) exists. Rather than faking `0%`, pIES restricts IRR searches to `≥ 0` and explicitly reports **Out of domain (`out_of_domain`)**, guiding you back to NPV.
 

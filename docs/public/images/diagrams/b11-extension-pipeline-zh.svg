@@ -33,7 +33,7 @@
     <rect x="30" y="22" width="4" height="32" rx="2" fill="#165dcc"/>
     <text x="44" y="38" class="sans" font-size="18" font-weight="700" fill="#202938">pIES 双轨扩展流水线：自包含设备原型与零 SDK 容器插件</text>
     <text x="44" y="57" class="sans" font-size="12.5" fill="#556070">设备原型拖入画布即深拷贝（零卸载锁）；五大计算插件家族经受控构建与断网自检后在临时沙箱执行</text>
-    <rect id="hdr-badge" data-role="pill" x="1085.6" y="22.0" width="144.4" height="26.0" rx="6.0" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/><text x="1157.8" y="39.0" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">B11 · 双轨扩展流水线</text>
+    <rect id="hdr-badge" data-role="pill" x="1085.6" y="22.0" width="144.4" height="26.0" rx="6.0" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/><text x="1157.8" y="39.0" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">双轨扩展流水线</text>
     <line x1="30" y1="68" x2="1230" y2="68" stroke="#e2e6ed" stroke-width="1"/>
   </g>
   <g id="track-a">
@@ -164,7 +164,7 @@
     <text x="46" y="618" class="sans" font-size="10.8" fill="#556070">镜像不含 iesplan 代码 · 控制面永不 import 用户脚本</text>
     <rect id="card-pol-438" data-role="card" x="438" y="568" width="384" height="74" rx="8" fill="#ffffff" stroke="#fde68a" stroke-width="1.4"/>
     <rect x="438" y="576" width="4" height="58" rx="2" fill="#b4820b"/>
-    <text x="454" y="594" class="sans" font-size="12" font-weight="700" fill="#202938">单当前生效版本策略（Plan B）</text>
+    <text x="454" y="594" class="sans" font-size="12" font-weight="700" fill="#202938">单当前生效版本策略</text>
     <text x="454" y="618" class="sans" font-size="10.8" fill="#556070">每 (kind, stable_id) 仅保留 1 生效版本 · 升级直接替换</text>
     <rect id="card-pol-846" data-role="card" x="846" y="568" width="384" height="74" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.4"/>
     <rect x="846" y="576" width="4" height="58" rx="2" fill="#165dcc"/>
@@ -178,7 +178,7 @@
     <circle cx="297" cy="676" r="5" fill="#0891b2"/>
     <text x="308" y="680" class="sans" font-size="11" font-weight="600" fill="#556070">插件契约流与数据生成</text>
     <circle cx="547" cy="676" r="5" fill="#b4820b"/>
-    <text x="558" y="680" class="sans" font-size="11" font-weight="600" fill="#556070">受控自检门禁与 Plan B 策略</text>
+    <text x="558" y="680" class="sans" font-size="11" font-weight="600" fill="#556070">受控自检门禁与单活动版本</text>
     <circle cx="797" cy="676" r="5" fill="#d9481e"/>
     <text x="808" y="680" class="sans" font-size="11" font-weight="600" fill="#556070">断网临时执行容器</text>
     <circle cx="1017" cy="676" r="5" fill="#1b7a34"/>

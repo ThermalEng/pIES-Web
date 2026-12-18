@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 666" width="1140" height="666" role="img" aria-labelledby="b08-title b08-desc">
-  <title id="b08-title">A05 Basic Demo Cases: Topology &amp; Device Economics Comparison</title>
+  <title id="b08-title">Starter Demo Cases: Topology &amp; Device Economics Comparison</title>
   <desc id="b08-desc">Comparison of Campus PV &amp; Gas Heating vs. Campus Heat Pump topology, bound economics, and verified MILP results</desc>
   <defs>
     <style>
@@ -28,10 +28,10 @@
   <rect x="1" y="1" width="1138" height="664" rx="12" fill="#ffffff" stroke="#e2e6ed" stroke-width="1.5"/>
   <g id="diagram-header">
     <rect x="30" y="22" width="4" height="32" rx="2" fill="#165dcc"/>
-    <text x="44" y="38" class="sans" font-size="18" font-weight="700" fill="#202938">A05 Basic Demo Cases: Topology &amp; Device Economics Comparison</text>
+    <text x="44" y="38" class="sans" font-size="18" font-weight="700" fill="#202938">Starter Demo Cases: Topology &amp; Device Economics Comparison</text>
     <text x="44" y="57" class="sans" font-size="12.5" fill="#556070">Comparison of Campus PV &amp; Gas Heating vs. Campus Heat Pump topology, bound economics, and verified MILP results</text>
     <rect x="950.5" y="22.0" width="159.5" height="26.0" rx="6.0" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/>
-<text x="1030.3" y="39.4" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">B08 · A05 Demo ZIPs</text>
+<text x="1030.3" y="39.4" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">Starter Demo ZIPs</text>
     <line x1="30" y1="68" x2="1110" y2="68" stroke="#e2e6ed" stroke-width="1"/>
   </g>
   <g id="case-1">

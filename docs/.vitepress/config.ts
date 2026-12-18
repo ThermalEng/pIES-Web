@@ -69,11 +69,10 @@ const zhDeveloperSidebar = [
     ],
   },
   {
-    text: '术语与发布清单',
+    text: '术语与参考',
     items: [
       { text: '中英文术语表', link: '/zh/reference/glossary' },
       { text: '版权与商标政策', link: '/zh/reference/trademarks' },
-      { text: 'v2.0.0 发布收口清单', link: '/zh/reference/v2-checklist' },
     ],
   },
 ]
@@ -167,11 +166,10 @@ const enDeveloperSidebar = [
     ],
   },
   {
-    text: 'Reference & Release',
+    text: 'Reference',
     items: [
       { text: 'Bilingual Glossary', link: '/en/reference/glossary' },
       { text: 'Copyright & Trademarks', link: '/en/reference/trademarks' },
-      { text: 'v2.0.0 Release Checklist', link: '/en/reference/v2-checklist' },
     ],
   },
 ]

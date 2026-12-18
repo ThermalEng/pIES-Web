@@ -33,7 +33,7 @@
     <rect x="30" y="22" width="4" height="32" rx="2" fill="#165dcc"/>
     <text x="44" y="38" class="sans" font-size="18" font-weight="700" fill="#202938">pIES Single-Host Docker Compose Deployment &amp; Container Isolation</text>
     <text x="44" y="57" class="sans" font-size="12.5" fill="#556070">Unified backend control plane has no Docker socket; job_runner launches --network=none stage containers via a fixed 5-op contract</text>
-    <rect id="hdr-badge" data-role="pill" x="1029.2" y="22.0" width="180.8" height="26.0" rx="6.0" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/><text x="1119.6" y="39.0" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">B04 · v2.0.0 Deployment</text>
+    <rect id="hdr-badge" data-role="pill" x="1029.2" y="22.0" width="180.8" height="26.0" rx="6.0" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/><text x="1119.6" y="39.0" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">pIES Deployment</text>
     <line x1="30" y1="68" x2="1210" y2="68" stroke="#e2e6ed" stroke-width="1"/>
   </g>
   <g id="zone-external">

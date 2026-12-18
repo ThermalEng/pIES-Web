@@ -1,13 +1,11 @@
 ---
-title: Capabilities, Scenarios & Boundaries (B02)
-description: Clear guide to who pIES is built for, what its 7 core modules do, explicit hard boundaries and non-goals, typical engineering use cases, and the path to v2.0.0.
+title: Capabilities, Scenarios & Boundaries
+description: Clear guide to who pIES is built for, what its 7 core modules do, explicit hard boundaries and non-goals, and typical engineering use cases.
 ---
 
 # Capabilities, Scenarios & Boundaries
 
-<span class="pies-badge">Target Release Baseline v2.0.0</span> &nbsp; <span class="pies-badge">Verified Against pIES v1.11.0 (PR #156)</span>
-
-Knowing what an engineering tool **cannot** do is just as important as knowing what it excels at. Grounded in the verified **`pIES v1.11.0` (including PR #156)** mainline, this guide outlines who pIES serves best, what each of its seven core modules delivers, explicit hard boundaries, and the remaining gates toward **`v2.0.0`**.
+Knowing what an engineering tool **cannot** do is just as important as knowing what it excels at. This guide outlines who pIES serves best, what each of its seven core modules delivers, explicit hard boundaries, and typical engineering use cases.
 
 ---
 
@@ -72,7 +70,7 @@ Knowing what an engineering tool **cannot** do is just as important as knowing w
 
 ### 7. AI Collaboration, Accounts & Help Center (`Settings` / `Accounts` / `Help Center` & `/api/mcp`)
 
-- **Stateless Streamable HTTP MCP (`v1.11.0`)**: Exposes **59 annotated tools**, **8 validated built-in prompts**, **5 read-only guide resources** (`pies://guide/{start,concepts,modeling,results,extensions}`), `pies://manual/{locale}/{doc_id}` templates, **14 compact `outputSchema`s**, progressive `summary` reads, single-source diagnostics, and the downloadable `pies-mcp-workflow` Skill package.
+- **Stateless Streamable HTTP MCP**: Exposes **59 annotated tools**, **8 validated built-in prompts**, **5 read-only guide resources** (`pies://guide/{start,concepts,modeling,results,extensions}`), `pies://manual/{locale}/{doc_id}` templates, **14 compact `outputSchema`s**, progressive `summary` reads, single-source diagnostics, and the downloadable `pies-mcp-workflow` Skill package.
 - **Credential Governance &amp; Built-In Help**: Issue and revoke scoped MCP tokens in **Settings**, manage team accounts and inspect read-only **Audit Log** entries, and browse the offline bilingual **Help Center**.
 
 ---
@@ -84,7 +82,7 @@ Review these **12 explicit hard limits** before committing to a project workflow
 | Boundary Area | Explicit Hard Limit | Recommended Engineering Practice |
 | :--- | :--- | :--- |
 | **1. Hosting Model** | Single-host / small-team workbench—**not a multi-tenant high-availability public SaaS**; requires Docker + Docker Compose v2 and internet on first install | Place shared team instances behind HTTPS reverse proxies and back up `.env` and `data/` regularly |
-| **2. Plugin Versioning** | Enforces **Plan B single active version** per `(kind, stable_id)`: parallel multi-version installs and historical task version pinning are not supported | Copy-on-Drop canvas nodes and previously sealed `Evidence` packages remain insulated from catalog updates |
+| **2. Plugin Versioning** | Enforces a **single active version policy** per `(kind, stable_id)`: parallel multi-version installs and historical task version pinning are not supported | Copy-on-Drop canvas nodes and previously sealed `Evidence` packages remain insulated from catalog updates |
 | **3. Rebuild Overwrite Rule** | Rebuilding or upgrading an existing initialized instance does **not** automatically overwrite pre-seeded official plugins in its local catalog | Follow the explicit plugin upgrade steps during controlled maintenance windows when updating an existing host |
 | **4. 4-Field Project Baseline** | `resolution` (`15min`/`30min`/`1h`), `start_year`, `operation_years`, and `scenario_mode` are **immutable once created** | Create a new project (or re-import and adjust) whenever horizon length or time step changes |
 | **5. Time Zone &amp; Repeats** | Projects have **no time zone** and consume contiguous `step = 0` CSVs; `data_repeat` supports exact 1-day, 1-week, or 365-day cycles only | Use `data_generator` plugins (`data_full`) for leap-year calendar alignment or multi-year growth profiles |
@@ -107,15 +105,3 @@ Review these **12 explicit hard limits** before committing to a project workflow
 | **CHP &amp; Trigeneration Comparison** | Install `pIES-Market` CHP / Absorption Chiller / Thermal Storage + Electric Chiller + Carbon &amp; Reliability Evaluator | Coupled multi-energy efficiency, economic tradeoffs, and CO2 / reliability scores |
 | **Multi-Scenario Sensitivity &amp; Reporting** | Parameterize load/tariff variations via Data Generator DAG and automate batch runs over `/api/mcp` | Evidence-backed comparison matrices, executive summaries, and bilingual Excel packs |
 | **Custom Device &amp; Algorithm Benchmarking** | Author `.device.zip` models or zero-SDK CLI plugins in `--network=none` containers alongside HiGHS | Reproducible peer-verifiable benchmark packages and custom evaluator tabs |
-
----
-
-## Evolution Toward `v2.0.0`
-
-All capabilities above are live and verified on `pIES v1.11.0` (PR #156). Before cutting the first general public **`v2.0.0`** release, three final release gates are underway (tracked in full in the [v2.0.0 Release Checklist](/en/reference/v2-checklist)):
-
-1. **Public Contract Freeze &amp; Formal Migration Policy (`V2-03`)**: Freeze the `2.0` public contract boundary and publish formal compatibility and data upgrade rules (proprietary pre-2.0 schema markers stay at `1.0.0`).
-2. **One-Command Consistent Backup, Restore &amp; Rollback Tool (`V2-02`)**: Complement the documented manual three-part host backup with a single-host consistent CLI tool.
-3. **25-Year Case Re-Verification &amp; Official Tag Cut (`V2-01` / `V2-05`)**: Complete re-verification and reconciliation of the 25-year PV + battery engineering case under `v1.11.0` contracts and clean-room install checks prior to tagging `v2.0.0`.
-
-<!-- TODO(v2.0.0): Update V2-02 one-command backup tooling, V2-03 frozen contract policy, and remove pre-release transition notes once v2.0.0 ships -->

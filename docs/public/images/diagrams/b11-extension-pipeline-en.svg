@@ -33,7 +33,7 @@
     <rect x="30" y="22" width="4" height="32" rx="2" fill="#165dcc"/>
     <text x="44" y="38" class="sans" font-size="18" font-weight="700" fill="#202938">pIES Dual-Track Extension Pipeline: Device Prototypes &amp; Zero-SDK Plugins</text>
     <text x="44" y="57" class="sans" font-size="12.5" fill="#556070">Device prototypes deep-copy on drop (zero uninstall lock); 5 plugin families build &amp; self-test offline before ephemeral sandbox runs</text>
-    <rect id="hdr-badge" data-role="pill" x="1042.3" y="22.0" width="187.7" height="26.0" rx="6.0" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/><text x="1136.1" y="39.0" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">B11 · Extension Pipeline</text>
+    <rect id="hdr-badge" data-role="pill" x="1042.3" y="22.0" width="187.7" height="26.0" rx="6.0" fill="#edf4ff" stroke="#bfdbfe" stroke-width="1"/><text x="1136.1" y="39.0" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#165dcc">Extension Pipeline</text>
     <line x1="30" y1="68" x2="1230" y2="68" stroke="#e2e6ed" stroke-width="1"/>
   </g>
   <g id="track-a">
@@ -164,7 +164,7 @@
     <text x="46" y="618" class="sans" font-size="10.8" fill="#556070">Images contain zero iesplan; control plane never imports user code</text>
     <rect id="card-pol-438" data-role="card" x="438" y="568" width="384" height="74" rx="8" fill="#ffffff" stroke="#fde68a" stroke-width="1.4"/>
     <rect x="438" y="576" width="4" height="58" rx="2" fill="#b4820b"/>
-    <text x="454" y="594" class="sans" font-size="12" font-weight="700" fill="#202938">Single Active Version Policy (Plan B)</text>
+    <text x="454" y="594" class="sans" font-size="12" font-weight="700" fill="#202938">Single Active Version Policy</text>
     <text x="454" y="618" class="sans" font-size="10.8" fill="#556070">1 active version per (kind, stable_id); upgrades replace entry</text>
     <rect id="card-pol-846" data-role="card" x="846" y="568" width="384" height="74" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.4"/>
     <rect x="846" y="576" width="4" height="58" rx="2" fill="#165dcc"/>
@@ -178,7 +178,7 @@
     <circle cx="297" cy="676" r="5" fill="#0891b2"/>
     <text x="308" y="680" class="sans" font-size="11" font-weight="600" fill="#556070">Zero-SDK Pipeline &amp; Data DAG</text>
     <circle cx="547" cy="676" r="5" fill="#b4820b"/>
-    <text x="558" y="680" class="sans" font-size="11" font-weight="600" fill="#556070">Offline Self-Test &amp; Plan B</text>
+    <text x="558" y="680" class="sans" font-size="11" font-weight="600" fill="#556070">Offline Self-Test Gate</text>
     <circle cx="797" cy="676" r="5" fill="#d9481e"/>
     <text x="808" y="680" class="sans" font-size="11" font-weight="600" fill="#556070">Ephemeral --network=none Run</text>
     <circle cx="1017" cy="676" r="5" fill="#1b7a34"/>

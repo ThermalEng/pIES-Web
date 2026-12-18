@@ -8,7 +8,7 @@ description: Engineering knowledge base for energy, HVAC, electrical, and consul
 <span class="pies-badge">Engineering Methodology</span> &nbsp; <span class="pies-badge">Aligned with pIES v2.0.0</span>
 
 ::: info Scope & Audience
-This knowledge base is written for **energy planning, HVAC, electrical, and consulting engineers**. Rather than discussing software internals, each guide explains the underlying engineering physics, financial rules, and modeling pitfalls—paired directly with reproducible pIES workflows.
+This knowledge base is written for **energy planning, HVAC, electrical, and consulting engineers**. Each guide explains the core engineering physics, financial rules, and common modeling pitfalls—paired directly with reproducible pIES workflows.
 :::
 
 ## Topic Directory
@@ -21,6 +21,6 @@ This knowledge base is written for **energy planning, HVAC, electrical, and cons
 
 ## Try Online & Run Locally
 
-- **Interactive Precomputed Demo**: Explore [pIES Online Demo (demo.pies.maopao.fun)](https://demo.pies.maopao.fun/) with zero installation—inspect anonymized 5-year office PV+storage, multi-carrier PV+gas, and 25-year industrial PV results.
+- **Interactive Precomputed Demo**: Explore [pIES Online Demo (demo.pies.maopao.fun)](https://demo.pies.maopao.fun/) with zero installation—inspect precomputed sample cases covering a 5-year office PV+storage campus, a multi-carrier PV+gas system, and a 25-year industrial PV plant.
 - **Community Market**: Browse shared device prototypes, regional presets, and plugins at [pIES Community Market (market.pies.maopao.fun)](https://market.pies.maopao.fun/).
 - **One-Command Local Install**: Follow the [Installation & Deployment Guide](/en/getting-started/installation) to deploy your own local pIES instance with full MILP optimization and AI (MCP) integration.

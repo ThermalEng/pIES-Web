@@ -23,7 +23,7 @@ description: pIES 对外文档与软件界面统一使用的工程术语、中�
 | 差额对比评价 | Difference Comparison Evaluation | 有/无项目对比模式：候选方案与冻结基准方案分别按各自税务规则计税，再计算税后现金流差额 `CF_c - CF_b`。 |
 | 封存证据 | Sealed Evidence | 计算完成后冻结保存的求解结果、财务现金流、逐时序列与输入快照，只读不可篡改，是 Excel 导出与 AI 报告的唯一事实来源。 |
 | 零 SDK 插件 | Zero-SDK Plugin | 无需引入任何 pIES 私有开发库，仅按公开 JSON/CSV 文件契约编写并在断网临时容器中运行的独立命令行计算插件。 |
-| 单活动版本策略 | Single Active Version (Plan B) | 同一设备原型或插件在本实例目录仅保留 1 个当前生效版本；升级覆盖后不影响已拖入项目的设备节点和已封存历史结果。 |
+| 单活动版本策略 | Single Active Version Policy | 同一设备原型或插件在本实例目录仅保留 1 个当前生效版本；升级覆盖后不影响已拖入项目的设备节点和已封存历史结果。 |
 | MCP 协同凭证 | MCP Credential | 供外部 AI 助手连接 `/api/mcp` 的受限 Bearer 令牌，默认仅开放读写与建模，勾选授权后才允许提交计算与选定方案。 |
 
 ## 界面导航与常用控件对照

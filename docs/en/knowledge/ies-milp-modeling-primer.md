@@ -40,7 +40,7 @@ A heat pump couples electricity and heat via its coefficient of performance `COP
 P_heat_out(t) = COP × P_elec_in(t)
 ```
 
-Across all `438,288` steps of the pIES 25-year industrial benchmark, maximum bus conservation residual stays within `≤ 3.03 × 10⁻⁹ kW`.
+Across all `438,288` steps of the pIES 25-year industrial validation case, maximum bus conservation residual stays within `≤ 3.03 × 10⁻⁹ kW`.
 
 ### 2.2 Grid Import / Export Mutual Exclusion
 

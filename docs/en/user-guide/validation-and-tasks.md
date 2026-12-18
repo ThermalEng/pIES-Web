@@ -5,8 +5,6 @@ description: Run full preflight project validation, enter required evaluation co
 
 # Chapter 5: Validation and Tasks
 
-<span class="pies-badge">Target Release Baseline v2.0.0</span> &nbsp; <span class="pies-badge">Verified Against pIES v1.11.0 (PR #156)</span>
-
 ::: info Chapter Goal & Prerequisites
 - **Goal**: Catch topology, unit, dataset, and tax-rule defects before spending solver runtime; enter required evaluation confirmation inputs (including **Absolute** vs. **Difference Comparison** baseline selection); dispatch immutable snapshot runs; and inspect progress or recover cleanly via task or single-evaluator retries.
 - **Prerequisites**: Completed canvas topology and device-bound economics ([Chapter 2: System Modeling](/en/user-guide/system-modeling)), synchronized dataset versions ([Chapter 3: Data Preparation](/en/user-guide/data-preparation)), and saved finance, planning, and calculation configs ([Chapter 4: Calculation Configuration](/en/user-guide/calculation-configuration)).
@@ -23,7 +21,7 @@ Before dispatching an optimization run, open **Execution → Validation** to ver
    - **Device-bound economics**: Strict `existing` vs. `new` separation and valid `tax_category` references.
    - **Dataset & price bindings**: Step length, time-resolution alignment, and whether **Data Generator DAGs** are up to date.
    - **Regional finance setup**: Consistency across `FinanceProfile` and `FinanceOverrides`.
-   - **Planning & calculation configs**: Valid decision-variable bindings, bounded constraint expressions, and a saved 12-field **Calc Config**.
+   - **Planning & calculation configs**: Valid decision-variable bindings, bounded constraint expressions, and a saved **Calc Config**.
 2. **②** Inspect the validation result card. Outcomes are **Passed**, **Warnings**, or **Blocked**. Any blocking diagnostic disables task submission; once **Passed · 0 diagnostics** appears, the project is ready for execution.
    *(Note: Passing validation proves structural and rule completeness; whether a mathematically feasible or optimal solution exists is still determined by the solver during execution.)*
 3. **③** Click **Tasks** in the left navigation (or the adjacent shortcut button) to open task scheduling.
@@ -87,7 +85,7 @@ The submission form includes a visual switch between standalone evaluation and r
 ### 2.3 Freeze Snapshot & Dispatch Execution
 
 1. **①** Inside the modal, review the task type, configuration revision summary, and every **Evaluation confirmation** input above.
-2. **②** Click **Submit task** at the bottom. Upon submission, pIES freezes your current project draft, dataset versions, finance/planning/calculation revisions, and evaluation confirmation into an immutable `CalcSnapshot`—subsequent workspace edits never alter submitted runs.
+2. **②** Click **Submit task** at the bottom. Upon submission, pIES freezes your current project draft, dataset versions, finance/planning/calculation revisions, and evaluation confirmation into an immutable **calculation snapshot**—subsequent workspace edits never alter submitted runs.
 
 <figure class="pies-figure">
   <img src="/images/en/b05-04-task-submit.png" alt="Submit task modal showing callout 1 on task type, config summary, and evaluation confirmation fields, and callout 2 on the bottom Submit task button" />
@@ -115,7 +113,7 @@ Returning to **Tasks**, click any row in **Task list** to inspect its stage prog
 - **Load snapshot to workspace**: Clicking a row only previews frozen inputs without touching your current draft. To resume tuning from a historical run, click **Load snapshot to workspace** in the task detail header to restore its frozen topology, device parameters, dataset references and economics, finance/planning/calc configs, and evaluation parameters verbatim into the workspace.
 - **Unidirectional pipeline & technical vs. business status**: Calculation tasks consume deterministic frozen dataset versions (data generators always run upstream in **Data**) and execute in one pass:
   1. **Bundle generation & solve** (`generator` + `solver`, or unified `algorithm`);
-  2. **Bounded subprocess restoration** translating primal variables into the canonical engineering solution;
+  2. **Engineering solution conversion** translating raw solver outputs into physical quantities and dispatch series with engineering units;
   3. **Parallel post-solve evaluation** across `0..N` `evaluators[]`.
   Once core solving succeeds, top-level task outcome reflects the core solve; isolated evaluator failures are recorded explicitly **without invalidating the sealed engineering solution** (infeasible or failed core solves skip post-solve evaluators).
 
@@ -125,10 +123,10 @@ Returning to **Tasks**, click any row in **Task list** to inspect its stage prog
 
 | Scenario | Recommended Action | How It Works |
 | :--- | :--- | :--- |
-| **Abort a queued or running job** | Click **Cancel task** in task details | Transitions through **Cancelling**, stops the isolated backend container, and enters **Cancelled** |
+| **Abort a queued or running job** | Click **Cancel task** in task details | Transitions through **Cancelling**, stops the isolated compute container, and enters **Cancelled** |
 | **Invalid input, constraint, or stale dataset** (`TASK-REQ-010` / `TASK-REQ-015`) | Fix the root cause and **submit a new task** | Re-run **Regenerate All** in [Data Preparation](/en/user-guide/data-preparation) for stale generator datasets, or fix ratios summing to `1` |
 | **Core solve interrupted by host reboot / outage** | Click **Retry task** in task details | Reuses the original frozen snapshot and committed stage checkpoints (mid-solve interruptions restart from the generated bundle) |
-| **Core solve succeeded, single evaluator failed** | Open **Results → Overview** and click **Retry Evaluator** | Spawns an independent `evaluator_retry` child task reusing the sealed engineering solution without re-running MILP or displacing newer tasks' latest pointers |
+| **Core solve succeeded, single evaluator failed** | Open **Results → Overview** and click **Retry Evaluator** | Creates an independent retry task that re-runs **only that evaluator** on the sealed engineering solution—without re-running the MILP solver or overriding the project's latest task pointer |
 | **`Resource exhausted` (OOM)** | Ask an admin to raise container memory limits, then **Retry task** | Inspect **Runtime resources (latest stage observation)** first to gauge headroom |
 
 ---

@@ -1,15 +1,12 @@
 ---
-title: MCP Quick Start (B12)
-description: Connect external AI clients to pIES's stateless Streamable HTTP MCP server (/api/mcp) in 5 minutes—scoped Bearer credentials, optional workflow Skill, verified security boundaries, and progressive-disclosure engineering workflows on v1.11.0.
+title: MCP Quick Start
+description: Connect external AI clients to pIES's stateless Streamable HTTP MCP server (/api/mcp) in 5 minutes—scoped Bearer credentials, optional workflow Skill, security boundary checks, and progressive-disclosure engineering workflows.
 ---
 
 # MCP Quick Start
 
-<span class="pies-badge">Target Release Baseline v2.0.0</span> &nbsp; <span class="pies-badge">Verified Against pIES v1.11.0 (PR #156)</span>
-
 ::: info Guide Scope &amp; Official Skill Download
-- **Audience**: Energy and consulting engineers using **direct AI connection (from raw data to report in 4 hours)** with Claude Desktop, Cursor, or Antigravity to normalize spreadsheets, assemble drafts, resolve diagnostics, and summarize **Sealed Evidence**.
-- **Versioning Note**: Prepared for the **`v2.0.0`** public release baseline; every handshake, permission block, and result read cited below was verified live against the rebuilt **`pIES v1.11.0` (PR #156)** server.
+- **Audience**: Energy and consulting engineers using **direct AI connections** with Claude Desktop, Cursor, or Antigravity to normalize spreadsheets, assemble drafts, resolve diagnostics, and summarize **Sealed Evidence**.
 - **Official Workflow Skill (Optional)**: [**`pies-mcp-workflow.zip`**](/downloads/pies-mcp-workflow.zip) (contains workflow checklists and Excel cleanup guidelines only—authoritative schemas always load live from `/api/mcp`).
 :::
 
@@ -88,9 +85,9 @@ If pIES is hosted on a public or shared team server, **do not paste live product
 
 ---
 
-## Step 3: Verify Security Boundaries (Live-Checked Responses)
+## Step 3: Verify Security Boundaries
 
-Run these `curl` checks against your endpoint to verify transport constraints, argument validation, and credential scoping (verified against `pIES v1.11.0 / PR #156`):
+Run these `curl` checks against your endpoint to verify transport constraints, argument validation, and credential scoping:
 
 ```bash
 # 1) Verify POST-only transport (GET must return HTTP 405 Method Not Allowed + Allow: POST)
@@ -108,26 +105,26 @@ curl -s -X POST http://localhost:8080/api/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"cancel_task","arguments":{"project_id":999999,"task_id":999999}}}'
 ```
 
-| Security Check | Request Summary | Verified Live Behavior |
+| Security Check | Request Summary | Expected Behavior |
 | :--- | :--- | :--- |
 | **POST-Only Transport** | `GET /api/mcp` | HTTP **`405 Method Not Allowed`** with `Allow: POST` (strictly stateless request-response) |
 | **Bidirectional Token Isolation** | `GET /api/projects` with MCP token | HTTP **`401 Unauthorized`**, code **`AUTH-SESS-001`** (`ies.diag.auth.session_invalid`); likewise, browser session cookies are rejected on `/api/mcp` |
-| **Protocol Schema Guard** | `get_project(project_id=9, detail="invalid")` | JSON-RPC **`-32602`** with `error.data.errors[]` pinpointing `detail: 'invalid' is not one of ['summary', 'full']` |
+| **Protocol Schema Guard** | `get_project(project_id=1, detail="invalid")` | JSON-RPC **`-32602`** with `error.data.errors[]` pinpointing `detail: 'invalid' is not one of ['summary', 'full']` |
 | **Default Token Compute Gate** | `initialize` &amp; `cancel_task` / `submit_task` with default token | `initialize.instructions` declares `Credential compute scope: DISABLED`; compute tools return `result.isError: true` with **`PERM-DENIED-001`** (`ies.diag.perm.mcp_task_submission_required`) |
 | **Permanently Blocked Actions** | Project delete, `/admin` approvals, password change, MCP token CRUD | **Never exposed via `/api/mcp`**—blocked even for tokens issued by an administrator |
 
 ---
 
-## Step 4: End-to-End Progressive-Disclosure Workflow (`v1.11.0`)
+## Step 4: End-to-End Progressive-Disclosure Workflow
 
-`pIES v1.11.0` (including PR #156) uses **summary-first, expand-on-demand** reads so AI assistants stay fast and within tight token budgets:
+pIES MCP uses **summary-first, expand-on-demand** reads so AI assistants stay fast and within tight token budgets:
 
 1. **Handshake &amp; Scope Check (`initialize`)**: Negotiates `protocolVersion: "2025-03-26"` and returns `instructions` stating whether `Credential compute scope` is `ENABLED` or `DISABLED`.
 2. **Read Orientation Guide (`resources/read`)**: Read `pies://guide/start` for intent routing and single-source rules.
-3. **Inspect Summary State (`list_projects` → `get_project`)**: Default `detail="summary"` returns the immutable 4-field baseline, `devices_summary[].ref`, `configs_status`, and `versions_summary` (verified live on Project `9`: `4` devices, `4` connections, config revisions).
+3. **Inspect Summary State (`list_projects` → `get_project`)**: Default `detail="summary"` returns the immutable 4-field baseline, `devices_summary[].ref`, `configs_status`, and `versions_summary` (e.g., returning device count, connections, and config revisions), without pulling the full payload upfront.
 4. **Zero-Guess Draft Edits (`get_draft_command_schema` → `update_project_draft`)**: Fetch exact parameter schemas and field sources (e.g., `model.clone_prototype`) before writing any draft command.
 5. **Preflight Validation &amp; Authorized Submit (`validate_project` → `submit_task`)**: Fix diagnostics until `blocks_submit == false` (`status: "ok"`), confirm evaluation assumptions (`construction_period`, `discount_rate`, `construction_payments`, etc.) with the engineer, and submit.
-6. **Read Compact Sealed Evidence (`get_task_result` → `get_task_result_series`)**: PR #156 freezes **`planning_objective`** (e.g., `maximize system.after_tax_npv`), compact **`financial_summary`** (`npv = 1,504,269.97 CNY`, `irr = 0.262148`, `dynamic_payback = 4.76` yr), `planning_solution`, `hourly_refs_summary` (`43,824` rows / `10` series), and **`available_financial_sections`** (`15` on-demand financial sections), with paginated hourly slices via `get_task_result_series`.
+6. **Read Compact Sealed Evidence (`get_task_result` → `get_task_result_series`)**: `get_task_result` returns sealed **`planning_objective`** (e.g., `maximize system.after_tax_npv`), compact **`financial_summary`** (`npv`, `irr`, `dynamic_payback`, etc.), `planning_solution`, `hourly_refs_summary` (row and series counts), and **`available_financial_sections`** (`15` on-demand financial sections), with paginated hourly slices via `get_task_result_series`.
 
 ### MCP Capabilities Matrix
 
@@ -163,8 +160,6 @@ curl -s -X POST http://localhost:8080/api/mcp \
 
 > **Example 2 (Sensitivity Sweep &amp; Evidence-Backed Summary)**:
 > "Without altering my frozen baseline project, prepare candidate variants for PV upper bounds of `400 kWp`, `600 kWp`, and `800 kWp`, ask for my confirmation before calling `submit_task`, and compare after-tax incremental NPV, IRR, and payback via `get_task_result` to draft an executive summary strictly from sealed evidence."
-
-<!-- TODO(v2.0.0): V2-01 Verify default MCP endpoint examples and official Skill download URL after v2.0.0 release tagging -->
 
 ---
 

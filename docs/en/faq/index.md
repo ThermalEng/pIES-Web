@@ -1,17 +1,13 @@
 ---
-title: Installation & Usage FAQ (B13)
+title: Installation & Usage FAQ
 description: Troubleshooting and usage FAQ for pIES covering installation, sign-in & project baselines, modeling & device-bound economics, data generator DAGs, finance & solver convergence, extensions, and AI MCP integration.
 ---
 
 # Installation & Usage FAQ
 
-<span class="pies-badge">v1 · Target Release Baseline v2.0.0</span> &nbsp; <span class="pies-badge">Verified Against pIES v1.11.0 (PR #156)</span>
-
-::: info Scope & Living Updates
-This v1 FAQ compiles verified troubleshooting steps from internal QA, Wave 1–3 modeling & deployment runs, and engineering acceptance checks (verified on **`pIES v1.11.0` / PR #156**). Each answer follows a **Cause → Fix** structure grounded in exact UI labels and diagnostic codes. Additional real-world questions from upcoming external pilot users will be folded in over time.
+::: info Scope & How to Use This FAQ
+This FAQ compiles common troubleshooting solutions across installation, project modeling, data generator DAGs, financial &amp; solver convergence, extensions, and AI (MCP) integration. Each answer maps directly to exact UI labels and diagnostic codes for quick self-service resolution.
 :::
-
-<!-- TODO(v2.0.0): Fold in high-frequency user questions collected during the external pilot (V2-06) -->
 
 ---
 
@@ -50,7 +46,7 @@ This v1 FAQ compiles verified troubleshooting steps from internal QA, Wave 1–3
 ### Q5: How do I back up and restore data safely? Is there a one-command rollback tool?
 
 - **Cause**: The web GUI does not include backup buttons, and copying only PostgreSQL or only `./data` leaves an inconsistent state.
-- **Fix**: Follow the verified manual 3-piece backup and restore steps in the [Installation & Deployment Guide](/en/getting-started/installation#_7-2-manual-3-piece-backup-restore-commands) covering **① PostgreSQL (`pg_dump`)**, **② `./data` managed objects (excluding `postgres`, `stages`, and `redis`)**, and **③ `.env` plus any custom `pies.toml`**. A dedicated single-host consistent backup, restore, and rollback CLI tool is planned for **`v2.0.0`**.
+- **Fix**: An automated one-command backup, restore, and rollback CLI tool is not yet built in. Please follow the manual 3-piece backup and restore steps in the [Installation & Deployment Guide](/en/getting-started/installation#_7-2-manual-3-piece-backup-restore-commands) covering **① PostgreSQL (`pg_dump`)**, **② `./data` managed objects (excluding `postgres`, `stages`, and `redis`)**, and **③ `.env` plus any custom `pies.toml`**.
 
 ---
 
@@ -122,7 +118,7 @@ This v1 FAQ compiles verified troubleshooting steps from internal QA, Wave 1–3
 ### Q17: Why does saving a generator recipe fail with `400 DATA-DAG-001`, or deleting an old dataset fail with `409 DATA-DAG-002`?
 
 - **Cause**:
-  - **`400 DATA-DAG-001`**: Kahn topological validation detected a dependency cycle or self-loop among generator recipes.
+  - **`400 DATA-DAG-001`**: Cycle detection found a dependency cycle or self-loop among generator recipes.
   - **`409 DATA-DAG-002`**: Downstream delete protection blocked removal because at least one generator recipe still references that dataset.
 - **Fix**: For `DATA-DAG-001`, break the circular reference so upstream-to-downstream data flow forms a strict DAG. For `DATA-DAG-002`, update or delete downstream generator recipes before deleting the upstream dataset.
 
@@ -190,13 +186,13 @@ This v1 FAQ compiles verified troubleshooting steps from internal QA, Wave 1–3
 
 ### Q27: Uploading a device or plugin returns `409` conflict—how do I re-upload after a `build_failed` attempt?
 
-- **Cause**: Under Plan B's **single active version** rule, uploading the exact same `(kind, stable_id, version/revision)` over an existing `ready` artifact always returns `409` conflict. When a prior plugin submission ends in **`build_failed`**, **MCP `import_plugin_package`** explicitly permits same-version in-place replacement (`allow_replace_build_failed=true`), whereas the Web UI upload endpoint still returns `409` on identical versions.
+- **Cause**: Under pIES's **single active version** rule, uploading the exact same `(kind, stable_id, version/revision)` over an existing `ready` artifact always returns `409` conflict. When a prior plugin submission ends in **`build_failed`**, **MCP `import_plugin_package`** permits same-version in-place replacement, whereas the Web UI upload endpoint still returns `409` on identical versions.
 - **Fix**: If an active `ready` version exists, bump `version` or `revision`. If the prior plugin failed (`build_failed`), fix the packaging or dependency issue and either re-submit at the same version via **MCP `import_plugin_package`**, or bump `version` (e.g., `1.0.0 → 1.0.1`) when re-uploading in **Extensions → My Creations / Drafts**.
 
 ### Q28: Why does my non-admin upload stay stuck in `pending` without starting a container build?
 
 - **Cause**: Your administrator has enabled `local_upload_requires_approval = true` (which applies uniformly in both `local` and `online` modes). Non-admin local uploads pass static validation and wait in the pending queue until reviewed.
-- **Fix**: Ask an administrator to open **Extensions → Sources & Approval** and approve the submission. Only upon approval does `job_runner` build the container image and execute the `--network=none` self-test.
+- **Fix**: Ask an administrator to open **Extensions → Sources & Approval** and approve the submission. Only upon approval does the system build the container image and execute the `--network=none` self-test.
 
 ### Q29: How do `local` vs. `online` market modes work offline, and how do custom plugins install PyPI packages?
 
@@ -257,5 +253,5 @@ This v1 FAQ compiles verified troubleshooting steps from internal QA, Wave 1–3
 - Build a 5-year PV + battery case from scratch: [**Build a Project from Scratch**](/en/getting-started/build-from-scratch)
 - Author custom devices and zero-SDK plugins: [**Device Models & Plugins**](/en/developer/models-and-plugins)
 - Connect external AI assistants over `/api/mcp`: [**MCP Quick Start**](/en/ai-mcp/mcp-quick-start)
-- Review terminology and release sign-off gates: [**Bilingual Glossary**](/en/reference/glossary) · [**v2.0.0 Release Checklist**](/en/reference/v2-checklist)
+- Review authoritative UI labels and concepts: [**Bilingual Glossary**](/en/reference/glossary)
 
