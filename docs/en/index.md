@@ -19,6 +19,9 @@ hero:
     - theme: alt
       text: Quick Start
       link: /en/getting-started/quick-start
+    - theme: alt
+      text: Live Demo
+      link: https://demo.pies.maopao.fun/
 
 features:
   - title: Free & Local-First

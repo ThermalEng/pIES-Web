@@ -19,6 +19,9 @@ hero:
     - theme: alt
       text: 首次计算快速入门
       link: /zh/getting-started/quick-start
+    - theme: alt
+      text: 在线演示
+      link: https://demo.pies.maopao.fun/
 
 features:
   - title: 免费开源 · 本地可控
