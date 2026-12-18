@@ -32,8 +32,8 @@ features:
     details: Modular device models, regional tax presets, data generators, and solvers—download shared community assets or customize any component via open contracts.
   - title: Multi-Year Lifecycle Optimization
     details: Co-optimizes 10–25 years of continuous hourly or half-hourly dispatch and equipment capacities, supporting configurable optimality tolerances and auditable Gap certificates.
-  - title: Full Tax & Difference Evaluation
-    details: Evaluates TOU tariffs, monthly demand charges, VAT credit pools, straight-line depreciation, income tax, salvage recovery, and before/after difference cash flows with one-click Excel export.
+  - title: Full Tax & Incremental Evaluation
+    details: Region-agnostic, contract-extensible tariff and tax engine evaluating TOU rates, monthly demand charges, VAT/tax credits, depreciation, income tax, salvage recovery, and incremental (with-vs-without) cash flows with one-click Excel export.
   - title: Reproducible Data & Version Control
     details: Upload canonical step CSVs or synthesize load and TOU tariff series with built-in data generators, regenerating downstream dependencies into versioned, reproducible datasets.
 ---
@@ -46,7 +46,7 @@ features:
 
 ## 10-Year Campus Showcase Highlights
 
-All KPIs and screenshots below come from a live run of our **10-year industrial campus PV + battery + heat pump study** (87,648 continuous hourly steps, comparing an existing utility grid + gas boiler baseline against a jointly optimized retrofit with difference financial evaluation):
+All KPIs and screenshots below come from a live run of our **10-year industrial campus PV + battery + heat pump study** (87,648 continuous hourly steps, comparing an existing utility grid + gas boiler baseline against a jointly optimized retrofit using incremental with-vs-without financial evaluation). Currency and tax rules in pIES are **region-agnostic and contract-extensible**—the CNY / Chinese tax figures below simply illustrate one replaceable `FinanceProfile` preset:
 
 <div class="pies-kpi-strip">
   <div class="pies-kpi-item">
@@ -90,7 +90,7 @@ Beyond the 10-year showcase, we publish an anonymized **25-year `438,288`-step (
 <div class="pies-showcase-grid">
   <div class="pies-showcase-card">
     <img src="/images/brand/showcase-canvas.png" alt="Multi-energy visual canvas with grid, PV, battery, heat pump, gas boiler, gas supply, and loads" />
-    <p><strong>1. Visual Multi-Energy Modeling</strong> — Carrier-coded electricity (blue), heat (vermilion), and gas (gold) wiring with device-bound economics right in the inspector.</p>
+    <p><strong>1. Visual Multi-Energy Modeling</strong> — Carrier-coded electricity (blue), heat (orange-red), and gas (gold) wiring with device-bound economics right in the inspector.</p>
   </div>
   <div class="pies-showcase-card">
     <img src="/images/brand/showcase-data-preview.png" alt="Hourly electric load data quality overview and raw-step profile preview" />
@@ -116,10 +116,10 @@ Beyond the 10-year showcase, we publish an anonymized **25-year `438,288`-step (
 
 ## Community Ecosystem &amp; Customization
 
-pIES ships locally with **11 generic device models** and **8 core plugins** (plus 9 official reference artifacts in [pIES-Market](https://market.pies.maopao.fun/), governed at [ThermalEng/pIES-Market](https://github.com/ThermalEng/pIES-Market)) and grows with an open engineering community:
+pIES delivers a complete modeling, optimization, and financial evaluation suite out of the box and grows with an open engineering community:
 
-- **One-Click Shared Presets**: Through `pIES-Market`, **Extensions** is built so engineers can download provincial TOU tariffs, regional financial/tax presets, and common industry energy equipment models in one click.
-- **Customize Every Layer**: Without touching core code or using any private SDK, author and share your own **device models**, **regional finance/tax presets**, **data generators**, **evaluators**, or even swap in custom **optimization solvers**. See [Device Models &amp; Plugins Quick Start](/en/developer/models-and-plugins).
+- **Shipped Official Suite &amp; Extensions**: Built-in with **11 generic device prototypes** and **8 core plugins**, while **Extensions** connects directly to **9 additional official artifacts** in [pIES-Market](https://market.pies.maopao.fun/) (governed at [ThermalEng/pIES-Market](https://github.com/ThermalEng/pIES-Market))—continuously expanding with shared regional / utility TOU tariffs, local financial/tax presets, and industry equipment models.
+- **Region-Agnostic &amp; Fully Customizable**: Tariffs, tax regimes, and device physics are all contract-driven rather than hard-coded to any single market. Without touching core code or using any private SDK, author and share your own **device models**, **regional `FinanceProfile` tax presets**, **data generators**, **evaluators**, or even swap in custom **optimization solvers**. See [Device Models &amp; Plugins Quick Start](/en/developer/models-and-plugins).
 
 ## One-Command Local Install (Windows / Linux / macOS)
 

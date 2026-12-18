@@ -5,7 +5,7 @@ description: 面向一线能源、暖通、电气与咨询规划工程师的综�
 
 # 综合能源系统专业知识库
 
-<span class="pies-badge">工程方法论</span> &nbsp; <span class="pies-badge">与 pIES v2.0.0 实践同源</span>
+<span class="pies-badge">工程方法论 · 可在 pIES 中复现验证</span>
 
 ::: info 栏目定位与适用读者
 本知识库面向**能源规划、暖通空调、电气设计与投资咨询工程师**，聚焦综合能源系统（IES）规划与经济测算中的核心工程问题——结合工程原理与可验证公式，讲清「为什么要这样建模」「常见误差从何而来」「如何在 pIES 中落地验证」。

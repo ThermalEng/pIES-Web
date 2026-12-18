@@ -5,7 +5,7 @@ description: Engineering knowledge base for energy, HVAC, electrical, and consul
 
 # Integrated Energy Systems Knowledge Base
 
-<span class="pies-badge">Engineering Methodology</span> &nbsp; <span class="pies-badge">Aligned with pIES v2.0.0</span>
+<span class="pies-badge">Engineering Methodology · Reproducible in pIES</span>
 
 ::: info Scope & Audience
 This knowledge base is written for **energy planning, HVAC, electrical, and consulting engineers**. Each guide explains the core engineering physics, financial rules, and common modeling pitfalls—paired directly with reproducible pIES workflows.

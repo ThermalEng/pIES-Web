@@ -116,10 +116,10 @@ features:
 
 ## 社区生态与自由扩展
 
-pIES 开箱预装 **11 款通用设备模型**与 **8 款官方核心插件**（[pIES-Market 社区市场](https://market.pies.maopao.fun/)另含 9 款官方扩展制品，源码与投稿审核治理位于 [ThermalEng/pIES-Market](https://github.com/ThermalEng/pIES-Market)），并依托开放社区持续演进：
+pIES 开箱即具备完整的建模、求解与评价能力，并依托开放社区持续扩展：
 
-- **一键获取行业共享资源**：依托 `pIES-Market` 社区生态，未来可在「扩展中心」一键下载全国各省分时电价、地方财会与税制预设，以及各行业常见综合能源设备模型。
-- **全链路自由自定义**：无需改动主程序源码，也不依赖私有 SDK，可按公开契约自定义**设备模型**、**地方财会/税制参数**、**数据序列生成器**、**多维评价器**，乃至替换为自己的**优化求解器**。详见 [设备模型及插件入门](/zh/developer/models-and-plugins)。
+- **开箱生态与扩展中心**：已内置 **11 款通用设备原型**与 **8 款核心插件**，「扩展中心」同步提供 **9 款官方扩展制品**（[pIES-Market 社区市场](https://market.pies.maopao.fun/)，源码与投稿治理位于 [ThermalEng/pIES-Market](https://github.com/ThermalEng/pIES-Market)），并持续开放各地区分时电价、地方财税预设与行业设备模型的一键共享。
+- **全链路自由自定义**：无需改动主程序源码，也不依赖私有 SDK，可按公开契约自定义**设备模型**、**地区财会/税制参数**、**数据序列生成器**、**多维评价器**，乃至替换为自己的**优化求解器**。详见 [设备模型及插件入门](/zh/developer/models-and-plugins)。
 
 ## 一键本地安装（Windows / Linux / macOS）
 

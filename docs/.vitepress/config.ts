@@ -196,7 +196,7 @@ const enKnowledgeSidebar = [
 
 export default defineConfig({
   title: 'pIES',
-  description: 'Integrated Energy System Planning & Financial Workbench Documentation',
+  description: 'Open-Source Integrated Energy System Planning & Computing Platform',
   cleanUrls: true,
   lastUpdated: false,
   ignoreDeadLinks: false,
@@ -260,8 +260,8 @@ export default defineConfig({
     zh: {
       label: '简体中文',
       lang: 'zh-CN',
-      title: 'pIES 文档中心',
-      description: '开源综合能源系统规划与经济测算工作台（v2.0.0）',
+      title: 'pIES — 开源综合能源系统规划与计算平台',
+      description: '新一代通用综合能源计算平台：可视化建模、全周期寻优与 AI 助理报告直出',
       themeConfig: {
         nav: [
           { text: '首页', link: '/zh/' },
@@ -321,7 +321,7 @@ export default defineConfig({
         langMenuLabel: '切换语言',
         footer: {
           message:
-            '基于 Mozilla Public License 2.0 (MPL-2.0) 开源发布 · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub 主仓</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">社区市场仓</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener">在线演示</a> · <a href="/zh/reference/trademarks">版权与商标政策</a>',
+            '基于 Mozilla Public License 2.0 (MPL-2.0) 开源发布 · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub 主仓</a> · <a href="https://github.com/ThermalEng/pIES/issues" target="_blank" rel="noopener">问题反馈与建议</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">社区市场仓</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener">在线演示</a> · <a href="/zh/reference/trademarks">版权与商标政策</a> · 联系交流：<a href="mailto:minchao_li@126.com">minchao_li@126.com</a>',
           copyright: 'Copyright © 2026 pIES Contributors',
         },
       },
@@ -329,8 +329,8 @@ export default defineConfig({
     en: {
       label: 'English',
       lang: 'en-US',
-      title: 'pIES Documentation',
-      description: 'Open-Source Integrated Energy System Planning & Financial Workbench (v2.0.0)',
+      title: 'pIES — Open-Source IES Planning & Computing Platform',
+      description: 'Next-generation general integrated energy system computing platform: visual modeling, lifecycle optimization, and direct AI-assisted reporting',
       themeConfig: {
         nav: [
           { text: 'Home', link: '/en/' },
@@ -380,7 +380,7 @@ export default defineConfig({
         },
         footer: {
           message:
-            'Released under Mozilla Public License 2.0 (MPL-2.0) · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub Repo</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">Market Repo</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener">Live Demo</a> · <a href="/en/reference/trademarks">Copyright &amp; Trademarks</a>',
+            'Released under Mozilla Public License 2.0 (MPL-2.0) · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub Repo</a> · <a href="https://github.com/ThermalEng/pIES/issues" target="_blank" rel="noopener">Issues &amp; Feedback</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">Market Repo</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener">Live Demo</a> · <a href="/en/reference/trademarks">Copyright &amp; Trademarks</a> · Contact: <a href="mailto:minchao_li@126.com">minchao_li@126.com</a>',
           copyright: 'Copyright © 2026 pIES Contributors',
         },
       },

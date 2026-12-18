@@ -7,10 +7,10 @@ description: Overview of pIES, Free/Easy/Flexible core values, key highlights, 6
 
 ## Overview
 
-**pIES** is an open-source integrated energy system planning and financial workbench built for frontline energy, HVAC, electrical, and consulting engineers—uniting **visual modeling, 8,760-hour lifecycle optimization and finance, and direct AI connection for 4-hour report delivery** around three core values:
+**pIES** is an open-source integrated energy system planning and financial workbench built for frontline energy, HVAC, electrical, and consulting engineers—uniting **visual modeling, lifecycle optimization and financial evaluation, and direct AI-assisted reporting** around three core values:
 
 - **Free**: Open-source under MPL-2.0 with zero commercial license fees; models, data, and computation stay locally under your control.
-- **Easy to Use**: Zero-code visual modeling with a built-in industrial solver and full tax-finance engine; connect your AI assistant directly to go from raw data to a feasibility report in 4 hours.
+- **Easy to Use**: Zero-code visual modeling with a built-in industrial solver and full tax-finance engine; connect your AI assistant to clean raw data, run multi-scenario studies, and draft reports grounded in sealed results.
 - **Flexible**: Device models, regional tax/finance presets, data generators, and solvers are completely modular—combine or customize any component without black-box lock-in.
 
 ---
@@ -19,10 +19,10 @@ description: Overview of pIES, Free/Easy/Flexible core values, key highlights, 6
 
 | Key Highlight | What pIES Delivers | Engineering Value |
 | :--- | :--- | :--- |
-| **1. Visual Modeling &amp; Inline Economics** | Select self-contained device prototypes onto the canvas (**Copy-on-Drop**) and enter technical specs, tariffs, or CAPEX/O&amp;M directly in **Physical &amp; Data / Economics / Advanced: Ports &amp; Equations**. | Diagrams and cost sheets stay synchronized from a single source with automatic carrier and unit validation. |
-| **2. 8,760-Hour Lifecycle Optimization** | Built-in `ies.generator.highs_milp@1.3.1` and `ies.solver.highs@1.16.1` jointly optimize `15min`, `30min`, or `1h` continuous operation and capacities across 10–25 years. | Captures seasonal curtailment, multi-day storage dynamics, and calendar-month peak demand with proven global optimality (`Gap = 0.0%`). |
-| **3. Full Tax &amp; Difference Evaluation** | Embedded financial evaluator (`finance@1.2.0`) applies reusable regional tax presets (`FinanceProfile`) and `FinanceOverrides`, taxing candidate and frozen baseline separately before computing `CF_c - CF_b`. | Outputs after-tax NPV, IRR, static/dynamic payback, VAT credit pools, depreciation, income tax, and terminal salvage recovery in one pass. |
-| **4. Direct AI Connection · 4-Hour Reports** | Materialize immutable datasets via an acyclic Data Generator DAG, seal every completed run as read-only evidence, export 21-sheet CN/EN Excel workbooks, or connect AI directly via `/api/mcp`. | Compresses data cleanup, scenario sweeps, and feasibility report drafting into a traceable, evidence-backed workflow. |
+| **1. Visual Modeling &amp; Inline Economics** | Select self-contained device prototypes onto the canvas (**Copy-on-Drop**) and enter technical specs, tariffs, or CAPEX/O&amp;M directly in **Physical &amp; Data / Economics / Advanced**. | Diagrams and cost sheets stay synchronized from a single source with automatic carrier and unit validation. |
+| **2. Lifecycle Multi-Year Optimization** | Built-in industrial MILP model compiler and open-source HiGHS solver jointly optimize `15min`, `30min`, or `1h` continuous operation and capacities across 10–25 years. | Captures seasonal curtailment, multi-day storage dynamics, and calendar-month peak demand with auditable global optimality certificates (Gap). |
+| **3. Region-Agnostic Tax &amp; Incremental Evaluation** | Contract-extensible financial engine applying replaceable regional tax presets (`FinanceProfile`) and project overrides, taxing candidate and frozen baseline separately to compute incremental (with-vs-without) cash flows. | Outputs after-tax NPV, IRR, static/dynamic payback, VAT/tax credit pools, depreciation, income tax, and terminal salvage recovery in one pass. |
+| **4. Direct AI-Assisted Reporting** | Materialize immutable datasets via an acyclic Data Generator DAG, seal every completed run as read-only evidence, export CN/EN Excel workbooks, and connect AI assistants over MCP to clean data, compare scenarios, and draft reports. | Compresses data cleanup, scenario sweeps, and feasibility report drafting into a traceable, evidence-backed workflow. |
 
 ---
 
@@ -69,9 +69,8 @@ When wiring ports on the canvas, pIES enforces carrier compatibility and directi
 
 pIES is built on an open, modular architecture that is **ready out of the box and customizable across every layer**:
 
-- **Preinstalled Official Suite**: Every fresh deployment ships locally with **11 generic self-contained device prototypes** and **8 official plugins**, complemented by **9 additional official reference artifacts** in **`pIES-Market`** (5 devices + 4 plugins)—a combined catalog of **28 official artifacts**.
-- **Community Market &amp; Shared Presets**: Through the open `pIES-Market` ecosystem, **Extensions** is designed so engineers can **download provincial TOU tariffs, regional financial/tax presets, and common industry energy equipment models in one click**.
-- **Customize Every Layer**: Without editing core source code or using any private SDK, users can build and share custom **device models**, **regional financial/tax presets**, **data generators**, **evaluators**, or even swap in custom **optimization solvers**.
+- **Shipped Official Suite &amp; Extensions**: Built-in with **11 generic self-contained device prototypes** and **8 core plugins**, while **Extensions** delivers **9 additional official artifacts** from **`pIES-Market`** (5 specialized device prototypes + 4 extension algorithm and evaluator plugins—**28 official artifacts** in total), continuously expanding with shared regional / utility TOU tariffs, local financial/tax presets, and industry equipment models.
+- **Region-Agnostic &amp; Fully Customizable**: Tariffs, tax rules, and device models are contract-driven rather than hard-coded to any single country. Without editing core source code or using any private SDK, users can build and share custom **device models**, **regional `FinanceProfile` tax presets**, **data generators**, **evaluators**, or custom **optimization solvers**. See [Developer Guide](/en/developer/) and [pIES-Market](https://market.pies.maopao.fun/) for technical contracts and the live catalog.
 
 <figure class="pies-figure">
   <img src="/images/brand/showcase-ecosystem.png" alt="pIES Extensions workspace displaying built-in device models and algorithm plugins" />
@@ -80,41 +79,41 @@ pIES is built on an open, modular architecture that is **ready out of the box an
 
 ### 1. Preinstalled 11 Generic Device Prototypes
 
-| # | English Name | Chinese Name | Prototype ID | Physical Role &amp; Typical Modeling Use |
-| :---: | :--- | :--- | :--- | :--- |
-| 1 | Photovoltaic (PV) | 光伏 | `ies.device.pv` | Converts solar irradiance and ambient temperature into AC electricity using STC reference conditions, with default CAPEX and O&amp;M |
-| 2 | Capacity-normalized Electric Output | 单位装机出力（电） | `ies.device.power_curve` | Scales a normalized per-unit generation curve by rated capacity for wind, hydro, or pre-computed generation profiles |
-| 3 | Battery Storage | 电池储能 | `ies.device.battery` | Bidirectional electrical storage tracking charge/discharge efficiencies, SOC bounds, and capacity/power CAPEX &amp; O&amp;M |
-| 4 | Heat Pump | 热泵 | `ies.device.heat_pump` | Electrically driven heating unit supporting constant or series COP and capacity optimization |
-| 5 | Gas Boiler | 燃气锅炉 | `ies.device.gas_boiler` | Consumes natural gas via LHV and thermal efficiency to supply heat for base load, peaking, or baseline comparison |
-| 6 | Electric Chiller | 电制冷机 | `ies.device.electric_chiller` | Vapor-compression chiller converting electricity into cooling capacity |
-| 7 | Grid Connection | 电网连接 | `ies.device.grid_connection` | Bidirectional campus utility boundary supporting TOU rates, monthly demand charges, and tiered tariffs |
-| 8 | Transport Pipeline | 传输管道 | `ies.device.transport_pipe` | Directional carrier pipeline modeling transport capacity and proportional losses |
-| 9 | Electric Load | 电负荷 | `ies.device.electric_load` | Predefined hourly electricity demand sink bundled with seed sample load CSVs |
-| 10 | Heat Load | 热负荷 | `ies.device.heat_load` | Predefined hourly heating demand sink bundled with seed sample load CSVs |
-| 11 | Cooling Load | 冷负荷 | `ies.device.cooling_load` | Predefined hourly cooling demand sink bundled with seed sample load CSVs |
+| # | English Name | Chinese Name | Physical Role &amp; Typical Modeling Use |
+| :---: | :--- | :--- | :--- |
+| 1 | Photovoltaic (PV) | 光伏 | Converts solar irradiance and ambient temperature into AC electricity using STC reference conditions, with default CAPEX and O&amp;M |
+| 2 | Capacity-normalized Electric Output | 单位装机出力（电） | Scales a normalized per-unit generation curve by rated capacity for wind, hydro, or pre-computed generation profiles |
+| 3 | Battery Storage | 电池储能 | Bidirectional electrical storage tracking charge/discharge efficiencies, SOC bounds, and capacity/power CAPEX &amp; O&amp;M |
+| 4 | Heat Pump | 热泵 | Electrically driven heating unit supporting constant or series COP and capacity optimization |
+| 5 | Gas Boiler | 燃气锅炉 | Consumes natural gas via LHV and thermal efficiency to supply heat for base load, peaking, or baseline comparison |
+| 6 | Electric Chiller | 电制冷机 | Vapor-compression chiller converting electricity into cooling capacity |
+| 7 | Grid Connection | 电网连接 | Bidirectional campus utility boundary supporting TOU rates, monthly demand charges, and tiered tariffs |
+| 8 | Transport Pipeline | 传输管道 | Directional carrier pipeline modeling transport capacity and proportional losses |
+| 9 | Electric Load | 电负荷 | Predefined hourly electricity demand sink bundled with seed sample load CSVs |
+| 10 | Heat Load | 热负荷 | Predefined hourly heating demand sink bundled with seed sample load CSVs |
+| 11 | Cooling Load | 冷负荷 | Predefined hourly cooling demand sink bundled with seed sample load CSVs |
 
 ### 2. Preinstalled 8 Official Plugins
 
-| Plugin Kind (`kind`) | Count | Artifact ID &amp; Version | Responsibility |
+| Plugin Kind | Count | Included Modules | Responsibility |
 | :--- | :---: | :--- | :--- |
-| Data Generator (`data_generator`) | 5 | `ies.data_generator.sample_load@1.0.0`<br />`ies.data_generator.tou_tariff@1.0.0`<br />`ies.data_generator.naive@1.0.0`<br />`ies.data_generator.seasonal_joint@1.0.0`<br />`ies.data_generator.resample@1.0.0` | Parametric sample load synthesis, TOU tariff generation, single-column repeat/growth extrapolation, seasonal joint generation, and cross-resolution resampling |
-| Matrix Generator (`generator`) | 1 | `ies.generator.highs_milp@1.3.1` | Compiles multi-energy equations, device-bound economics, and planning rules into standard MPS MILP formulations |
-| Solver (`solver`) | 1 | `ies.solver.highs@1.16.1` | Built-in industrial open-source HiGHS 1.16.1 engine delivering LP/MILP convergence and certified optimality bounds |
-| Evaluator (`evaluator`) | 1 | `ies.evaluator.finance@1.2.0` | Computes lifecycle after-tax cash flows, NPV, IRR, payback periods, and difference comparison statements |
+| Data Generator | 5 | Sample load synthesis, TOU tariff builder, repeat/growth extrapolation, seasonal joint synthesis, cross-resolution resampling | Synthesizes and aligns reproducible multi-year load and tariff series via a pre-solve DAG |
+| Matrix Generator | 1 | Full-horizon MILP compiler | Compiles multi-energy equations, device-bound economics, and planning rules into standard MILP formulations |
+| Solver | 1 | Open-source industrial HiGHS solver | Delivers LP/MILP convergence and certified global optimality bounds |
+| Evaluator | 1 | Full tax-finance evaluation engine | Computes lifecycle after-tax cash flows, NPV, IRR, payback periods, and incremental comparison statements using replaceable regional tax presets |
 
 ### 3. Additional 9 Official Artifacts in `pIES-Market` (28 Official Artifacts Total)
 
 When your study requires specialized conversion units, carbon accounting, or reference solvers, install any of these 9 official reference artifacts from `pIES-Market` via **Extensions**:
 
-- **5 Reference Device Prototypes**: Absorption Chiller (`ies.device.absorption_chiller`), Gas CHP Unit (`ies.device.chp`), Sample Solar PV Device (`ies.device.solar_pv_sample`), Thermal Energy Storage Tank (`ies.device.thermal_storage`), and Wind Turbine (`ies.device.wind_turbine`).
-- **4 Reference Algorithm &amp; Evaluator Plugins**: Reference Python HiGHS Solver (`ies.solver.highspy_ref@1.1.0`), Economic Dispatch Reference (`ies.algorithm.economic_dispatch@1.1.0`), Carbon &amp; Reliability Evaluator (`ies.evaluator.carbon_reliability@1.0.1`), and Sample Carbon Evaluator (`ies.evaluator.sample_carbon@1.0.1`).
+- **5 Reference Device Prototypes**: Absorption Chiller, Gas CHP Unit, Sample Solar PV Device, Thermal Energy Storage Tank, and Wind Turbine.
+- **4 Reference Algorithm &amp; Evaluator Plugins**: Reference Python HiGHS Solver, Economic Dispatch Reference, Carbon &amp; Reliability Evaluator, and Sample Carbon Evaluator.
 
 ---
 
 ## 10-Year Campus Showcase & Instant Examples
 
-The figures below summarize a live run of our **10-year industrial campus PV + battery + heat pump planning study** (87,648 continuous hourly steps), evaluating **① existing utility grid + gas boiler baseline** against **② jointly optimized PV + battery + air-source heat pump** under after-tax difference evaluation:
+The figures below summarize a live run of our **10-year industrial campus PV + battery + heat pump planning study** (87,648 continuous hourly steps), evaluating **① existing utility grid + gas boiler baseline** against **② jointly optimized PV + battery + air-source heat pump** under after-tax incremental (with-vs-without) financial evaluation. Currency and tax rules in pIES are **region-agnostic and contract-extensible**—the CNY / Chinese tax numbers below simply reflect one replaceable `FinanceProfile` preset:
 
 <div class="pies-kpi-strip">
   <div class="pies-kpi-item">
@@ -142,11 +141,11 @@ The figures below summarize a live run of our **10-year industrial campus PV + b
 | Evaluation Metric | Result | Engineering &amp; Financial Basis |
 | :--- | ---: | :--- |
 | Horizon &amp; Time Steps | 87,648 steps | `1h` continuous hourly resolution across 10 years |
-| Optimal PV Capacity | 1,200 kWp | Jointly solved by `highs_milp@1.3.1` + `highs@1.16.1` |
+| Optimal PV Capacity | 1,200 kWp | Jointly solved by the built-in MILP compiler and HiGHS solver |
 | Optimal Battery Storage | 1,000 kWh | Peak shaving and TOU tariff arbitrage across seasons |
 | Optimal Air-Source Heat Pump | 269.9 kW | Electrifies campus heat supply alongside gas boiler peaking |
-| Total Capital Expenditure (CAPEX) | 5.305M CNY | Aggregated strictly from `new` devices' `construction[]` items |
-| After-Tax Incremental NPV | +9.497M CNY | `difference` mode (`CF_c - CF_b`) against frozen baseline |
+| Total Capital Expenditure (CAPEX) | 5.305M CNY | Aggregated strictly from new devices' construction cost items |
+| After-Tax Incremental NPV | +9.497M CNY | Incremental (with-vs-without) cash flows against the frozen baseline |
 | Internal Rate of Return (IRR) | 30.9% | Unique non-negative root on project after-tax incremental flows |
 | Dynamic Payback Period | 3.94 years | Discounted cumulative incremental net cash flow break-even |
 | Proven Optimality Gap | 0.0% | Global optimum mathematically certified inside planning bounds |
@@ -173,11 +172,11 @@ Download either starter project package below and import it from **Project Works
 
 ### Built-In MCP Collaboration
 
-pIES exposes a stateless Streamable HTTP MCP endpoint (`/api/mcp`, JSON-RPC 2.0) so external AI clients can assist with spreadsheet cleanup, draft modeling, and multi-scenario analysis without repository access:
+pIES natively supports the standard Model Context Protocol (MCP), allowing external AI clients to assist with spreadsheet cleanup, draft modeling, and multi-scenario analysis without repository access or local backdoors:
 
-- **Full MCP Capability Surface**: **59 tools** with explicit MCP safety `annotations`, **8 strictly validated built-in prompts**, **5 read-only guide resources** (`pies://guide/{start,concepts,modeling,results,extensions}`), the `pies://manual/{locale}/{doc_id}` resource template, **14 compact `outputSchema`s**, progressive `summary` disclosure, and single-source diagnostics shared with the web UI.
-- **Scoped Access &amp; Guardrails**: External AI clients authenticate using Bearer tokens issued in **Settings** (`P_MCP = P_user ∩ P_token`). Credentials default to read/draft only; compute execution requires explicitly enabling **Allow compute task submission &amp; scheme selection** at issuance. Project deletion, `/admin`, password rotation, and MCP credential management are never exposed over MCP.
-- **Official Workflow Skill**: Download the lightweight methodology package ([`pies-mcp-workflow.zip`](/downloads/pies-mcp-workflow.zip)) to guide AI agents through baseline checks, preflight validation, and evidence-grounded report drafting.
+- **End-to-End Engineering Assistance**: Supports reading project baselines, editing topology and data drafts, running preflight validation, launching multi-scenario comparisons, and reading sealed results so every number in AI-drafted reports traces back to verified outputs.
+- **Scoped Access &amp; Guardrails**: External AI clients authenticate using scoped credentials issued in **Settings**. Credentials default to read/draft only; compute execution requires explicitly enabling **Allow compute task submission &amp; scheme selection** at issuance. Project deletion, administration, password rotation, and credential management are never exposed over MCP.
+- **Official Workflow Skill &amp; Reference**: Download the lightweight methodology package ([`pies-mcp-workflow.zip`](/downloads/pies-mcp-workflow.zip)) to guide AI agents through baseline checks, preflight validation, and evidence-grounded report drafting. See [MCP Quick Start](/en/ai-mcp/mcp-quick-start) and [Developer Guide](/en/developer/) for connection setup and full protocol details.
 
 ### Open-Source License
 
