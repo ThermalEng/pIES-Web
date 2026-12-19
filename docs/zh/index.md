@@ -134,7 +134,7 @@ pIES 开箱即具备完整的建模、求解与评价能力，并依托开放社
 - **中文图文指南**：[《Docker — 从入门到实践》全平台安装教程](https://yeasy.gitbook.io/docker_practice/install)
 :::
 
-请按所在网络环境选择以下安装命令（国内外安装均接入同一官方社区市场 `market.pies.maopao.fun`）：
+请按所在网络环境选择以下安装命令（首次安装过程中可交互选择 **稳定版（最新正式 Release，推荐）** 或 **最新版（`master` 最新源码）**，也可通过 `PIES_CHANNEL=stable|latest` 直接指定；国内外安装均接入同一官方社区市场 `market.pies.maopao.fun`）：
 
 **Windows（PowerShell）**
 

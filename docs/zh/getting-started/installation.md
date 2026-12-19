@@ -54,7 +54,13 @@ pIES 单机与内网部署采用**控制面与算力沙箱分离**的容器栈�
 
 ## 3. 方式一：一条命令安装（推荐普通用户）
 
-一条命令安装脚本默认拉取官方正式发布标签 **`v2.0.0`**（如需跟随开发分支或指定历史版本，可显式传入 `--branch master` / `--tag <ver>`，Windows 使用 `-Branch master` / `-Tag <ver>`），会自动检查 Docker 与 Compose v2、下载源码（无 `git` 时自动下载压缩包）、生成高强度随机密钥 `.env`、识别跨平台挂载路径、构建镜像并轮询 `/api/readyz` 直至所有官方插件初始化完成。
+一条命令安装脚本会在**首次拉取代码前交互提示选择安装版本**：
+- **`[1]` 稳定版（推荐，直接回车默认）**：自动在线查询最新正式 Release 标签（国内源优先查 Gitee、国际源优先查 GitHub，双源自动互为回退、离线兜底 `v2.0.0`）；
+- **`[2]` 最新版**：直接拉取 `master` 分支最新源码。
+
+也可在运行命令中提前通过环境变量 `PIES_CHANNEL=stable|latest` 或本地参数 `--channel stable|latest`（Windows：`-Channel stable|latest`）跳过交互提示；如需锁定特定历史版本或分支，可显式传入 `--tag <ver>` / `--branch <name>`（Windows：`-Tag <ver>` / `-Branch <name>`）。若在已克隆或解压好的本地 pIES 目录内运行，脚本会自动复用本地目录而不重复拉取；无交互终端（如自动化脚本 / CI / 日志重定向）默认安装稳定版。脚本随后会自动检查 Docker 与 Compose v2、下载源码（无 `git` 时自动下载压缩包）、生成高强度随机密钥 `.env`、识别跨平台挂载路径、构建镜像并轮询 `/api/readyz` 直至所有官方插件初始化完成。
+
+**版本解析优先级**：**`--tag` / `-Tag` ＞ `--branch` / `-Branch` ＞ `PIES_TAG` / `PIES_REF` ＞ `PIES_BRANCH` ＞ `--channel` / `-Channel` / `PIES_CHANNEL` ＞ 交互选择（非交互默认稳定版最新 Release）**。
 
 **端口解析优先级**：**命令行参数（`--port` / `-Port`）＞ 环境变量 `PIES_PORT` ＞ 已有 `.env` 中的 `PIES_PORT` ＞ 默认 `8080`**。
 
@@ -101,10 +107,10 @@ $env:PIES_PORT="8081"; (irm https://pies.maopao.fun/scripts/install.ps1).TrimSta
 
 2. **已下载仓库后的本地命令行或双击运行**：
    - **图形化双击**：直接双击仓库内的 `scripts\install.bat`（自动切换 UTF-8 编码并调用 `install.ps1`，失败时暂停保留窗口便于查看提示）；
-   - **PowerShell 带参数调用**（常用参数 `-Mirror cn|global`、`-Port`、`-InstallDir`、`-Tag`、`-NoBrowser`，另支持 `-NoWait`、`-Branch`、`-RepoUrl`）：
+   - **PowerShell 带参数调用**（常用参数 `-Mirror cn|global`、`-Channel stable|latest`、`-Port`、`-InstallDir`、`-Tag`、`-Branch`、`-NoBrowser`，另支持 `-NoWait`、`-RepoUrl`）：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Mirror cn -Port 8081 -InstallDir .\pIES -NoBrowser
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Mirror cn -Channel stable -Port 8081 -InstallDir .\pIES -NoBrowser
 ```
 
 ### Linux / macOS（终端）
@@ -133,10 +139,10 @@ curl -fsSL https://pies.maopao.fun/scripts/install.sh | PIES_PORT=8081 bash
 ```
 :::
 
-2. **已下载仓库后的本地脚本运行**（支持 `--mirror cn|global`、`--port`、`--dir`、`--tag`、`--no-wait` 等选项）：
+2. **已下载仓库后的本地脚本运行**（支持 `--mirror cn|global`、`--channel stable|latest`、`--port`、`--dir`、`--tag`、`--branch`、`--no-wait` 等选项）：
 
 ```bash
-bash scripts/install.sh --mirror cn --port 8081 --dir ./pIES --no-wait
+bash scripts/install.sh --mirror cn --channel stable --port 8081 --dir ./pIES --no-wait
 ```
 
 > **提示**：添加 `--no-wait`（或 Windows `-NoWait`）会在提交 `docker compose up -d --build` 后立即返回终端，容器仍在后台完成冷启动与官方套件初始化，可随后通过 `curl -fsS http://localhost:8081/api/readyz` 确认就绪。

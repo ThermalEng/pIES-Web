@@ -54,7 +54,13 @@ pIES enforces strict separation between the web control plane and compute execut
 
 ## 3. Method 1: One-Command Install (Recommended)
 
-The one-command installers default to the official **`v2.0.0`** release tag (override anytime with `--branch master` / `--tag <ver>` on Linux/macOS or `-Branch master` / `-Tag <ver>` on Windows). They verify Docker & Compose v2, clone or download the repository (even if `git` is absent), generate strong random secrets in `.env`, probe host mount paths, build containers, and poll `/api/readyz` until official plugins finish bootstrapping.
+On a fresh download, the one-command installers **prompt you interactively to choose which version to install**:
+- **`[1]` Stable (recommended, default on Enter)**: Dynamically resolves the latest official Release tag (queries GitHub `/releases/latest` first in `global` mode or Gitee API first in `cn` mode, with automatic cross-host failover and offline fallback to `v2.0.0`).
+- **`[2]` Latest**: Pulls the latest source code directly from the `master` branch.
+
+You can also preselect non-interactively via `PIES_CHANNEL=stable|latest` or `--channel stable|latest` (`-Channel stable|latest` on Windows), or pin any specific version/branch via `--tag <ver>` / `--branch <name>` (`-Tag <ver>` / `-Branch <name>` on Windows). Running inside an already extracted/cloned pIES folder reuses the local directory without re-downloading, and non-interactive sessions (CI, redirected stdout) default safely to Stable. The installer then verifies Docker & Compose v2, clones or downloads the archive (even if `git` is absent), generates strong random secrets in `.env`, probes host mount paths, builds containers, and polls `/api/readyz` until official plugins finish bootstrapping.
+
+**Version precedence**: **`--tag` / `-Tag` &gt; `--branch` / `-Branch` &gt; `PIES_TAG` / `PIES_REF` &gt; `PIES_BRANCH` &gt; `--channel` / `-Channel` / `PIES_CHANNEL` &gt; interactive prompt (defaults to Stable latest release when non-interactive)**.
 
 **Port precedence**: **CLI flag (`--port` / `-Port`) &gt; `PIES_PORT` env var &gt; existing `.env` `PIES_PORT` &gt; default `8080`**.
 
@@ -101,10 +107,10 @@ $env:PIES_MIRROR="cn"; $env:PIES_PORT="8081"; (irm https://pies.maopao.fun/scrip
 
 2. **From a downloaded/cloned repository**:
    - **Double-click**: Double-click `scripts\install.bat` in File Explorer (configures UTF-8 codepage, invokes `install.ps1`, and pauses on failure so errors stay readable).
-   - **PowerShell with flags** (supports `-Mirror cn|global`, `-Port`, `-InstallDir`, `-Tag`, `-NoBrowser`, `-NoWait`, `-Branch`, `-RepoUrl`):
+   - **PowerShell with flags** (supports `-Mirror cn|global`, `-Channel stable|latest`, `-Port`, `-InstallDir`, `-Tag`, `-Branch`, `-NoBrowser`, `-NoWait`, `-RepoUrl`):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Port 8081 -InstallDir .\pIES -NoBrowser
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Channel stable -Port 8081 -InstallDir .\pIES -NoBrowser
 ```
 
 ### Linux / macOS (Terminal)
@@ -133,10 +139,10 @@ curl -fsSL https://pies.maopao.fun/scripts/install.sh | PIES_MIRROR=cn PIES_PORT
 ```
 :::
 
-2. **Local repository execution** (supports `--mirror cn|global`, `--port`, `--dir`, `--tag`, `--no-wait`, `--branch`, `--repo`):
+2. **Local repository execution** (supports `--mirror cn|global`, `--channel stable|latest`, `--port`, `--dir`, `--tag`, `--branch`, `--no-wait`, `--repo`):
 
 ```bash
-bash scripts/install.sh --port 8081 --dir ./pIES --no-wait
+bash scripts/install.sh --channel stable --port 8081 --dir ./pIES --no-wait
 ```
 
 > **Tip**: Passing `--no-wait` (or `-NoWait` on Windows) returns immediately after launching containers in the background. Poll `curl -fsS http://localhost:8081/api/readyz` to confirm initialization completes.

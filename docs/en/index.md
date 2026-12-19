@@ -134,7 +134,7 @@ The only host prerequisite is **Docker and Docker Compose v2** running locally, 
 - **All Platforms Overview**: [Get Docker (Official Guide)](https://docs.docker.com/get-started/get-docker/)
 :::
 
-Choose the command matching your network below (both connect to the same official community market at `market.pies.maopao.fun`):
+Choose the command matching your network below (during fresh installation, the script prompts you to choose **Stable (latest official Release, recommended)** or **Latest (`master` branch source)**, or pass `PIES_CHANNEL=stable|latest` directly; both connect to the same official community market at `market.pies.maopao.fun`):
 
 **Windows (PowerShell)**
 
