@@ -116,7 +116,7 @@ export function installDemoFetch(): void {
 
   const loadBundle = (): Promise<DemoBundle> => {
     if (!bundlePromise) {
-      bundlePromise = realFetch('/demo-fixtures/bundle.json').then((r) => {
+      bundlePromise = realFetch('/demo-fixtures/bundle-v2.0.0.json').then((r) => {
         if (!r.ok) throw new Error('Failed to load demo bundle')
         return r.json() as Promise<DemoBundle>
       })
