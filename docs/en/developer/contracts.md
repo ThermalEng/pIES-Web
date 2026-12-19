@@ -181,7 +181,7 @@ These exact contract validators power both the Web forms and `/api/mcp` gates. B
 
 ### Current Public Contract Stability Guarantees
 
-1. **Unified `"1.0.0"` Contract Baseline**: All 13 JSON Schemas in `contracts/schemas/`, `platform-semantics-1.0.0.json`, `messages-1.0.0.json`, `ies.assembly`, `ies.device-data`, `ies.price-series`, `ies.finance-*`, and `ies.project-package` adhere to a single `"1.0.0"` specification with no silent legacy aliases or implicit runtime downgrades. Incompatible inputs fail explicitly with actionable diagnostic codes and fix hints.
+1. **Unified `"1.0.0"` Contract Baseline**: All 13 JSON Schemas in `contracts/schemas/`, `platform-semantics-1.0.0.json`, `messages-1.0.0.json`, `ies.assembly`, `ies.device-data`, `ies.price-series`, `ies.finance-*`, `ies.project-package`, and the single-node ops archive `ies.ops-backup` are formally frozen at a single `"1.0.0"` specification with no silent legacy aliases or implicit runtime downgrades. Incompatible inputs fail explicitly with actionable diagnostic codes and fix hints. See [**Public Contract Compatibility &amp; Data Migration Policy**](/en/developer/compatibility-and-migration) for the full lifecycle and migration rules.
 2. **Immutable Historical Sealed Evidence**: Frozen `CalcSnapshot` records and committed `Evidence` packages remain strictly read-only for traceability and are never rewritten or re-solved across upgrades.
 3. **Single Active Version Policy &amp; Project Isolation**: Locally installed device prototypes and plugins maintain 1 active version per `(kind, stable_id)`. Existing projects stay insulated because dropped device nodes deep-copy via **Copy-on-Drop**, data generators materialize immutable `DatasetVersion` CSVs, and solver/evaluator plugins pin explicit `<ID>@<version>` identifiers inside frozen snapshots.
 
@@ -198,6 +198,7 @@ Public JSON Schemas, external API/MCP envelopes, and archive formats follow stri
 ## 5. Next Steps
 
 - Review the 4-layer platform boundaries, backend modules, and extension validation workflows: [**Developer Handbook &amp; System Architecture**](/en/developer/) ([ZH](/zh/developer/))
+- Review the `v2.0.0` contract freeze, data migration, rollback, and third-party plugin compatibility rules: [**Public Contract Compatibility &amp; Data Migration Policy**](/en/developer/compatibility-and-migration)
 - Author and self-test `.device.yaml` prototypes and `.algorithm.zip` plugins: [**Device Models &amp; Zero-SDK Plugins**](/en/developer/models-and-plugins)
 - Connect external AI assistants and inspect progressive diagnostic channels: [**MCP Quick Start**](/en/ai-mcp/mcp-quick-start)
 - Check authoritative engineering terms and verbatim UI labels: [**Bilingual Glossary**](/en/reference/glossary)

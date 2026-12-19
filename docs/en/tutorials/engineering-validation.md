@@ -9,6 +9,7 @@ description: Rigorous 25-year (438,288-step, 30-min) anonymized industrial park 
 
 ::: info Verification Scope, Dataset &amp; Compute Environment
 - **Environment &amp; Run Date**: All runtime, peak RAM, solver, and reconciliation figures below were measured on **`pIES v1.11.0`** (`2026-12-17` UTC).
+- **Equivalence Under `pIES v2.0.0`**: `pIES v2.0.0` ships the exact same MILP generator (`ies.generator.highs_milp@1.3.1`), HiGHS solver (`1.16.1`), and financial evaluator (`ies.evaluator.finance@1.2.0`) calculation kernel, so all 25-year (`438,288`-step) physical and financial benchmark figures remain equivalent under `v2.0.0` (the historical measurement tables below remain truthfully attributed to `v1.11.0`).
 - **Official Plugin Suite**: `ies.generator.highs_milp@1.3.1` + `ies.solver.highs@1.16.1` + `ies.evaluator.finance@1.2.0`, executed with official defaults (`acceleration.mode = "on_demand_mutex"`, `mode = "planning"`, `precision = "medium"`, `seed = 42`, `outputs = ["solution"]`).
 - **Container Envelope**: **`16 GiB` stage memory cap / `8` CPU cores**, serialized across all four 25-year scenarios with **0 OOM events**.
 - **Benchmark Dataset**: This validation uses an anonymized industrial park dataset ("Anonymized Industrial Park") with complete load, PV, TOU tariff, and financial/tax specifications published for independent reproduction.

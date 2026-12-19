@@ -5,8 +5,9 @@ description: 5 分钟接通外部 AI 客户端与 pIES 无状态 Streamable HTTP
 
 # MCP 快速入门
 
-::: info 本篇定位与前置下载
+::: info 本篇定位、验证基线与前置下载
 - **适用对象**：希望通过 **AI 助手直连**协同清洗非标负荷/电价 Excel、搭建模型草稿、排查校验错误及解读**封存证据**的能源规划工程师。
+- **验证基线（`pIES v2.0.0`）**：本指南工具矩阵、渐进式披露流程及示例已对照 **`pIES v2.0.0`** 核验。官方示范包设备均预置规范 `category` 元数据，AI 可直接开箱绑定 `ies.evaluator.carbon_reliability@1.1.0`（实测 `campus-pv-gas.zip`：`Gap = 0.0%`、`-41,888.89 CNY`、`21.11 tCO2` / `100.0%` 可再生能源占比；`campus-heat-pump.zip`：`Gap = 0.0%`、`501,160.69 CNY`、`292.61 tCO2` / `100.0%` 供能可靠率）。
 - **官方工作流 Skill 包（可选下载）**：[**`pies-mcp-workflow.zip`**](/downloads/pies-mcp-workflow.zip)（仅提供工程操作顺序与非标 Excel 清洗检查表，不硬编码契约字典）。
 :::
 

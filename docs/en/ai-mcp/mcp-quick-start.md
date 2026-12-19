@@ -5,8 +5,9 @@ description: Connect external AI clients to pIES's stateless Streamable HTTP MCP
 
 # MCP Quick Start
 
-::: info Guide Scope &amp; Official Skill Download
+::: info Guide Scope, Verified Baseline &amp; Official Skill Download
 - **Audience**: Energy and consulting engineers using **direct AI connections** with Claude Desktop, Cursor, or Antigravity to normalize spreadsheets, assemble drafts, resolve diagnostics, and summarize **Sealed Evidence**.
+- **Verified Baseline (`pIES v2.0.0`)**: Tool inventory, progressive-disclosure flow, and evaluator binding examples are verified against **`pIES v2.0.0`**. Both starter packages ship canonical `category` metadata for out-of-the-box `ies.evaluator.carbon_reliability@1.1.0` binding (`campus-pv-gas.zip`: `Gap = 0.0%`, `-41,888.89 CNY`, `21.11 tCO2` / `100.0%` renewable share; `campus-heat-pump.zip`: `Gap = 0.0%`, `501,160.69 CNY`, `292.61 tCO2` / `100.0%` supply reliability).
 - **Official Workflow Skill (Optional)**: [**`pies-mcp-workflow.zip`**](/downloads/pies-mcp-workflow.zip) (contains workflow checklists and Excel cleanup guidelines only—authoritative schemas always load live from `/api/mcp`).
 :::
 

@@ -26,13 +26,12 @@ This FAQ compiles common troubleshooting solutions across installation, project 
 - **Cause**: Cold startup pulls base images (`postgres:16-alpine`, `redis:7-alpine`, Python/Node layers), builds the shared `pies-plugin-base:latest` runtime image, and builds plus `--network=none` self-tests the bundled official solver and evaluator plugins.
 - **Fix**: Wait for `/api/readyz` polling (up to `360 s`), or monitor progress with `docker compose logs -f backend job_runner`. Subsequent restarts via `docker compose up -d` complete in seconds.
 
-### Q3: After rebuilding containers for a newer pIES release, why do existing instances still show older official plugins?
+### Q3: How are official plugins updated when upgrading pIES containers?
 
-- **Cause**: Official suite bootstrap executes only once on an uninitialized database. Rebuilding Docker images (`docker compose up -d --build`) on an already-initialized host **never silently overwrites** installed official plugins, preserving team customizations.
+- **Cause & mechanism**: Starting in `v2.0.0`, backend cold startup performs **incremental official suite convergence**—automatically installing newly added official artifacts and refreshing changed active built-in artifacts while **never resurrecting** admin-disabled official artifacts, **never overwriting** non-built-in local/market replacements, and preserving per-user enablement preferences. Administrators can inspect sync results read-only under `official_suite` on `GET /api/admin/health`.
 - **Fix**:
-  1. Drain all `queued` / `running` / `cancelling` tasks first (historical sealed evidence remains read-only).
-  2. **Online instance**: Upgrade directly inside **Extensions → Market & Installed** (e.g., to `ies.generator.highs_milp@1.3.1`).
-  3. **Offline instance**: Extract the updated plugin ZIP from the rebuilt `backend` container and upload it manually:
+  1. Drain all `queued` / `running` / `cancelling` tasks first (historical sealed evidence remains read-only), and prefer `bash scripts/pies-ops.sh upgrade --tag v2.0.0 --auto-rollback` (or `scripts/pies-ops.ps1 upgrade -Tag v2.0.0 -AutoRollback` on Windows).
+  2. **Manual or offline fallback**: Online instances can also upgrade inside **Extensions → Market & Installed** (e.g., to `ies.generator.highs_milp@1.3.1`). To extract and upload manually offline:
      ```bash
      docker compose cp backend:/app/official-suite/ies.generator.highs_milp-1.3.1.algorithm.zip ./
      ```
@@ -45,8 +44,8 @@ This FAQ compiles common troubleshooting solutions across installation, project 
 
 ### Q5: How do I back up and restore data safely? Is there a one-command rollback tool?
 
-- **Cause**: The web GUI does not include backup buttons, and copying only PostgreSQL or only `./data` leaves an inconsistent state.
-- **Fix**: An automated one-command backup, restore, and rollback CLI tool is not yet built in. Please follow the manual 3-piece backup and restore steps in the [Installation & Deployment Guide](/en/getting-started/installation#_7-2-manual-3-piece-backup-restore-commands) covering **① PostgreSQL (`pg_dump`)**, **② `./data` managed objects (excluding `postgres`, `stages`, and `redis`)**, and **③ `.env` plus any custom `pies.toml`**.
+- **Cause & mechanism**: The web GUI omits backup buttons, and copying only PostgreSQL or only `./data` leaves an inconsistent state.
+- **Fix**: `v2.0.0` includes the cross-platform single-node operations CLI **`scripts/pies-ops.sh`** (Linux / macOS) and **`scripts/pies-ops.ps1`** (Windows), providing `backup`, `verify`, `restore` (single-transaction PostgreSQL restore), `upgrade`, and `rollback` (reusing `pies-rollback-*` app and ready plugin image tags) with interoperable `ies.ops-backup@1.0.0` archives. See [Installation & Deployment Guide · Section 7.2](/en/getting-started/installation#backup-restore-ops) for full commands and `rollback` vs. `restore` boundaries.
 
 ---
 

@@ -22,7 +22,9 @@
   - Multi-tenant public cloud SaaS hosting, multi-currency FX trading, equity debt-scheduling, or statutory tax filing.
   - Off-grid remote island microgrids specifically requiring proprietary manufacturer catalogs with commercial bankability sign-off (consider HOMER Pro).
 
-## Quick Install (Docker & Docker Compose v2)
+## Quick Install (`v2.0.0` Default · Docker & Docker Compose v2)
+
+One-command installers default to the official **`v2.0.0`** release tag (override with `--branch master` / `--tag <ver>` or `-Branch master` / `-Tag <ver>`), and ship the cross-platform single-node ops CLI `scripts/pies-ops.sh` / `scripts/pies-ops.ps1` (`backup`, `verify`, `restore`, `upgrade`, `rollback`, `ies.ops-backup@1.0.0` archives).
 
 - Linux / macOS (International): `curl -fsSL https://pies.maopao.fun/scripts/install.sh | bash`
 - Linux / macOS (China Mainland): `curl -fsSL https://pies.maopao.fun/scripts/install.sh | PIES_MIRROR=cn bash`
@@ -39,5 +41,6 @@
 - [25-Year 438,288-Step Validation Benchmark (EN)](https://pies.maopao.fun/en/tutorials/engineering-validation) · [25 年工程验证报告（中文）](https://pies.maopao.fun/zh/tutorials/engineering-validation)
 - [AI Agent MCP Integration Guide (EN)](https://pies.maopao.fun/en/ai-mcp/mcp-quick-start) · [MCP 接入教程（中文）](https://pies.maopao.fun/zh/ai-mcp/mcp-quick-start)
 - [Device Models & Zero-SDK Plugins (EN)](https://pies.maopao.fun/en/developer/models-and-plugins) · [设备模型及插件入门（中文）](https://pies.maopao.fun/zh/developer/models-and-plugins)
+- [Public Contract Compatibility & Data Migration Policy (EN)](https://pies.maopao.fun/en/developer/compatibility-and-migration) · [公开契约兼容与数据迁移政策（中文）](https://pies.maopao.fun/zh/developer/compatibility-and-migration)
 - [Knowledge Base (EN)](https://pies.maopao.fun/en/knowledge/) · [专业知识库（中文）](https://pies.maopao.fun/zh/knowledge/)
 - [FAQ (EN)](https://pies.maopao.fun/en/faq/) · [常见问题 FAQ（中文）](https://pies.maopao.fun/zh/faq/)

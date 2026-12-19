@@ -71,7 +71,7 @@ All metrics below come from real pIES solver runs (documented with reproducible 
 
 ---
 
-## 5. Preinstalled Official Suite & Community Ecosystem (28 Official Artifacts)
+## 5. Preinstalled Official Suite & Community Ecosystem (28 Official `v2.0.0` Artifacts)
 
 - **11 Preinstalled Generic Device Prototypes** (deep Copy-on-Drop onto canvas):
   Photovoltaic (PV), Capacity-normalized Electric Output, Battery Storage, Heat Pump, Gas Boiler, Electric Chiller, Grid Connection, Transport Pipeline, Electric Load, Heat Load, Cooling Load.
@@ -85,9 +85,9 @@ All metrics below come from real pIES solver runs (documented with reproducible 
 
 ---
 
-## 6. One-Command Local Deployment
+## 6. One-Command Local Deployment (`v2.0.0`) & `pies-ops` CLI
 
-Prerequisite: **Docker & Docker Compose v2** running locally (no host Python, Node.js, or external solver required).
+Prerequisite: **Docker & Docker Compose v2** running locally (no host Python, Node.js, or external solver required). One-command installers default to the official **`v2.0.0`** release tag (override via `--branch master` / `--tag <ver>` or `-Branch master` / `-Tag <ver>`).
 
 - **Linux / macOS (International / GitHub)**:
   `curl -fsSL https://pies.maopao.fun/scripts/install.sh | bash`
@@ -99,6 +99,8 @@ Prerequisite: **Docker & Docker Compose v2** running locally (no host Python, No
   `$env:PIES_MIRROR="cn"; (irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex`
 
 Default port is `8080` (override with `--port 8081` or `-Port 8081`). Cold install builds images and offline-tests official plugins in ~2–5 minutes; subsequent restarts take seconds.
+
+Single-node backup, verification, restore, upgrade, and rollback run through **`scripts/pies-ops.sh`** (Linux/macOS) or **`scripts/pies-ops.ps1`** (Windows), creating cross-platform **`ies.ops-backup@1.0.0`** archives (PostgreSQL dump, managed `/data/objects`, `.env`/deploy config, `.sha256`), single-transaction DB restores, and `pies-rollback-*` app + ready plugin image rollback tags. Startup in `v2.0.0` also runs incremental official suite convergence, observable alongside migration state on read-only `GET /api/admin/health`.
 
 ---
 
@@ -131,6 +133,7 @@ Default port is `8080` (override with `--port 8081` or `-Port 8081`). Cold insta
 - AI Agent MCP Guide: https://pies.maopao.fun/en/ai-mcp/mcp-quick-start
 - Device Models & Plugins: https://pies.maopao.fun/en/developer/models-and-plugins
 - Public Contracts: https://pies.maopao.fun/en/developer/contracts
+- Compatibility & Migration Policy: https://pies.maopao.fun/en/developer/compatibility-and-migration
 - FAQ: https://pies.maopao.fun/en/faq/
 - Glossary: https://pies.maopao.fun/en/reference/glossary
 
@@ -149,5 +152,6 @@ Default port is `8080` (override with `--port 8081` or `-Port 8081`). Cold insta
 - MCP 接入教程: https://pies.maopao.fun/zh/ai-mcp/mcp-quick-start
 - 设备模型及插件入门: https://pies.maopao.fun/zh/developer/models-and-plugins
 - 公共契约与文件格式: https://pies.maopao.fun/zh/developer/contracts
+- 公开契约兼容与数据迁移政策: https://pies.maopao.fun/zh/developer/compatibility-and-migration
 - 安装及使用 FAQ: https://pies.maopao.fun/zh/faq/
 - 中英文术语表: https://pies.maopao.fun/zh/reference/glossary

@@ -122,6 +122,7 @@ const zhDeveloperSidebar = [
     items: [
       { text: '扩展架构与契约边界', link: '/zh/developer/' },
       { text: '公共契约与文件格式', link: '/zh/developer/contracts' },
+      { text: '兼容与数据迁移政策', link: '/zh/developer/compatibility-and-migration' },
     ],
   },
   {
@@ -220,6 +221,7 @@ const enDeveloperSidebar = [
     items: [
       { text: 'Extension Architecture & Boundaries', link: '/en/developer/' },
       { text: 'Public Contracts & Formats', link: '/en/developer/contracts' },
+      { text: 'Compatibility & Migration', link: '/en/developer/compatibility-and-migration' },
     ],
   },
   {
@@ -482,7 +484,7 @@ export default defineConfig({
             },
             {
               q: '如何完整备份与恢复 pIES 数据？',
-              a: '请同步备份三件套：PostgreSQL 数据库（pg_dump）、./data 受管对象目录（排除 postgres、stages、redis）以及 .env 与自定义 pies.toml。',
+              a: '建议使用内置跨平台运维脚本 scripts/pies-ops.sh（Linux/macOS）或 scripts/pies-ops.ps1（Windows）一键执行 backup、verify、restore、upgrade 与 rollback，自动生成含 PostgreSQL 快照、受管对象与部署配置的 ies.ops-backup@1.0.0 一致性归档。',
             },
             {
               q: '默认管理员账号与初始密码是什么？',
@@ -512,7 +514,7 @@ export default defineConfig({
             },
             {
               q: 'How do I back up and restore pIES data safely?',
-              a: 'Back up three items together: the PostgreSQL database (pg_dump), managed files under ./data (excluding postgres, stages, and redis), and your .env plus any custom pies.toml.',
+              a: 'Use the built-in cross-platform CLI scripts/pies-ops.sh (Linux/macOS) or scripts/pies-ops.ps1 (Windows) for backup, verify, restore, upgrade, and rollback, producing a consistent ies.ops-backup@1.0.0 archive covering PostgreSQL, managed objects, and deployment config.',
             },
             {
               q: 'What is the default administrator account and initial password?',

@@ -338,14 +338,16 @@ export function installDemoFetch(): void {
           compatibility: item.compatibility ?? {},
           consumes: item.consumes ?? [],
           produces: item.produces ?? [],
+          indicators: item.indicators ?? [],
           sha256: item.sha256 ?? '',
           size_bytes: item.size_bytes ?? 0,
         },
         local_artifact: localArt,
         docs: (localDetail?.docs as Record<string, unknown>) ?? {},
-        media: (item.media as unknown[]) ?? [],
+        media: (localDetail?.media as unknown[]) ?? (item.media as unknown[]) ?? [],
         specs: (localDetail?.specs as Record<string, unknown>) ?? {
           device_summary: item.device_summary ?? undefined,
+          indicators: item.indicators ?? undefined,
         },
       })
     }

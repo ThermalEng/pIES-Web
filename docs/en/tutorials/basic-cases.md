@@ -6,7 +6,7 @@ description: Complete walkthrough of both official starter packages (Campus PV &
 # Two Starter Case Tutorials
 
 ::: info Guide Scope &amp; Modeling Paradigms
-Built around both official starter packages shipped with `pIES v1.11.0`, this guide walks through pIES's two core planning paradigms side by side: **after-tax NPV maximization** and **total-cost minimization**, covering parameters, objective expressions, and expected financial results.
+Built around both official starter packages shipped with **`pIES v2.0.0`** (verified live on `v2.0.0`), this guide walks through pIES's two core planning paradigms side by side: **after-tax NPV maximization** and **total-cost minimization**, covering parameters, objective expressions, and expected financial results. All starter package devices now carry canonical `category` metadata (`boundary` / `generation` / `conversion` / `load`) for out-of-the-box binding with typed evaluators such as `ies.evaluator.carbon_reliability@1.1.0`.
 :::
 
 ## Side-by-Side Comparison & Downloads
@@ -218,8 +218,12 @@ Case 2 models a **cost-minimization electro-thermal campus**: all electricity (`
 3. **Layer Fixed and Flow-Driven O&amp;M Cleanly**
    - Inside a new device's **Economics** tab (`maintenance[]`), combine capacity-proportional `annual_constant` charges (`28 CNY/kW/a`) with metered `interface_flow` charges (`0.008 CNY/kWh` on `electricity_in`) whenever wear-and-tear scales with actual dispatch hours.
 
-::: tip Extension Tip: Add Carbon & Reliability Evaluation Alongside Finance
-Beyond the built-in full-tax financial evaluator, you can install carbon and reliability or third-party evaluators from **Extensions**, bind canvas ports and reference factor presets (or dynamic hourly carbon-factor datasets) directly via dropdowns in **Calc Config**, and output bilingual carbon and reliability reports in the same run—see [Chapter 4: Calculation Configuration](/en/user-guide/calculation-configuration).
+::: tip Extension Tip: Add Carbon &amp; Reliability Evaluation (`pIES v2.0.0` Verified Reference)
+Because every starter-package device ships with canonical `category` metadata, you can attach `ies.evaluator.carbon_reliability@1.1.0` directly in **Calc Config** (using default grid factor `0.5703 kgCO2/kWh` and natural gas factor `2.162 kgCO2/m³`) to emit bilingual reports alongside finance. Live `pIES v2.0.0` verification (`Gap = 0.0%` on both cases):
+- **Case 1 (`campus-pv-gas.zip`)**: objective `-41,888.89 CNY`, total emissions **`21.11 tCO2`** (exact `21.106787 tCO2` from `9,762.62 m³` gas combustion; `0 kWh` grid import), renewable electricity share **`100.0%`** (`219,000.0 kWh`; supply reliability marked unavailable because no electric demand device is bound);
+- **Case 2 (`campus-heat-pump.zip`)**: objective `501,160.69 CNY`, total emissions **`292.61 tCO2`** (exact `292.612783 tCO2` from `513,085.71 kWh` grid import), supply reliability **`100.0%`** (`438,000.0 kWh` electric demand; `0.0%` renewable share).
+
+See [Chapter 4: Calculation Configuration](/en/user-guide/calculation-configuration).
 :::
 
 ---

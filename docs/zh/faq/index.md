@@ -26,13 +26,12 @@ description: pIES 安装部署、登录与项目基线、系统建模与设备�
 - **原因**：首次冷启动不仅要拉取 `postgres:16-alpine`、`redis:7-alpine` 与 Python/Node 基础镜像，还需自动构建通用插件基础镜像 `pies-plugin-base:latest`，并在隔离容器内完成全套官方求解与评价插件的构建及 `--network=none` 自检。
 - **解决步骤**：耐心等待脚本轮询 `/api/readyz`（最长等待 `360 秒`），或执行 `docker compose logs -f backend job_runner` 查看进度。完成首次构建后，日常 `docker compose up -d` 重启仅需数秒。
 
-### Q3：升级代码并重建容器后，为什么既有实例里的官方插件还是旧版本？
+### Q3：升级代码并重建容器后，官方插件如何更新？
 
-- **原因**：官方基础套件仅在空库首次启动时执行初始化。为避免覆盖团队已自定义或停用的插件状态，已初始化的实例在执行 `docker compose up -d --build` 时**不会自动静默覆写**本地目录中的官方插件。
+- **原因与机制**：自 `v2.0.0` 起，主程序冷启动会执行官方内置套件**增量收敛**：自动安装新增官方制品并刷新变动的活跃内置制品，同时**绝不复活**管理员已禁用的官方制品、**绝不覆盖**管理员本地上传或在线市场替换的非内置制品，并逐用户保留既有启用偏好。管理员可通过 `GET /api/admin/health` 的 `official_suite` 字段只读查看同步状态。
 - **解决步骤**：
-  1. 升级前先在工作台排空所有 `queued` / `running` / `cancelling` 在途任务（历史已封存结果只读保留，不受影响）。
-  2. **联网实例**：在 **「扩展中心 → 市场与已安装」** 直接点击升级新版（如 `ies.generator.highs_milp@1.3.1`）。
-  3. **离线实例**：在部署目录从新版 `backend` 容器提取插件包并手动上传：
+  1. 升级前先排空所有 `queued` / `running` / `cancelling` 在途任务（历史已封存结果只读保留，不受影响），推荐直接使用 `bash scripts/pies-ops.sh upgrade --tag v2.0.0 --auto-rollback`（Windows 使用 `scripts/pies-ops.ps1 upgrade -Tag v2.0.0 -AutoRollback`）完成停写备份与升级。
+  2. **手动或离线补传（按需）**：联网实例也可在 **「扩展中心 → 市场与已安装」** 手动升级（如 `ies.generator.highs_milp@1.3.1`）；若需离线提取单独导入，可运行：
      ```bash
      docker compose cp backend:/app/official-suite/ies.generator.highs_milp-1.3.1.algorithm.zip ./
      ```
@@ -45,8 +44,8 @@ description: pIES 安装部署、登录与项目基线、系统建模与设备�
 
 ### Q5：如何完整备份与恢复数据？是否有内置一键回滚工具？
 
-- **原因与现状**：当前界面不提供网页端备份按键，单独复制数据库或单独复制文件夹都无法恢复一致状态。
-- **解决步骤**：当前版本尚未内置单机一键自动备份、恢复与回滚命令行工具，请按 [安装部署指南](/zh/getting-started/installation#_7-2-手动备份与恢复-核心三件套) 使用标准命令同步备份 **① PostgreSQL 数据库（`pg_dump`）**、**② `./data` 受管对象目录（排除 `postgres`、`stages`、`redis`）** 与 **③ `.env` 及自定义 `pies.toml`**。
+- **原因与机制**：网页界面不提供在线备份按键，且单独复制数据库或单独复制文件夹无法保证一致状态。
+- **解决步骤**：`v2.0.0` 已内置跨平台单机一致性一键运维工具 **`scripts/pies-ops.sh`**（Linux / macOS）与 **`scripts/pies-ops.ps1`**（Windows），支持 `backup`、`verify`、`restore`（单事务 PostgreSQL 还原）、`upgrade` 与 `rollback`（复用 `pies-rollback-*` 应用及已就绪插件镜像标签），生成互通的 `ies.ops-backup@1.0.0` 归档包。完整命令与 `rollback` / `restore` 边界说明请查阅 [安装部署指南 · 第 7.2 节](/zh/getting-started/installation#backup-restore-ops)。
 
 ---
 

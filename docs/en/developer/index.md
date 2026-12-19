@@ -8,7 +8,7 @@ description: "pIES ecosystem extension & architecture overview: core invariants,
 ::: info Scope: Ecosystem Extensions vs. Core Source Contributions
 - **This online Developer section is for ecosystem &amp; extension authors**: understand pIES execution isolation, public contracts, and system boundaries to build custom device prototypes (`.device.yaml`), zero-SDK algorithm plugins (`.algorithm.zip`), or external integrations and AI workflows (MCP).
 - **Contributing to pIES core source code?** If you are working on pIES backend or frontend internals, refer to the developer documentation inside the [ThermalEng/pIES](https://github.com/ThermalEng/pIES) repository.
-- **Companion References**: See [**Public Contracts &amp; File Formats**](/en/developer/contracts) ([ZH](/zh/developer/contracts)) for the 14 JSON Schemas and file specs, or start building right away with [**Device Models &amp; Zero-SDK Plugins**](/en/developer/models-and-plugins).
+- **Companion References**: See [**Public Contracts &amp; File Formats**](/en/developer/contracts) ([ZH](/zh/developer/contracts)) for the 14 contract assets (13 JSON Schemas + 1 platform engineering semantics file) and file specs, [**Public Contract Compatibility &amp; Data Migration Policy**](/en/developer/compatibility-and-migration) for the `v2.0.0` freeze baseline and upgrade rules, or start building right away with [**Device Models &amp; Zero-SDK Plugins**](/en/developer/models-and-plugins).
 :::
 
 ---
@@ -131,6 +131,7 @@ Declare at least one deterministic `tests/` fixture (`in/` inputs and `expected/
 ## 5. Next Steps
 
 - Inspect all 14 contract JSON files, HTTP envelopes, unit/time grammars, and file formats: [**Public Contracts &amp; File Formats**](/en/developer/contracts) ([ZH](/zh/developer/contracts))
+- Review `v2.0.0` semantic versioning, `"1.0.0"` contract freeze boundaries, data migration, and plugin compatibility rules: [**Public Contract Compatibility &amp; Data Migration Policy**](/en/developer/compatibility-and-migration)
 - Author, validate, and publish `.device.yaml` prototypes and `.algorithm.zip` Zero-SDK plugins: [**Device Models &amp; Zero-SDK Plugins**](/en/developer/models-and-plugins)
 - Connect external AI assistants via `/api/mcp`: [**MCP Quick Start**](/en/ai-mcp/mcp-quick-start)
 - Review local Docker deployment &amp; backup workflows: [**Installation &amp; Deployment**](/en/getting-started/installation) and [**Bilingual Glossary**](/en/reference/glossary)

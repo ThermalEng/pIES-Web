@@ -1,6 +1,6 @@
 ---
 title: Installation & Deployment Guide
-description: Practical single-host and team deployment guide for pIES—covering prerequisites, container architecture, one-command installers, manual Docker Compose setup, pies.toml defaults, official plugin upgrades, backups, and troubleshooting.
+description: Practical single-host and team deployment guide for pIES v2.0.0—covering prerequisites, container architecture, one-command installers, manual Docker Compose setup, pies.toml defaults, pies-ops consistent backup/restore/upgrade/rollback, and troubleshooting.
 ---
 
 # Installation & Deployment Guide
@@ -54,7 +54,7 @@ pIES enforces strict separation between the web control plane and compute execut
 
 ## 3. Method 1: One-Command Install (Recommended)
 
-The one-command installers verify Docker & Compose v2, clone or download the repository (even if `git` is absent), generate strong random secrets in `.env`, probe host mount paths, build containers, and poll `/api/readyz` until official plugins finish bootstrapping.
+The one-command installers default to the official **`v2.0.0`** release tag (override anytime with `--branch master` / `--tag <ver>` on Linux/macOS or `-Branch master` / `-Tag <ver>` on Windows). They verify Docker & Compose v2, clone or download the repository (even if `git` is absent), generate strong random secrets in `.env`, probe host mount paths, build containers, and poll `/api/readyz` until official plugins finish bootstrapping.
 
 **Port precedence**: **CLI flag (`--port` / `-Port`) &gt; `PIES_PORT` env var &gt; existing `.env` `PIES_PORT` &gt; default `8080`**.
 
@@ -248,16 +248,17 @@ Run inside your deployment root (containing `docker-compose.yml` and `.env`):
 2. Move or rename the repository folder (preserving `./data` and `.env`).
 3. Update `PIES_JOB_RUNNER_HOST_STAGE_ROOT` in `.env` to the new path (or re-run `scripts/install.sh` / `scripts/install.ps1` to auto-sync `.env`), then run `docker compose up -d --build`. *(If legacy Compose project names exist, run `docker compose ls -a` and clean them up via `docker compose -p <old_name> down --remove-orphans`.)*
 
-### 6.3 Important: Upgrading Official Plugins on Existing Instances
+### 6.3 Upgrading Official Plugins & `v2.0.0` Startup Incremental Convergence
 
-::: warning Rebuilding containers does NOT automatically overwrite installed official plugins
-Official suite bootstrap runs once on initial deployment. Rebuilding images (`docker compose up -d --build`) on an already-initialized instance **never silently overwrites** existing official plugins in the local catalog, protecting existing member configurations.
+::: info Incremental Official Suite Convergence in `v2.0.0`
+Starting with `v2.0.0`, when upgrading and restarting the backend container, startup automatically compares declared `(version/revision, compatibility.pies)` metadata in `/app/official-suite/manifest.json`—installing newly added official artifacts and refreshing changed active built-in artifacts while enforcing three invariants: it **never resurrects** admin-disabled official artifacts, **never overwrites** non-built-in local/market replacements, and **preserves per-user** enablement preferences. Administrators can inspect sync status read-only under `official_suite` on `GET /api/admin/health` (see [Chapter 7](/en/user-guide/administration-and-troubleshooting)).
 :::
 
 Drain all `queued` / `running` / `cancelling` tasks before upgrading (sealed historical evidence remains strictly read-only):
 
+- **Recommended one-command upgrade**: Run `bash scripts/pies-ops.sh upgrade --tag v2.0.0 --auto-rollback` (or `pies-ops.ps1 upgrade -Tag v2.0.0 -AutoRollback` on Windows); see [Section 7.2](#backup-restore-ops) below.
 - **Online existing instance**: Upgrade directly inside **Extensions → Market & Installed** (e.g., to `ies.generator.highs_milp@1.3.1`).
-- **Offline existing instance (extract & upload)**:
+- **Offline manual upload fallback (extract & upload)**:
   1. Rebuild and start the new containers (`docker compose up -d --build`), then extract the bundled official plugin archive from `backend`:
      ```bash
      docker compose cp backend:/app/official-suite/ies.generator.highs_milp-1.3.1.algorithm.zip ./
@@ -277,68 +278,101 @@ Drain all `queued` / `running` / `cancelling` tasks before upgrading (sealed his
 4. **Restrict internal ports**: Expose only the proxy or `web` (`${PIES_PORT:-8080}`); block external access to PostgreSQL (`5432`), Redis (`6379`), `backend` (`8000`), `job_runner` (`8090`), and `/var/run/docker.sock`.
 5. **Schedule backups & test restores**: Monitor `./data` disk headroom and rehearse full restores prior to major upgrades.
 
-### 7.2 Manual 3-Piece Backup & Restore Commands
+### 7.2 Consistent One-Command Backup, Verify, Restore, Upgrade & Rollback (`pies-ops`) {#backup-restore-ops}
 
-::: info Backup Scope
-The web UI does not currently expose a one-click backup button; backups are performed from the host command line. A valid backup must capture all three authoritative assets: **① PostgreSQL database (`postgres`)**, **② managed object storage (`./data` excluding `postgres`, `stages`, and `redis`)**, and **③ `.env` plus any custom `pies.toml`**.
+`v2.0.0` ships a cross-platform single-node operations CLI: **`scripts/pies-ops.sh`** (Linux / macOS, compatible with macOS default Bash 3.2) and **`scripts/pies-ops.ps1`** (Windows PowerShell 5.1 / 7+). It requires **zero host Python or `psql` binaries**—only Docker, Docker Compose v2, and built-in `tar`.
+
+Both platforms produce **100% interoperable `ies.ops-backup@1.0.0` archives** containing `manifest.json`, PostgreSQL custom dump `db.dump` (`pg_dump -Fc`), managed object archive `objects.tar.gz`, `.env` (plus optional `--deploy-config` / `-DeployConfig` custom `pies.toml`), and a companion `.sha256` checksum file (automatically excluding rebuildable `./data/stages` and `./data/redis`).
+
+#### Subcommands & Operational Boundaries
+
+| Subcommand | Core Action | Consistency &amp; Safety Guarantee |
+| :--- | :--- | :--- |
+| **`backup`** | Pauses `web` + `backend` writers, exports a consistent archive, restarts services, and verifies `/api/readyz` | Supports `--keep N` / `-Keep N` retention rotation |
+| **`verify`** | Read-only check of outer `.sha256`, `manifest.json` contract, `objects.tar.gz`, and `pg_restore --list` | Zero downtime and zero mutation |
+| **`restore`** | Verifies archive, restores `.env` if needed, captures a `pre-restore` safety backup, and restores DB + objects | Wraps DB reset and `pg_restore` in a **single PostgreSQL transaction (`--single-transaction`)**; failures roll back intact |
+| **`upgrade`** | Tags current app + ready plugin images (`pies-rollback-*`), runs a paused backup, pulls target tag/branch, rebuilds, and checks `/api/readyz` | Keeps writers paused across cutover; optional `--auto-rollback` / `-AutoRollback` |
+| **`rollback`** | Reads the latest `upgrade` record, switches back to the prior commit, reuses `pies-rollback-*` app + plugin images, and restores the pre-upgrade archive | Prevents `FutureMigrationError` from rolling back images alone against a migrated DB |
+
+::: warning Rollback vs. Standalone Restore Boundary
+- **`pies-ops rollback`** undoes the most recent `pies-ops upgrade` by switching back matched application and ready plugin images (`pies-rollback-*` tags) while keeping existing `.env` intact by default;
+- **`pies-ops restore`** restores only the database, `/data/objects`, and optional config (overwriting `.env` only when `--restore-env` / `-RestoreEnv` is passed)—it **does not switch application or plugin images**. When running standalone `restore` across versions, switch back to matching application and plugin images separately first.
 :::
 
-Run all commands below from your pIES deployment root (where `docker-compose.yml` and `.env` live):
-
-#### Backup (Stop writes or confirm no active tasks are running)
+#### Linux / macOS (`scripts/pies-ops.sh`)
 
 ```bash
-# 1. Create a timestamped backup directory
+# 1. Consistent backup (keep latest 7 archives)
+bash scripts/pies-ops.sh backup --keep 7
+
+# 2. Read-only integrity verification
+bash scripts/pies-ops.sh verify backups/pies-backup-<timestamp>-<version>.tar.gz
+
+# 3. Consistent restore (add --restore-env to overwrite .env; --deploy-config for custom pies.toml)
+bash scripts/pies-ops.sh restore backups/pies-backup-<timestamp>-<version>.tar.gz
+
+# 4. Upgrade to a release tag (e.g., v2.0.0) and one-command rollback
+bash scripts/pies-ops.sh upgrade --tag v2.0.0 --auto-rollback
+bash scripts/pies-ops.sh rollback --yes
+```
+
+#### Windows (`scripts/pies-ops.ps1`)
+
+```powershell
+# 1. Consistent backup (keep latest 7 archives)
+powershell -ExecutionPolicy Bypass -File .\scripts\pies-ops.ps1 backup -Keep 7
+
+# 2. Read-only integrity verification
+powershell -ExecutionPolicy Bypass -File .\scripts\pies-ops.ps1 verify -Archive .\backups\pies-backup-<timestamp>-<version>.tar.gz
+
+# 3. Consistent restore (add -RestoreEnv to overwrite .env; -DeployConfig for custom pies.toml)
+powershell -ExecutionPolicy Bypass -File .\scripts\pies-ops.ps1 restore -Archive .\backups\pies-backup-<timestamp>-<version>.tar.gz
+
+# 4. Upgrade to a release tag (e.g., v2.0.0) and one-command rollback
+powershell -ExecutionPolicy Bypass -File .\scripts\pies-ops.ps1 upgrade -Tag v2.0.0 -AutoRollback
+powershell -ExecutionPolicy Bypass -File .\scripts\pies-ops.ps1 rollback -Yes
+```
+
+> If restoring to a different directory path, update `PIES_JOB_RUNNER_HOST_STAGE_ROOT` in `.env` (or re-run the one-command installer to sync it). See [**Public Contract Compatibility &amp; Data Migration Policy**](/en/developer/compatibility-and-migration) for downgrade guards and migration retirement rules.
+
+<details>
+<summary>Secondary Fallback: Manual 3-Piece Backup &amp; Restore Commands</summary>
+
+When `pies-ops` cannot be used in an emergency environment, back up all three authoritative items manually from the deployment root: **① PostgreSQL (`pg_dump`)**, **② `./data` managed objects (excluding `postgres`, `stages`, `redis`)**, and **③ `.env` plus any custom `pies.toml`**:
+
+```bash
+# Manual backup
 BACKUP_DIR="./backups/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$BACKUP_DIR"
-
-# 2. Load database name and user from .env (defaults: pies / pies)
 set -a; [ -f .env ] && . ./.env; set +a
 DB_USER="${PIES_DB_USER:-pies}"
 DB_NAME="${PIES_DB_NAME:-pies}"
-
-# 3. Dump PostgreSQL in custom archive format
 docker compose exec -T postgres pg_dump -U "$DB_USER" -d "$DB_NAME" -Fc > "$BACKUP_DIR/pies-db.dump"
-
-# 4. Archive managed object storage (exclude ephemeral stages and rebuildable redis cache)
 tar --exclude="./data/postgres" --exclude="./data/stages" --exclude="./data/redis" \
   -czf "$BACKUP_DIR/pies-data-objects.tar.gz" ./data
-
-# 5. Copy .env and optional custom pies.toml
 cp .env "$BACKUP_DIR/.env"
 [ -f ./pies.toml ] && cp ./pies.toml "$BACKUP_DIR/pies.toml"
 ```
 
-> For strict cold consistency, run `docker compose stop backend job_runner web` before dumping/archiving, then `docker compose start`.
-
-#### Restore (Host migration or rollback)
-
 ```bash
+# Manual restore (stop writers and keep a copy of existing ./data first)
 BACKUP_DIR="./backups/<timestamp>"
-
-# 1. Stop writers and ensure only postgres is running
 docker compose stop web backend job_runner
 docker compose up -d postgres
 set -a; [ -f "$BACKUP_DIR/.env" ] && cp "$BACKUP_DIR/.env" .env && . ./.env; set +a
 DB_USER="${PIES_DB_USER:-pies}"
 DB_NAME="${PIES_DB_NAME:-pies}"
-
-# 2. Restore managed object storage (keep a backup copy of current ./data first)
 tar -xzf "$BACKUP_DIR/pies-data-objects.tar.gz" -C .
-
-# 3. Recreate database and restore logical dump
 docker compose exec -T postgres psql -U "$DB_USER" -d postgres -c \
   "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '${DB_NAME}' AND pid <> pg_backend_pid();"
 docker compose exec -T postgres psql -U "$DB_USER" -d postgres -c "DROP DATABASE IF EXISTS \"${DB_NAME}\";"
 docker compose exec -T postgres psql -U "$DB_USER" -d postgres -c "CREATE DATABASE \"${DB_NAME}\" OWNER \"${DB_USER}\";"
 cat "$BACKUP_DIR/pies-db.dump" | docker compose exec -T postgres pg_restore -U "$DB_USER" -d "$DB_NAME" --no-owner --no-privileges
-
-# 4. Restart full stack and check readiness
 docker compose up -d
 curl -fsS "http://127.0.0.1:${PIES_PORT:-8080}/api/readyz"
 ```
 
-> If restoring to a different directory path, update `PIES_JOB_RUNNER_HOST_STAGE_ROOT` in `.env` (or re-run the one-command installer to sync it).
+</details>
 
 ---
 

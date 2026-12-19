@@ -49,6 +49,9 @@ description: 涵盖 pIES 个人设置、MCP 协同凭证签发与权限隔离、
 
 - **账号管理**（顶部 **「账号管理」**）：查看全量用户，执行停用、启用、密码重置或删除非内置管理员账号。重置密码会生成一次性临时密码并立即使该用户全部现有会话与 MCP 凭证失效；删除账号会不可逆地连带删除其名下项目（确认弹窗预先列出受影响项目清单，操作前请先导出项目包备份）。
 - **系统设置**（顶部 **「系统设置」**）：开启或关闭登录页自助注册、查看对象存储已用空间与对象数、检查各后端组件健康状态与当前产品版本。
+- **管理员只读健康观测（`GET /api/admin/health`）**：除存活（`liveness`）、数据库就绪（`readiness`）与对象存储容量统计外，`v2.0.0` 新增两组关键运维观测块供升级巡检与排障核对：
+  - **`migrations`**：只读汇报数据库迁移状态——`latest_version`（最新已应用迁移版本）、`applied_count` / `applied_versions`（已执行迁移列表）、`pending_versions`（待执行迁移）及 `unknown_versions`（当前代码不识别的未来版本，用于防降级排查）；
+  - **`official_suite`**：只读汇报官方内置套件启动收敛与存量兼容状态——`in_sync`（是否已同步）、`synced_pies_version`（最近收敛对应的产品版本，如 `"2.0.0"`）、`last_synced_at`（同步时间戳）、`disabled_official_ids`（管理员显式禁用的官方制品 ID，收敛时绝不复活）以及 `incompatible_artifacts`（已安装处于 `ready` 态但不再兼容当前平台版本的存量制品告警清单）。
 - **源与审批**（顶部 **「扩展中心 → 源与审批」**，仅管理员）：
   - 配置市场模式与本地上传审批开关：`market_mode`（`local` 离线本地模式 vs. `online` 联网公共市场模式）与 `local_upload_requires_approval`（无论本地或联网模式，均统一控制非管理员上传 `.device.yaml` / `.device.zip` / `.algorithm.zip` 是否须经管理员批准）；
   - 配置可控外部源 URL：`pip_index_url`（非空时插件依赖安装仅指向该源）、`market_index_url`（默认预填 `https://market.pies.maopao.fun/index.json`）与可选 `submission_gateway_url`（默认预填 `https://api.pies.maopao.fun`；`local` 模式下零出网）；
@@ -79,16 +82,16 @@ description: 涵盖 pIES 个人设置、MCP 协同凭证签发与权限隔离、
    - 通过 **Web 界面「上传算法插件 `.algorithm.zip`」** 重新上传时，**必须同步递增 `version`**（例如由 `1.0.0` 升为 `1.0.1`），否则提交同版本号仍会被拦截返回 `409` 冲突。
 :::
 
-### 3.2 版本升级与离线既有实例更新官方插件
+### 3.2 版本升级、`v2.0.0` 官方套件增量收敛与离线补传
 
-- **系统升级前准备**：升级服务端代码并执行 `docker compose up -d --build` 前，务必先在工作台排空所有 `queued` / `running` / `cancelling` 在途任务；历史已封存结果证据始终原样只读保留、绝不重写。
-- **既有实例升级官方插件（以 `ies.generator.highs_milp@1.3.1` 为例）**：官方基础套件采用首次空库初始化机制，已有实例重建 Docker 镜像**不会自动静默覆盖**本地目录中已安装的官方插件，须按运行模式显式更新：
+- **系统升级前准备**：升级服务端代码或执行 `pies-ops upgrade` 前，务必先在工作台排空所有 `queued` / `running` / `cancelling` 在途任务；历史已封存结果证据始终原样只读保留、绝不重写。推荐使用 `scripts/pies-ops.sh` / `scripts/pies-ops.ps1` 自动完成停写备份、镜像打标与健康检查（详见 [安装部署指南 · 第 7.2 节](/zh/getting-started/installation#backup-restore-ops)）。
+- **`v2.0.0` 启动期增量官方套件收敛**：升级主程序镜像冷启动时，系统会自动比对 `/app/official-suite/manifest.json` 声明的 `(version/revision, compatibility.pies)`，增量安装新增官方制品并刷新变动的活跃内置制品，同时严格遵守三条底线：**① 绝不复活**管理员已显式禁用的官方制品（记录于 `official_suite.disabled_official_ids`）；**② 绝不覆盖**管理员通过本地上传或在线市场替换的非内置制品；**③ 逐用户保留**各成员既有的设备与插件启用偏好。升级完成后可核对 `GET /api/admin/health` 中的 `official_suite.synced_pies_version` 与 `incompatible_artifacts`。
 
 | 运行环境 | 官方插件升级路径 |
 | :--- | :--- |
-| **全新空白部署** | 首次部署启动时自动安装随程序附带的 `1.3.1` |
-| **联网既有实例** | 在 **「扩展中心 → 市场与已安装」** 直接点击升级至 `1.3.1` |
-| **离线既有实例** | 先排空在途任务并执行 `docker compose up -d --build`，在部署目录运行 `docker compose cp backend:/app/official-suite/ies.generator.highs_milp-1.3.1.algorithm.zip ./` 提取离线包；随后通过图 2 下方的 **「上传算法插件 `.algorithm.zip`」** 入口导入（若开启审批则由管理员批准），待自检就绪后在各项目 **「计算配置」** 重新选中 `ies.generator.highs_milp@1.3.1` 并保存 |
+| **全新空白部署 / `v2.0.0` 常规升级** | 启动时自动完成官方内置套件初始化或增量收敛（核对 `/api/admin/health` 的 `official_suite.in_sync = true`） |
+| **联网既有实例（按需手动切换）** | 在 **「扩展中心 → 市场与已安装」** 直接点击升级至目标版本（如 `1.3.1`） |
+| **离线手动提取补传（备选）** | 在部署目录运行 `docker compose cp backend:/app/official-suite/ies.generator.highs_milp-1.3.1.algorithm.zip ./` 提取离线包；随后通过图 2 下方的 **「上传算法插件 `.algorithm.zip`」** 入口导入（若开启审批则由管理员批准），待自检就绪后在各项目 **「计算配置」** 重新选中目标版本并保存 |
 
 - **插件构建或自检失败 / 远端市场加载失败**：构建或断网自检失败可在 `/custom` 本地提交状态表查看诊断摘要，或由管理员检查 `pip_index_url` 与容器构建日志（详见 [设备模型与插件入门](/zh/developer/models-and-plugins) 与 [安装部署指南](/zh/getting-started/installation)）。`online` 模式下若 `market_index_url` 不可达，界面会显式报错并提供重试，本地已安装制品不受影响。
 

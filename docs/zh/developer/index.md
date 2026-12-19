@@ -8,7 +8,7 @@ description: pIES 生态扩展与系统边界指南：核心系统不变量、�
 ::: info 本区定位：生态扩展 vs 核心源码贡献
 - **官网开发者专区面向生态与扩展开发者**：帮助你理解 pIES 的执行隔离、公共契约与系统边界，快速开发自定义设备原型（`.device.yaml`）、零 SDK 算法插件（`.algorithm.zip`）或接入外部系统与 AI 客户端（MCP）。
 - **核心源码贡献**：如需参与 pIES 后端或前端核心代码开发，请参阅 [ThermalEng/pIES](https://github.com/ThermalEng/pIES) 仓库中的开发者文档与模块说明。
-- **配套专题**：查阅完整 JSON Schema 清单与文件格式规范，见 [**公共契约与文件格式**](/zh/developer/contracts)（[EN](/en/developer/contracts)）；动手开发首个扩展请直接进入 [**设备模型及插件入门**](/zh/developer/models-and-plugins)。
+- **配套专题**：查阅完整 JSON Schema 清单与文件格式规范，见 [**公共契约与文件格式**](/zh/developer/contracts)（[EN](/en/developer/contracts)）；查阅 `v2.0.0` 冻结基线与数据升级迁移规则，见 [**公开契约兼容与数据迁移政策**](/zh/developer/compatibility-and-migration)；动手开发首个扩展请直接进入 [**设备模型及插件入门**](/zh/developer/models-and-plugins)。
 :::
 
 ---
@@ -131,6 +131,7 @@ pIES 对设备原型与零 SDK 插件实施**本地离线测试 + 静态预检 +
 ## 5. 下一步推荐
 
 - 查阅全部 14 份 JSON 契约清单、HTTP 错误信封、单位文法与公开文件格式规范：前往 [**公共契约与文件格式**](/zh/developer/contracts)（[EN](/en/developer/contracts)）
+- 了解 `v2.0.0` 语义化版本、`"1.0.0"` 契约冻结基线、数据迁移与第三方插件兼容政策：前往 [**公开契约兼容与数据迁移政策**](/zh/developer/compatibility-and-migration)
 - 动手编写、校验并上传 `.device.yaml` 设备原型与 `.algorithm.zip` 零 SDK 插件：前往 [**设备模型及插件入门**](/zh/developer/models-and-plugins)
 - 配置外部 AI 客户端通过 `/api/mcp` 协同建模与读取契约：前往 [**MCP 快速入门**](/zh/ai-mcp/mcp-quick-start)
 - 核对本地 Docker 部署与备份步骤：参考 [**安装部署指南**](/zh/getting-started/installation) 与 [**中英文术语表**](/zh/reference/glossary)

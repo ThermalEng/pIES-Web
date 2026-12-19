@@ -1,6 +1,6 @@
 ---
 title: 安装部署指南
-description: pIES 单机与团队内网部署指南：覆盖部署前提、容器架构、一条命令安装、手动 Docker Compose 编排、pies.toml 默认参数、首次登录改密、官方插件升级、三件套备份恢复与启动排障。
+description: pIES 单机与团队内网部署指南：覆盖部署前提、容器架构、v2.0.0 一条命令安装、手动 Docker Compose 编排、pies.toml 默认参数、首次登录改密、pies-ops 一键一致性备份/恢复/升级/回滚与启动排障。
 ---
 
 # 安装部署指南
@@ -54,7 +54,7 @@ pIES 单机与内网部署采用**控制面与算力沙箱分离**的容器栈�
 
 ## 3. 方式一：一条命令安装（推荐普通用户）
 
-一条命令安装脚本会自动检查 Docker 与 Compose v2、下载源码（无 `git` 时自动下载压缩包）、生成高强度随机密钥 `.env`、识别跨平台挂载路径、构建镜像并轮询 `/api/readyz` 直至所有官方插件初始化完成。
+一条命令安装脚本默认拉取官方正式发布标签 **`v2.0.0`**（如需跟随开发分支或指定历史版本，可显式传入 `--branch master` / `--tag <ver>`，Windows 使用 `-Branch master` / `-Tag <ver>`），会自动检查 Docker 与 Compose v2、下载源码（无 `git` 时自动下载压缩包）、生成高强度随机密钥 `.env`、识别跨平台挂载路径、构建镜像并轮询 `/api/readyz` 直至所有官方插件初始化完成。
 
 **端口解析优先级**：**命令行参数（`--port` / `-Port`）＞ 环境变量 `PIES_PORT` ＞ 已有 `.env` 中的 `PIES_PORT` ＞ 默认 `8080`**。
 
@@ -248,16 +248,17 @@ curl -fsS http://localhost:8080/api/readyz
 2. 整体移动或重命名项目文件夹（务必连同 `./data` 与 `.env` 一起保留）；
 3. 进入新目录，更新 `.env` 中的 `PIES_JOB_RUNNER_HOST_STAGE_ROOT` 为新路径（或直接重新运行一次 `scripts/install.sh` / `scripts/install.ps1` 自动同步 `.env`），再执行 `docker compose up -d --build`。*(若存在早期遗留 Compose 项目名，先通过 `docker compose ls -a` 检查并用 `docker compose -p <旧项目名> down --remove-orphans` 清理。)*
 
-### 6.3 重要：已有实例升级官方插件（如 `ies.generator.highs_milp@1.3.1`）
+### 6.3 已有实例升级官方插件与 `v2.0.0` 启动增量收敛
 
-::: warning 重建容器不会自动覆盖已有实例中的官方插件
-官方基础套件仅在**全新空库首次初始化**时自动导入。对于已经初始化运行的既有实例，即使拉取新版代码并执行 `docker compose up -d --build`，系统也**不会静默覆盖**本地目录中已安装的官方插件，以免破坏团队既有配置与版本状态。
+::: info `v2.0.0` 官方内置套件启动期增量收敛
+自 `v2.0.0` 起，升级主程序镜像并重启后，控制面会自动比对内置官方套件清单 `/app/official-suite/manifest.json` 声明的 `(version/revision, compatibility.pies)`，增量安装新增官方制品并刷新有变动的活跃内置制品，同时严格遵守三条底线：**绝不复活**管理员已显式禁用的官方制品、**绝不覆盖**管理员本地上传或在线市场替换的非内置制品、**逐用户保留**各成员既有启用偏好。管理员可在 `GET /api/admin/health` 的 `official_suite` 字段只读核对同步结果（详见 [第 7 章](/zh/user-guide/administration-and-troubleshooting)）。
 :::
 
 升级前请先在工作台排空或等待所有 `queued` / `running` / `cancelling` 在途任务完成（历史已封存结果证据严格只读保留，绝不被改写）：
 
-- **联网既有实例**：管理员或成员直接在 **「扩展中心 → 市场与已安装」** 中选择新版官方插件（如 `ies.generator.highs_milp@1.3.1`）执行在线升级。
-- **离线既有实例（从新版镜像提取并上传）**：
+- **常规一键升级（推荐）**：直接运行 `bash scripts/pies-ops.sh upgrade --tag v2.0.0 --auto-rollback`（Windows 使用 `pies-ops.ps1 upgrade -Tag v2.0.0 -AutoRollback`），详见下方 [第 7.2 节](#backup-restore-ops)。
+- **联网既有实例**：也可在 **「扩展中心 → 市场与已安装」** 中选择新版官方插件（如 `ies.generator.highs_milp@1.3.1`）在线升级。
+- **离线手动补传（仅在需单独提取覆盖时使用）**：
   1. 完成新版容器重建（`docker compose up -d --build`）后，在部署目录从 `backend` 容器提取随新版程序打包的官方插件压缩包：
      ```bash
      docker compose cp backend:/app/official-suite/ies.generator.highs_milp-1.3.1.algorithm.zip ./
@@ -279,68 +280,101 @@ curl -fsS http://localhost:8080/api/readyz
 4. **收紧内部端口暴露**：仅对外暴露反向代理或 `web`（`${PIES_PORT:-8080}`）端口，严禁将 PostgreSQL（`5432`）、Redis（`6379`）、`backend`（`8000`）、`job_runner`（`8090`）及 `/var/run/docker.sock` 暴露至外部网络。
 5. **制定备份与演练机制**：明确 `./data` 磁盘容量监控、定期异地备份周期与版本升级前的恢复演练责任人。
 
-### 7.2 手动备份与恢复（核心三件套）
+### 7.2 单机一致性一键备份、校验、恢复、升级与回滚（`pies-ops`） {#backup-restore-ops}
 
-::: info 备份范围说明
-目前网页端暂未提供一键备份按钮，需通过服务端命令行执行备份。一次完整有效的备份必须同时覆盖以下三项持久化资产：**① PostgreSQL 数据库**、**② 受管对象存储目录（`./data`）** 与 **③ 部署配置及密钥（`.env` 及自定义 `pies.toml`）**（`./data/redis` 与 `./data/stages` 属于可重建缓存或运行期临时目录，无需备份）。
+`v2.0.0` 已内置跨平台单机一致性运维工具 **`scripts/pies-ops.sh`**（Linux / macOS，兼容 macOS 默认 Bash 3.2）与 **`scripts/pies-ops.ps1`**（Windows PowerShell 5.1 / 7+）。宿主机**零 Python / `psql` 依赖**，仅需 Docker、Docker Compose v2 与系统内置 `tar`。
+
+两端工具生成 **100% 跨平台互通的 `ies.ops-backup@1.0.0` 归档包**（包含 `manifest.json` 清单、PostgreSQL `pg_dump -Fc` 快照 `db.dump`、受管对象目录 `objects.tar.gz` 以及 `.env` / 可选 `--deploy-config` 或 `-DeployConfig` 指定的自定义 `pies.toml`，外层附伴生 `.sha256` 校验文件，自动排除 `./data/stages` 与 `./data/redis` 可重建缓存）。
+
+#### 常用子命令与职责边界
+
+| 子命令 | 核心行为 | 关键安全与一致性保证 |
+| :--- | :--- | :--- |
+| **`backup`** | 短停 `web` + `backend` 冻结写入面，打包导出归档并自动拉起校验 `/api/readyz` | 支持 `--keep N` / `-Keep N` 自动轮转保留最近 `N` 份备份 |
+| **`verify`** | 只读校验外层 `.sha256`、`manifest.json` 契约清单、`objects.tar.gz` 与 `pg_restore --list` | 不停服、不改动现网数据 |
+| **`restore`** | 校验归档、按需还原 `.env`、自动生成 `pre-restore` 兜底快照并重建数据库与对象目录 | 清库与 `pg_restore` 合并于<strong>单个 PostgreSQL 事务（<code>--single-transaction</code>）</strong>内执行；失败自动回滚保留原库 |
+| **`upgrade`** | 打标保留旧应用与已就绪插件镜像（`pies-rollback-*`），停写备份后拉取目标 Tag / 分支重建并验证 `/api/readyz` | 切换期间不重新开放写入；可加 `--auto-rollback` / `-AutoRollback` 失败自动回退 |
+| **`rollback`** | 读取最近一次 `upgrade` 记录，切回原提交、复用本地 `pies-rollback-*` 应用与插件镜像并恢复升级前快照 | 避免“只回退镜像却连着新库”引发的 `FutureMigrationError` |
+
+::: warning `rollback` 与独立 `restore` 的边界区分
+- **`pies-ops rollback`** 专用于回退最近一次 `pies-ops upgrade`，会同步回切匹配的应用及已就绪插件镜像（`pies-rollback-*` 标签），默认保留既有 `.env`；
+- **`pies-ops restore`** 仅恢复数据库、`/data/objects` 及可选配置（显式传入 `--restore-env` / `-RestoreEnv` 时覆盖现有 `.env`），**不会自动回切应用或插件镜像**。跨版本单独执行 `restore` 时，请先自行切回匹配版本的应用与插件镜像。
 :::
 
-以下命令均在 pIES 部署根目录（包含 `docker-compose.yml` 与 `.env` 的目录）执行：
-
-#### 1. 执行备份（建议先停写或确认无在途计算任务）
+#### Linux / macOS（`scripts/pies-ops.sh`）
 
 ```bash
-# 1. 创建带时间戳的备份目录
+# 1. 一致性备份（保留最近 7 份）
+bash scripts/pies-ops.sh backup --keep 7
+
+# 2. 只读完整性校验
+bash scripts/pies-ops.sh verify backups/pies-backup-<timestamp>-<version>.tar.gz
+
+# 3. 一致性恢复（加 --restore-env 可显式覆盖现有 .env，配合 --deploy-config 恢复自定义 pies.toml）
+bash scripts/pies-ops.sh restore backups/pies-backup-<timestamp>-<version>.tar.gz
+
+# 4. 升级至指定正式版本（如 v2.0.0）与一键回滚
+bash scripts/pies-ops.sh upgrade --tag v2.0.0 --auto-rollback
+bash scripts/pies-ops.sh rollback --yes
+```
+
+#### Windows（`scripts/pies-ops.ps1`）
+
+```powershell
+# 1. 一致性备份（保留最近 7 份）
+powershell -ExecutionPolicy Bypass -File .\scripts\pies-ops.ps1 backup -Keep 7
+
+# 2. 只读完整性校验
+powershell -ExecutionPolicy Bypass -File .\scripts\pies-ops.ps1 verify -Archive .\backups\pies-backup-<timestamp>-<version>.tar.gz
+
+# 3. 一致性恢复（加 -RestoreEnv 可显式覆盖现有 .env，配合 -DeployConfig 恢复自定义 pies.toml）
+powershell -ExecutionPolicy Bypass -File .\scripts\pies-ops.ps1 restore -Archive .\backups\pies-backup-<timestamp>-<version>.tar.gz
+
+# 4. 升级至指定正式版本（如 v2.0.0）与一键回滚
+powershell -ExecutionPolicy Bypass -File .\scripts\pies-ops.ps1 upgrade -Tag v2.0.0 -AutoRollback
+powershell -ExecutionPolicy Bypass -File .\scripts\pies-ops.ps1 rollback -Yes
+```
+
+> 恢复完成后如迁至了新的部署路径，请同步更新 `.env` 中的 `PIES_JOB_RUNNER_HOST_STAGE_ROOT`（或重跑一次一键安装脚本自动校正路径）。完整版本演进与防降级策略详见 [**公开契约兼容与数据迁移政策**](/zh/developer/compatibility-and-migration)。
+
+<details>
+<summary>备选参考：手动三件套备份与恢复命令（应急场景）</summary>
+
+在极少数无法使用 `pies-ops` 脚本的应急场景下，仍可在部署根目录手动备份 **① PostgreSQL 数据库**、**② `./data` 受管对象目录（排除 `postgres`、`stages`、`redis`）** 与 **③ `.env` 及自定义 `pies.toml`**：
+
+```bash
+# 手动备份
 BACKUP_DIR="./backups/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$BACKUP_DIR"
-
-# 2. 读取 .env 中的数据库名与用户名（默认 pies / pies）
 set -a; [ -f .env ] && . ./.env; set +a
 DB_USER="${PIES_DB_USER:-pies}"
 DB_NAME="${PIES_DB_NAME:-pies}"
-
-# 3. 导出 PostgreSQL 逻辑备份（custom 格式，含完整表结构与数据）
 docker compose exec -T postgres pg_dump -U "$DB_USER" -d "$DB_NAME" -Fc > "$BACKUP_DIR/pies-db.dump"
-
-# 4. 归档受管对象存储目录（排除运行期临时 stages 与可重建 redis 缓存）
 tar --exclude="./data/postgres" --exclude="./data/stages" --exclude="./data/redis" \
   -czf "$BACKUP_DIR/pies-data-objects.tar.gz" ./data
-
-# 5. 备份部署配置与密钥文件（如使用自定义 pies.toml 一并备份）
 cp .env "$BACKUP_DIR/.env"
 [ -f ./pies.toml ] && cp ./pies.toml "$BACKUP_DIR/pies.toml"
 ```
 
-> 若允许短暂停机以保证数据库与对象文件系统严格同点一致，可先执行 `docker compose stop backend job_runner web`，完成 `pg_dump` 与打包后再执行 `docker compose start`。
-
-#### 2. 故障回滚或迁移恢复
-
 ```bash
+# 手动恢复（建议先执行 docker compose stop web backend job_runner 并保留原 ./data 副本）
 BACKUP_DIR="./backups/<timestamp>"
-
-# 1. 停止应用写入服务，确保仅 postgres 处于健康运行态
 docker compose stop web backend job_runner
 docker compose up -d postgres
 set -a; [ -f "$BACKUP_DIR/.env" ] && cp "$BACKUP_DIR/.env" .env && . ./.env; set +a
 DB_USER="${PIES_DB_USER:-pies}"
 DB_NAME="${PIES_DB_NAME:-pies}"
-
-# 2. 恢复受管对象存储目录（覆盖前建议先保留原 ./data 副本）
 tar -xzf "$BACKUP_DIR/pies-data-objects.tar.gz" -C .
-
-# 3. 清空并重建目标库后导入逻辑备份
 docker compose exec -T postgres psql -U "$DB_USER" -d postgres -c \
   "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '${DB_NAME}' AND pid <> pg_backend_pid();"
 docker compose exec -T postgres psql -U "$DB_USER" -d postgres -c "DROP DATABASE IF EXISTS \"${DB_NAME}\";"
 docker compose exec -T postgres psql -U "$DB_USER" -d postgres -c "CREATE DATABASE \"${DB_NAME}\" OWNER \"${DB_USER}\";"
 cat "$BACKUP_DIR/pies-db.dump" | docker compose exec -T postgres pg_restore -U "$DB_USER" -d "$DB_NAME" --no-owner --no-privileges
-
-# 4. 重新拉起完整容器栈并检查就绪探针
 docker compose up -d
 curl -fsS "http://127.0.0.1:${PIES_PORT:-8080}/api/readyz"
 ```
 
-> 若恢复到了新的部署路径，请同步更新 `.env` 中的 `PIES_JOB_RUNNER_HOST_STAGE_ROOT`（或重跑一次一键安装脚本自动校正路径）。
+</details>
 
 ---
 

@@ -266,7 +266,7 @@ name:
 description: Zero-SDK evaluator reporting peak grid import power, annual electricity purchase, and threshold exceedances.
 license: MPL-2.0
 compatibility:
-  pies: ">=1.12.0,<2.0.0"
+  pies: ">=2.0.0,<3.0.0"
 consumes:
   - ies.engineering-solution@1.0.0
 produces:

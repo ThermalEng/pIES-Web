@@ -181,7 +181,7 @@ description: pIES 单一权威公共契约参考：HTTP/JSON 响应与 8 字段�
 
 ### 现行公共契约稳定性准则
 
-1. **统一 `"1.0.0"` 契约基线**：目前 `contracts/schemas/` 下全部 13 份 Schema、`platform-semantics-1.0.0.json`、`messages-1.0.0.json`、`ies.assembly`、`ies.device-data`、`ies.price-series`、`ies.finance-*` 及 `ies.project-package` 均采用统一的 `"1.0.0"` 公共契约，不设隐式降级或静默字段别名；不兼容的输入按当前结构、单位与业务规则返回明确诊断码与修复提示。
+1. **统一 `"1.0.0"` 契约基线**：目前 `contracts/schemas/` 下全部 13 份 Schema、`platform-semantics-1.0.0.json`、`messages-1.0.0.json`、`ies.assembly`、`ies.device-data`、`ies.price-series`、`ies.finance-*`、`ies.project-package` 及单机运维归档 `ies.ops-backup` 均正式冻结于统一的 `"1.0.0"` 公共契约，不设隐式降级或静默字段别名；不兼容的输入按当前结构、单位与业务规则返回明确诊断码与修复提示。完整版本演进、迁移分级兼容与回滚规则见 [**公开契约兼容与数据迁移政策**](/zh/developer/compatibility-and-migration)。
 2. **历史封存证据永久只读**：已冻结的历史 `CalcSnapshot` 与已封存的 `Evidence` 保持只读留存供审计追溯，不会随程序升级被原地改写或强迫重算。
 3. **单当前生效版本策略与项目隔离**：本地目录针对同一 `(kind, stable_id)` 仅保留 1 个当前生效版本。已拖入项目的设备节点因 **Copy-on-Drop** 已内联固化，不受后续原型库升级影响；数据生成器产出不可变 `DatasetVersion` CSV，求解与评价插件在计算配置中按精确 `<ID>@<version>` 绑定并冻结入快照。
 
@@ -198,6 +198,7 @@ description: pIES 单一权威公共契约参考：HTTP/JSON 响应与 8 字段�
 ## 5. 下一步推荐
 
 - 了解 4 层架构边界、后端模块分工与扩展校验工作流：返回 [**开发者手册与系统架构**](/zh/developer/)（[EN](/en/developer/)）
+- 查阅 `v2.0.0` 契约冻结、数据升级迁移、回滚与插件兼容政策：前往 [**公开契约兼容与数据迁移政策**](/zh/developer/compatibility-and-migration)
 - 按步骤动手构建设备原型与零 SDK 容器插件：前往 [**设备模型及插件入门**](/zh/developer/models-and-plugins)
 - 核对 MCP 工具调用、Prompts 与三通道诊断自纠错闭环：前往 [**MCP 快速入门**](/zh/ai-mcp/mcp-quick-start)
 - 核对全平台规范术语与中英文界面文案：查阅 [**中英文术语表**](/zh/reference/glossary)

@@ -5,9 +5,10 @@ description: Complete your first end-to-end calculation in 5 minutes—download 
 
 # Quick Start: Your First Calculation
 
-::: info Goal &amp; Expected Duration
+::: info Goal, Verified Baseline &amp; Expected Duration
 - **Goal**: Complete a full closed-loop run in **~5 minutes**—from downloading a starter project package to importing, inspecting the canvas, preflight validation, MILP optimization, reading sealed results, and exporting an Excel workbook (solver + financial evaluation take **~5.2 s**).
-- **Prerequisites**: Access to a running pIES instance (default `http://localhost:8080`) signed in with an engineer or owner account, plus the official starter package [**`campus-pv-gas.zip`**](/downloads/campus-pv-gas.zip) (uses built-in constant irradiance and heat demand, so no external CSV is needed).
+- **Verified Baseline (`pIES v2.0.0`)**: [**`campus-pv-gas.zip`**](/downloads/campus-pv-gas.zip) is verified live on **`pIES v2.0.0`** (`Gap = 0.0%`, objective `-41,888.89 CNY`). All devices include canonical `category` metadata for out-of-the-box `ies.evaluator.carbon_reliability@1.1.0` binding (`21.11 tCO2`, `100.0%` renewable share).
+- **Prerequisites**: Access to a running pIES instance (default `http://localhost:8080`) signed in with an engineer or owner account; the starter package uses built-in constant irradiance and heat demand, so no external CSV is needed.
 :::
 
 ## Expected Results

@@ -49,6 +49,9 @@ Administrator accounts retain full engineer project-ownership capabilities (sign
 
 - **Accounts** (**Accounts** in top navigation): View all users and deactivate, reactivate, reset passwords (generating a one-time temporary password and revoking all sessions and MCP tokens), or delete non-built-in accounts (irreversibly deleting owned projects after previewing the affected list—export backups beforehand).
 - **Settings** (**Settings** in top navigation): Toggle login-page self-registration, inspect object storage space and object count, and inspect service component health and current product version.
+- **Read-Only Admin Health Observability (`GET /api/admin/health`)**: Beyond `liveness`, `readiness`, and object storage capacity, `v2.0.0` exposes two structured diagnostic blocks for upgrades and routine inspection:
+  - **`migrations`**: Read-only schema migration status reporting `latest_version`, `applied_count` / `applied_versions`, `pending_versions`, and `unknown_versions` (future migrations unknown to the running binary, aiding downgrade detection);
+  - **`official_suite`**: Read-only built-in suite convergence and compatibility status reporting `in_sync`, `synced_pies_version` (e.g., `"2.0.0"`), `last_synced_at`, `disabled_official_ids` (official IDs explicitly disabled by an admin—never resurrected on startup), and `incompatible_artifacts` (already-installed `ready` artifacts no longer compatible with the running platform version).
 - **Sources & Approval** (**Extensions → Sources & Approval**, admin-only):
   - Configure extension market mode and upload approval policy: `market_mode` (`local` offline vs. `online` public market) and `local_upload_requires_approval` (controls uniformly across both modes whether non-admin `.device.yaml` / `.device.zip` / `.algorithm.zip` uploads require administrator approval);
   - Configure single-source URLs: `pip_index_url` (used exclusively for plugin builds when set), `market_index_url` (defaults to `https://market.pies.maopao.fun/index.json`), and optional `submission_gateway_url` (defaults to `https://api.pies.maopao.fun`; zero outbound traffic in `local` mode);
@@ -79,16 +82,16 @@ Open **Extensions → My Creations / Drafts** to author device prototypes or upl
    - **Web UI upload** (`Extensions → My Creations / Drafts`) **requires bumping `version`** (e.g., `1.0.0 → 1.0.1`); submitting the same `version` in the Web UI still returns `409` Conflict.
 :::
 
-### 3.2 Version Upgrades & Offline Official Plugin Updates
+### 3.2 Version Upgrades, `v2.0.0` Incremental Suite Convergence & Offline Fallback
 
-- **Before upgrading containers**: Drain all `queued` / `running` / `cancelling` tasks before running database migrations and `docker compose up -d --build`. Sealed historical evidence stays strictly read-only and is never rewritten.
-- **Upgrading official plugins on existing instances (e.g., `ies.generator.highs_milp@1.3.1`)**: Official suite bootstrap runs once on initial deployment; rebuilding Docker containers **never silently overwrites** installed official plugins in existing instances:
+- **Before upgrading containers**: Drain all `queued` / `running` / `cancelling` tasks before running `pies-ops upgrade` or database migrations. Sealed historical evidence stays strictly read-only and is never rewritten. Use `scripts/pies-ops.sh` / `scripts/pies-ops.ps1` for paused backups, rollback image tagging, and `/api/readyz` verification (see [Installation & Deployment Guide · Section 7.2](/en/getting-started/installation#backup-restore-ops)).
+- **`v2.0.0` startup incremental official suite convergence**: When starting an upgraded image, pIES inspects `(version/revision, compatibility.pies)` metadata in `/app/official-suite/manifest.json` to install newly added official artifacts and refresh changed active built-in artifacts while enforcing three invariants: **① never resurrects** official artifacts explicitly disabled by an admin (`official_suite.disabled_official_ids`); **② never overwrites** non-built-in local/market replacements; and **③ preserves per-user** enablement preferences. After startup, verify `official_suite.synced_pies_version` and `incompatible_artifacts` on `GET /api/admin/health`.
 
 | Deployment Environment | Official Plugin Upgrade Procedure |
 | :--- | :--- |
-| **Fresh deployment** | Automatically installs bundled `1.3.1` on initial startup |
-| **Online existing instance** | Upgrade directly to `1.3.1` inside **Extensions → Market & Installed** |
-| **Offline existing instance** | Drain tasks, run `docker compose up -d --build`, extract the archive via `docker compose cp backend:/app/official-suite/ies.generator.highs_milp-1.3.1.algorithm.zip ./`, upload it under **My Creations / Drafts** (approve under **Sources & Approval** if enabled), wait for `ready`, then re-select `ies.generator.highs_milp@1.3.1` in each project's **Calc Config** and save |
+| **Fresh deploy / `v2.0.0` standard upgrade** | Startup performs automatic official suite bootstrap or incremental convergence (verify `official_suite.in_sync = true` on `/api/admin/health`) |
+| **Online existing instance (manual switch)** | Upgrade directly to the target version (e.g., `1.3.1`) inside **Extensions → Market & Installed** |
+| **Offline manual upload fallback** | Extract via `docker compose cp backend:/app/official-suite/ies.generator.highs_milp-1.3.1.algorithm.zip ./`, upload under **My Creations / Drafts** (approve under **Sources & Approval** if enabled), wait for `ready`, then re-select the target version in each project's **Calc Config** and save |
 
 - **Build failures & remote market errors**: Inspect build/self-test diagnostics in `/custom`, or ask an admin to check `pip_index_url` and container logs (see [Device Models & Plugins](/en/developer/models-and-plugins) and [Installation & Deployment Guide](/en/getting-started/installation)). Under `online` mode, unreachable `market_index_url` endpoints display explicit errors with **Retry** while keeping locally installed artifacts usable.
 

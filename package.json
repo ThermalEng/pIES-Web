@@ -1,6 +1,6 @@
 {
   "name": "pies-docs",
-  "version": "2.0.0-draft",
+  "version": "2.0.0",
   "private": true,
   "description": "pIES Official Bilingual Documentation Site (VitePress)",
   "type": "module",
