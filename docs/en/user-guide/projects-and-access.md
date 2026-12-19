@@ -49,7 +49,7 @@ A portable project package (`.zip`) transfers a self-contained project—includi
 3. **② Open and manage from the project list**: Once imported, click the new row in the **Projects** list to open its workbench, or use row actions to clone, archive, or delete it.
 
 <figure class="pies-figure">
-  <img src="/images/en/b05-01-projects-import.png" alt="Project Workspace screen showing callout 1 on Import project package button and callout 2 on project list row" />
+  <img src="/images/en-v2/b05-01-projects-import.png" alt="Project Workspace screen showing callout 1 on Import project package button and callout 2 on project list row" />
   <figcaption>Figure 1-1: Importing and managing projects in Project Workspace (① Import project package button, ② project list entry).</figcaption>
 </figure>
 
@@ -78,7 +78,7 @@ The workbench continuously autosaves your working draft, **but autosave does not
 2. **② Inspect &amp; restore history**: The immutable history list below displays both manually saved versions and task-submission snapshots. Click any row to view its creation timestamp, reason, 4-field baseline, and currency metadata. Clicking **Restore this version** inside the details view creates a **new version** (leaving all prior versions, tasks, and sealed results untouched) and resets your editable draft along with your finance, planning, and calculation settings to that snapshot.
 
 <figure class="pies-figure">
-  <img src="/images/en/b07-01-versions-history.png" alt="Versions page showing callout 1 on Create version button and callout 2 on immutable version history list" />
+  <img src="/images/en-v2/b07-01-versions-history.png" alt="Versions page showing callout 1 on Create version button and callout 2 on immutable version history list" />
   <figcaption>Figure 1-2: Managing immutable snapshots on the Versions page (① Create version button, ② immutable version history list).</figcaption>
 </figure>
 

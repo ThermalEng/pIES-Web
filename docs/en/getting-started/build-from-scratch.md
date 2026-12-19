@@ -57,7 +57,7 @@ Sign in to pIES, open **Project Workspace**, and click **New project**:
 2. **②** Lock the immutable project baseline fields: set **Start year \*** to `2026`, **Operating years \*** to `5`, and keep **Resolution** at `1h` (single-scenario mode `single` is assigned automatically as the default baseline without an extra field; across 5 years including leap year `2028`, the horizon spans `43,824` hourly steps). Click **Confirm** to enter the workbench.
 
 <figure class="pies-figure">
-  <img src="/images/en/b06-01-create-project.png" alt="New project dialog showing callout 1 on Name and Currency fields and callout 2 on immutable baseline fields Start year 2026, Operating years 5, and Resolution 1h" />
+  <img src="/images/en-v2/b06-01-create-project.png" alt="New project dialog showing callout 1 on Name and Currency fields and callout 2 on immutable baseline fields Start year 2026, Operating years 5, and Resolution 1h" />
   <figcaption>Figure 2: Lock immutable baseline settings at creation (① Name &amp; Currency, ② 2026 / 5 yr / 1h).</figcaption>
 </figure>
 
@@ -75,7 +75,7 @@ Navigate to **Inputs → Data** to combine built-in data generators with a canon
 3. **③** Verify in the dataset list that `office_electric_load` and `grid_tou_tariff` report **Up to date** (`office_solar_irradiance` shows **Source**) and all three display **Good quality**.
 
 <figure class="pies-figure">
-  <img src="/images/en/b06-02-data-generators.png" alt="Data Management page showing callout 1 on Insert Data Generator, callout 2 on Regenerate All, and callout 3 on Up to date and Good quality dataset statuses" />
+  <img src="/images/en-v2/b06-02-data-generators.png" alt="Data Management page showing callout 1 on Insert Data Generator, callout 2 on Regenerate All, and callout 3 on Up to date and Good quality dataset statuses" />
   <figcaption>Figure 3: Materialize Data Generator recipes and canonical CSV uploads in Data (① Insert Data Generator, ② Regenerate All, ③ Up to date &amp; Good quality).</figcaption>
 </figure>
 
@@ -101,7 +101,7 @@ Wire **4 electricity connections** onto a common AC bus before adding port tarif
 2. **②** Before selecting tax categories in **Economics**, complete Step 4.1 (**Setup → Finance**) to reference `cn_sichuan_park_2026` so `power_trade`, `equip_10y`, and `om_service` populate the dropdown. Then switch to the **Economics** tab for each device (shown for `battery` below), enter tariffs, demand charges, CAPEX, O&amp;M, and tax category IDs, and click **Save economics** on each device.
 
 <figure class="pies-figure">
-  <img src="/images/en/b06-03-modeling-economics.png" alt="System Modeling canvas showing callout 1 on 4-device electric topology and callout 2 on Economics inspector tab for battery CAPEX and O&M" />
+  <img src="/images/en-v2/b06-03-modeling-economics.png" alt="System Modeling canvas showing callout 1 on 4-device electric topology and callout 2 on Economics inspector tab for battery CAPEX and O&M" />
   <figcaption>Figure 4: Assemble topology and configure device-bound economics (① 4-device bus wiring, ② Economics tab).</figcaption>
 </figure>
 
@@ -127,7 +127,7 @@ Open **Setup → Planning Config**:
    - `bat_power` → `battery`, `rated_power_kw`, `[0, 200]`, unit `kW`
 
 <figure class="pies-figure">
-  <img src="/images/en/b06-04-finance-planning.png" alt="Planning Config page showing callout 1 on maximize system.after_tax_npv expression and callout 2 on pv_cap, bat_energy, and bat_power variables" />
+  <img src="/images/en-v2/b06-04-finance-planning.png" alt="Planning Config page showing callout 1 on maximize system.after_tax_npv expression and callout 2 on pv_cap, bat_energy, and bat_power variables" />
   <figcaption>Figure 5: Configure NPV objective and 3 capacity variables in Planning Config (① objective expression, ② decision variables).</figcaption>
 </figure>
 
@@ -138,7 +138,7 @@ Scroll down to **Named constraints**:
 1. **①** Click **Add constraint** to create **`battery_2h_ratio`**: type `ratio`, expression **`bat_energy == 2 h * bat_power`**, status **Enabled**—coupling storage energy and power at a standard 2-hour (`0.5C`) duration. Click **Save planning config**.
 
 <figure class="pies-figure">
-  <img src="/images/en/b06-04b-planning-constraint.png" alt="Named constraints card showing callout 1 on battery_2h_ratio constraint (bat_energy == 2 h * bat_power)" />
+  <img src="/images/en-v2/b06-04b-planning-constraint.png" alt="Named constraints card showing callout 1 on battery_2h_ratio constraint (bat_energy == 2 h * bat_power)" />
   <figcaption>Figure 6: Enforce a 2-hour storage duration ratio under Named constraints (① <code>battery_2h_ratio</code>).</figcaption>
 </figure>
 
@@ -167,7 +167,7 @@ Open **Results → Overview** for the difference run:
 - **②** The incremental KPI strip reports after-tax **`NPV = +1,504,269.97 CNY`**, **`IRR = 26.2%`** (exact sealed **`26.21%`** / `0.262148`), **Static payback `4.14 yr`**, and **Dynamic payback `4.76 yr`**.
 
 <figure class="pies-figure">
-  <img src="/images/en/b06-05-results-overview.png" alt="PV + storage difference-mode Results Overview showing callout 1 on Optimality proven 1,504,269.97 CNY solver strip and callout 2 on incremental NPV, IRR 26.2%, and payback KPIs" />
+  <img src="/images/en-v2/b06-05-results-overview.png" alt="PV + storage difference-mode Results Overview showing callout 1 on Optimality proven 1,504,269.97 CNY solver strip and callout 2 on incremental NPV, IRR 26.2%, and payback KPIs" />
   <figcaption>Figure 7: PV + storage difference-mode Results → Overview (① Optimality proven strip, ② incremental NPV, IRR, and payback KPIs).</figcaption>
 </figure>
 
@@ -198,7 +198,7 @@ Switch to **Engineering &amp; Curves** to verify all `43,824` hourly dispatch st
    - **Monthly peak demand shaving**: Peak grid import drops from `475.17 kW` to **`367.32 kW`** (**`-107.85 kW`**, lowering Year-1 demand charges from `192,605.14 CNY` to `148,719.02 CNY`).
 
 <figure class="pies-figure">
-  <img src="/images/en/b06-06-results-curves.png" alt="Engineering and Curves tab showing callout 1 on hourly dispatch plot with PV generation, battery peak shaving, and reduced grid import" />
+  <img src="/images/en-v2/b06-06-results-curves.png" alt="Engineering and Curves tab showing callout 1 on hourly dispatch plot with PV generation, battery peak shaving, and reduced grid import" />
   <figcaption>Figure 8: Engineering &amp; Curves (① hourly PV self-consumption, valley-to-peak battery cycling, and demand shaving).</figcaption>
 </figure>
 

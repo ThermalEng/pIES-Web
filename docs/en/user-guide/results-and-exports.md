@@ -32,7 +32,7 @@ On **Results → Overview**, start by checking solver convergence and headline f
 2. **②** **Core financial KPI strip**: Displays after-tax `NPV`, perspective-labeled `IRR` and status, plus static and dynamic payback according to the primary financial evaluator's declared evaluation perspective. **Precision display note**: UI summary cards round percentage indicators to **1 decimal place** (e.g., **`26.2%`**), whereas Level-2 drill-down tables and Excel exports preserve full sealed precision (**`26.21%`**).
 
 <figure class="pies-figure">
-  <img src="/images/en/b06-05-results-overview.png" alt="Results Overview page showing callout 1 on Optimality proven solver status summary bar and callout 2 on core financial KPI strip" />
+  <img src="/images/en-v2/b06-05-results-overview.png" alt="Results Overview page showing callout 1 on Optimality proven solver status summary bar and callout 2 on core financial KPI strip" />
   <figcaption>Figure 1: Results → Overview (① Sealed solver status and Gap proof, ② core financial KPI strip with 1-decimal card rounding).</figcaption>
 </figure>
 
@@ -54,7 +54,7 @@ Switch to **Financials & Cash Flows** to trace construction outlays, operating c
 2. **②** Inspect the **Annual cash flows `CF[0..E]`** combined chart and yearly breakdown table. Scrolling further down the same tab reveals grouped annual operating component bars, **End-of-horizon salvage recoveries**, explicit after-tax **net cashflow adjustments**, and under **Difference Comparison Evaluation**, confirmed service basis, differences, comparison plots, and the baseline comparison table (click **View data table** for Level-2 exact decimal values and supporting facts).
 
 <figure class="pies-figure">
-  <img src="/images/en/b07-06-results-finance-tax.png" alt="Financials and Cash Flows tab showing callout 1 on active tab and Sealed evaluation cash flows card with perspective project, and callout 2 on Annual cash flows CF[0..E] chart and table" />
+  <img src="/images/en-v2/b07-06-results-finance-tax.png" alt="Financials and Cash Flows tab showing callout 1 on active tab and Sealed evaluation cash flows card with perspective project, and callout 2 on Annual cash flows CF[0..E] chart and table" />
   <figcaption>Figure 2: Financials &amp; Cash Flows tab (① active tab and <code>project</code>-perspective sealed cash flow card, ② <code>CF[0..E]</code> chart and annual table).</figcaption>
 </figure>
 
@@ -81,7 +81,7 @@ Switch to **Engineering &amp; Curves** to inspect **physical energy balances (el
    *(Note: Device series group by instance and variable name; auxiliary system series are labeled `System <block>.<variable>`, and legacy sealed evidence packages remain readable verbatim.)*
 
 <figure class="pies-figure">
-  <img src="/images/en/b06-06-results-curves.png" alt="Engineering and Curves tab showing callout 1 on multi-energy raw-step dispatch curves and interactive legend toggles" />
+  <img src="/images/en-v2/b06-06-results-curves.png" alt="Engineering and Curves tab showing callout 1 on multi-energy raw-step dispatch curves and interactive legend toggles" />
   <figcaption>Figure 3: Engineering &amp; Curves tab (① raw-step multi-energy dispatch plot and legend toggles preserving peak demand).</figcaption>
 </figure>
 
@@ -92,7 +92,7 @@ When non-financial evaluation plugins (such as `ies.evaluator.carbon_reliability
 3. **③ Automatically rendered charts or breakdown tables**: Renders plugin-declared charts (with localized axes and legends) and detailed statistics tables; when exporting to Excel from **Exports**, the dedicated evaluator worksheet likewise adapts to the chosen **Report language** (**Chinese** or **English**).
 
 <figure class="pies-figure">
-  <img src="/images/en/b07-06b-evaluator-report.png" alt="Dynamically mounted bilingual carbon and reliability evaluator report tab" />
+  <img src="/images/en-v2/b07-06b-evaluator-report.png" alt="Dynamically mounted bilingual carbon and reliability evaluator report tab" />
   <figcaption>Figure 4: Dynamically mounted bilingual carbon and reliability evaluator report tab (① dynamic evaluator tab in top result tab bar, ② locale-adaptive headline KPI cards, ③ automatically rendered evaluation chart or breakdown table).</figcaption>
 </figure>
 
@@ -114,7 +114,7 @@ Use the header shortcut or open **Outputs → Exports** in the sidebar. Every do
 3. **③** Project owners can click **Export full project package** to download a portable `.zip` archive (containing models, versions, datasets, and historical sealed evidence—excluding user accounts and credentials) for migration or sharing (import steps: [Chapter 1: Projects and Access](/en/user-guide/projects-and-access)).
 
 <figure class="pies-figure">
-  <img src="/images/en/b05-06-export-excel.png" alt="Exports page showing callout 1 on Report language selector, callout 2 on Export Excel report button, and callout 3 on Export full project package card" />
+  <img src="/images/en-v2/b05-06-export-excel.png" alt="Exports page showing callout 1 on Report language selector, callout 2 on Export Excel report button, and callout 3 on Export full project package card" />
   <figcaption>Figure 5: Export deliverables backed by Sealed Evidence (① Report language, ② 21-sheet Excel report, ③ Full project package).</figcaption>
 </figure>
 

@@ -38,7 +38,7 @@ Before dragging your first device, keep three core modeling principles in mind (
    - **② Advanced: Ports &amp; Equations tab**: Displays the node's self-contained `interfaces` and `equations` **locked read-only** by default to guard against accidental topology or physics edits. Click **Unlock Editing** to customize ports or equations for this individual project node without altering the global library (ports that still carry canvas connections must be disconnected before modification or removal).
 
 <figure class="pies-figure">
-  <img src="/images/en/b07-02-modeling-palette.png" alt="System Modeling screen showing callout 1 on left tiered Device Palette with Pinned and Browse device library button, and callout 2 on right Advanced: Ports & Equations tab with lock guard and Unlock Editing button" />
+  <img src="/images/en-v2/b07-02-modeling-palette.png" alt="System Modeling screen showing callout 1 on left tiered Device Palette with Pinned and Browse device library button, and callout 2 on right Advanced: Ports & Equations tab with lock guard and Unlock Editing button" />
   <figcaption>Figure 2-2: Device Palette and read-only guard on Advanced: Ports &amp; Equations (① tiered palette, ② lock warning &amp; Unlock Editing).</figcaption>
 </figure>
 
@@ -82,7 +82,7 @@ New devices accept **only multi-category construction costs (`construction[]`) a
 2. **②** Before filling tax categories under **Economics**, reference a Regional Tax Profile under **Setup → Finance** so the `tax_category` dropdown populates. Then open **Economics** on each device (shown for `battery` below), enter tariffs, demand charges, CAPEX, or maintenance, and click **Save economics**.
 
 <figure class="pies-figure">
-  <img src="/images/en/b06-03-modeling-economics.png" alt="System Modeling canvas showing callout 1 on wired multi-energy topology and callout 2 on Economics tab and Save economics button" />
+  <img src="/images/en-v2/b06-03-modeling-economics.png" alt="System Modeling canvas showing callout 1 on wired multi-energy topology and callout 2 on Economics tab and Save economics button" />
   <figcaption>Figure 2-3: Device-bound economics workflow (① wired topology, ② Economics inspector tab &amp; Save economics).</figcaption>
 </figure>
 
@@ -116,7 +116,7 @@ The built-in **Battery storage** prototype (`ies.device.battery`) allows **both*
    - **③ Prototype card actions**: Toggle **Pin** and **In palette** directly on cards or open **Details** for full port equations, economics summary, and downloadable seed CSVs (installation activates once admin approval—if enabled—and container build checks pass).
 
 <figure class="pies-figure">
-  <img src="/images/en/b11-01-extensions-market.png" alt="Extensions Market & Installed screen showing callout 1 on top tabs and Device Models / Algorithm Plugins switcher, callout 2 on multi-dimensional filter bar, and callout 3 on official prototype cards with Pin, In palette, and Details actions" />
+  <img src="/images/en-v2/b11-01-extensions-market.png" alt="Extensions Market & Installed screen showing callout 1 on top tabs and Device Models / Algorithm Plugins switcher, callout 2 on multi-dimensional filter bar, and callout 3 on official prototype cards with Pin, In palette, and Details actions" />
   <figcaption>Figure 2-4: Global Extensions → Market &amp; Installed (① tabs &amp; sub-views, ② filter bar, ③ prototype cards &amp; actions).</figcaption>
 </figure>
 

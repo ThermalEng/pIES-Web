@@ -35,7 +35,7 @@ Open **Setup → Finance**; both text editors and the read-only merged preview o
    - **Current Effective (read-only) (`ies.effective-finance-config@1.0.0`)**: Expand the read-only panel at the bottom to verify the deterministically merged configuration. Whenever you modify the profile or overrides, re-verify **Planning Config** and each device's `tax_category` selection in **System Modeling**.
 
 <figure class="pies-figure">
-  <img src="/images/en/b07-04-finance-config.png" alt="Finance page showing callout 1 on Regional tax profiles selector and built-in categories and callout 2 on Project overrides YAML editor with expanded Current Effective (read-only) snapshot" />
+  <img src="/images/en-v2/b07-04-finance-config.png" alt="Finance page showing callout 1 on Regional tax profiles selector and built-in categories and callout 2 on Project overrides YAML editor with expanded Current Effective (read-only) snapshot" />
   <figcaption>Figure 4-1: Setup → Finance (① Regional tax profiles, ② Project overrides &amp; expanded Current Effective read-only snapshot).</figcaption>
 </figure>
 
@@ -53,14 +53,14 @@ Open **Setup → Planning Config** to specify your optimization objective, decis
 2. **② Device decision variables &amp; bounds**: Add capacity or technical parameters to optimize with a unique variable name, target device instance, parameter name, and optional decimal lower/upper bounds (leaving a bound blank leaves that side unbounded rather than silently defaulting to zero).
 
 <figure class="pies-figure">
-  <img src="/images/en/b06-04-finance-planning.png" alt="Planning Config page showing callout 1 on maximize system.after_tax_npv objective expression and callout 2 on device decision variables and bounds table" />
+  <img src="/images/en-v2/b06-04-finance-planning.png" alt="Planning Config page showing callout 1 on maximize system.after_tax_npv objective expression and callout 2 on device decision variables and bounds table" />
   <figcaption>Figure 4-2: Planning Config upper cards (① optimization objective, ② device decision variables &amp; bounds).</figcaption>
 </figure>
 
 3. **① Named constraints**: Scroll down to **Named constraints** to add linear or ratio constraints (for example, `battery_2h_ratio` enforcing `bat_energy == 2 h * bat_power` to couple storage energy and power at a 2-hour duration).
 
 <figure class="pies-figure">
-  <img src="/images/en/b06-04b-planning-constraint.png" alt="Named constraints section showing callout 1 on battery 2-hour ratio constraint" />
+  <img src="/images/en-v2/b06-04b-planning-constraint.png" alt="Named constraints section showing callout 1 on battery 2-hour ratio constraint" />
   <figcaption>Figure 4-3: Adding coupled engineering limits under Named constraints (① ratio constraint entry).</figcaption>
 </figure>
 
@@ -91,7 +91,7 @@ Open **Setup → Calc Config** to configure solver and post-solve evaluation exe
    - Any dynamic factor dataset currently referenced by Calc Config is protected from accidental deletion (`409 DATA-DAG-002`) and is automatically included and remapped across project clones and `.zip` package exports/imports (keeping references intact even before the target instance installs the evaluator plugin).
 
 <figure class="pies-figure">
-  <img src="/images/en/b07-05-calc-config.png" alt="Calc Config page showing callout 1 on Form editor / Full YAML document toggle, callout 2 on stage plugin selector with evaluator picker and declared indicator preview, and callout 3 on Save calculation config button" />
+  <img src="/images/en-v2/b07-05-calc-config.png" alt="Calc Config page showing callout 1 on Form editor / Full YAML document toggle, callout 2 on stage plugin selector with evaluator picker and declared indicator preview, and callout 3 on Save calculation config button" />
   <figcaption>Figure 4-4: Setup → Calc Config (① Form/YAML toggle, ② stage plugin selectors &amp; declared indicator preview, ③ Save calculation config button).</figcaption>
 </figure>
 
@@ -119,7 +119,7 @@ Expanding a configured evaluator card (such as `ies.evaluator.carbon_reliability
    - **Automatic dimensional check**: Both the form and backend validate **`port aggregate × factor unit = target result dimension`** (for example, an hourly-integrated electricity port in `kW × h = kWh` multiplied by `kgCO2/kWh` or compatible `tCO2/MWh` yields `kgCO2`), catching unit mismatches early.
 
 <figure class="pies-figure">
-  <img src="/images/en/b07-05b-evaluator-bindings.png" alt="Schema-driven evaluator parameter bindings and Copy-on-Pick factor presets" />
+  <img src="/images/en-v2/b07-05b-evaluator-bindings.png" alt="Schema-driven evaluator parameter bindings and Copy-on-Pick factor presets" />
   <figcaption>Figure 4-5: Schema-driven evaluator parameter bindings and Copy-on-Pick factor presets (① Declared indicators preview &amp; Parameter presets Copy-on-Pick bar, ② canvas device/port binding rows, ③ Factor source switch &amp; reference factor preset picker).</figcaption>
 </figure>
 

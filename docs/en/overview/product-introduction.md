@@ -75,7 +75,7 @@ pIES is built on an open, modular architecture that is **ready out of the box an
 - **Region-Agnostic &amp; Fully Customizable**: Tariffs, tax rules, and device models are contract-driven rather than hard-coded to any single country. Without editing core source code or using any private SDK, users can build and share custom **device models**, **regional `FinanceProfile` tax presets**, **data generators**, **evaluators**, or custom **optimization solvers**. Evaluation plugins support pre-run indicator previews, visual dropdown bindings to canvas ports and reference factor presets (including dynamic time-varying factor series), and automatic bilingual Chinese/English evaluation reports. See [Developer Guide](/en/developer/) and [pIES-Market](https://market.pies.maopao.fun/) for technical contracts and the live catalog.
 
 <figure class="pies-figure">
-  <img src="/images/brand/showcase-ecosystem.png" alt="pIES Extensions workspace displaying built-in device models and algorithm plugins" />
+  <img src="/images/brand/showcase-ecosystem-en.png" alt="pIES Extensions workspace displaying built-in device models and algorithm plugins" />
   <figcaption>Figure 3: The global Extensions workspace managing local device prototypes, computation plugins, and pIES-Market artifacts.</figcaption>
 </figure>
 
@@ -153,12 +153,12 @@ The figures below summarize a live run of our **10-year industrial campus PV + b
 | Proven Optimality Gap | 0.0% | Global optimum mathematically certified inside planning bounds |
 
 <figure class="pies-figure">
-  <img src="/images/brand/showcase-results-light.png" alt="Results Overview page showing NPV +9.497M CNY, IRR 30.9%, dynamic payback 3.94 years, and 11-year cashflow chart" />
+  <img src="/images/brand/showcase-results-light-en.png" alt="Results Overview page showing NPV +9.497M CNY, IRR 30.9%, dynamic payback 3.94 years, and 11-year cashflow chart" />
   <figcaption>Figure 4: Results → Overview displaying optimal sizing, core KPIs, and the 11-year project cash flow profile.</figcaption>
 </figure>
 
 <figure class="pies-figure">
-  <img src="/images/brand/showcase-results-planning-sol.png" alt="Optimal planning solution table and Gap 0.0% optimality proof" />
+  <img src="/images/brand/showcase-results-planning-sol-en.png" alt="Optimal planning solution table and Gap 0.0% optimality proof" />
   <figcaption>Figure 5: Planning solution details certifying global optimality at Gap = 0.0%.</figcaption>
 </figure>
 

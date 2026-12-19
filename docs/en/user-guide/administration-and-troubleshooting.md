@@ -27,7 +27,7 @@ External Streamable HTTP MCP clients (such as Claude Desktop or Cursor) connect 
 3. **③** Click **Download Official Skill (.zip)** in the card header—or download [**`pies-mcp-workflow.zip`**](/downloads/pies-mcp-workflow.zip) directly here—to give compatible AI clients concise modeling order, Excel cleaning checklists, and plugin authoring guidance (clients without Skill support can still complete every step using `/api/mcp` tools, Prompts, and Resources).
 
 <figure class="pies-figure">
-  <img src="/images/en/b12-01-mcp-credentials.png" alt="Settings MCP Credentials card showing callout 1 on credential name and expiration inputs, callout 2 on Allow compute task submission and scheme selection checkbox, and callout 3 on Download Official Skill (.zip) button" />
+  <img src="/images/en-v2/b12-01-mcp-credentials.png" alt="Settings MCP Credentials card showing callout 1 on credential name and expiration inputs, callout 2 on Allow compute task submission and scheme selection checkbox, and callout 3 on Download Official Skill (.zip) button" />
   <figcaption>Figure 1: Issue a scoped MCP credential under Settings (① name and expiration, ② compute permission toggle, ③ Download Official Skill).</figcaption>
 </figure>
 
@@ -69,7 +69,7 @@ Open **Extensions → My Creations / Drafts** to author device prototypes or upl
 2. **②** Click **Validate** for side-effect-free structural checks, or scroll slightly down to **Upload plugin `.algorithm.zip`** to import custom evaluator/generator/solver packages or upgrade official plugins on offline instances.
 
 <figure class="pies-figure">
-  <img src="/images/en/b11-02-extensions-create.png" alt="Extensions My Creations / Drafts tab showing callout 1 on the device package editor and callout 2 on the Validate button above the plugin ZIP upload section" />
+  <img src="/images/en-v2/b11-02-extensions-create.png" alt="Extensions My Creations / Drafts tab showing callout 1 on the device package editor and callout 2 on the Validate button above the plugin ZIP upload section" />
   <figcaption>Figure 2: Extensions → My Creations / Drafts workspace (① device package editor, ② Validate button; scroll down to upload <code>.algorithm.zip</code> plugins).</figcaption>
 </figure>
 

@@ -274,7 +274,6 @@ export default defineConfig({
 
   transformHead({ pageData }) {
     const hostname = 'https://pies.maopao.fun'
-    const ogImage = `${hostname}/images/brand/showcase-results-light.png`
     const rel = pageData.relativePath.replace(/\\/g, '/')
     const toCleanPath = (p: string): string => {
       if (p === 'index.md') return '/'
@@ -290,6 +289,7 @@ export default defineConfig({
     const isEn = rel.startsWith('en/')
     const isLocalized = isZh || isEn
     const isHome = rel === 'zh/index.md' || rel === 'en/index.md'
+    const ogImage = `${hostname}/images/brand/${isZh ? 'showcase-results-light.png' : 'showcase-results-light-en.png'}`
 
     if (isLocalized) {
       const suffix = rel.slice(3)

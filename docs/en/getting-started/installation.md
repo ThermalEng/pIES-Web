@@ -213,7 +213,7 @@ Open `http://localhost:8080` (or your configured port/domain) in a browser:
 3. **③** Use the footer controls to switch interface language (`中文 / EN`) or toggle light/dark mode at any time.
 
 <figure class="pies-figure">
-  <img src="/images/en/b04-01-login-page.png" alt="pIES Sign in screen showing callout 1 on Username and Password inputs, callout 2 on Sign in button, and callout 3 on language and theme switchers" />
+  <img src="/images/en-v2/b04-01-login-page.png" alt="pIES Sign in screen showing callout 1 on Username and Password inputs, callout 2 on Sign in button, and callout 3 on language and theme switchers" />
   <figcaption>Figure 2: Signing in to pIES (① default admin credentials, ② Sign in button, ③ language and theme switchers).</figcaption>
 </figure>
 
@@ -223,7 +223,7 @@ After signing in, open **Settings** from the top bar to confirm instance readine
 2. **②** Confirm the global top navigation bar (**Project Workspace / Extensions / Settings / Help Center**, plus **Accounts** for admins) loads cleanly and the built-in offline **Help Center** (`/help/`) is accessible.
 
 <figure class="pies-figure">
-  <img src="/images/en/b04-02-settings-health.png" alt="Settings screen showing callout 1 on Settings preference card and callout 2 on global navigation Project Workspace, Extensions, Settings, Help Center" />
+  <img src="/images/en-v2/b04-02-settings-health.png" alt="Settings screen showing callout 1 on Settings preference card and callout 2 on global navigation Project Workspace, Extensions, Settings, Help Center" />
   <figcaption>Figure 3: Verifying preferences and global navigation in Settings (① Settings panel, ② top navigation bar).</figcaption>
 </figure>
 

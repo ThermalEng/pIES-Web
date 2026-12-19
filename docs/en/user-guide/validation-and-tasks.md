@@ -27,7 +27,7 @@ Before dispatching an optimization run, open **Execution → Validation** to ver
 3. **③** Click **Tasks** in the left navigation (or the adjacent shortcut button) to open task scheduling.
 
 <figure class="pies-figure">
-  <img src="/images/en/b05-03-validation-pass.png" alt="Project Validation page showing callout 1 on Run validation button, callout 2 on Passed 0 diagnostics card, and callout 3 on Tasks left navigation link" />
+  <img src="/images/en-v2/b05-03-validation-pass.png" alt="Project Validation page showing callout 1 on Run validation button, callout 2 on Passed 0 diagnostics card, and callout 3 on Tasks left navigation link" />
   <figcaption>Figure 1: Complete six-part preflight validation (① Run validation, ② confirm 0 blocking diagnostics, ③ open Tasks).</figcaption>
 </figure>
 
@@ -88,7 +88,7 @@ The submission form includes a visual switch between standalone evaluation and r
 2. **②** Click **Submit task** at the bottom. Upon submission, pIES freezes your current project draft, dataset versions, finance/planning/calculation revisions, and evaluation confirmation into an immutable **calculation snapshot**—subsequent workspace edits never alter submitted runs.
 
 <figure class="pies-figure">
-  <img src="/images/en/b05-04-task-submit.png" alt="Submit task modal showing callout 1 on task type, config summary, and evaluation confirmation fields, and callout 2 on the bottom Submit task button" />
+  <img src="/images/en-v2/b05-04-task-submit.png" alt="Submit task modal showing callout 1 on task type, config summary, and evaluation confirmation fields, and callout 2 on the bottom Submit task button" />
   <figcaption>Figure 2: Confirm required evaluation inputs and comparison basis (① review fields, ② freeze snapshot and Submit task).</figcaption>
 </figure>
 
@@ -103,7 +103,7 @@ Returning to **Tasks**, click any row in **Task list** to inspect its stage prog
 3. **③** Click **View results** on a completed row to jump straight to [Chapter 6: Results and Exports](/en/user-guide/results-and-exports).
 
 <figure class="pies-figure">
-  <img src="/images/en/b05-04b-task-completed.png" alt="Tasks list page showing callout 1 on + Submit task button, callout 2 on the Completed optimal task row, and callout 3 on View results shortcut" />
+  <img src="/images/en-v2/b05-04b-task-completed.png" alt="Tasks list page showing callout 1 on + Submit task button, callout 2 on the Completed optimal task row, and callout 3 on View results shortcut" />
   <figcaption>Figure 3: Track task execution and open sealed outputs (① submit new run, ② completed optimal row, ③ View results).</figcaption>
 </figure>
 

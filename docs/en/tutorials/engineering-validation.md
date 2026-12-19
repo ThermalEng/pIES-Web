@@ -153,7 +153,7 @@ Inspecting **Results → Overview** in the live web workbench confirms exact agr
   - **Additional verified figures**: Initial CAPEX `12,678,000.00 CNY` (`12,328,000.00` equipment + `350,000.00` reinforcement), fixed O&M `277,874.00 CNY/yr`, terminal salvage `583,004.59 CNY`; 25-year new PV generation `70,132,333.73 kWh` (`61,378,042.14 kWh` or `87.52%` to factory, `8,754,291.59 kWh` or `12.48%` exported, `0.00 kWh` curtailed).
 
 <figure class="pies-figure">
-  <img src="/images/en/b09-01-case1-results.png" alt="Case 1 Results Overview in pIES web UI: callout 1 highlights Optimality proven 827,273.96 CNY with Gap 0.0%; callout 2 highlights financial KPI cards showing NPV 827,273.96 CNY, IRR 7.1% (exact 7.0597%), static payback 12.37 yr, and dynamic payback 22.54 yr" />
+  <img src="/images/en-v2/b09-01-case1-results.png" alt="Case 1 Results Overview in pIES web UI: callout 1 highlights Optimality proven 827,273.96 CNY with Gap 0.0%; callout 2 highlights financial KPI cards showing NPV 827,273.96 CNY, IRR 7.1% (exact 7.0597%), static payback 12.37 yr, and dynamic payback 22.54 yr" />
   <figcaption>Figure 2: Case 1 Results → Overview (① Optimality proven &amp; Gap 0.0%, ② 26-year NPV, IRR, and payback KPI strip).</figcaption>
 </figure>
 
@@ -163,7 +163,7 @@ Inspecting **Results → Overview** in the live web workbench confirms exact agr
   - **Additional verified figures**: 25-year load `445,341,040.00 kWh`, grid import `407,927,654.72 kWh`, existing PV generation `47,375,137.32 kWh` (`9,961,752.04 kWh` exported); 300 monthly demand peaks span `3,600.00–5,600.00 kW` (mean `4,265.36 kW`, Year-1 demand bill `1,681,164.50 CNY`). Because pure-expense cash flows remain strictly negative (`VAT paid = 0.00 CNY`, `CIT = 0.00 CNY`), `irr_status = "no_solution"` is reported transparently rather than fabricating `0%`.
 
 <figure class="pies-figure">
-  <img src="/images/en/b09-02-case2a-baseline.png" alt="Case 2A Results Overview in pIES web UI: callout 1 highlights Optimality proven and Gap 0.0%; callout 2 highlights the frozen 25-year factory baseline KPI cards showing NPV -135,502,701.69 CNY and IRR No solution" />
+  <img src="/images/en-v2/b09-02-case2a-baseline.png" alt="Case 2A Results Overview in pIES web UI: callout 1 highlights Optimality proven and Gap 0.0%; callout 2 highlights the frozen 25-year factory baseline KPI cards showing NPV -135,502,701.69 CNY and IRR No solution" />
   <figcaption>Figure 3: Case 2A Results → Overview (① 6.0 s Optimality proven &amp; Gap 0.0%, ② frozen baseline NPV -135.50M CNY &amp; IRR No solution).</figcaption>
 </figure>
 

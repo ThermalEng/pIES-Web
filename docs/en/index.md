@@ -83,7 +83,7 @@ Beyond the 10-year showcase, we publish an anonymized **25-year `438,288`-step (
 :::
 
 <figure class="pies-figure">
-  <img src="/images/brand/pies-workbench-tour.gif" width="1080" height="675" loading="lazy" alt="pIES live workflow tour: multi-energy canvas to 8,760-hour data inspection, 11-year cash flow & financial KPIs, optimal capacity sizing, dark-mode dispatch curves, and AI MCP setup" />
+  <img src="/images/brand/pies-workbench-tour-en.gif" width="1080" height="675" loading="lazy" alt="pIES live workflow tour: multi-energy canvas to 8,760-hour data inspection, 11-year cash flow & financial KPIs, optimal capacity sizing, dark-mode dispatch curves, and AI MCP setup" />
   <figcaption>End-to-end pIES workbench tour: multi-energy topology assembly, hourly profile inspection, global optimal sizing, 11-year cash flows, dark-mode dispatch curves, and AI MCP integration.</figcaption>
 </figure>
 
@@ -91,27 +91,27 @@ Beyond the 10-year showcase, we publish an anonymized **25-year `438,288`-step (
 
 <div class="pies-showcase-grid">
   <div class="pies-showcase-card">
-    <img src="/images/brand/showcase-canvas.png" width="1440" height="900" loading="lazy" alt="Multi-energy visual canvas with grid, PV, battery, heat pump, gas boiler, gas supply, and loads" />
+    <img src="/images/brand/showcase-canvas-en.png" width="1440" height="900" loading="lazy" alt="Multi-energy visual canvas with grid, PV, battery, heat pump, gas boiler, gas supply, and loads" />
     <p><strong>1. Visual Multi-Energy Modeling</strong> — Carrier-coded electricity (blue), heat (orange-red), and gas (gold) wiring with device-bound economics right in the inspector.</p>
   </div>
   <div class="pies-showcase-card">
-    <img src="/images/brand/showcase-data-preview.png" width="1440" height="900" loading="lazy" alt="Hourly electric load data quality overview and raw-step profile preview" />
+    <img src="/images/brand/showcase-data-preview-en.png" width="1440" height="900" loading="lazy" alt="Hourly electric load data quality overview and raw-step profile preview" />
     <p><strong>2. Hourly Load &amp; Tariff Inspection</strong> — Upload canonical step CSVs or synthesize profiles with built-in data generators, complete with interactive curves and summary metrics.</p>
   </div>
   <div class="pies-showcase-card">
-    <img src="/images/brand/showcase-results-light.png" width="1440" height="900" loading="lazy" alt="Financial overview dashboard showing NPV +9.497M CNY, IRR 30.9%, payback 3.94 years, and 11-year cashflow chart" />
+    <img src="/images/brand/showcase-results-light-en.png" width="1440" height="900" loading="lazy" alt="Financial overview dashboard showing NPV +9.497M CNY, IRR 30.9%, payback 3.94 years, and 11-year cashflow chart" />
     <p><strong>3. Financial KPIs &amp; 11-Year Cash Flow</strong> — Inspect NPV, IRR, static/dynamic payback, and annual cash flows, then export Chinese or English Excel workbooks in one click.</p>
   </div>
   <div class="pies-showcase-card">
-    <img src="/images/brand/showcase-results-planning-sol.png" width="1440" height="900" loading="lazy" alt="Proven optimal sizing solution table with Gap 0.0%" />
+    <img src="/images/brand/showcase-results-planning-sol-en.png" width="1440" height="900" loading="lazy" alt="Proven optimal sizing solution table with Gap 0.0%" />
     <p><strong>4. Optimal Equipment Sizing</strong> — Replace manual capacity guesswork with solver-certified PV, battery, and heat pump sizing at Gap = 0.0%.</p>
   </div>
   <div class="pies-showcase-card">
-    <img src="/images/brand/showcase-results-dark.png" width="1440" height="900" loading="lazy" alt="Dark-mode 6-day hourly multi-energy power dispatch curves" />
+    <img src="/images/brand/showcase-results-dark-en.png" width="1440" height="900" loading="lazy" alt="Dark-mode 6-day hourly multi-energy power dispatch curves" />
     <p><strong>5. Hourly Dispatch Curves (Dark Mode)</strong> — Verify solar generation, valley-charge/peak-discharge battery cycling, heat pump output, and boiler peaking hour by hour.</p>
   </div>
   <div class="pies-showcase-card">
-    <img src="/images/brand/showcase-ai-mcp.png" width="1440" height="900" loading="lazy" alt="MCP credentials and official Skill package download in Settings" />
+    <img src="/images/brand/showcase-ai-mcp-en.png" width="1440" height="900" loading="lazy" alt="MCP credentials and official Skill package download in Settings" />
     <p><strong>6. Direct AI Assistant (MCP + Skill)</strong> — Issue a scoped MCP credential in Settings to connect your AI assistant, automate data prep and scenario studies, and draft reports grounded in sealed outputs.</p>
   </div>
 </div>

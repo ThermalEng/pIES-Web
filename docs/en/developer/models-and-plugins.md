@@ -43,7 +43,7 @@ Open **Extensions** in the top navigation bar to browse, filter, author, and man
 3. **③** Installed cards provide **Pin** and **Add to palette** (or **Remove from palette**) toggles to customize your modeling sidebar, plus **Details** for full port, equation, and build inspection.
 
 <figure class="pies-figure">
-  <img src="/images/en/b11-01-extensions-market.png" alt="Extensions Market and Installed view showing callout 1 on top tabs and Device Models 11 / Algorithm Plugins 8 sub-tabs, callout 2 on the multi-criteria filter bar, and callout 3 on an installed official device card with Pin, palette toggle, and Details link" />
+  <img src="/images/en-v2/b11-01-extensions-market.png" alt="Extensions Market and Installed view showing callout 1 on top tabs and Device Models 11 / Algorithm Plugins 8 sub-tabs, callout 2 on the multi-criteria filter bar, and callout 3 on an installed official device card with Pin, palette toggle, and Details link" />
   <figcaption>Figure 2: Extensions → Market &amp; Installed (① top &amp; sub-tabs, ② filter bar, ③ card controls &amp; Details entry).</figcaption>
 </figure>
 
@@ -54,7 +54,7 @@ Clicking **Details** on any evaluator plugin card (such as the full official ref
 3. **③** **Binding / Unit** column in **Configurable Parameters Schema**: surfaces declared `project_reference` (canvas device/port filters), `factor_reference` (paired port &amp; product-dimension checks), `data_reference`, and scalar `unit` constraints per field.
 
 <figure class="pies-figure">
-  <img src="/images/en/b11-01b-artifact-detail-evaluator.png" alt="Evaluator artifact detail page showing specs and parameter bindings" />
+  <img src="/images/en-v2/b11-01b-artifact-detail-evaluator.png" alt="Evaluator artifact detail page showing specs and parameter bindings" />
   <figcaption>Figure 3: Evaluator artifact Specs &amp; Parameters tab (① Declared Output Indicators, ② Built-in Reference Factor &amp; Parameter Presets, ③ Binding / Unit column in Configurable Parameters Schema).</figcaption>
 </figure>
 
@@ -191,7 +191,7 @@ economics:
 2. **②** Click **Validate** first—a side-effect-free check returning `valid: true` with zero database writes—then click **Save to Library** to submit it or **Export ZIP** to download a `.device.zip` bundle.
 
 <figure class="pies-figure">
-  <img src="/images/en/b11-02-extensions-create.png" alt="Extensions My Creations / Drafts view showing callout 1 on Device Package Editor with Switch to YAML toggle and callout 2 on the Validate button" />
+  <img src="/images/en-v2/b11-02-extensions-create.png" alt="Extensions My Creations / Drafts view showing callout 1 on Device Package Editor with Switch to YAML toggle and callout 2 on the Validate button" />
   <figcaption>Figure 4: Author and statically validate a device prototype in Device Package Editor (① form/YAML workbench, ② Validate before saving).</figcaption>
 </figure>
 

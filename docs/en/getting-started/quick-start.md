@@ -48,7 +48,7 @@ Download [**`campus-pv-gas.zip`**](/downloads/campus-pv-gas.zip) locally, then o
 2. **②** Once the table refreshes, locate **园区光伏与燃气供热 / Campus PV and Gas Heating** and click its row to enter the project workbench.
 
 <figure class="pies-figure">
-  <img src="/images/en/b05-01-projects-import.png" alt="Project Workspace page showing callout 1 on Import project package button and callout 2 on the imported Campus PV and Gas Heating project row" />
+  <img src="/images/en-v2/b05-01-projects-import.png" alt="Project Workspace page showing callout 1 on Import project package button and callout 2 on the imported Campus PV and Gas Heating project row" />
   <figcaption>Figure 1: Import <code>campus-pv-gas.zip</code> from Project Workspace (① start import, ② open the imported project).</figcaption>
 </figure>
 
@@ -63,7 +63,7 @@ Opening the project lands on **Inputs → System Modeling**:
 3. **③** When ready, click **Validation** under **Execution** in the left sidebar.
 
 <figure class="pies-figure">
-  <img src="/images/en/b05-02-canvas-overview.png" alt="System Modeling canvas showing callout 1 on the 5-device topology, callout 2 on pv1 inspector tabs, and callout 3 on the Validation sidebar link" />
+  <img src="/images/en-v2/b05-02-canvas-overview.png" alt="System Modeling canvas showing callout 1 on the 5-device topology, callout 2 on pv1 inspector tabs, and callout 3 on the Validation sidebar link" />
   <figcaption>Figure 2: Inspect the 5-device topology and <code>pv1</code> parameters (① canvas topology, ② inspector tabs, ③ Validation entry).</figcaption>
 </figure>
 
@@ -78,7 +78,7 @@ Run a full preflight check before submitting a compute task to ensure topology w
 3. **③** Click **Tasks** in the left sidebar (or click **Go to Submit Task** next to the status badge).
 
 <figure class="pies-figure">
-  <img src="/images/en/b05-03-validation-pass.png" alt="Project Validation page showing callout 1 on Run validation button, callout 2 on Passed 0 diagnostics card, and callout 3 on Tasks sidebar link" />
+  <img src="/images/en-v2/b05-03-validation-pass.png" alt="Project Validation page showing callout 1 on Run validation button, callout 2 on Passed 0 diagnostics card, and callout 3 on Tasks sidebar link" />
   <figcaption>Figure 3: Confirm zero blocking issues in Project Validation (① Run validation, ② Passed 0 diagnostics, ③ open Tasks).</figcaption>
 </figure>
 
@@ -102,7 +102,7 @@ On the **Tasks** page, click **+ Submit task** to open the submission modal and 
 2. **②** Click **Submit task** at the bottom-right to freeze an immutable calculation snapshot and dispatch the job to an isolated container.
 
 <figure class="pies-figure">
-  <img src="/images/en/b05-04-task-submit.png" alt="Submit task modal showing callout 1 on the optimization type and evaluation confirmation fields, and callout 2 on the Submit task button" />
+  <img src="/images/en-v2/b05-04-task-submit.png" alt="Submit task modal showing callout 1 on the optimization type and evaluation confirmation fields, and callout 2 on the Submit task button" />
   <figcaption>Figure 4: Confirm the 1-year evaluation parameters and submit the optimization run (① review fields, ② Submit task).</figcaption>
 </figure>
 
@@ -113,7 +113,7 @@ Back on the **Tasks** list view:
 3. **③** Click **View results** in the right-hand detail panel to inspect the sealed outputs.
 
 <figure class="pies-figure">
-  <img src="/images/en/b05-04b-task-completed.png" alt="Tasks page showing callout 1 on + Submit task button, callout 2 on Completed task row, and callout 3 on View results button" />
+  <img src="/images/en-v2/b05-04b-task-completed.png" alt="Tasks page showing callout 1 on + Submit task button, callout 2 on Completed task row, and callout 3 on View results button" />
   <figcaption>Figure 5: Task converges in ~5 seconds (① submit another run, ② Completed status, ③ open View results).</figcaption>
 </figure>
 
@@ -128,7 +128,7 @@ Under **Outputs → Results**, every chart and figure comes strictly from read-o
 3. **③** Check the **Sealed solver status** bar underneath: verify **Optimality proven** and `Gap: 0.0%`. Scroll slightly down to **Planning solution preview** to see optimal PV capacity converged at `pv_cap = 50.0 kWp`.
 
 <figure class="pies-figure">
-  <img src="/images/en/b05-05-results-overview.png" alt="Results Overview page showing callout 1 on the four tabs, callout 2 on financial KPI cards, and callout 3 on Sealed solver status bar" />
+  <img src="/images/en-v2/b05-05-results-overview.png" alt="Results Overview page showing callout 1 on the four tabs, callout 2 on financial KPI cards, and callout 3 on Sealed solver status bar" />
   <figcaption>Figure 6: Results → Overview displaying sealed KPIs and mathematical optimality proof (① tabs, ② financial KPIs, ③ solver status).</figcaption>
 </figure>
 
@@ -152,7 +152,7 @@ Navigate to **Outputs → Exports** in the left sidebar to package deliverables:
 3. **③** To archive or share the complete model, version history, and sealed evidence with colleagues, click **Export full project package** on the right to download a portable `.zip` archive (owner-only; excludes user accounts and credentials).
 
 <figure class="pies-figure">
-  <img src="/images/en/b05-06-export-excel.png" alt="Exports page showing callout 1 on Report language selector, callout 2 on Export Excel report button, and callout 3 on Export full project package card" />
+  <img src="/images/en-v2/b05-06-export-excel.png" alt="Exports page showing callout 1 on Report language selector, callout 2 on Export Excel report button, and callout 3 on Export full project package card" />
   <figcaption>Figure 7: Export evidence-backed Chinese/English Excel workbooks or a full project package (① language, ② Export Excel report, ③ Export full project package).</figcaption>
 </figure>
 

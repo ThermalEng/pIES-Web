@@ -38,7 +38,7 @@ Sign in to pIES, open **Settings** in the top navigation bar, and scroll to the 
 3. **③** Click **Download Official Skill (.zip)** in the card header—or download directly from this site: [**`pies-mcp-workflow.zip`**](/downloads/pies-mcp-workflow.zip).
 
 <figure class="pies-figure">
-  <img src="/images/en/b12-01-mcp-credentials.png" alt="Settings MCP Credentials card showing callout 1 on Credential name and Expiration fields, callout 2 on Allow compute task submission and scheme selection checkbox, and callout 3 on Download Official Skill (.zip) button" />
+  <img src="/images/en-v2/b12-01-mcp-credentials.png" alt="Settings MCP Credentials card showing callout 1 on Credential name and Expiration fields, callout 2 on Allow compute task submission and scheme selection checkbox, and callout 3 on Download Official Skill (.zip) button" />
   <figcaption>Figure 2: Issue a scoped Bearer token in Settings → MCP Credentials (① name &amp; expiry, ② compute toggle, ③ Skill download).</figcaption>
 </figure>
 

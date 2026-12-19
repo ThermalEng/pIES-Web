@@ -70,7 +70,7 @@ Case 1 models a **revenue-generating campus multi-energy system**: a newly plann
    - **③** Click **Validation** in the sidebar and run **Run validation** to confirm **Passed · 0 diagnostics**.
 
 <figure class="pies-figure">
-  <img src="/images/en/b05-02-canvas-overview.png" alt="Case 1 System Modeling canvas showing callout 1 on 5-device topology, callout 2 on pv1 tabs, and callout 3 on Validation link" />
+  <img src="/images/en-v2/b05-02-canvas-overview.png" alt="Case 1 System Modeling canvas showing callout 1 on 5-device topology, callout 2 on pv1 tabs, and callout 3 on Validation link" />
   <figcaption>Figure 2: Case 1 System Modeling view (① 5-device topology, ② <code>pv1</code> inspector tabs, ③ Validation entry).</figcaption>
 </figure>
 
@@ -80,7 +80,7 @@ Case 1 models a **revenue-generating campus multi-energy system**: a newly plann
    - **③** Verify **Sealed solver status** reads **Optimality proven** (`Gap: 0.0%`), and scroll down to see `pv_cap = 50.0 kWp`.
 
 <figure class="pies-figure">
-  <img src="/images/en/b05-05-results-overview.png" alt="Case 1 Results Overview showing callout 1 on tabs, callout 2 on KPI cards, and callout 3 on solver status strip" />
+  <img src="/images/en-v2/b05-05-results-overview.png" alt="Case 1 Results Overview showing callout 1 on tabs, callout 2 on KPI cards, and callout 3 on solver status strip" />
   <figcaption>Figure 3: Case 1 Results → Overview (① tabs, ② financial KPI cards, ③ Optimality proven strip).</figcaption>
 </figure>
 
@@ -89,7 +89,7 @@ Case 1 models a **revenue-generating campus multi-energy system**: a newly plann
    - **②** Observe overlapping constant series: `pv1.electric_out` and `grid1.electricity_export` at `25.0 kW`, `boiler1.heat_out` and `heatload.heat_in` at `10.0 kW`, and `boiler1.gas_in` / `gassupply.gas_out` at `1.114 m³/h` (the banner highlights identical overlapping pairs, and legend items toggle individual series).
 
 <figure class="pies-figure">
-  <img src="/images/en/b08-pv-curves.png" alt="Case 1 Engineering and Curves tab showing callout 1 on window navigation controls and callout 2 on multi-energy step curves" />
+  <img src="/images/en-v2/b08-pv-curves.png" alt="Case 1 Engineering and Curves tab showing callout 1 on window navigation controls and callout 2 on multi-energy step curves" />
   <figcaption>Figure 4: Case 1 Engineering &amp; Curves (① step-window controls, ② constant 8,760-step dispatch series).</figcaption>
 </figure>
 
@@ -155,7 +155,7 @@ Case 2 models a **cost-minimization electro-thermal campus**: all electricity (`
    - **②** Select `hp1` and open its **Economics** tab to verify `2,800 CNY/kW` CAPEX, `28 CNY/kW/a` fixed O&amp;M, and `0.008 CNY/kWh` variable O&amp;M metered on `electricity_in`.
 
 <figure class="pies-figure">
-  <img src="/images/en/b08-hp-canvas.png" alt="Case 2 System Modeling canvas showing callout 1 on 4-device electro-thermal topology and callout 2 on hp1 Economics inspector tab" />
+  <img src="/images/en-v2/b08-hp-canvas.png" alt="Case 2 System Modeling canvas showing callout 1 on 4-device electro-thermal topology and callout 2 on hp1 Economics inspector tab" />
   <figcaption>Figure 5: Case 2 System Modeling (① electro-thermal topology, ② <code>hp1</code> CAPEX plus fixed &amp; variable O&amp;M).</figcaption>
 </figure>
 
@@ -164,7 +164,7 @@ Case 2 models a **cost-minimization electro-thermal campus**: all electricity (`
    - **②** Confirm variable `hp_cap` binds to `hp1.rated_heat_kw` with bounds `[50, 1000] kW`.
 
 <figure class="pies-figure">
-  <img src="/images/en/b08-hp-planning.png" alt="Case 2 Planning Config page showing callout 1 on minimize objective expression and callout 2 on hp_cap bounds" />
+  <img src="/images/en-v2/b08-hp-planning.png" alt="Case 2 Planning Config page showing callout 1 on minimize objective expression and callout 2 on hp_cap bounds" />
   <figcaption>Figure 6: Case 2 Planning Config (① cost-minimization objective expression, ② <code>hp_cap</code> bounds <code>[50, 1000] kW</code>).</figcaption>
 </figure>
 
@@ -175,7 +175,7 @@ Case 2 models a **cost-minimization electro-thermal campus**: all electricity (`
    - **②** The financial KPI strip reports 1-year `NPV = -474,408.04 CNY` and `IRR = No solution` (`no_solution`), noting explicitly that an absent IRR root on pure-cost cash flows does not indicate a solver failure.
 
 <figure class="pies-figure">
-  <img src="/images/en/b08-hp-results.png" alt="Case 2 Results Overview showing callout 1 on Optimality proven 501,160.69 CNY solver strip and callout 2 on NPV and No solution IRR KPIs" />
+  <img src="/images/en-v2/b08-hp-results.png" alt="Case 2 Results Overview showing callout 1 on Optimality proven 501,160.69 CNY solver strip and callout 2 on NPV and No solution IRR KPIs" />
   <figcaption>Figure 7: Case 2 Results → Overview (① solver status &amp; objective cost, ② NPV &amp; <code>no_solution</code> IRR status).</figcaption>
 </figure>
 
@@ -183,7 +183,7 @@ Case 2 models a **cost-minimization electro-thermal campus**: all electricity (`
    - **①** Confirm energy conservation across all 8,760 steps: `load1.electricity_in = 50.0 kW`, `hp1.heat_out` overlapping `heatload.heat_in` at `30.0 kW`, heat pump power input `30.0 / 3.5 = 8.5714 kW` (`hp1.electricity_in`), and total grid import `50.0 + 8.5714 = 58.5714 kW` (`grid1.electricity_import`).
 
 <figure class="pies-figure">
-  <img src="/images/en/b08-hp-curves.png" alt="Case 2 Engineering and Curves tab showing callout 1 on hourly dispatch plot for grid import 58.57 kW, electric load 50 kW, heat load 30 kW, and heat pump power 8.57 kW" />
+  <img src="/images/en-v2/b08-hp-curves.png" alt="Case 2 Engineering and Curves tab showing callout 1 on hourly dispatch plot for grid import 58.57 kW, electric load 50 kW, heat load 30 kW, and heat pump power 8.57 kW" />
   <figcaption>Figure 8: Case 2 Engineering &amp; Curves (① steady electro-thermal dispatch &amp; overlap detection).</figcaption>
 </figure>
 

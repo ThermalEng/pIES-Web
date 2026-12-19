@@ -27,7 +27,7 @@ Before uploading or generating data, keep two core concepts in mind (full defini
 3. **③ Verify status &amp; quality badges**: Once complete, verify in the dataset table that generator datasets show **Up to date** (uploaded source CSVs show **Source**) and pass diagnostics with **Good quality**.
 
 <figure class="pies-figure">
-  <img src="/images/en/b06-02-data-generators.png" alt="Data Management page showing callout 1 on Insert Data Generator, callout 2 on Regenerate All, and callout 3 on Up to date and Good quality dataset badges" />
+  <img src="/images/en-v2/b06-02-data-generators.png" alt="Data Management page showing callout 1 on Insert Data Generator, callout 2 on Regenerate All, and callout 3 on Up to date and Good quality dataset badges" />
   <figcaption>Figure 3-2: Authoring and regenerating Data Generators (① Insert Data Generator, ② Regenerate All, ③ Up to date &amp; Good quality statuses).</figcaption>
 </figure>
 
@@ -71,7 +71,7 @@ Click **Data preview** on any dataset row to inspect quality diagnostics and wav
 2. **② Column, representative window &amp; raw-step chart**: Pick a dataset version and column, then jump directly via **First week**, **Peak day**, **Peak week**, **Valley week**, or any custom start `step` at native resolution. Calendar-aligned full-horizon series render by Gregorian month (including leap years), 365-day repeating baselines render across 12 months, and relative historical series plot at their original steps.
 
 <figure class="pies-figure">
-  <img src="/images/en/b07-03-data-profile-preview.png" alt="Data preview dialog showing callout 1 on dimension-aware summary grid (min/max/mean, integrated kWh, load factor) and callout 2 on column/window selectors and native-resolution profile chart" />
+  <img src="/images/en-v2/b07-03-data-profile-preview.png" alt="Data preview dialog showing callout 1 on dimension-aware summary grid (min/max/mean, integrated kWh, load factor) and callout 2 on column/window selectors and native-resolution profile chart" />
   <figcaption>Figure 3-3: Data preview diagnostics (① dimension-aware KPI grid, ② representative window selectors &amp; raw-step chart).</figcaption>
 </figure>
 
