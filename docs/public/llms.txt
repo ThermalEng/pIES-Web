@@ -8,7 +8,9 @@
 - **Live Interactive Demo**: https://demo.pies.maopao.fun/
 - **Community Market**: https://market.pies.maopao.fun/
 - **GitHub Repository**: https://github.com/ThermalEng/pIES
-- **Contact / Issues**: minchao_li@126.com · https://github.com/ThermalEng/pIES/issues
+- **Issues & Feedback (Bug / Feature / Modeling Question)**: https://github.com/ThermalEng/pIES/issues/new/choose
+- **Contributing / Citation / Third-Party Licenses**: https://pies.maopao.fun/en/reference/license-citation-contributing · https://pies.maopao.fun/zh/reference/license-citation-contributing
+- **Contact (Security, Trademark & Inquiries)**: minchao_li@126.com
 
 ## When to Use pIES vs. When NOT to Use pIES
 
@@ -44,3 +46,11 @@ One-command installers default to the official **`v2.0.0`** release tag (overrid
 - [Public Contract Compatibility & Data Migration Policy (EN)](https://pies.maopao.fun/en/developer/compatibility-and-migration) · [公开契约兼容与数据迁移政策（中文）](https://pies.maopao.fun/zh/developer/compatibility-and-migration)
 - [Knowledge Base (EN)](https://pies.maopao.fun/en/knowledge/) · [专业知识库（中文）](https://pies.maopao.fun/zh/knowledge/)
 - [FAQ (EN)](https://pies.maopao.fun/en/faq/) · [常见问题 FAQ（中文）](https://pies.maopao.fun/zh/faq/)
+- [License, Citation, Third-Party Licenses & Contributing (EN)](https://pies.maopao.fun/en/reference/license-citation-contributing) · [许可、引用、第三方依赖与参与贡献（中文）](https://pies.maopao.fun/zh/reference/license-citation-contributing)
+- [Copyright & Trademark Policy (EN)](https://pies.maopao.fun/en/reference/trademarks) · [版权署名与商标政策（中文）](https://pies.maopao.fun/zh/reference/trademarks)
+
+## Citation, License & Community Contribution
+
+- **License**: Mozilla Public License 2.0 (`MPL-2.0`) — see `LICENSE`, `NOTICE`, `TRADEMARKS.md`, and `THIRD_PARTY_LICENSES.md` in `ThermalEng/pIES`.
+- **Citation (`CITATION.cff` 1.2.0)**: `pIES Contributors. (2026). pIES: Integrated Energy System Planning & Financial Workbench (Version 2.0.0) [Computer software]. https://pies.maopao.fun/` (`https://github.com/ThermalEng/pIES/blob/master/CITATION.cff`).
+- **Contribute**: Bug reports, feature requests, and modeling questions via `https://github.com/ThermalEng/pIES/issues/new/choose`; code PR guide in `CONTRIBUTING.md`; device models, plugins, and regional presets via `https://github.com/ThermalEng/pIES-Market`.

@@ -100,6 +100,7 @@ const zhMainSidebar = [
       { text: 'MCP 快速入门', link: '/zh/ai-mcp/mcp-quick-start' },
       { text: '安装及使用 FAQ', link: '/zh/faq/' },
       { text: '中英文术语表', link: '/zh/reference/glossary' },
+      { text: '许可、引用与参与贡献', link: '/zh/reference/license-citation-contributing' },
       { text: '版权与商标政策', link: '/zh/reference/trademarks' },
     ],
   },
@@ -129,6 +130,7 @@ const zhDeveloperSidebar = [
     text: '术语与参考',
     items: [
       { text: '中英文术语表', link: '/zh/reference/glossary' },
+      { text: '许可、引用与参与贡献', link: '/zh/reference/license-citation-contributing' },
       { text: '版权与商标政策', link: '/zh/reference/trademarks' },
     ],
   },
@@ -199,6 +201,7 @@ const enMainSidebar = [
       { text: 'MCP Quick Start', link: '/en/ai-mcp/mcp-quick-start' },
       { text: 'Installation & Usage FAQ', link: '/en/faq/' },
       { text: 'Bilingual Glossary', link: '/en/reference/glossary' },
+      { text: 'License, Citation & Contributing', link: '/en/reference/license-citation-contributing' },
       { text: 'Copyright & Trademarks', link: '/en/reference/trademarks' },
     ],
   },
@@ -228,6 +231,7 @@ const enDeveloperSidebar = [
     text: 'Reference',
     items: [
       { text: 'Bilingual Glossary', link: '/en/reference/glossary' },
+      { text: 'License, Citation & Contributing', link: '/en/reference/license-citation-contributing' },
       { text: 'Copyright & Trademarks', link: '/en/reference/trademarks' },
     ],
   },
@@ -599,6 +603,7 @@ export default defineConfig({
               { text: '工程案例与验证', link: '/zh/tutorials/basic-cases' },
               { text: 'AI 助手（MCP）', link: '/zh/ai-mcp/mcp-quick-start' },
               { text: '安装及使用 FAQ', link: '/zh/faq/' },
+              { text: '许可、引用与贡献', link: '/zh/reference/license-citation-contributing' },
             ],
           },
           {
@@ -642,7 +647,7 @@ export default defineConfig({
         langMenuLabel: '切换语言',
         footer: {
           message:
-            '基于 Mozilla Public License 2.0 (MPL-2.0) 开源发布 · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub 主仓</a> · <a href="https://github.com/ThermalEng/pIES/issues" target="_blank" rel="noopener">问题反馈与建议</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">社区市场仓</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener">在线演示</a> · <a href="/zh/reference/trademarks">版权与商标政策</a> · 联系交流：<a href="mailto:minchao_li@126.com">minchao_li@126.com</a>',
+            '基于 Mozilla Public License 2.0 (MPL-2.0) 开源发布 · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub 主仓</a> · <a href="https://github.com/ThermalEng/pIES/issues/new/choose" target="_blank" rel="noopener">问题反馈与建议</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">社区市场仓</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener">在线演示</a> · <a href="/zh/reference/license-citation-contributing">许可、引用与贡献</a> · <a href="/zh/reference/trademarks">版权与商标政策</a> · 联系交流：<a href="mailto:minchao_li@126.com">minchao_li@126.com</a>',
           copyright: 'Copyright © 2026 pIES Contributors',
         },
       },
@@ -669,6 +674,7 @@ export default defineConfig({
               { text: 'Cases & Validation', link: '/en/tutorials/basic-cases' },
               { text: 'AI & MCP', link: '/en/ai-mcp/mcp-quick-start' },
               { text: 'FAQ', link: '/en/faq/' },
+              { text: 'License, Citation & Contributing', link: '/en/reference/license-citation-contributing' },
             ],
           },
           {
@@ -702,7 +708,7 @@ export default defineConfig({
         },
         footer: {
           message:
-            'Released under Mozilla Public License 2.0 (MPL-2.0) · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub Repo</a> · <a href="https://github.com/ThermalEng/pIES/issues" target="_blank" rel="noopener">Issues &amp; Feedback</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">Market Repo</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener">Live Demo</a> · <a href="/en/reference/trademarks">Copyright &amp; Trademarks</a> · Contact: <a href="mailto:minchao_li@126.com">minchao_li@126.com</a>',
+            'Released under Mozilla Public License 2.0 (MPL-2.0) · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub Repo</a> · <a href="https://github.com/ThermalEng/pIES/issues/new/choose" target="_blank" rel="noopener">Issues &amp; Feedback</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">Market Repo</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener">Live Demo</a> · <a href="/en/reference/license-citation-contributing">License, Citation &amp; Contributing</a> · <a href="/en/reference/trademarks">Copyright &amp; Trademarks</a> · Contact: <a href="mailto:minchao_li@126.com">minchao_li@126.com</a>',
           copyright: 'Copyright © 2026 pIES Contributors',
         },
       },

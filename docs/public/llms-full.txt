@@ -5,7 +5,8 @@
 > Source code (MPL-2.0): https://github.com/ThermalEng/pIES
 > Community market: https://market.pies.maopao.fun/ (repo: https://github.com/ThermalEng/pIES-Market)
 > Read-only live demo: https://demo.pies.maopao.fun/
-> Contact & feedback: minchao_li@126.com · https://github.com/ThermalEng/pIES/issues
+> Issues & feedback: https://github.com/ThermalEng/pIES/issues/new/choose · minchao_li@126.com
+> License, citation & contributing: https://pies.maopao.fun/en/reference/license-citation-contributing · https://pies.maopao.fun/zh/reference/license-citation-contributing
 
 ---
 
@@ -116,7 +117,24 @@ Single-node backup, verification, restore, upgrade, and rollback run through **`
 
 ---
 
-## 8. Canonical Bilingual Documentation Map
+## 8. License, Academic Citation, Third-Party Licenses & Community Contribution
+
+- **Open-Source License**: **Mozilla Public License 2.0 (`MPL-2.0`)** (`https://github.com/ThermalEng/pIES/blob/master/LICENSE`). Copyright attribution is in `NOTICE`, and separate brand/logo guidelines live in `TRADEMARKS.md` (`/en/reference/trademarks` & `/zh/reference/trademarks`).
+- **Academic & Engineering Citation (`CITATION.cff`, CFF 1.2.0)**:
+  - Author: `pIES Contributors` (`ThermalEng`)
+  - Title: `pIES: Integrated Energy System Planning & Financial Workbench`
+  - Version / Release Date: `2.0.0` (`2026-12-19`) · License: `MPL-2.0`
+  - URL / Repository: `https://pies.maopao.fun/` · `https://github.com/ThermalEng/pIES` (`https://github.com/ThermalEng/pIES/blob/master/CITATION.cff`)
+- **Third-Party Open-Source Licenses**: Audited direct Python (`FastAPI`, `SQLAlchemy`, `psycopg` `LGPL-3.0-only`, `NumPy`, `SciPy`, `openpyxl`, `Docker` SDK), solver (`highspy==1.16.1` `MIT`, `highspy-extras==1.16.1` `Apache-2.0 AND BSD-3-Clause`), React + Vite frontend (`react`, `@xyflow/react`, `vite`, `typescript`), and container runtime (`postgres:16-alpine`, external `redis:7-alpine` `RSALv2 / SSPLv1`, `nginx:1.27-alpine`) attributions are summarized at `/en/reference/license-citation-contributing` and audited in full in `https://github.com/ThermalEng/pIES/blob/master/THIRD_PARTY_LICENSES.md`.
+- **Feedback & Contributing**:
+  - Categorized GitHub Issues (Bug Report / Feature Request / Question & Modeling Case): `https://github.com/ThermalEng/pIES/issues/new/choose`
+  - Code & documentation PR workflow (Docker-first): `https://github.com/ThermalEng/pIES/blob/master/CONTRIBUTING.md`
+  - Community device models, plugins, and regional presets: `https://github.com/ThermalEng/pIES-Market`
+  - Maintainer email (security reports, trademark permission, collaboration): `minchao_li@126.com`
+
+---
+
+## 9. Canonical Bilingual Documentation Map
 
 ### English (`/en/`)
 - Home: https://pies.maopao.fun/en/
@@ -136,6 +154,8 @@ Single-node backup, verification, restore, upgrade, and rollback run through **`
 - Compatibility & Migration Policy: https://pies.maopao.fun/en/developer/compatibility-and-migration
 - FAQ: https://pies.maopao.fun/en/faq/
 - Glossary: https://pies.maopao.fun/en/reference/glossary
+- License, Citation, Third-Party Licenses & Contributing: https://pies.maopao.fun/en/reference/license-citation-contributing
+- Copyright, License & Trademark Policy: https://pies.maopao.fun/en/reference/trademarks
 
 ### 简体中文 (`/zh/`)
 - 首页: https://pies.maopao.fun/zh/
@@ -155,3 +175,5 @@ Single-node backup, verification, restore, upgrade, and rollback run through **`
 - 公开契约兼容与数据迁移政策: https://pies.maopao.fun/zh/developer/compatibility-and-migration
 - 安装及使用 FAQ: https://pies.maopao.fun/zh/faq/
 - 中英文术语表: https://pies.maopao.fun/zh/reference/glossary
+- 许可、引用、第三方依赖与参与贡献: https://pies.maopao.fun/zh/reference/license-citation-contributing
+- 版权署名、开源许可与商标政策: https://pies.maopao.fun/zh/reference/trademarks
