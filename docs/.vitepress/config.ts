@@ -309,7 +309,26 @@ export default defineConfig({
         .map((item) => {
           const rel = resolveDocRelFromSitemapUrl(item.url)
           const lastmod = rel ? getGitLastMod(rel) : undefined
-          return lastmod ? { ...item, lastmod } : item
+          let links = item.links
+          if (Array.isArray(links)) {
+            const seenLangs = new Set<string>()
+            const cleaned = links.filter((link) => {
+              if (!link || link.url === '' || link.url === '/') return false
+              if (seenLangs.has(link.lang)) return false
+              seenLangs.add(link.lang)
+              return true
+            })
+            if (cleaned.length > 0 && !seenLangs.has('x-default')) {
+              const enAlt = cleaned.find((link) => link.lang === 'en-US')
+              cleaned.push({ lang: 'x-default', url: enAlt?.url ?? item.url })
+            }
+            links = cleaned
+          }
+          return {
+            ...item,
+            ...(links ? { links } : {}),
+            ...(lastmod ? { lastmod } : {}),
+          }
         }),
   },
 

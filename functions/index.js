@@ -30,7 +30,11 @@ export function onRequest(context) {
   const { request } = context
   const url = new URL(request.url)
   const locale = pickLocale(request.headers.get('accept-language'))
-  const location = new URL(`/${locale}/${url.search}`, url.origin).toString()
+  const origin =
+    url.protocol === 'http:' && url.hostname === 'pies.maopao.fun'
+      ? 'https://pies.maopao.fun'
+      : url.origin
+  const location = new URL(`/${locale}/${url.search}`, origin).toString()
 
   return new Response(null, {
     status: 302,
