@@ -633,6 +633,47 @@ export default defineConfig({
     ],
   },
 
+  markdown: {
+    config(md) {
+      const defaultLinkOpen =
+        md.renderer.rules.link_open ||
+        ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
+      md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
+        const href = tokens[idx].attrGet('href') || ''
+        const html = defaultLinkOpen(tokens, idx, options, env, self)
+        if (!href.startsWith('https://demo.pies.maopao.fun')) return html
+        if (/\brel="[^"]*"/.test(html)) {
+          return html.replace(/\brel="([^"]*)"/, (_m, relVal: string) => {
+            const tokensList = relVal.split(/\s+/).filter(Boolean)
+            for (const t of ['noopener', 'noreferrer', 'nofollow']) {
+              if (!tokensList.includes(t)) tokensList.push(t)
+            }
+            return `rel="${tokensList.join(' ')}"`
+          })
+        }
+        return html.replace('<a ', '<a rel="noopener noreferrer nofollow" ')
+      }
+    },
+  },
+
+  transformHtml(code) {
+    return code.replace(
+      /<a\b([^>]*\bhref=["']https:\/\/demo\.pies\.maopao\.fun[^"']*["'][^>]*)>/g,
+      (_m, attrs: string) => {
+        if (/\brel=["'][^"']*["']/.test(attrs)) {
+          return `<a${attrs.replace(/\brel=["']([^"']*)["']/, (_r, relVal: string) => {
+            const parts = relVal.split(/\s+/).filter(Boolean)
+            for (const t of ['noopener', 'noreferrer', 'nofollow']) {
+              if (!parts.includes(t)) parts.push(t)
+            }
+            return `rel="${parts.join(' ')}"`
+          })}>`
+        }
+        return `<a rel="noopener noreferrer nofollow"${attrs}>`
+      },
+    )
+  },
+
   locales: {
     zh: {
       label: '简体中文',
@@ -673,6 +714,7 @@ export default defineConfig({
           {
             text: '在线演示',
             link: 'https://demo.pies.maopao.fun/',
+            rel: 'noopener noreferrer nofollow',
           },
           {
             text: '社区市场',
@@ -702,7 +744,7 @@ export default defineConfig({
         langMenuLabel: '切换语言',
         footer: {
           message:
-            '基于 Mozilla Public License 2.0 (MPL-2.0) 开源发布 · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub 主仓</a> · <a href="https://github.com/ThermalEng/pIES/issues/new/choose" target="_blank" rel="noopener">问题反馈与建议</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">社区市场仓</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener">在线演示</a> · <a href="/zh/reference/license-citation-contributing">许可、引用与贡献</a> · <a href="/zh/reference/trademarks">版权与商标政策</a> · 联系交流：<a href="mailto:pies@team.maopao.fun">pies@team.maopao.fun</a>',
+            '基于 Mozilla Public License 2.0 (MPL-2.0) 开源发布 · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub 主仓</a> · <a href="https://github.com/ThermalEng/pIES/issues/new/choose" target="_blank" rel="noopener">问题反馈与建议</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">社区市场仓</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener noreferrer nofollow">在线演示</a> · <a href="/zh/reference/license-citation-contributing">许可、引用与贡献</a> · <a href="/zh/reference/trademarks">版权与商标政策</a> · 联系交流：<a href="mailto:pies@team.maopao.fun">pies@team.maopao.fun</a>',
           copyright: 'Copyright © 2026 pIES Contributors',
         },
       },
@@ -746,6 +788,7 @@ export default defineConfig({
           {
             text: 'Live Demo',
             link: 'https://demo.pies.maopao.fun/',
+            rel: 'noopener noreferrer nofollow',
           },
           {
             text: 'Market',
@@ -765,7 +808,7 @@ export default defineConfig({
         },
         footer: {
           message:
-            'Released under Mozilla Public License 2.0 (MPL-2.0) · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub Repo</a> · <a href="https://github.com/ThermalEng/pIES/issues/new/choose" target="_blank" rel="noopener">Issues &amp; Feedback</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">Market Repo</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener">Live Demo</a> · <a href="/en/reference/license-citation-contributing">License, Citation &amp; Contributing</a> · <a href="/en/reference/trademarks">Copyright &amp; Trademarks</a> · Contact: <a href="mailto:pies@team.maopao.fun">pies@team.maopao.fun</a>',
+            'Released under Mozilla Public License 2.0 (MPL-2.0) · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub Repo</a> · <a href="https://github.com/ThermalEng/pIES/issues/new/choose" target="_blank" rel="noopener">Issues &amp; Feedback</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">Market Repo</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener noreferrer nofollow">Live Demo</a> · <a href="/en/reference/license-citation-contributing">License, Citation &amp; Contributing</a> · <a href="/en/reference/trademarks">Copyright &amp; Trademarks</a> · Contact: <a href="mailto:pies@team.maopao.fun">pies@team.maopao.fun</a>',
           copyright: 'Copyright © 2026 pIES Contributors',
         },
       },

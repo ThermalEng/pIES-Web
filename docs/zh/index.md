@@ -15,6 +15,7 @@ hero:
     - theme: brand
       text: 在线演示
       link: https://demo.pies.maopao.fun/
+      rel: noopener noreferrer nofollow
     - theme: alt
       text: 安装指南
       link: /zh/getting-started/installation

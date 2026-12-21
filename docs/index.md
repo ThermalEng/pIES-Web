@@ -52,6 +52,6 @@ onMounted(() => {
   <ul style="margin: 0; padding: 16px 0 0; border-top: 1px solid #e2e6ed; list-style: none; display: grid; gap: 8px; font-size: 13px; color: #556070;">
     <li><a href="/en/overview/product-introduction" style="color: #165dcc; text-decoration: none;">Product Introduction (EN)</a> · <a href="/zh/overview/product-introduction" style="color: #165dcc; text-decoration: none;">产品介绍（中文）</a></li>
     <li><a href="/en/getting-started/installation" style="color: #165dcc; text-decoration: none;">Installation Guide (EN)</a> · <a href="/zh/getting-started/installation" style="color: #165dcc; text-decoration: none;">安装部署指南（中文）</a></li>
-    <li><a href="https://demo.pies.maopao.fun/" style="color: #165dcc; text-decoration: none;">Interactive Live Demo</a> · <a href="https://market.pies.maopao.fun/" style="color: #165dcc; text-decoration: none;">Community Plugin Market</a> · <a href="https://github.com/ThermalEng/pIES" style="color: #165dcc; text-decoration: none;">GitHub Repository</a></li>
+    <li><a href="https://demo.pies.maopao.fun/" rel="noopener noreferrer nofollow" style="color: #165dcc; text-decoration: none;">Interactive Live Demo</a> · <a href="https://market.pies.maopao.fun/" style="color: #165dcc; text-decoration: none;">Community Plugin Market</a> · <a href="https://github.com/ThermalEng/pIES" style="color: #165dcc; text-decoration: none;">GitHub Repository</a></li>
   </ul>
 </main>

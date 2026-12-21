@@ -15,6 +15,7 @@ hero:
     - theme: brand
       text: Live Demo
       link: https://demo.pies.maopao.fun/
+      rel: noopener noreferrer nofollow
     - theme: alt
       text: Install Guide
       link: /en/getting-started/installation
