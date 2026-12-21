@@ -48,6 +48,7 @@ const SECTION_LABELS: Record<string, { zh: string; en: string; indexLink?: boole
   'getting-started': { zh: '快速上手', en: 'Getting Started' },
   'user-guide': { zh: '使用手册', en: 'User Manual', indexLink: true },
   tutorials: { zh: '工程案例与验证', en: 'Cases & Validation' },
+  news: { zh: '动态', en: 'News', indexLink: true },
   knowledge: { zh: '专业知识库', en: 'Knowledge Base', indexLink: true },
   developer: { zh: '开发者文档', en: 'Developers', indexLink: true },
   'ai-mcp': { zh: 'AI 助手（MCP）', en: 'AI & MCP' },
@@ -156,6 +157,24 @@ const zhKnowledgeSidebar = [
   },
 ]
 
+const zhNewsSidebar = [
+  {
+    text: '动态',
+    items: [
+      { text: '全部动态', link: '/zh/news/' },
+      { text: '开源综合能源规划工作台 pIES 正式发布', link: '/zh/news/pies-release' },
+    ],
+  },
+  {
+    text: '快速入口',
+    items: [
+      { text: '安装部署指南', link: '/zh/getting-started/installation' },
+      { text: '两个基础案例教程', link: '/zh/tutorials/basic-cases' },
+      { text: '25 年工程案例验证报告', link: '/zh/tutorials/engineering-validation' },
+    ],
+  },
+]
+
 const enMainSidebar = [
   {
     text: 'Overview',
@@ -257,6 +276,24 @@ const enKnowledgeSidebar = [
   },
 ]
 
+const enNewsSidebar = [
+  {
+    text: 'News & Updates',
+    items: [
+      { text: 'All Updates', link: '/en/news/' },
+      { text: 'Introducing pIES: Open-Source IES Planning Workbench', link: '/en/news/pies-release' },
+    ],
+  },
+  {
+    text: 'Quick Links',
+    items: [
+      { text: 'Installation & Deployment', link: '/en/getting-started/installation' },
+      { text: 'Two Starter Cases', link: '/en/tutorials/basic-cases' },
+      { text: '25-Year Engineering Validation', link: '/en/tutorials/engineering-validation' },
+    ],
+  },
+]
+
 export default defineConfig({
   title: 'pIES',
   titleTemplate: ':title | pIES',
@@ -293,17 +330,32 @@ export default defineConfig({
     const isEn = rel.startsWith('en/')
     const isLocalized = isZh || isEn
     const isHome = rel === 'zh/index.md' || rel === 'en/index.md'
-    const ogImage = `${hostname}/images/brand/${isZh ? 'showcase-results-light.png' : 'showcase-results-light-en.png'}`
+    const customOg =
+      typeof pageData.frontmatter?.ogImage === 'string'
+        ? pageData.frontmatter.ogImage
+        : undefined
+    const ogImage = customOg
+      ? customOg.startsWith('http')
+        ? customOg
+        : `${hostname}${customOg.startsWith('/') ? customOg : `/${customOg}`}`
+      : `${hostname}/images/brand/${isZh ? 'showcase-results-light.png' : 'showcase-results-light-en.png'}`
 
     if (isLocalized) {
       const suffix = rel.slice(3)
+      const hasZh = existsSync(resolve(DOCS_ROOT, `zh/${suffix}`))
+      const hasEn = existsSync(resolve(DOCS_ROOT, `en/${suffix}`))
       const zhUrl = `${hostname}${toCleanPath(`zh/${suffix}`)}`
       const enUrl = `${hostname}${toCleanPath(`en/${suffix}`)}`
-      heads.push(
-        ['link', { rel: 'alternate', hreflang: 'zh-CN', href: zhUrl }],
-        ['link', { rel: 'alternate', hreflang: 'en-US', href: enUrl }],
-        ['link', { rel: 'alternate', hreflang: 'x-default', href: enUrl }],
-      )
+      if (hasZh) {
+        heads.push(['link', { rel: 'alternate', hreflang: 'zh-CN', href: zhUrl }])
+      }
+      if (hasEn) {
+        heads.push(['link', { rel: 'alternate', hreflang: 'en-US', href: enUrl }])
+      }
+      heads.push([
+        'link',
+        { rel: 'alternate', hreflang: 'x-default', href: hasEn ? enUrl : canonicalUrl },
+      ])
 
       const pageTitle = isHome
         ? isZh
@@ -435,6 +487,7 @@ export default defineConfig({
         }),
       ])
 
+      const isNewsArticle = !isSectionIndex && section === 'news'
       const isTechArticle =
         !isSectionIndex &&
         (section === 'getting-started' ||
@@ -445,11 +498,11 @@ export default defineConfig({
           rel.endsWith('/overview/comparison.md') ||
           rel.endsWith('/overview/product-introduction.md'))
 
-      if (isTechArticle) {
+      if (isNewsArticle || isTechArticle) {
         const lastmod = getGitLastMod(rel)
         const articleSchema = {
           '@context': 'https://schema.org',
-          '@type': 'TechArticle',
+          '@type': isNewsArticle ? 'Article' : 'TechArticle',
           headline: pageData.title,
           description: pageData.description || (isZh ? ZH_DEFAULT_DESC : EN_DEFAULT_DESC),
           url: canonicalUrl,
@@ -590,14 +643,15 @@ export default defineConfig({
         nav: [
           { text: '首页', link: '/zh/' },
           {
-            text: '安装指南',
-            link: '/zh/getting-started/installation',
-            activeMatch: '^/zh/getting-started/installation',
+            text: '动态',
+            link: '/zh/news/',
+            activeMatch: '^/zh/news/',
           },
           {
             text: '使用文档',
-            activeMatch: '^/zh/(overview|getting-started/(quick-start|build-from-scratch)|user-guide|tutorials|ai-mcp|faq|reference)/',
+            activeMatch: '^/zh/(overview|getting-started|user-guide|tutorials|ai-mcp|faq|reference)/',
             items: [
+              { text: '安装部署指南', link: '/zh/getting-started/installation' },
               { text: '软件选型对比', link: '/zh/overview/comparison' },
               { text: '快速入门与手册', link: '/zh/getting-started/quick-start' },
               { text: '工程案例与验证', link: '/zh/tutorials/basic-cases' },
@@ -626,6 +680,7 @@ export default defineConfig({
           },
         ],
         sidebar: {
+          '/zh/news/': zhNewsSidebar,
           '/zh/knowledge/': zhKnowledgeSidebar,
           '/zh/developer/': zhDeveloperSidebar,
           '/zh/user-guide/': zhUserGuideSidebar,
@@ -661,14 +716,15 @@ export default defineConfig({
         nav: [
           { text: 'Home', link: '/en/' },
           {
-            text: 'Install',
-            link: '/en/getting-started/installation',
-            activeMatch: '^/en/getting-started/installation',
+            text: 'News',
+            link: '/en/news/',
+            activeMatch: '^/en/news/',
           },
           {
             text: 'Docs',
-            activeMatch: '^/en/(overview|getting-started/(quick-start|build-from-scratch)|user-guide|tutorials|ai-mcp|faq|reference)/',
+            activeMatch: '^/en/(overview|getting-started|user-guide|tutorials|ai-mcp|faq|reference)/',
             items: [
+              { text: 'Installation & Deployment', link: '/en/getting-started/installation' },
               { text: 'Software Comparison', link: '/en/overview/comparison' },
               { text: 'Quick Start & Manual', link: '/en/getting-started/quick-start' },
               { text: 'Cases & Validation', link: '/en/tutorials/basic-cases' },
@@ -697,6 +753,7 @@ export default defineConfig({
           },
         ],
         sidebar: {
+          '/en/news/': enNewsSidebar,
           '/en/knowledge/': enKnowledgeSidebar,
           '/en/developer/': enDeveloperSidebar,
           '/en/user-guide/': enUserGuideSidebar,

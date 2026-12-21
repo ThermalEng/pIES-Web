@@ -36,6 +36,16 @@
       "statusCode": 301
     },
     {
+      "source": "/zh/news",
+      "destination": "/zh/news/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/news",
+      "destination": "/en/news/",
+      "statusCode": 301
+    },
+    {
       "source": "/zh/faq",
       "destination": "/zh/faq/",
       "statusCode": 301

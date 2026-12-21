@@ -35,6 +35,7 @@ One-command installers default to the official **`v2.0.0`** release tag (overrid
 
 ## Key Documentation Routes
 
+- [News & Updates (EN)](https://pies.maopao.fun/en/news/) · [最新动态（中文）](https://pies.maopao.fun/zh/news/)
 - [Product Introduction (EN)](https://pies.maopao.fun/en/overview/product-introduction) · [产品介绍（中文）](https://pies.maopao.fun/zh/overview/product-introduction)
 - [Capabilities & Hard Boundaries (EN)](https://pies.maopao.fun/en/overview/capabilities-and-boundaries) · [功能、场景与能力边界（中文）](https://pies.maopao.fun/zh/overview/capabilities-and-boundaries)
 - [Software Comparison: pIES vs Excel, HOMER, EnergyPRO & PyPSA (EN)](https://pies.maopao.fun/en/overview/comparison) · [软件选型对比（中文）](https://pies.maopao.fun/zh/overview/comparison)
