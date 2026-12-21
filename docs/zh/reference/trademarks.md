@@ -15,7 +15,7 @@ description: pIES 项目的版权署名（NOTICE）、Mozilla Public License 2.0
 | **版权声明** | `Copyright © 2026 pIES Contributors` |
 | **官方网站** | [https://pies.maopao.fun](https://pies.maopao.fun) |
 | **官方源码** | [https://github.com/ThermalEng/pIES](https://github.com/ThermalEng/pIES) |
-| **联系邮箱** | [minchao_li@126.com](mailto:minchao_li@126.com) |
+| **联系邮箱** | [pies@team.maopao.fun](mailto:pies@team.maopao.fun) |
 | **社区市场** | [https://market.pies.maopao.fun](https://market.pies.maopao.fun)（源码：[ThermalEng/pIES-Market](https://github.com/ThermalEng/pIES-Market)） |
 | **开源许可证** | [Mozilla Public License 2.0（MPL-2.0）](https://github.com/ThermalEng/pIES/blob/master/LICENSE) |
 
@@ -57,4 +57,4 @@ description: pIES 项目的版权署名（NOTICE）、Mozilla Public License 2.0
 
 官方几何矢量品牌图形（`favicon.svg`、`logo-mark-color.svg`、`logo-mark-white.svg`、`logo-mark-mono.svg`、`logo-lockup.svg`）均为本项目原创作品（`Copyright © 2026 pIES Contributors`），不包含第三方商业素材或嵌入专有字体。本政策自发布起适用，**不追溯性撤回**此前历史版本已依法授出的任何权利。
 
-如需申请书面 Logo 授权或品牌合作咨询，请联系作者邮箱 [minchao_li@126.com](mailto:minchao_li@126.com)，或通过 [ThermalEng/pIES](https://github.com/ThermalEng/pIES) 提交联系。
+如需申请书面 Logo 授权或品牌合作咨询，请联系作者邮箱 [pies@team.maopao.fun](mailto:pies@team.maopao.fun)，或通过 [ThermalEng/pIES](https://github.com/ThermalEng/pIES) 提交联系。

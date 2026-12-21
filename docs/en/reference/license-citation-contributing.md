@@ -118,7 +118,7 @@ Open the [**GitHub Issue Template Chooser**](https://github.com/ThermalEng/pIES/
 
 ### Maintainer Contact & Private Security Reporting
 
-- **Email**: [minchao_li@126.com](mailto:minchao_li@126.com) (security disclosures, written trademark/Logo permission, research collaboration, or general inquiries).
+- **Email**: [pies@team.maopao.fun](mailto:pies@team.maopao.fun) (security disclosures, written trademark/Logo permission, research collaboration, or general inquiries).
 - **Responsible Disclosure**: Please report unpatched security vulnerabilities privately by email first rather than posting details in a public GitHub issue.
 
 ---

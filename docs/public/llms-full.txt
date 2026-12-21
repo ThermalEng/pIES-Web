@@ -5,7 +5,7 @@
 > Source code (MPL-2.0): https://github.com/ThermalEng/pIES
 > Community market: https://market.pies.maopao.fun/ (repo: https://github.com/ThermalEng/pIES-Market)
 > Read-only live demo: https://demo.pies.maopao.fun/
-> Issues & feedback: https://github.com/ThermalEng/pIES/issues/new/choose · minchao_li@126.com
+> Issues & feedback: https://github.com/ThermalEng/pIES/issues/new/choose · pies@team.maopao.fun
 > License, citation & contributing: https://pies.maopao.fun/en/reference/license-citation-contributing · https://pies.maopao.fun/zh/reference/license-citation-contributing
 
 ---
@@ -130,7 +130,7 @@ Single-node backup, verification, restore, upgrade, and rollback run through **`
   - Categorized GitHub Issues (Bug Report / Feature Request / Question & Modeling Case): `https://github.com/ThermalEng/pIES/issues/new/choose`
   - Code & documentation PR workflow (Docker-first): `https://github.com/ThermalEng/pIES/blob/master/CONTRIBUTING.md`
   - Community device models, plugins, and regional presets: `https://github.com/ThermalEng/pIES-Market`
-  - Maintainer email (security reports, trademark permission, collaboration): `minchao_li@126.com`
+  - Maintainer email (security reports, trademark permission, collaboration): `pies@team.maopao.fun`
 
 ---
 

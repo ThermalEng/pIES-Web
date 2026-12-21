@@ -15,7 +15,7 @@ This page summarizes official copyright attribution, open-source license scope, 
 | **Copyright** | `Copyright © 2026 pIES Contributors` |
 | **Official Website** | [https://pies.maopao.fun](https://pies.maopao.fun) |
 | **Official Source Code** | [https://github.com/ThermalEng/pIES](https://github.com/ThermalEng/pIES) |
-| **Contact Email** | [minchao_li@126.com](mailto:minchao_li@126.com) |
+| **Contact Email** | [pies@team.maopao.fun](mailto:pies@team.maopao.fun) |
 | **Community Market** | [https://market.pies.maopao.fun](https://market.pies.maopao.fun) (Source: [ThermalEng/pIES-Market](https://github.com/ThermalEng/pIES-Market)) |
 | **Open-Source License** | [Mozilla Public License 2.0 (MPL-2.0)](https://github.com/ThermalEng/pIES/blob/master/LICENSE) |
 
@@ -57,4 +57,4 @@ Whenever the **pIES Logo** is displayed — whether in unmodified official distr
 
 All official geometric SVG brand graphics (`favicon.svg`, `logo-mark-color.svg`, `logo-mark-white.svg`, `logo-mark-mono.svg`, `logo-lockup.svg`) are original works authored by the pIES project (`Copyright © 2026 pIES Contributors`), containing no third-party stock graphics or embedded proprietary fonts. This policy operates prospectively and **does not retroactively revoke** any rights lawfully granted in prior official releases.
 
-For written logo permission or brand inquiries, please contact the author at [minchao_li@126.com](mailto:minchao_li@126.com) or via [ThermalEng/pIES](https://github.com/ThermalEng/pIES).
+For written logo permission or brand inquiries, please contact the author at [pies@team.maopao.fun](mailto:pies@team.maopao.fun) or via [ThermalEng/pIES](https://github.com/ThermalEng/pIES).
