@@ -44,6 +44,7 @@ One-command installers include built-in guided **Docker & Compose v2** setup (in
 ## Key Documentation Routes
 
 - [News & Updates (EN)](https://pies.maopao.fun/en/news/) · [最新动态（中文）](https://pies.maopao.fun/zh/news/)
+- [pIES v2.1.0 Release Notes (EN)](https://pies.maopao.fun/en/news/pies-v2-1-0-release) · [pIES 2.1.0 正式发布（中文）](https://pies.maopao.fun/zh/news/pies-v2-1-0-release)
 - [Product Introduction (EN)](https://pies.maopao.fun/en/overview/product-introduction) · [产品介绍（中文）](https://pies.maopao.fun/zh/overview/product-introduction)
 - [Capabilities & Hard Boundaries (EN)](https://pies.maopao.fun/en/overview/capabilities-and-boundaries) · [功能、场景与能力边界（中文）](https://pies.maopao.fun/zh/overview/capabilities-and-boundaries)
 - [Software Comparison: pIES vs Excel, HOMER, EnergyPRO & PyPSA (EN)](https://pies.maopao.fun/en/overview/comparison) · [软件选型对比（中文）](https://pies.maopao.fun/zh/overview/comparison)

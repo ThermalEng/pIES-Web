@@ -165,6 +165,7 @@ const zhNewsSidebar = [
     text: '动态',
     items: [
       { text: '全部动态', link: '/zh/news/' },
+      { text: 'pIES 2.1.0 正式发布：更顺手的建模与一键网页升级', link: '/zh/news/pies-v2-1-0-release' },
       { text: '开源综合能源规划工作台 pIES 正式发布', link: '/zh/news/pies-release' },
     ],
   },
@@ -288,6 +289,7 @@ const enNewsSidebar = [
     text: 'News & Updates',
     items: [
       { text: 'All Updates', link: '/en/news/' },
+      { text: 'pIES 2.1.0: Smoother Modeling & One-Click Web Upgrades', link: '/en/news/pies-v2-1-0-release' },
       { text: 'Introducing pIES: Open-Source IES Planning Workbench', link: '/en/news/pies-release' },
     ],
   },
