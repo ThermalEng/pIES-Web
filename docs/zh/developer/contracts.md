@@ -20,7 +20,7 @@ description: pIES 单一权威公共契约参考：HTTP/JSON 响应与 8 字段�
 
 - **编码与命名**：全程使用 UTF-8、`application/json`；所有字段名与枚举值统一小写 `snake_case`，前后端契约保持同名，不做隐式 camelCase 转换；对外实体 ID 使用不透明字符串（禁止算术运算）。
 - **语义化顶层键包装**：成功 JSON 响应顶层以**一级语义键**直接表达资源含义，**禁止使用 `{data, meta}` 等通用包装**，亦不得在同一端点混用裸对象与包装对象：
-  - 单资源 / 复合视图：`{project, draft, versions, my_role}`、`{task, replayed, hint}`、`{result}`、`{report, stored}`；
+  - 单资源 / 复合视图：`{project, draft, versions}`、`{task, replayed, hint}`、`{result}`、`{report, stored}`；
   - 列表与分页：`{items, total}` 或 `{items, next_cursor}`；
   - 动作与无正文响应：`{ok, ...}`，或无正文操作返回 `204 No Content`。
 
@@ -32,7 +32,7 @@ description: pIES 单一权威公共契约参考：HTTP/JSON 响应与 8 字段�
 {
   "error": {
     "code": "DATA-DAG-001",
-    "message_key": "ies.diag.data.dag_cycle_detected",
+    "message_key": "ies.diag.data.dag_cycle",
     "severity": "blocking",
     "blocking": true,
     "params": { "cycle": ["ds_1", "ds_2", "ds_1"] },
@@ -60,7 +60,7 @@ description: pIES 单一权威公共契约参考：HTTP/JSON 响应与 8 字段�
 | :--- | :--- | :--- |
 | `200` / `201` / `204` | 同步读取/修改成功、资源创建成功、无正文动作成功 | — |
 | `202` | 异步长任务已受理入队（如计算求解、数据集 DAG 整体重生成与 MCP Notification） | — |
-| **`400`** | **请求结构与数据类型合法，但业务内容违反领域规则**（如 CSV 行数不足、时间戳乱序、生成器依赖环路 `DATA-DAG-001`、项目基线或评价期与基线不匹配、计算配置实体/因子/数据集绑定或能力校验失败 `TASK-REQ-007`、引用序列分辨率或点数不匹配 `TASK-REQ-017`） | `*-VAL-*`、`DATA-*`、`PRICE-CSV-*`、`TASK-REQ-*`、`PROJ-*` |
+| **`400`** | **请求结构与数据类型合法，但业务内容违反领域规则**（如 CSV 行数不足、时间戳乱序、生成器依赖环路 `DATA-DAG-001`、项目基线或评价期与基线不匹配、计算配置实体/因子/数据集绑定或能力校验失败 `TASK-REQ-007`、引用序列分辨率或点数不匹配 `TASK-REQ-017`） | `*-VAL-*`、`DATA-*`、`TASK-REQ-*`、`PROJ-*` |
 | `401` | 未认证、会话过期或凭证混用（如持 MCP Token 访问常规 REST 端点） | `AUTH-*` |
 | `403` | 已认证但角色/令牌权限不足（如默认只读 MCP 凭证尝试提交任务，或 `local` 模式访问远端市场） | `PERM-DENIED-*`、`ECO-MARKET-LOCAL-MODE` |
 | `404` | 路由或目标业务资源不存在 | `RES-MISS-*`、`API-NF-*`、`ECO-MARKET-ARTIFACT-NOT-FOUND` |
@@ -71,7 +71,7 @@ description: pIES 单一权威公共契约参考：HTTP/JSON 响应与 8 字段�
 
 ### 诊断码域分类（`<DOMAIN>-<CATEGORY>-<NNN>`）
 
-核心传输与业务域覆盖 **`API`**（请求/包装/响应校验）、**`PROJ`**（项目基线、草稿命令、财务与规划配置引用）、**`TASK`**（任务队列、快照、提交绑定与分辨率/点数校验 `TASK-REQ-007` / `TASK-REQ-017`、求解失败/无可行解/超时/资源耗尽）、**`DATA`**（设备数据 CSV、时轴、`DATA-DAG-001` / `002` 及配套 `PRICE-CSV`）、**`CONFIG`**（12 字段计算配置校验）、**`VALID`**（项目预检诊断，如 `VALID-CONFIG-002` 提示计算配置绑定失效或量纲不兼容）、**`OBJ`**（对象存储读写 `OBJ-WRITE-001`、损坏 `OBJ-CORRUPT-001`、引用 `OBJ-REF-001`）、**`PERM`**（权限门禁与 MCP 计算授权）、**`AUTH`**（认证、会话与账号状态）及 **`ECO`**（扩展生态、SVG 安全、SHA-256 与 Market 兼容检查）；建模与装配细节进一步细分为 **`ASM`**、**`MOD`**、**`EXPR`**、**`RES`**、**`SEC`** 与 **`SYS`**。
+核心传输与业务域覆盖 **`API`**（请求/包装/响应校验）、**`PROJ`**（项目基线、草稿命令、财务与规划配置引用）、**`TASK`**（任务队列、快照、提交绑定与分辨率/点数校验 `TASK-REQ-007` / `TASK-REQ-017`、求解失败/无可行解/超时/资源耗尽）、**`DATA`**（统一设备与价格数据 CSV、时轴及 `DATA-DAG-001` / `002`）、**`CONFIG`**（12 字段计算配置校验）、**`VALID`**（项目预检诊断，如 `VALID-CONFIG-002` 提示计算配置绑定失效或量纲不兼容）、**`OBJ`**（对象存储读写 `OBJ-WRITE-001`、损坏 `OBJ-CORRUPT-001`、引用 `OBJ-REF-001`）、**`PERM`**（权限门禁与 MCP 计算授权）、**`AUTH`**（认证、会话与账号状态）及 **`ECO`**（扩展生态、SVG 安全、SHA-256 与 Market 兼容检查）；建模与装配细节进一步细分为 **`ASM`**、**`MOD`**、**`EXPR`**、**`RES`**、**`SEC`** 与 **`SYS`**。
 
 ### 精确数值、时间轴、纯单位与 YAML 1.2 规则
 
@@ -100,17 +100,17 @@ description: pIES 单一权威公共契约参考：HTTP/JSON 响应与 8 字段�
 
 | 文件名（`contracts/schemas/`） | `$id` / `schema` 标识 | 契约定位与核心约束摘要 | 主要生产者 → 消费者 |
 | :--- | :--- | :--- | :--- |
-| `device-model-1.0.0.schema.json` | `ies.device-model/1.0.0` | 闭合 Schema（`additionalProperties: false`）：声明式自包含设备原型（`device` 含 6 分类/`tier`/`tags`、`properties`、`interfaces`、`equations`、可选 `asset_origin`/`predefined_interfaces`/`economics`）；禁用旧 `inputs` | 作者 / Market / 画布另存 → `devices` / 网关 / `pIES-Market` |
-| `plugin-1.0.0.schema.json` | `ies.algorithm-plugin/1.0.0` | 统一计算插件清单（`plugin.yaml`）：覆盖 5 类 `kind`、`consumes`/`produces`、`output_contract`、`capabilities`、可选 `indicators[]`/`factor_presets[]`/`parameter_presets[]`、`runtime.entrypoint`、`parameters_schema`（含递归 `unit`/`project_reference`/`factor_reference`/`data_reference`）、资源与 `tests` | 插件作者 → `ecosystem` / `job_runner` / 网关 / `pIES-Market` |
+| `device-model-1.0.0.schema.json` | `ies.device-model/1.0.0` | 闭合 Schema（`additionalProperties: false`）：声明式自包含设备原型（`device` 含 6 分类/`tier`/`tags`、`properties`、`interfaces`、`equations`、可选 `asset_origin`/`predefined_interfaces`（仅 `constant`）/`regional_economics`）；已退役 `inputs`、旧单块 `economics` 与包内 `data/*.csv` | 作者 / Market / 画布另存 → `devices` / 网关 / `pIES-Market` |
+| `plugin-1.0.0.schema.json` | `ies.algorithm-plugin/1.0.0` | 统一计算插件清单（`plugin.yaml`）：覆盖 5 类 `kind`、`consumes`/`produces`、`output_contract`、`capabilities`、可选 `indicators[]`/`factor_presets[]`/`parameter_presets[]`/`migration`、`runtime.entrypoint`、`parameters_schema`（含递归 `unit`/`project_reference`/`factor_reference`/`data_reference`）、资源与 `tests[].in`（已移除 `advanced` 与 `tests[].input`） | 插件作者 → `ecosystem` / `job_runner` / 网关 / `pIES-Market` |
 | `calculation-config-1.0.0.schema.json` | `ies.calculation-config/1.0.0` | 12 必需顶层字段计算配置：严格互斥 `generator + solver` 与 `algorithm`、并联 `evaluators[]`、分槽 `options`、`seed`（禁布尔值）、`outputs` | Web / MCP / 项目包 → `configuration` / `CalcSnapshot` |
 | `data-generator-input-1.0.0.schema.json` | `ies.data-generator-input/1.0.0` | `data_generator` 断网容器只读 `/work/in/context.json`：含 `target_dataset_id`、`output_csv_dataset_id`、`project_baseline`、`expected_output` 与 `resolved_references`（含 `persisted`/`current_batch`） | `backend` 调度层 → `data_generator` 容器 |
 | `solver-bundle-1.0.0.schema.json` | `ies.solver-bundle/1.0.0` | 解耦后的 `bundle.yaml` 清单：`bundle{generator, contract}`、`inputs[]`（限 `input/` 下相对路径）、`outputs[]`（限 `output/` 下且必含 `output/primal_solution.json`） | `generator` 容器 → `SolverRuntime` / `solver` 容器 |
 | `variable-map-header-1.0.0.schema.json` | `ies.variable-map/1.0.0` | `input/parameters.json` 元数据头（配对 `input/parameters.jsonl` 0-based 流式 NDJSON 记录）：目标线性换算 `objective_scale`（非 0）/`objective_offset`、`column_count` 与精度 | `generator` 容器 → `backend` 子进程 `ResultAdapter` |
 | `primal-solution-1.0.0.schema.json` | `ies.primal-solution/1.0.0` | 求解器无关标准原变量解：严格按输入模型 **0-based 原始列序**输出 `values[]`，附 `math_status`、`termination_reason`、`best_bound`、`relative_gap` 与 `receipt` | `solver` 容器 → `backend` 子进程 `ResultAdapter` |
 | `engineering-solution-1.0.0.schema.json` | `ies.engineering-solution/1.0.0` | 业务单位标准工程解：含 `solver_summary` 及（当 `has_feasible_solution == true` 时必填的）`construction_units`、`series`、`system_series` 与可选 `metrics` | `ResultAdapter` / `algorithm` 容器 → `evaluator` / `results` |
-| `financial-evaluation-1.0.0.schema.json` | `ies.financial-evaluation/1.0.0` | 主财务评价输出（单任务至多 1 个）：必填显式评价视角 `perspective`、冻结参数回显、`cost_items`、`tax_cash`、`salvage_recoveries`、`annual_net_flows` 与 `evaluation` | 财务 `evaluator` 容器 → `results` / 前端 / Excel 导出 |
+| `financial-evaluation-1.0.0.schema.json` | `ies.financial-evaluation/1.0.0` | 主财务评价输出（单任务至多 1 个）：必填显式评价视角 `perspective`、冻结参数回显、`cost_items`、`tax_cash`（`income[].assessed`，已移除 `.tax`）、`salvage_recoveries`、`annual_net_flows` 与 `evaluation` | 财务 `evaluator` 容器 → `results` / 前端 / Excel 导出 |
 | `evaluation-report-1.0.0.schema.json` | `ies.evaluation-report/1.0.0` | 第三方评价器自描述报告块（数量不限）：含 `title`、`evaluator`、`summary`、`metrics[]`、`charts[]`（`line`/`bar`/`area`/`scatter`）与 `tables[]`；全部展示文本支持纯字符串或 `$defs.localized_text`（`{"zh-CN", "en-US"}`） | 通用 `evaluator` 容器 → `results` / 前端通用渲染器 / Excel 导出 |
-| `market-index-1.0.0.schema.json` | `ies.market-index/1.0.0` | 公共市场静态 `index.json` 契约：按 `oneOf` 区分 `device_model`（含 `revision` 与自动提取的 `device_summary`）与 5 类插件（含 `version`、`consumes`/`produces`，其中 `evaluator` 可选投影 `indicators` 摘要），均带 `sha256` 与 `size_bytes` | `pIES-Market` 构建 → pIES 联网客户端与静态市场页 |
+| `market-index-1.0.0.schema.json` | `ies.market-index/1.0.0` | 公共市场静态 `index.json` 契约：按 `oneOf` 区分 `device_model`（含 `revision` 与自动提取的 `device_summary`，含 `supported_regions` / `regional_economics_summary`）与 5 类插件（含 `version`、`consumes`/`produces`，其中 `evaluator` 可选投影 `indicators` 摘要；已移除 `compatibility.sdk`），均带 `sha256` 与 `size_bytes` | `pIES-Market` 构建 → pIES 联网客户端与静态市场页 |
 | `market-submission-1.0.0.schema.json` | `ies.market-submission/1.0.0` | 无状态市场投稿网关提交元数据：区分 `device_model`（正整数 `revision`）与插件（SemVer `version`），绑定 `publisher`、`maintainer_email`、`package_filename` 与 `sha256` | 投稿客户端 / pIES → `market_gateway` |
 | `publishers-1.0.0.schema.json` | `ies.publishers/1.0.0` | 市场发布者命名空间注册表（`publishers.yaml`）：绑定发布者前缀与已验证公开维护者邮箱及 `status`（`active`/`suspended`） | `pIES-Market` 仓库 → 投稿网关 / `check_pr` |
 | `platform-semantics-1.0.0.json` | `ies.platform-semantics`（`1.0.0`） | 非 Schema 的权威双语平台语义字典，覆盖 **`finance`**、**`planning`**、**`calculation_config`**、**`evaluation`**、**`modeling`** **5 大领域**，经 **`GET /api/deployment/semantics`** 统一暴露 | `contracts/` → Web 帮助浮层与 MCP `get_platform_semantics` |
@@ -145,8 +145,8 @@ description: pIES 单一权威公共契约参考：HTTP/JSON 响应与 8 字段�
    - **`parameters_schema` 递归语义标注**（支持嵌套 `properties`、`items`、`oneOf` / `anyOf` / `allOf`、`$defs` / `definitions`）：
      - `unit`：为标量数值字段声明正式纯单位串（如 `kgCO2/kWh`、`kW`）。
      - `project_reference`（限 `evaluator` / `algorithm`）：绑定项目装配实体，`kind` 为 `"device"`（运行值 `{"instance_id"}`）或 `"device_interface"`（运行值 `{"instance_id", "interface"}`），支持过滤属性 `allowed_categories`（6 类设备分类）、`allowed_asset_origins`（`existing` / `new`）、`allowed_interface_types`（5 类端口类型）、`allowed_carriers`、`unit_compatible_with` 与唯一性约束 `unique_targets`。
-     - `factor_reference`（限 `evaluator` / `algorithm`）：与同级 `device_interface` 端口字段 `port_field` 成对绑定，运行值为常数 `{"kind": "constant", "value", "unit"}` 或动态数据集列 `{"kind": "dataset_column", "dataset_id", "column"}`；支持 `port_aggregation: "integrate_step" | "sum_step"`（默认 `"integrate_step"`）、乘积量纲校验 `product_unit_compatible_with`（核对聚合后端口量纲 × 因子量纲）及 `allowed_modes`（限 `data_repeat` / `data_full` / `price_series`，**严禁引用 `data_raw`**）。
-     - `data_reference`：`{"kind": "dataset_column", "unit_compatible_with"?, "allowed_modes"?}`；除 `data_generator` 外，所有插件 `parameters_schema` 均通过 `$defs.no_data_raw_semantics` **严禁引用 `data_raw`**。
+     - `factor_reference`（限 `evaluator` / `algorithm`）：与同级 `device_interface` 端口字段 `port_field` 成对绑定，运行值为常数 `{"kind": "constant", "value", "unit"}` 或动态数据集列 `{"kind": "dataset_column", "dataset_id", "column"}`；支持 `port_aggregation: "integrate_step" | "sum_step"`（默认 `"integrate_step"`）、乘积量纲校验 `product_unit_compatible_with`（核对聚合后端口量纲 × 因子量纲）及 `allowed_modes`（经 `$defs.computation_series_mode` 严格限为 `data_full`，**已退役 `data_repeat` 与 `price_series`，严禁引用 `data_raw`**）。
+     - `data_reference`：`{"kind": "dataset_column", "unit_compatible_with"?, "allowed_modes"?}`；除 `data_generator` 外（允许 `data_raw` / `data_full`），所有插件 `parameters_schema` 均通过 `$defs.no_data_raw_semantics` **严禁引用 `data_raw`**（仅允许 `data_full`）。
 2. **`evaluation-report-1.0.0.schema.json` 双语本地化与协作 Schema 扩展**：
    - **双语报告文本**：新增 `$defs.localized_text`（`{"zh-CN"?: string, "en-US"?: string}`，`minProperties: 1`、`additionalProperties: false`）与 `$defs.display_text`（`string | localized_text`），覆盖 `title`、`summary`、`metrics[].label`、`charts[].{title, x_label, y_label}`、`charts[].series[].label`、`tables[].title`、`tables[].columns[].label` 及 `tables[].rows[][]` 文本单元格；前端结果页与 Excel 导出均按界面或导出语言自适应解析。
    - **装配与市场索引同步扩展**：位于 `backend/iesplan/assembly/schema/assembly-1.0.0.schema.json` 的装配 Schema（`ies.assembly@1.0.0`）为设备实例节点新增可选 `category`（6 类闭合枚举：`boundary` / `generation` / `conversion` / `storage` / `load` / `network`），随 Copy-on-Drop 一次性固化进项目供下游筛选而不回查全局设备库；`contracts/schemas/market-index-1.0.0.schema.json` 为 `evaluator` 条目新增可选 `indicators` 摘要投影（`{id, label: {zh_cn?, en_us?}, unit}`）。
@@ -160,15 +160,15 @@ description: pIES 单一权威公共契约参考：HTTP/JSON 响应与 8 字段�
 
 | 契约类别 | 标识与版本 | 推荐文件名 / 后缀 | 关键工程规范与硬性约束 |
 | :--- | :--- | :--- | :--- |
-| **1. 自包含设备原型** | `ies.device-model@1.0.0` | `*.device.yaml` / `*.device.zip` | 纯声明式无代码执行；必填 6 分类 `category`、可选 `tier`（`generic`/`specialized`）；五类端口（`in`/`out`/`bidirectional`/`predefined`/`blind`）、一阶 `[t]`/`[t-1]` 受限方程、同构默认 `asset_origin`/`economics`；禁含地区税率与执行路径；无单设备语义版本（用正整数 `revision`） |
-| **2. 零 SDK 算法插件包** | `ies.algorithm-plugin@1.0.0` | `plugin.yaml` + `*.algorithm.zip` | ZIP 根目录直放 `plugin.yaml`（禁嵌套外层目录与自带 `Dockerfile`）；声明 5 大 `kind`、`consumes`/`produces`、`runtime.entrypoint` 命令参数数组、`parameters_schema` 与离线 `tests/`；`data_generator` 必填 `output_contract` 与 `data_reference` |
-| **3. 标准步长 CSV** | `ies.device-data@1.0.0` / `ies.price-series@1.0.0` | `*.data.csv` / `*.price.csv` | 无 `# device_id` 耦合、无 BOM、LF 换行；从 `step = 0` 连续递增；`ies.device-data` 含 `# dataset_id`、`# source_mode`（`data_repeat`/`data_full`/`data_raw`）、`# resolution` 与逐列 `# unit.<col>`；`ies.price-series` 仅含 `# schema`/`# schema_version`/`# resolution`/`# unit` 与两列表头 `step,price`（允许负电价） |
-| **4. 装配与设备内聚经济** | `ies.assembly@1.0.0` | `*.assembly.yaml` | 4 字段不可变 `project_baseline`；`devices.<id>` 为 Copy-on-Drop 内联自包含节点（含可选 6 类 `category` 枚举供项目内筛选）；按 `asset_origin` 严格二分：**`existing`**（含虚拟边界）仅允许单向非负端口 `energy_tariffs`（4 种定价：`constant`/`time_series`/`monthly_daily`/`monthly_tiered`）+ 可选按自然月峰值 `max_capacity_charge`；**`new`** 仅允许 `construction[]` + 混合 `maintenance[]`（`annual_constant` / `annual_series` / `interface_flow`）；支持 `connections` 与 `system_equations` |
+| **1. 自包含设备原型** | `ies.device-model@1.0.0` | `*.device.yaml` / `*.device.zip` | 纯声明式无代码执行；必填 6 分类 `category`、可选 `tier`（`generic`/`specialized`）；五类端口（`in`/`out`/`bidirectional`/`predefined`/`blind`）、`properties.<pid>.role`（可选 `sizing`/`technical`/`constant`；官方 `r4` 全部 18 个 `sizing` 属性均设 `valid_range.maximum: null` 不设人工上限）、一阶 `[t]`/`[t-1]` 受限方程、按地区分键 `regional_economics`（退役旧单块 `economics`）与 `predefined_interfaces`（仅 `constant` 或 12 月 `monthly`）；禁止 `.device.zip` 携带 `data/*.csv`；禁含地区税率与执行路径；无单设备语义版本（官方 16 个设备统一为 `r4`） |
+| **2. 零 SDK 算法插件包** | `ies.algorithm-plugin@1.0.0` | `plugin.yaml` + `*.algorithm.zip` | ZIP 根目录直放 `plugin.yaml`（禁嵌套外层目录与自带 `Dockerfile`）；声明 5 大 `kind`、`consumes`/`produces`、`runtime.entrypoint` 命令参数数组、`parameters_schema`、可选 `migration` 与离线 `tests[].in`（已移除 `advanced` 与 `tests[].input`）；`data_generator` 必填 `output_contract`（`source_mode` 支持常量/`{from_param}`/`{from_references}`，`fixed_columns` 列名与单位均支持 `{from_param}`）与 `data_reference` |
+| **3. 标准步长 CSV** | `ies.device-data@1.0.0` | `*.data.csv` | 统一承载物理运行序列与能源价格列（已合并退役 `ies.price-series`）；无 `# device_id` 耦合、无 BOM、LF 换行；从 `step = 0` 连续递增；含 `# dataset_id`、`# source_mode`（`data_full` / `data_raw`，已退役 `data_repeat`）、`# resolution` 与逐列 `# unit.<col>`（能源价格列使用如 `CNY/kWh`、`USD/MWh`，允许负电价）；支持经 `GET /api/projects/{project_id}/datasets/{dataset_id}/versions/{version_no}/download` 按版本下载原始 CSV |
+| **4. 装配与设备内聚经济** | `ies.assembly@1.0.0` | `*.assembly.yaml` | 4 字段不可变 `project_baseline`；`devices.<id>` 为 Copy-on-Drop 内联自包含节点（含可选 6 类 `category` 枚举供项目内筛选）；预定义绑定允许 `constant` / `monthly`（12 个月数值，按公历含闰日展开）/ `data_full`（`data_repeat` 已退役）；按 `asset_origin` 严格二分：**`existing`**（含虚拟边界）仅允许单向非负端口 `energy_tariffs`（3 种定价：`constant` / `time_series`（草稿用 `pricing.dataset_version_id` 替换旧 `pricing.ref`，支持可选 `column`） / `monthly_tiered`；`monthly_daily` 已退役，改为「数据管理」运行 `ies.data_generator.monthly_tou` 展开为 `time_series`）+ 可选按自然月峰值 `max_capacity_charge`；**`new`** 仅允许 `construction[]` + 混合 `maintenance[]`（`annual_constant` / `annual_series` / `interface_flow`）；支持 `connections` 与 `system_equations` |
 | **5. 财务三件套** | `ies.finance-profile@1.0.0` / `ies.finance-overrides@1.0.0` / `ies.effective-finance-config@1.0.0` | `finance_profile.yaml` / `finance_overrides.yaml` / `effective_finance.yaml` | `FinanceProfile` 跨项目通用且禁止引用具体项目设备 ID；`FinanceOverrides` 稀疏覆写；确定性合并为不可变 `EffectiveFinanceConfig`（禁止手写）；`tax_categories` 分 `operating` 与 `capital`（`credit_pool == null` 当且仅当 `vat_rate == "0"`）；支持可选 `amounts`/`cash_movements`/`assets`/`net_cashflows` |
 | **6. 计算配置** | `ies.calculation-config@1.0.0` | `calculation_config.json` | 精确 **12 个必需顶层字段**，无值须显式传 `null`；严格互斥 `generator + solver` 与 `algorithm`；支持 `0..N` 并联 `evaluators[]`、分槽 `options`、`precision`、`time_limit_seconds`、`seed`（禁布尔）与 `outputs`；已移除 `predictions` |
-| **7. 规划配置** | 无文档头（Headerless） | `planning_config.yaml`（或项目包内嵌） | **不附加 `schema`/`schema_version` 文档头**；包含 `objective`（`sense` + 表达式，全周期税后优化固定为 `system.after_tax_npv`）、必填 `variables` 及可选 `constraints`（标量、`step_relation`、`amount_relation`）与 `construction_units`（`mandatory`/`optional`）；支持 `<instance_id>__construction` 等财务分量标识符 |
+| **7. 规划配置** | 无文档头（Headerless） | `planning_config.yaml`（或项目包内嵌） | **不附加 `schema`/`schema_version` 文档头**；包含 `objective`（`sense` + 表达式，全周期税后优化固定为 `system.after_tax_npv`）、必填 `variables` 及可选 `constraints`（统一收口为 `scalar_relation`、`step_relation`、`amount_relation`，已移除旧 5 类标量约束标签）与 `construction_units`（`mandatory`/`optional`）；支持 `<instance_id>__construction` 等财务分量标识符 |
 | **8. Solver Bundle 与双解契约** | `ies.solver-bundle@1.0.0` / `ies.variable-map@1.0.0` / `ies.primal-solution@1.0.0` / `ies.engineering-solution@1.0.0` | `bundle.yaml` + `input/` + `output/` | `bundle.yaml` 解耦声明输入/输出相对路径；`parameters.json` + `parameters.jsonl` 携带 0-based 列位与线性换算；`primal_solution.json` 按输入模型 **0-based 原列序**输出；经 `ResultAdapter` 还原（或由 `algorithm` 直出）为同构 `ies.engineering-solution@1.0.0` |
-| **9. 财务评价与通用报告** | `ies.financial-evaluation@1.0.0` / `ies.evaluation-report@1.0.0` | `financial_evaluation.json` / `evaluation_report.json` | 单任务至多 1 个主财务评价器（必含显式 `perspective`、`cost_items`、`tax_cash`、`salvage_recoveries`、`comparison` 与 `evaluation`）；通用评价报告块数量不限，自描述 `metrics`/`charts`/`tables` 供前端通用渲染 |
+| **9. 财务评价与通用报告** | `ies.financial-evaluation@1.0.0` / `ies.evaluation-report@1.0.0` | `financial_evaluation.json` / `evaluation_report.json` | 单任务至多 1 个主财务评价器（必含显式 `perspective`、`cost_items`、`tax_cash`（`income[].assessed`，已移除 `.tax`）、`salvage_recoveries`、`comparison` 与 `evaluation`）；通用评价报告块数量不限，自描述 `metrics`/`charts`/`tables` 供前端通用渲染 |
 | **10. 离线项目包** | `ies.project-package`（`format_version: "1.0.0"`） | `*.zip`（根含 `manifest.json`） | 打包 `project.json`、自包含 `draft.json`/`versions/`、`version_configs/`、`datasets/`（含活跃生成器配方闭包与历史版本 `provenance.generator_generation.upstream_versions` 传递闭包，依赖 `reference_paths` 重映射）及只读 `evidence/`；两阶段上传提案与原子事务确认导入，不要求目标库预装全局设备原型或 `data_generator` |
 
 ::: warning 实务提醒：与界面及 MCP 校验联动
@@ -181,7 +181,7 @@ description: pIES 单一权威公共契约参考：HTTP/JSON 响应与 8 字段�
 
 ### 现行公共契约稳定性准则
 
-1. **统一 `"1.0.0"` 契约基线**：目前 `contracts/schemas/` 下全部 13 份 Schema、`platform-semantics-1.0.0.json`、`messages-1.0.0.json`、`ies.assembly`、`ies.device-data`、`ies.price-series`、`ies.finance-*`、`ies.project-package` 及单机运维归档 `ies.ops-backup` 均正式冻结于统一的 `"1.0.0"` 公共契约，不设隐式降级或静默字段别名；不兼容的输入按当前结构、单位与业务规则返回明确诊断码与修复提示。完整版本演进、迁移分级兼容与回滚规则见 [**公开契约兼容与数据迁移政策**](/zh/developer/compatibility-and-migration)。
+1. **统一 `"1.0.0"` 契约基线**：目前 `contracts/schemas/` 下全部 **14 份契约资产（13 份 JSON Schema + 1 份 `platform-semantics-1.0.0.json`）**、`messages-1.0.0.json`、`ies.assembly`、`ies.device-data`（已合并退役 `ies.price-series`）、`ies.finance-*`、`ies.project-package` 及单机运维归档 `ies.ops-backup` 均正式冻结于统一的 `"1.0.0"` 公共契约，不设隐式降级或静默字段别名（`ADR-0024` 批准的早期 `2.x` 原地收口例外见迁移政策）；不兼容的输入按当前结构、单位与业务规则返回明确诊断码与修复提示。完整版本演进、迁移分级兼容与回滚规则见 [**公开契约兼容与数据迁移政策**](/zh/developer/compatibility-and-migration)。
 2. **历史封存证据永久只读**：已冻结的历史 `CalcSnapshot` 与已封存的 `Evidence` 保持只读留存供审计追溯，不会随程序升级被原地改写或强迫重算。
 3. **单当前生效版本策略与项目隔离**：本地目录针对同一 `(kind, stable_id)` 仅保留 1 个当前生效版本。已拖入项目的设备节点因 **Copy-on-Drop** 已内联固化，不受后续原型库升级影响；数据生成器产出不可变 `DatasetVersion` CSV，求解与评价插件在计算配置中按精确 `<ID>@<version>` 绑定并冻结入快照。
 

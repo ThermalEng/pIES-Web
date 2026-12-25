@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 12 讲：能源系统长期演化动力学 — 能源系统讲义</title>
+  <meta name="description" content="TU Berlin Energy Systems 第 12 讲中国本地化中文讲义：现值与贴现、中国 100 kW 屋顶光伏 NPV/IRR/LCOE 算例、2024–2025 中国电源造价参数、双碳多阶段规划、学习曲线与路径依赖。">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="es-12-dynamics.html">
+  <link rel="alternate" hreflang="en" href="en/es-12-dynamics.html">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>能源系统（Energy Systems）讲义</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="index.html">课程目录</a>
+        <a class="nav-link" href="es-11-renewables.html">上一讲</a>
+        <a class="nav-link" href="es-13-sector_coupling.html">下一讲</a>
+        <a class="lang-switch" href="en/es-12-dynamics.html" lang="en" hreflang="en">English</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅主题">切换主题</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="本讲目录">
+      <div class="toc-title">本讲目录</div>
+      <ul class="toc-list">
+        <li><a href="#sec-pv">1. 现值与贴现</a></li>
+        <li><a href="#sec-invest">2. 动态投资计算（NPV 与 IRR）</a></li>
+        <li><a class="toc-sub" href="#sub-npv-formula">净现值与现值因子推导</a></li>
+        <li><a class="toc-sub" href="#sub-pv-example">中国 100 kW 屋顶光伏算例</a></li>
+        <li><a href="#sec-lcoe">3. 平准化度电成本（LCOE）与年金</a></li>
+        <li><a class="toc-sub" href="#sub-annuity">年金因子与 WACC</a></li>
+        <li><a class="toc-sub" href="#sub-tech-params">中国 2024–2025 发电技术参数表</a></li>
+        <li><a href="#sec-multi-motivation">4. 多阶段投资规划动机（双碳视角）</a></li>
+        <li><a href="#sec-multi-formulation">5. 多阶段投资理论模型与学习曲线</a></li>
+        <li><a class="toc-sub" href="#sub-learning">技术学习曲线（Swanson 定律与中国实证）</a></li>
+        <li><a href="#sec-multi-example">6. 多阶段投资简化算例与路径依赖</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 12</span>
+        <span class="meta-pill">es-12-dynamics.pdf</span>
+        <span class="meta-pill">TU Berlin · 2025 夏季学期（中国本地化版）</span>
+        <span class="pies-carrier pies-carrier--elec">电力</span>
+      </div>
+
+      <h1>能源系统长期演化动力学</h1>
+      <p class="lead">
+        能源转型跨越数十年尺度，涉及跨期资金贴现、技术寿命更替、碳预算累积约束以及制造业经验积累带来的成本下降。本讲系统介绍资金时间价值与净现值（NPV）评估，以中国 2024–2025 年 100 kW 工商业屋顶光伏与主力发电技术参数开展 LCOE 与年金因子（Annuity factor）实算，进而构建面向中国「2030 碳达峰—2060 碳中和」目标的多阶段容量扩展模型（Multi-horizon investment），并结合学习曲线揭示早期部署与路径依赖（Path dependency）的深远影响。
+      </p>
+
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">100 kWp 光伏 IRR（pIES）</div>
+          <div class="pies-kpi-value">10.12% / 16.73%</div>
+          <div class="pies-kpi-sub">全额上网 0.35 / 自发自用 0.50 元</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">光伏 LCOE（r=5%）</div>
+          <div class="pies-kpi-value">249.09 元/MWh</div>
+          <div class="pies-kpi-sub">20 年 175,320 h pIES 实算</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Swanson 学习率</div>
+          <div class="pies-kpi-value">20%</div>
+          <div class="pies-kpi-sub">中国组件已降至 0.69–0.76 元/W</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">2 h 锂电储能均价</div>
+          <div class="pies-kpi-value">0.54 – 0.63 元/Wh</div>
+          <div class="pies-kpi-sub">2024–2025 同比降幅超 40%</div>
+        </div>
+      </div>
+
+      <h2 id="sec-pv">1. 现值与贴现</h2>
+      <p>
+        资金的价值具有时间属性：今天的 1,000 元与 3 年后的 1,000 元并不等价。若年利率为 $r = 5\%$，今天将 1,000 元用于投资，3 年后可得 $1,000 \cdot (1 + 0.05)^3 = 1,158\text{ 元}$；而 5 年后可得 $1,000 \cdot (1 + 0.05)^5 = 1,276\text{ 元}$（因此 5 年后的 1,300 元优于今天的 1,000 元）。
+      </p>
+      <p>
+        为了在不同年份的收入与支出之间建立统一比较基准，工程经济分析通常以「今天」作为评估时点，计算各期现金流的<strong>现值（Present Value）</strong>。对于利率（或贴现率）$r$，第 $t$ 年的现金流需乘以<strong>贴现因子（Discount factor）</strong>：
+      </p>
+      <div class="math-block">
+        $$\text{Discount factor} = \frac{1}{(1 + r)^t}$$
+      </div>
+      <p>只要 $r > 0$，未来的收入或支出在今天的视角下价值更低——即「未来的钱不如今天的钱值钱」。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">未来名义收入（元）</th>
+              <th class="num">年份 $t$</th>
+              <th class="num">5% 贴现率下的现值（元）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num">1,000</td>
+              <td class="num">3</td>
+              <td class="num">$1,000 / (1+0.05)^3 = 863$</td>
+            </tr>
+            <tr>
+              <td class="num">1,000</td>
+              <td class="num">0</td>
+              <td class="num">$1,000 / (1+0.05)^0 = 1,000$</td>
+            </tr>
+            <tr>
+              <td class="num">1,300</td>
+              <td class="num">5</td>
+              <td class="num">$1,300 / (1+0.05)^5 = 1,019$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="sec-invest">2. 动态投资计算（NPV 与 IRR）</h2>
+
+      <h3 id="sub-npv-formula">净现值与现值因子推导</h3>
+      <p>
+        动态投资计算（Dynamic investment calculation）假定未来各年的现金流可预测，涵盖四类要素：资本成本 $I_t$（投资与安装）、消耗成本 $V_t$（燃料与耗材，如 $V_t = o_t \cdot Q_t$）、运行维护成本 $B_t$（维护、人工、保险与管理）以及营业收入 $U_t$（市场售电与补贴，如 $U_t = \lambda_t \cdot Q_t$）。将运行寿命 $T$ 年内的全部现金流折现求和，即得<strong>净现值（Net Present Value, NPV）</strong>：
+      </p>
+      <div class="math-block">
+        $$\mathrm{NPV} = \sum_{t=0}^{T} \frac{-I_t - V_t - B_t + U_t}{(1 + r)^t}$$
+      </div>
+      <p>决策准则：若 $\mathrm{NPV} > 0$，则项目优于按收益率 $r$ 进行替代投资，值得实施；多方案比选时优先选择 $\mathrm{NPV}$ 更高者。</p>
+      <p>
+        当投资仅发生在第 0 年（$I_0$），且第 $1$ 至 $T$ 年的净收益 $(U - V - B)$ 保持恒定时，上式可简化为 $\mathrm{NPV} = -I_0 + (U - V - B)\,\mathrm{PVF}(r, T)$，其中<strong>现值因子（Present Value Factor, PVF）</strong>利用等比级数求和可闭式表达为：
+      </p>
+      <div class="math-block">
+        $$\mathrm{PVF}(r, T) = \sum_{t=1}^{T} \frac{1}{(1 + r)^t} = \frac{1}{r} \left( 1 - \frac{1}{(1 + r)^T} \right)$$
+      </div>
+
+      <h3 id="sub-pv-example">中国 100 kWp 屋顶光伏算例（pIES 20 年实跑）</h3>
+      <p>
+        考虑某企业在中国投资建设一座 <strong>100 kWp</strong> 工商业屋顶光伏电站，直接通过真实 pIES 流水线（<code>iesplan 1.11.0</code> + 官方内置 <code>ies.device.pv</code> + <code>ies.evaluator.finance@1.2.0</code>）开展 <strong>20 年全周期（2025–2044，共 175,320 h，含 5 个闰年 2 月 29 日）</strong>税前财务实算：单位造价取 <strong>3,200 元/kWp</strong>（$I_0 = 320,000\text{ 元}$，参考 CPIA 2024），内置默认固定运维 <strong>45 元/kWp/a</strong>（$B = 4,500\text{ 元/a}$），逐时标幺光照曲线标定至中国中东部典型屋顶年等效满发小时 <strong>1,211.00 h/a</strong>（首年发电 121.1 MWh，20 年累计发电 <strong>2,423.025 MWh</strong>）。4 个情景均在 5.65–5.87 s 内求得全局最优（<code>gap = 0.0</code>）：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>pIES 实跑情景（Run 1）</th>
+              <th class="num">电价（元/kWh）</th>
+              <th class="num">贴现率 $r$</th>
+              <th class="num">20 年发电（MWh）</th>
+              <th class="num">净现值 NPV（元）</th>
+              <th class="num">IRR（%）</th>
+              <th class="num">静态 / 动态回收期（年）</th>
+              <th class="num">LCOE（元/MWh）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>全额上网基准（$r = 5\%$）</td>
+              <td class="num">0.35</td>
+              <td class="num">5%</td>
+              <td class="num">2,423.025</td>
+              <td class="num"><strong>+152,348.41</strong></td>
+              <td class="num">10.12%</td>
+              <td class="num">8.44 / 11.25</td>
+              <td class="num"><strong>249.09</strong></td>
+            </tr>
+            <tr>
+              <td>全额上网高贴现（$r = 8\%$）</td>
+              <td class="num">0.35</td>
+              <td class="num">8%</td>
+              <td class="num">2,423.025</td>
+              <td class="num">+52,128.20</td>
+              <td class="num">10.12%</td>
+              <td class="num">8.44 / 14.63</td>
+              <td class="num">306.17</td>
+            </tr>
+            <tr>
+              <td>全额上网临界（$r = 10\%$）</td>
+              <td class="num">0.35</td>
+              <td class="num">10%</td>
+              <td class="num">2,423.025</td>
+              <td class="num">+2,679.33</td>
+              <td class="num">10.12%</td>
+              <td class="num">8.44 / 19.53</td>
+              <td class="num">347.40</td>
+            </tr>
+            <tr>
+              <td>工商业自发自用（$r = 5\%$）</td>
+              <td class="num">0.50</td>
+              <td class="num">5%</td>
+              <td class="num">2,423.025</td>
+              <td class="num"><strong>+378,817.71</strong></td>
+              <td class="num"><strong>16.73%</strong></td>
+              <td class="num"><strong>5.71 / 6.89</strong></td>
+              <td class="num">249.09</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-12-run1-pv-finance.png" alt="pIES Run 1 中国 100 kWp 屋顶光伏 20 年财务评估对比图" loading="lazy">
+        <figcaption>图 12-2：中国 100 kWp 工商业屋顶光伏 20 年（175,320 h）税前财务敏感性实算（左：NPV 对比；右：LCOE 与动态回收期；图源：基于 pIES <code>run1_pv_100kw.json</code> 实算数据绘制）。</figcaption>
+      </figure>
+      <p>
+        <strong>现金流与闰年口径核对</strong>（详见 <a href="pies-cases/README.md"><code>pies-cases/README.md</code></a>）：2025–2044 共 175,320 h 包含 5 个闰年（2028 / 2032 / 2036 / 2040 / 2044）；平年发电 121,100.0 kWh，闰年发电 121,224–121,377 kWh，20 年总发电 2,423.025 MWh。税前初始投资 $\mathrm{CAPEX} = -320,000\text{ 元}$（$t=0$），固定运维 $4,500\text{ 元/a}$，平年净现金流为 $+37,885\text{ 元/a}$（0.35 元上网）或 $+56,050\text{ 元/a}$（0.50 元自发自用），闰年（如第 4 年）分别为 $+37,971.44\text{ 元}$ 与 $+56,173.49\text{ 元}$。按平年手算静态回收期为 $320,000 / 37,885 = 8.447\text{ 年}$ 与 $320,000 / 56,050 = 5.709\text{ 年}$，pIES 含闰年精确逐时核算为 <strong>8.442 年</strong>与 <strong>5.707 年</strong>。与按「运维 50 元/kW/a、无闰年」的手工近似（$r=10\%$ 时约 $-1,720\text{ 元}$、IRR $9.92\%$）相比，pIES 实算在 $r=10\%$ 下仍录得 $+2,679.33\text{ 元}$（IRR $10.122\%$），差异完全源于内置 45 元/kWp/a 运维与 5 个闰日发电量。自发自用 0.50 元/kWh 情景下高达 16.73% 的 IRR 与 6.89 年动态回收期，直观解释了近年来中国工商业分布式光伏爆发式增长的经济驱动力。
+      </p>
+      <div class="callout warning">
+        <div class="callout-title">长周期贴现的争议</div>
+        <p>
+          在 20–40 年乃至更长的周期内，贴现率对评估结果具有极大影响：正贴现率会系统性地压低远期收益（如核电站 60 年长寿期发电效益、长效节能改造收益），同时也会显著弱化远期成本（如核电站退役拆解、核废料处置与气候变化损害成本）。因此，气候与能源政策中贴现率的选取历来是极具争议的议题。
+        </p>
+      </div>
+
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-12-discount-factor.png" alt="不同贴现率下未来 40 年贴现因子衰减曲线" loading="lazy">
+        <figcaption>图 12-1：不同贴现率（r = 0%、5%、10%、15%）下未来 40 年贴现因子衰减曲线（图源：原讲义第 14 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+      </figure>
+      <h2 id="sec-lcoe">3. 平准化度电成本（LCOE）与年金</h2>
+
+      <h3 id="sub-annuity">年金因子与 WACC</h3>
+      <p>
+        令 $\mathrm{NPV} = 0$ 反解能够恰好覆盖全部投资与运维成本的均衡电价 $\lambda$（已知 $V = oQ$），即可得到<strong>平准化度电成本（Levelised Cost Of Electricity, LCOE）</strong>，亦称为<strong>长期边际成本（Long-Run Marginal Cost, LRMC）</strong>：
+      </p>
+      <div class="math-block">
+        $$\lambda = \frac{1}{Q} \left( \frac{I_0}{\mathrm{PVF}(r, T)} + B \right) + o = \mathrm{LCOE}$$
+      </div>
+      <p>在上述中国 100 kWp 屋顶光伏 pIES 实跑算例中（$r = 5\%$，20 年 175,320 h），$\mathrm{LCOE} = 249.09\text{ 元/MWh}$。</p>
+      <p>
+        式中的 $a = \frac{I_0}{\mathrm{PVF}(r, T)}$ 称为<strong>年金（Annuity）</strong>，即将初始资本开支 $I_0$ 连本带息均匀分摊到运行期各年的等额年付额（类似于房屋按揭月供）。相应的<strong>年金因子（Annuity Factor）</strong>定义为：
+      </p>
+      <div class="math-block">
+        $$a(r, T) = \frac{1}{\mathrm{PVF}(r, T)} = \frac{r}{1 - (1 + r)^{-T}}$$
+      </div>
+      <p>
+        当 $r \to 0$ 时，$a(r, T) \to 1/T$；随着 $r$ 升高，$a(r, T)$ 陡峭上升，且在高贴现率下长寿命资产（40 年）的年金因子与短寿命资产（20 年）趋于接近。现实中，项目融资通常由资本金（约占 20%–30%）与银行贷款混合构成，二者的加权平均资金成本称为 <strong>WACC（Weighted Average Cost of Capital）</strong>。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>寿命 $T$（a）</th>
+              <th class="num">贴现率 $r$（%）</th>
+              <th class="num">年金因子 $a(r, T)$（p.u.）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>20</td><td class="num">0</td><td class="num">0.050</td></tr>
+            <tr><td>20</td><td class="num">5</td><td class="num">0.080</td></tr>
+            <tr><td>20</td><td class="num">10</td><td class="num">0.117</td></tr>
+            <tr><td>20</td><td class="num">20</td><td class="num">0.205</td></tr>
+            <tr><td>40</td><td class="num">0</td><td class="num">0.025</td></tr>
+            <tr><td>40</td><td class="num">5</td><td class="num">0.058</td></tr>
+            <tr><td>40</td><td class="num">10</td><td class="num">0.102</td></tr>
+            <tr><td>40</td><td class="num">20</td><td class="num">0.200</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sub-tech-params">中国 2024–2025 发电技术参数表</h3>
+      <p>下表汇总了中国 2024–2025 年主力发电技术经济参数参考（综合电规总院限额设计、水电总院、CPIA、中国核电披露及中电联 2024 年全国电力工业统计数据）：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>中国主力发电技术（2024–2025 口径）</th>
+              <th class="num">设计寿命（a）</th>
+              <th class="num">单位静态造价（元/kW）</th>
+              <th class="num">发电效率 $\eta$（%）</th>
+              <th class="num">典型利用小时（h）</th>
+              <th>核心技术经济特征</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>超超临界煤电（USC，660–1,000 MW）</td>
+              <td class="num">30–40</td>
+              <td class="num">3,200–4,000</td>
+              <td class="num">45–50</td>
+              <td class="num">4,628</td>
+              <td>供电煤耗 270–295 gce/kWh；配合 100/165 元/kW·年容量电价</td>
+            </tr>
+            <tr>
+              <td>燃气联合循环（F/H 级 CCGT）</td>
+              <td class="num">30</td>
+              <td class="num">3,500–5,000</td>
+              <td class="num">55–62</td>
+              <td class="num">2,363</td>
+              <td>启停灵活，受气价影响度电燃料成本高，以调峰为主</td>
+            </tr>
+            <tr>
+              <td>自主三代核电（华龙一号）</td>
+              <td class="num">60</td>
+              <td class="num">15,000–16,000</td>
+              <td class="num">35–37</td>
+              <td class="num">7,683–7,806</td>
+              <td>批量化造价仅为欧美三代首堆的 1/4–1/6，零碳基荷</td>
+            </tr>
+            <tr>
+              <td>陆上风电</td>
+              <td class="num">20–25</td>
+              <td class="num">3,800–4,100</td>
+              <td class="num">—</td>
+              <td class="num">2,127</td>
+              <td>零燃料边际成本，大基地与平原项目可低于 4,000 元/kW</td>
+            </tr>
+            <tr>
+              <td>海上风电</td>
+              <td class="num">25</td>
+              <td class="num">~9,500</td>
+              <td class="num">—</td>
+              <td class="num">3,000–3,800</td>
+              <td>贴近东部沿海负荷中心，大型化降本趋势明显</td>
+            </tr>
+            <tr>
+              <td>集中式光伏发电</td>
+              <td class="num">25</td>
+              <td class="num">2,770–3,450</td>
+              <td class="num">—</td>
+              <td class="num">1,211</td>
+              <td>2024–2025 组件价降至 0.69–0.76 元/W，N 型 TOPCon 占主导</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        对于可调度电源，由于其平准化度电成本等于变动边际成本与年均固定分摊之和：
+      </p>
+      <div class="math-block">
+        $$\mathrm{LCOE} = \text{Marg. Cost} + \frac{\text{Yearly Fixed Costs}}{\text{Yearly Production}}$$
+      </div>
+      <p>
+        其 LCOE 随容量因子（Capacity factor）升高而下降（受定期检修限制，实际容量因子通常小于 0.9），不同电源之间存在 LCOE 交叉点；碳定价则会抬升化石电源的边际成本并改变交叉点位置。同时需警惕：<strong>LCOE 并未考虑发电的时间与空间价值</strong>，不能单独作为系统最优决策依据。
+      </p>
+
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-12-lcoe-cf.png" alt="煤电、气电与核电 LCOE 随容量因子变化曲线及交叉点" loading="lazy">
+        <figcaption>图 12-3：可调度电源 LCOE 随容量因子的递减曲线与经济交叉点示意（图源：原讲义第 22 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+      </figure>
+      <h2 id="sec-multi-motivation">4. 多阶段投资规划动机（双碳视角）</h2>
+      <p>能源系统优化按时间视野可分为三个层次：</p>
+      <ul>
+        <li><strong>短期效率（Short-run efficiency）</strong>：在装机容量 $G_s$ 固定的前提下，优化各时段经济调度 $g_s$。</li>
+        <li><strong>长期效率（Long-run efficiency）</strong>：在单代表年（如 8,760 小时）内同时优化调度 $g_{s,t}$ 与静态均衡装机容量 $G_s$。</li>
+        <li><strong>多阶段动态投资（Dynamic multi-horizon investment）</strong>：跨越数十年（如面向中国「2030 碳达峰—2060 碳中和」的四十年跨期转型）考虑机组的逐年新建、延寿与有序退役，回答「何时应当投资可再生能源、灵活煤电/气电与储能」。</li>
+      </ul>
+      <p>
+        之所以必须引入多阶段动态视角，是因为能源系统的诸多核心边界条件在数十年尺度上持续演变：全社会用电量增长、关键矿产（锂、钴、稀土）供给、国家碳达峰与碳中和约束目标、技术成熟度与成本曲线下行、宏观产业结构升级以及终端用能行为变迁。
+      </p>
+
+      <h2 id="sec-multi-formulation">5. 多阶段投资理论模型与学习曲线</h2>
+      <p>
+        在跨年度 $a = 1, \dots, A$（例如 2021 至 2060 年）的优化中，所有年份的运行与投资成本需按贴现率 $r$ 折算为现值后求和。设 $Q_{s,a}$ 为第 $a$ 年新建并当年投运的装机容量（$a < 1$ 的历史固定值代表存量机组），$L_s$ 为技术寿命，则在「当年建、当年投运、当年起按年化投资偿付」的一致口径下，第 $a$ 年可用总装机容量 $G_{s,a}$ 为：
+      </p>
+      <div class="math-block">
+        $$G_{s,a} = \sum_{k=0}^{L_s - 1} Q_{s,a-k} = \sum_{b \mid b \le a < b + L_s} Q_{s,b}$$
+      </div>
+      <p>多阶段总贴现成本最小化问题表述为：</p>
+      <div class="math-block">
+        $$\min_{\{g_{s,t,a}, Q_{s,a}, G_{s,a}\}} \sum_{a=1}^{A} \frac{1}{(1 + r)^a} \left\{ \sum_{s,t} o_{s,a} g_{s,t,a} + \sum_{s, b \mid b \le a < b + L_s} c_{s,b} Q_{s,b} \right\}$$
+      </div>
+      <div class="callout info">
+        <div class="callout-title">勘误说明与 3 年边界核验（修正原 PDF 第 44 页下标错位）</div>
+        <p>
+          原讲义 PDF 第 44 页将可用容量写为 $\sum_{b=1}^{L_s} Q_{s,a-b}$，与目标函数中 $b \le a < b + L_s$ 的年化投资偿付期存在 1 年错位。修正为 $G_{s,a} = \sum_{k=0}^{L_s - 1} Q_{s,a-k}$ 后，以 <strong>3 年边界算例</strong>核验：若第 1 年新建 1 MW、寿命 $L_s = 2\text{ 年}$ 的机组（其余年份新建为 0），则在第 1、2 年该机组同时满足「计入年化投资偿付（$1 \le a < 3$）」且「可用装机 $G_{s,1} = G_{s,2} = 1\text{ MW}$」，至第 3 年同时停止偿付并退役（$G_{s,3} = 0$）。若模型额外考虑 1 年建设期（第 $a$ 年建、第 $a+1$ 年投运），则可用容量下标顺延至 $a+1$，且须同步明确投资偿付起算年份。
+        </p>
+      </div>
+      <p>
+        每年需满足电力平衡 $\sum_s g_{s,t,a} = d_{t,a} \leftrightarrow \lambda_{t,a}$ 与出力上下限 $0 \le g_{s,t,a} \le G_{s,a}$。同时，跨期视角允许施加<strong>全局累积约束</strong>，例如全周期碳预算上限 $\sum_{s,t,a} e_s g_{s,t,a} \le \mathrm{CAP}_{\mathrm{CO}_2}$ 或某项技术的资源消耗上限 $\sum_{t,a} g_{s,t,a} \le \mathrm{CAP}_s$。
+      </p>
+
+      <h3 id="sub-learning">技术学习曲线（Swanson 定律与中国实证）</h3>
+      <p>
+        新兴技术的单位造价 $c_{s,a}$ 往往随累积制造经验的增长而下降（干中学，Learning-by-doing）。将 $c_{s,a}$ 提升为依赖于累积装机量的变量，即构成<strong>单因子学习曲线（One-factor learning model）</strong>：
+      </p>
+      <div class="math-block">
+        $$c_{s,a} = c_{s,0} \left( \frac{\sum_{b=0}^{a} Q_{s,b}}{Q_{s,0}} \right)^{-\gamma_s}$$
+      </div>
+      <p>
+        其中 $\gamma_s$ 为学习指数，产量每翻倍的成本降幅称为<strong>学习率（Learning Rate, LR）</strong>：
+      </p>
+      <div class="math-block">
+        $$\mathrm{LR}_s = 1 - 2^{-\gamma_s}$$
+      </div>
+      <p>
+        以光伏组件为例，$\gamma = 0.33$ 对应累积产量每翻倍成本下降 20%，即著名的 <strong>Swanson 定律</strong>；类似规律也见于锂离子电池。中国在全球光伏组件与锂离子动力/储能电池制造中占据主导规模，正是「干中学」学习曲线最宏大的现实印证：<strong>2024–2025 年中国光伏组件均价已跌至 0.69–0.76 元/W，2 h 锂电储能系统均价同比暴跌超 40% 至 0.54–0.63 元/Wh</strong>，远快于早期国际能源机构的成本预测。文献中还存在<strong>多组件学习模型</strong>（剥离不随学习下降的基线人工/材料成本 $c_{s,\mathrm{base}}$）和<strong>多因子学习模型</strong>（同时引入研发知识存量 $KS_{s,b}$）。
+      </p>
+
+      <h2 id="sec-multi-example">6. 多阶段投资简化算例与路径依赖</h2>
+      <p>
+        为直观演示贴现、碳预算与学习曲线的交互机理，考察 2021–2070 年（50 年）的通用概念算例：恒定负荷 $d = 100\text{ GW}$，贴现率 $r = 5\%$，初始已有 100 GW 服役 20 年的老旧煤电。备选三种全天候可调度技术（其中光热发电 CSP 在中国青海、甘肃等高直射辐射地区已有商业化塔式光热示范电站）：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>技术</th>
+              <th class="num">年化资本成本（€/MW/a）</th>
+              <th class="num">边际成本（€/MWh<sub>el</sub>）</th>
+              <th class="num">LCOE（€/MWh<sub>el</sub>）</th>
+              <th class="num">容量因子</th>
+              <th class="num">排放（tCO<sub>2</sub>/MWh<sub>el</sub>）</th>
+              <th class="num">寿命（a）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>煤电（Coal）</td><td class="num">30 × 8,760</td><td class="num">20</td><td class="num">50</td><td class="num">1</td><td class="num">1</td><td class="num">40</td></tr>
+            <tr><td>核电（Nuclear）</td><td class="num">65 × 8,760</td><td class="num">10</td><td class="num">75</td><td class="num">1</td><td class="num">0</td><td class="num">40</td></tr>
+            <tr><td>光热（CSP）</td><td class="num">150 × 8,760</td><td class="num">0</td><td class="num">150</td><td class="num">1</td><td class="num">0</td><td class="num">30</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>四种情景对比揭示了贴现、碳预算与技术学习的深刻交互：</p>
+      <ol>
+        <li><strong>基准情景（无碳预算、无学习、无贴现）</strong>：仅新建最便宜的煤电，50 年总成本为 $50 \times 8,760 \times 100 \times 50 = 2,190\text{ bn€}$。</li>
+        <li><strong>贴现情景（无碳预算、无学习、5% 贴现）</strong>：同样全部建煤电，但贴现后总成本降至 <strong>840 bn€</strong>。</li>
+        <li><strong>碳预算情景（限制总排放为煤电的 20%、无学习、5% 贴现）</strong>：总成本升至 <strong>1,147 bn€</strong>。由于贴现作用，模型将高昂的核电建设尽量推迟到后期。</li>
+        <li><strong>学习曲线情景（20% 碳预算、CSP 学习率 20% 即 $\gamma = 0.33$ 且长期底价 20 €/MWh、5% 贴现）</strong>：总成本降至 <strong>1,032 bn€</strong>。尽管 CSP 初期 LCOE 高达 150 €/MWh，但早期部署使其沿学习曲线快速降本，自 2034 年起反超成为最具竞争力的电源。</li>
+      </ol>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-12-csp-learning-dispatch.png" alt="20% 碳预算与 CSP 技术学习曲线情景下 2020-2070 年电源替代轨迹" loading="lazy">
+        <figcaption>图 12-4：20% 碳预算约束叠加光热（CSP）20% 学习率情景下的 2020–2070 年发电结构演进（图源：原讲义第 45 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+      </figure>
+      <div class="callout tip">
+        <div class="callout-title">路径依赖（Path Dependency）与政策启示</div>
+        <p>
+          学习-干中学等非线性效应使得长期最优路径难以直观预测：今日看似不具经济性的新技术，通过早期补贴或示范将其推下学习曲线，长期来看反而可能实现更低的系统总成本——甚至使绿色低碳未来的总成本与化石能源路径相当。这表明能源转型存在显著的<strong>路径依赖</strong>，早期政策设计与产业链培育至关重要。
+        </p>
+      </div>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="讲义翻页">
+          <a class="pager-link pager-prev" href="es-11-renewables.html">
+            <span class="pager-label">上一讲</span>
+            <span class="pager-title">第 11 讲：成本回收与高比例可再生能源</span>
+          </a>
+          <a class="pager-link pager-next" href="es-13-sector_coupling.html">
+            <span class="pager-label">下一讲</span>
+            <span class="pager-title">第 13 讲：多部门耦合（Sector Coupling）</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>原著信息：Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin（2025 夏季学期） · Copyright © Tom Brown, 2018–2025（另有署名标注的第三方材料除外） · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>；本中文网页版已做本地化翻译与改编（修订日期：2026 年 12 月 23 日），将通用欧洲案例替换为中国实证数据与文献。</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← 返回课程目录（Energy Systems 2025）</a></span>
+            <span>基于 pies_web 视觉规范构建</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? '浅色模式' : '深色模式';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

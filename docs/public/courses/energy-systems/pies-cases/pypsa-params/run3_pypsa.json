@@ -1,0 +1,85 @@
+{
+  "run": "Run 3 (PyPSA/EU params, es-5 p.57 & es-12 p.28): Germany N-S Corridor Congestion (CCGT 37 €/MWh vs OCGT 54 €/MWh, flow_ab*flow_ba=0)",
+  "currency_note": "Executed with USD as strict 1:1 numerical proxy for EUR.",
+  "scenarios": {
+    "pypsa3a_de_800mw": {
+      "label": "DE N-S 受限 (800 MW)",
+      "corridor_capacity_mw": 800.0,
+      "math_status": "solved",
+      "relative_gap": 0.0,
+      "timings_s": {
+        "generator": 2.298,
+        "solver": 1.809,
+        "result_adapter": 1.424,
+        "finance_evaluator": 0.241,
+        "total": 6.055
+      },
+      "wind_available_gwh": 6000.0,
+      "wind_dispatched_gwh": 5329.26,
+      "wind_curtailed_gwh": 670.74,
+      "wind_curtailment_pct": 11.18,
+      "corridor_n_to_s_sent_gwh": 3739.35,
+      "corridor_n_to_s_delivered_gwh": 3589.78,
+      "corridor_s_to_n_sent_gwh": 168.85,
+      "corridor_s_to_n_delivered_gwh": 162.09,
+      "corridor_total_loss_gwh": 156.33,
+      "corridor_simultaneous_flow_hours": 0,
+      "corridor_congested_hours_n_to_s": 2597,
+      "corridor_congested_share_pct": 29.65,
+      "corridor_avg_utilization_n_to_s_pct": 53.36,
+      "corridor_avg_utilization_bidirectional_pct": 55.77,
+      "south_thermal_gwh": 7091.07,
+      "north_thermal_gwh": -0.0,
+      "north_balance_residual_gwh": 0.0,
+      "south_balance_residual_gwh": 0.0,
+      "total_fuel_cost_m_eur": 262.37,
+      "total_co2_mt": 2.361
+    },
+    "pypsa3b_de_2000mw": {
+      "label": "DE N-S 扩容 (2,000 MW)",
+      "corridor_capacity_mw": 2000.0,
+      "math_status": "solved",
+      "relative_gap": 0.0,
+      "timings_s": {
+        "generator": 2.909,
+        "solver": 2.807,
+        "result_adapter": 1.739,
+        "finance_evaluator": 0.279,
+        "total": 8.037
+      },
+      "wind_available_gwh": 6000.0,
+      "wind_dispatched_gwh": 5920.81,
+      "wind_curtailed_gwh": 79.19,
+      "wind_curtailment_pct": 1.32,
+      "corridor_n_to_s_sent_gwh": 4330.9,
+      "corridor_n_to_s_delivered_gwh": 4157.67,
+      "corridor_s_to_n_sent_gwh": 168.85,
+      "corridor_s_to_n_delivered_gwh": 162.09,
+      "corridor_total_loss_gwh": 179.99,
+      "corridor_simultaneous_flow_hours": 0,
+      "corridor_congested_hours_n_to_s": 0,
+      "corridor_congested_share_pct": 0.0,
+      "corridor_avg_utilization_n_to_s_pct": 24.72,
+      "corridor_avg_utilization_bidirectional_pct": 25.68,
+      "south_thermal_gwh": 6523.18,
+      "north_thermal_gwh": 0.0,
+      "north_balance_residual_gwh": -0.0,
+      "south_balance_residual_gwh": 0.0,
+      "total_fuel_cost_m_eur": 241.358,
+      "total_co2_mt": 2.172
+    }
+  },
+  "delta_expansion_benefit": {
+    "curtailment_reduced_gwh": 591.55,
+    "south_thermal_displaced_gwh": 567.89,
+    "fuel_cost_saved_m_eur_excl_line_capex": 21.012,
+    "co2_abated_mt": 0.189
+  },
+  "headline": {
+    "congested_curt_pct": 11.18,
+    "congested_hours": 2597,
+    "expanded_curt_pct": 1.32,
+    "expanded_congested_hours": 0,
+    "fuel_saved_m_eur": 21.012
+  }
+}

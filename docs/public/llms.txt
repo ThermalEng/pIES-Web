@@ -24,14 +24,22 @@
   - Multi-tenant public cloud SaaS hosting, multi-currency FX trading, equity debt-scheduling, or statutory tax filing.
   - Off-grid remote island microgrids specifically requiring proprietary manufacturer catalogs with commercial bankability sign-off (consider HOMER Pro).
 
-## Quick Install (`v2.0.0` Default · Docker & Docker Compose v2)
+## Quick Install (`v2.0.0` Prebuilt Multi-Arch Images · Docker & Docker Compose v2)
 
-One-command installers default to the official **`v2.0.0`** release tag (override with `--branch master` / `--tag <ver>` or `-Branch master` / `-Tag <ver>`), and ship the cross-platform single-node ops CLI `scripts/pies-ops.sh` / `scripts/pies-ops.ps1` (`backup`, `verify`, `restore`, `upgrade`, `rollback`, `ies.ops-backup@1.0.0` archives).
+One-command installers include built-in guided **Docker & Compose v2** setup (interactive confirmation auto-installs/guides Docker when missing or stopped; existing Docker environments proceed immediately) and pull **prebuilt multi-arch Docker images** (`linux/amd64` / `linux/arm64`, zero local build and zero host Git required; auto-pins `PIES_VERSION` in `.env` from embedded OCI labels after pulling `:latest`, ready in 30–60s; pass `--source` / `-Source` for local source build) and ship `scripts/pies-ops.sh` / `scripts/pies-ops.ps1` (`backup`, `verify`, `restore`, `upgrade`, `rollback`, `ies.ops-backup@1.0.0` archives).
 
-- Linux / macOS (International): `curl -fsSL https://pies.maopao.fun/scripts/install.sh | bash`
-- Linux / macOS (China Mainland): `curl -fsSL https://pies.maopao.fun/scripts/install.sh | PIES_MIRROR=cn bash`
-- Windows PowerShell (International): `(irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex`
-- Windows PowerShell (China Mainland): `$env:PIES_MIRROR="cn"; (irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex`
+- Linux / macOS (International, GHCR + Docker Hub fallback): `curl -fsSL https://pies.maopao.fun/scripts/install.sh | bash`
+- Linux / macOS (China Mainland, Tencent TCR + Alibaba ACR fallback): `curl -fsSL https://pies.maopao.fun/scripts/install.sh | PIES_MIRROR=cn bash`
+- Windows PowerShell (International, GHCR + Docker Hub fallback): `(irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex`
+- Windows PowerShell (China Mainland, Tencent TCR + Alibaba ACR fallback): `$env:PIES_MIRROR="cn"; (irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex`
+- Upgrade & rollback (prebuilt image mode supports in-app **Settings → System Version & Updates** one-click upgrade, or Git-free CLI below; source-build mode uses `--branch master` or `git pull && docker compose up -d --build`):
+  - Linux / macOS: `bash scripts/pies-ops.sh upgrade --tag <new-version-tag|latest> --auto-rollback` (source mode: `--branch master --auto-rollback`); rollback: `bash scripts/pies-ops.sh rollback`
+  - Windows PowerShell: `powershell -ExecutionPolicy Bypass -File .\scripts\pies-ops.ps1 upgrade -Tag <new-version-tag|latest> -AutoRollback` (source mode: `-Branch master -AutoRollback`); rollback: `powershell -ExecutionPolicy Bypass -File .\scripts\pies-ops.ps1 rollback`
+
+## Current `v2.0.0` Contracts & Official Artifact Baseline
+
+- **Unified Data & Device Contracts (`schema_version: "1.0.0"`)**: Time-series inputs use unified `ies.device-data@1.0.0` (carrying both device profiles and time-varying price columns) with `constant`, `data_full`, and generator-input `data_raw` modes (`data_repeat`, `ies.price-series`, and `monthly_daily` are retired in `v2.0.0`). Official device prototypes are at **`r4`** with `regional_economics` defaults and no embedded `data/*.csv`.
+- **30 Official Artifacts** (21 preinstalled + 9 online reference in `pIES-Market`): 7 data generators (`sample_load@2.0.0`, `tou_tariff@3.0.0`, `monthly_tou@2.0.0`, `naive@2.0.0`, `seasonal_joint@2.0.0`, `resample@2.0.0`, `formula@1.0.0`), `ies.generator.highs_milp@1.4.1`, `ies.solver.highs@1.16.2`, `ies.evaluator.finance@1.3.1`, plus Market reference plugins (`highspy_ref@1.1.0`, `economic_dispatch@1.1.1`, `sample_carbon@1.3.0`, `carbon_reliability@1.3.0`) and 16 `r4` devices.
 
 ## Key Documentation Routes
 
@@ -41,11 +49,13 @@ One-command installers default to the official **`v2.0.0`** release tag (overrid
 - [Software Comparison: pIES vs Excel, HOMER, EnergyPRO & PyPSA (EN)](https://pies.maopao.fun/en/overview/comparison) · [软件选型对比（中文）](https://pies.maopao.fun/zh/overview/comparison)
 - [Installation & Deployment (EN)](https://pies.maopao.fun/en/getting-started/installation) · [安装部署指南（中文）](https://pies.maopao.fun/zh/getting-started/installation)
 - [Commercial PV & Battery Sizing Tutorial (EN)](https://pies.maopao.fun/en/getting-started/build-from-scratch) · [工商业园区光储配置实战（中文）](https://pies.maopao.fun/zh/getting-started/build-from-scratch)
+- [5 Energy Systems Cases in pIES vs. PyPSA Benchmark (EN)](https://pies.maopao.fun/en/tutorials/energy-systems-cases) · [5 项能源系统经典案例实操与 PyPSA 对比（中文）](https://pies.maopao.fun/zh/tutorials/energy-systems-cases)
 - [25-Year 438,288-Step Validation Benchmark (EN)](https://pies.maopao.fun/en/tutorials/engineering-validation) · [25 年工程验证报告（中文）](https://pies.maopao.fun/zh/tutorials/engineering-validation)
 - [AI Agent MCP Integration Guide (EN)](https://pies.maopao.fun/en/ai-mcp/mcp-quick-start) · [MCP 接入教程（中文）](https://pies.maopao.fun/zh/ai-mcp/mcp-quick-start)
 - [Device Models & Zero-SDK Plugins (EN)](https://pies.maopao.fun/en/developer/models-and-plugins) · [设备模型及插件入门（中文）](https://pies.maopao.fun/zh/developer/models-and-plugins)
 - [Public Contract Compatibility & Data Migration Policy (EN)](https://pies.maopao.fun/en/developer/compatibility-and-migration) · [公开契约兼容与数据迁移政策（中文）](https://pies.maopao.fun/zh/developer/compatibility-and-migration)
 - [Knowledge Base (EN)](https://pies.maopao.fun/en/knowledge/) · [专业知识库（中文）](https://pies.maopao.fun/zh/knowledge/)
+- [Energy Systems Open Courseware — 14 Lectures (EN)](https://pies.maopao.fun/courses/energy-systems/en/index.html) · [《能源系统》公开课 14 讲教材（中文）](https://pies.maopao.fun/courses/energy-systems/index.html)
 - [FAQ (EN)](https://pies.maopao.fun/en/faq/) · [常见问题 FAQ（中文）](https://pies.maopao.fun/zh/faq/)
 - [License, Citation, Third-Party Licenses & Contributing (EN)](https://pies.maopao.fun/en/reference/license-citation-contributing) · [许可、引用、第三方依赖与参与贡献（中文）](https://pies.maopao.fun/zh/reference/license-citation-contributing)
 - [Copyright & Trademark Policy (EN)](https://pies.maopao.fun/en/reference/trademarks) · [版权署名与商标政策（中文）](https://pies.maopao.fun/zh/reference/trademarks)

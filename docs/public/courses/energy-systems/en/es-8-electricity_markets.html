@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lecture 8: Electricity Markets — Energy Systems</title>
+  <meta name="description" content="Energy Systems Lecture 8: Introduction to electricity markets, China provincial spot market &amp; merit order effect, optimisation &amp; KKT revision, single generator and consumer behaviour, and supply-demand welfare maximisation at a single node.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="../es-8-electricity_markets.html">
+  <link rel="alternate" hreflang="en" href="es-8-electricity_markets.html">
+  <script defer src="../vendor/katex/katex.min.js"></script>
+  <script defer src="../vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>Energy Systems Lecture Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a class="nav-link" href="index.html">Course Index</a>
+        <a class="nav-link" href="pies-cases-guide.html">pIES Cases &amp; Comparison</a>
+        <a class="lang-switch" href="../es-8-electricity_markets.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">Dark Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Table of Contents">
+      <div class="toc-title">Table of Contents</div>
+      <ul class="toc-list">
+        <li><a href="#sec-intro">1. Introduction to Electricity Markets</a></li>
+        <li><a class="toc-sub" href="#sec-operation">Economic Operation of the Electricity Sector</a></li>
+        <li><a class="toc-sub" href="#sec-baseload-peak">Baseload vs. Peaking Plant &amp; Price Formation</a></li>
+        <li><a class="toc-sub" href="#sec-merit-order">Merit Order Effect</a></li>
+        <li><a href="#sec-opt-rev">2. Optimisation Revision</a></li>
+        <li><a class="toc-sub" href="#sec-kkt">KKT Conditions</a></li>
+        <li><a class="toc-sub" href="#sec-kkt-interp">Interpretation of the KKT Multipliers</a></li>
+        <li><a href="#sec-single-actors">3. Single Generator &amp; Consumer Perspective</a></li>
+        <li><a class="toc-sub" href="#sec-generator">Generator Cost Function &amp; Optimal Behaviour</a></li>
+        <li><a class="toc-sub" href="#sec-consumer">Consumer Utility Function &amp; Optimal Behaviour</a></li>
+        <li><a href="#sec-single-node">4. Supply and Demand at a Single Node</a></li>
+        <li><a class="toc-sub" href="#sec-welfare-max">Welfare Maximisation &amp; Market Clearing</a></li>
+        <li><a class="toc-sub" href="#sec-real-examples">Real Electricity Market Platforms</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 08</span>
+        <span class="meta-pill">Energy Systems 2025</span>
+        <span class="pies-carrier pies-carrier--elec">Electricity Markets</span>
+      </div>
+
+      <h1>Electricity Markets</h1>
+      <p class="lead">
+        This lecture introduces the core economics and optimisation principles of electricity markets: starting from real-time physical power balance and merit-order clearing, reviewing Karush-Kuhn-Tucker (KKT) optimality conditions and shadow-price sensitivity, deriving the marginal decision rules of price-taking generators and consumers, and proving that under perfect competition, decentralised market clearing is equivalent to maximising total economic welfare.
+      </p>
+
+      <h2 id="sec-intro">1. Introduction to Electricity Markets</h2>
+
+      <h3 id="sec-operation">Economic Operation of the Electricity Sector</h3>
+      <p>Given the many different ways of consuming and generating electricity, two central questions arise:</p>
+      <ul>
+        <li><strong>Short-run efficiency</strong>: What is the most efficient way to deploy existing consuming and generating assets in the short run?</li>
+        <li><strong>Long-run efficiency</strong>: How should we invest in generation, storage, and network assets in the long run to maximise economic welfare?</li>
+      </ul>
+      <p>The operation of electricity markets is intimately related to mathematical optimisation. Historically (and still in many countries today), electricity was provided centrally by vertically-integrated monopoly utilities that owned generating assets, electricity networks, and retailing, making it hard for third-party generators to compete. From the 1980s onwards, countries began to liberalise their electricity sectors, separating generation from transmission and allowing regulated competition for generation in electricity markets.</p>
+
+      <p>Electricity markets have several important differences compared to other commodity markets:</p>
+      <ul>
+        <li><strong>Instantaneous power balance</strong>: At every instant in time, consumption must be balanced with generation. If you throw a switch to turn on a light, somewhere a generator increases its output to compensate; if power is not balanced in the grid, the power supply collapses and blackouts occur.</li>
+        <li><strong>Trading in discrete time blocks</strong>: For practical reasons (checking network stability and dispatch feasibility), it is not possible to run an electricity market for every single second. Instead, electricity is traded in blocks of time—e.g. hourly (<code>14:00–15:00</code>) or quarter-hourly (<code>14:00–14:15</code>)—well in advance of physical delivery based on load and renewable forecasts.</li>
+        <li><strong>Balancing power markets</strong>: Additional backup balancing markets step in when actual demand or renewable generation deviates from forecasts.</li>
+      </ul>
+
+      <h3 id="sec-baseload-peak">Baseload vs. Peaking Plant &amp; Price Formation</h3>
+      <p>A typical daily electrical load profile is low during the night and peaks during daytime industrial activity and early evening (across the year, China's national load exhibits a pronounced dual winter–summer peak). To meet this load profile economically, generators with different cost structures play distinct roles:</p>
+      <ul>
+        <li><strong>Baseload plant</strong>: Generation with very low fuel and variable running costs (e.g. nuclear, high-efficiency coal) runs continuously.</li>
+        <li><strong>Intermediate plant</strong>: Moderate variable costs (e.g. conventional coal, combined-cycle gas), cycling or modulating output with intraday load swings.</li>
+        <li><strong>Peaking plant</strong>: Low capital cost but high fuel cost (e.g. open-cycle gas turbines, oil-fired units), running only briefly during peak hours to cover the remaining demand.</li>
+      </ul>
+
+      <p>When generation capacity is fixed, ranking all generators in ascending order of marginal cost forms the supply curve (the <strong>merit order curve</strong>): wind and solar (near-zero marginal cost), nuclear, coal, natural gas, and oil. As an inelastic demand curve shifts right from low load to high load, the market clearing price steps up sharply along the supply staircase.</p>
+
+      <div class="callout info">
+        <div class="callout-title">Empirical Evidence from China's First Formal Provincial Spot Markets (2023–2025)</div>
+        <p>China's electricity spot markets are rapidly transitioning from trial to formal commercial operation: <strong>Shanxi</strong> became the first province to enter formal spot operation in December 2023, followed by <strong>Shandong, Guangdong, and Gansu</strong> in 2024. Provincial spot-price records vividly demonstrate the impact of high renewable shares on price formation:</p>
+        <ul>
+          <li><strong>High-frequency negative prices in Shandong</strong>: Shandong was among the first provinces to allow negative spot bids (with floor prices below -80 CNY/MWh). According to Tang, Guo, Kirschen &amp; Kang (<em>Advances in Applied Energy</em>, 2025, 17, 100209, DOI: <code>10.1016/j.adapen.2025.100209</code>) and industry statistics, Shandong recorded 845 h (9%) of negative prices in the day-ahead (DA) market and 899 h (10%) in the real-time (RT) market in 2023 (including over 20 consecutive negative-price hours during the 2023 May Day holiday). By 2024, negative-price shares rose further to 10.93% (DA) and 14.21% (RT), heavily concentrated in spring/autumn and holiday low-load periods coinciding with midday (11:00–14:00) solar peaks.</li>
+          <li><strong>Sharp North–South regional divergence</strong>: <strong>Shanxi</strong> (high wind/solar + coal) averaged a 4.92% zero-price frequency in its 2024 DA market with frequent deep coal cycling; <strong>Gansu</strong> repeatedly hit floor prices when wind and solar peaked simultaneously under export constraints; by contrast, <strong>Guangdong</strong>—China's largest electricity-consuming province—saw RT prices repeatedly approach the upper price cap (near 1,000 CNY/MWh) during summer peaks due to massive industrial load and gas/high-cost coal marginal pricing, with virtually no prolonged negative-price periods.</li>
+        </ul>
+      </div>
+
+      <figure class="lecture-figure">
+        <img src="../assets/figures/en/es-8-cn-spot-neg-prices.png" alt="Bar chart of negative and zero-price hour shares in China's first formal provincial electricity spot markets (2023-2024)" loading="lazy">
+        <figcaption>Figure 8-1: Negative- and zero-price hour shares in China's first formal provincial electricity spot markets (2023–2024). (Source: Tang et al., 2025, <em>Advances in Applied Energy</em> 17, 100209 &amp; industry statistics)</figcaption>
+      </figure>
+
+      <h3 id="sec-merit-order">Merit Order Effect</h3>
+      <p>With fixed conventional capacity, injecting large amounts of zero-marginal-cost wind and solar shifts the entire conventional supply curve to the right. At a given load level, hours that were previously priced by expensive gas or high-heat-rate coal units are instead priced by lower-cost coal or by renewables themselves, substantially depressing wholesale spot prices—a phenomenon known as the <strong>Merit Order Effect</strong>.</p>
+      <p>Empirical studies of China's provincial spot markets confirm this mechanism: Zhang, Xu &amp; Yang (<em>Sustainability</em>, 2026, 18(10), 4960, DOI: <code>10.3390/su18104960</code>) and Wang, Mo, Yang et al. (<em>iScience</em>, 2025, 28, 112958, DOI: <code>10.1016/j.isci.2025.112958</code>), analysing Shandong, Shanxi, and Guangdong spot data up to 2024 alongside 2060 transition scenarios, show that rapid growth in zero-marginal-cost wind and solar significantly depresses midday and shoulder-season spot averages while widening peak-to-valley price spreads.</p>
+
+      <div class="callout warning">
+        <div class="callout-title">Policy &amp; System Tensions of the Merit Order Effect</div>
+        <p>While the merit order effect lowers wholesale prices, it creates structural tensions:</p>
+        <ul>
+          <li>It squeezes the operating hours of flexible gas-fired and marginal coal units—precisely the dispatchable resources needed to balance variable wind and solar;</li>
+          <li>It erodes the short-run operating margins and fixed-cost recovery of conventional baseload and thermal generators;</li>
+          <li>It raises resource adequacy concerns—whether sufficient backup capacity will remain available during prolonged wind/solar lulls—motivating complementary mechanisms such as capacity tariffs or carbon pricing.</li>
+        </ul>
+      </div>
+
+      <h2 id="sec-opt-rev">2. Optimisation Revision</h2>
+
+      <h3 id="sec-kkt">KKT Conditions</h3>
+      <p>Consider maximising an objective function $f : \mathbb{R}^k \to \mathbb{R}$ over decision variables $x = (x_1, \dots, x_k)$:</p>
+      <div class="math-block">$$
+      \max_{x} f(x)
+      $$</div>
+      <p>subject to equality and inequality constraints within $\mathbb{R}^k$:</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      g_i(x) = c_i &\quad\leftrightarrow\quad \lambda_i \qquad (i = 1, \dots, n) \\
+      h_j(x) \le d_j &\quad\leftrightarrow\quad \mu_j \qquad (j = 1, \dots, m)
+      \end{aligned}
+      $$</div>
+      <p>Here $\lambda_i$ and $\mu_j$ are the KKT multipliers introduced for each constraint; they measure the rate of change in the optimal objective value obtained by relaxing the constraints, and are therefore also called <strong>shadow prices</strong>.</p>
+
+      <p>Under suitable regularity conditions, an optimal solution $(x^*, \mu^*, \lambda^*)$ always satisfies the four Karush-Kuhn-Tucker (KKT) necessary conditions:</p>
+      <ol>
+        <li><strong>Stationarity</strong>: For all $l = 1, \dots, k$,
+          <div class="math-block">$$
+          \frac{\partial L}{\partial x_l} = \frac{\partial f}{\partial x_l} - \sum_i \lambda_i^* \frac{\partial g_i}{\partial x_l} - \sum_j \mu_j^* \frac{\partial h_j}{\partial x_l} = 0
+          $$</div>
+        </li>
+        <li><strong>Primal feasibility</strong>:
+          <div class="math-block">$$
+          g_i(x^*) = c_i, \qquad h_j(x^*) \le d_j
+          $$</div>
+        </li>
+        <li><strong>Dual feasibility</strong>:
+          <div class="math-block">$$
+          \mu_j^* \ge 0
+          $$</div>
+        </li>
+        <li><strong>Complementary slackness</strong>:
+          <div class="math-block">$$
+          \mu_j^* \bigl(h_j(x^*) - d_j\bigr) = 0
+          $$</div>
+        </li>
+      </ol>
+
+      <h3 id="sec-kkt-interp">Interpretation of the KKT Multipliers</h3>
+      <p>If an inequality right-hand side is perturbed $d_j \to d_j + \varepsilon$, then the optimal objective value shifts as:</p>
+      <div class="math-block">$$
+      f(x^*) \to f(x^*) + \mu_j^* \varepsilon
+      $$</div>
+      <p>and similarly for $c_i \to c_i + \varepsilon$ and $\lambda_i^*$. Sketch of proof (not examinable): define the Lagrangian of the original problem as:</p>
+      <div class="math-block">$$
+      L(x, \lambda, \mu) = f(x) - \sum_i \lambda_i \bigl[g_i(x) - c_i\bigr] - \sum_j \mu_j \bigl[h_j(x) - d_j\bigr]
+      $$</div>
+      <p>By primal feasibility and complementary slackness at $(x^*, \lambda^*, \mu^*)$, we have $L(x^*, \lambda^*, \mu^*) = f(x^*)$. For the perturbed problem $d_j \to d_j + \varepsilon$, the perturbed Lagrangian is $L^\varepsilon(x, \lambda, \mu) = L(x, \lambda, \mu) + \mu_j \varepsilon$. Let $y^+ = (x^+, \mu^+, \lambda^+)$ denote the optimum of the perturbed problem; for small $\varepsilon$, $y^+$ is close to $y^* = (x^*, \mu^*, \lambda^*)$, so a first-order Taylor expansion gives:</p>
+      <div class="math-block">$$
+      L(x^+, \lambda^+, \mu^+) \approx L(x^*, \lambda^*, \mu^*) + \sum_l (x_l^+ - x_l^*) \left.\frac{\partial L}{\partial x_l}\right|_{y=y^*} + \sum_i (\lambda_i^+ - \lambda_i^*) \left.\frac{\partial L}{\partial \lambda_i}\right|_{y=y^*} + \sum_j (\mu_j^+ - \mu_j^*) \left.\frac{\partial L}{\partial \mu_j}\right|_{y=y^*}
+      $$</div>
+      <p>By stationarity and primal feasibility for the original problem, $\left.\frac{\partial L}{\partial x_l}\right|_{y=y^*} = \left.\frac{\partial L}{\partial \lambda_i}\right|_{y=y^*} = 0$; for binding inequalities $\left.\frac{\partial L}{\partial \mu_j}\right|_{y=y^*} = 0$, while for non-binding inequalities $\mu_j^* = \mu_j^+ = 0$. All first-order derivative terms vanish, leaving:</p>
+      <div class="math-block">$$
+      f(x^+) = L(x^+, \lambda^+, \mu^+) + \mu_j^+ \varepsilon \approx L(x^*, \lambda^*, \mu^*) + \mu_j^* \varepsilon = f(x^*) + \mu_j^* \varepsilon
+      $$</div>
+
+      <h2 id="sec-single-actors">3. Single Generator &amp; Consumer Perspective</h2>
+      <p>In short-run analysis, we assume investments in generators and consumption assets (factories, machinery, etc.) have already been made, so all capacities are fixed. All actors are assumed to be <strong>price takers</strong> (none can exercise market power) under perfect competition: many producers and consumers, homogeneous goods, transparent information, and no entry or exit barriers. We focus here on short-run "static" efficiency (as opposed to long-run "dynamic" efficiency involving optimal asset investment).</p>
+
+      <h3 id="sec-generator">Generator Cost Function &amp; Optimal Behaviour</h3>
+      <p>A single generator has a cost or supply function $C(g)$ in €/h, giving total operating costs (fuel, O&amp;M) for a generation rate $g$ MW. Typically, higher output entails higher cost ($C'(g) > 0$), and for most generators the marginal cost itself rises with output ($C''(g) > 0$).</p>
+      <p><strong>Example</strong>: A gas generator has the cost function:</p>
+      <div class="math-block">$$
+      C(g) = 0.005\, g^2 + 9.3\, g + 120 \quad [\text{€/h}]
+      $$</div>
+      <p>The slope is always positive and steepens with $g$. Notice the curve does not start at the origin ($C(0) = 120\ \text{€/h}$): this constant intercept represents the hourly <strong>no-load cost</strong> incurred whenever the unit is synchronised online (distinct from <strong>start-up costs</strong>, which are one-off fees charged per start-up event rather than an hourly constant).</p>
+
+      <p>Suppose the market price is $\lambda$ €/MWh. As a price taker, the generator chooses its generation rate $g$ to maximise short-term operating profit:</p>
+      <div class="math-block">$$
+      \max_g \bigl[\lambda g - C(g)\bigr]
+      $$</div>
+      <p>By KKT stationarity $\frac{\partial L}{\partial g} = \lambda - \frac{\mathrm{d}C}{\mathrm{d}g}(g^*) = 0$, the optimal output satisfies:</p>
+      <div class="math-block">$$
+      C'(g^*) \equiv \frac{\mathrm{d}C}{\mathrm{d}g}(g^*) = \lambda
+      $$</div>
+      <p>Unit check: $\frac{\mathrm{d}C}{\mathrm{d}g}$ has units $\frac{\text{€/h}}{\text{MW}} = \text{€/MWh}$. The generator increases output until any further increase causes a marginal loss. In our example, the <strong>marginal cost function</strong> is $C'(g) = 0.01\, g + 9.3$.</p>
+
+      <p>On the marginal cost graph, the area under $C'(g)$ over $[0, g^*]$ equals total variable cost $\int_0^{g^*} C'(g)\,\mathrm{d}g = C(g^*) - C(0)$, while the area between the price line $\lambda$ and $C'(g)$ equals:</p>
+      <div class="math-block">$$
+      \int_0^{g^*} \bigl(\lambda - C'(g)\bigr)\,\mathrm{d}g = \lambda g^* - \bigl(C(g^*) - C(0)\bigr) = \lambda g^* - C(g^*) + 120
+      $$</div>
+      <p>This area is the <strong>contribution margin</strong> (quasi-rent) towards covering no-load, start-up, and fixed capital costs. When a non-zero no-load cost $C(0) = 120\ \text{€/h}$ is present, <strong>actual short-run net profit must subtract the no-load cost from the contribution margin area</strong>. For instance, at $g^* = 100\ \text{MW}$ and $\lambda = C'(100) = 10.3\ \text{€/MWh}$, the shaded triangle area is $\frac{1}{2} \times (10.3 - 9.3) \times 100 = 50\ \text{€/h}$, whereas net profit after subtracting $120\ \text{€/h}$ no-load cost is $50 - 120 = -70\ \text{€/h}$.</p>
+
+      <p><strong>Capacity limits and inframarginal rent</strong>: Generators are commonly limited by their capacity $G$, which may bind before price limits output:</p>
+      <div class="math-block">$$
+      h(g) = g \le G \quad\leftrightarrow\quad \mu
+      $$</div>
+      <p>KKT stationarity becomes $\lambda - C'(g^*) - \mu^* = 0$, giving the shadow price:</p>
+      <div class="math-block">$$
+      \mu^* = \lambda - C'(g^*)
+      $$</div>
+      <p>When binding (e.g. $G = 250\ \text{MW}$ so $g^* = G = 250\ \text{MW}$), $\mu^*$ measures the marginal benefit of an incremental increase in capacity $G$ and is called the <strong>inframarginal rent</strong>—the difference between the market price $\lambda$ and the generator's marginal cost $C'(g^*)$.</p>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-8-generator-surplus.png" alt="Generator marginal cost curve and net generator surplus (contribution margin) without capacity limit" loading="lazy">
+          <figcaption>Figure 8-2: Net generator surplus (contribution margin) and variable costs without a binding capacity limit (Source: Lecture 8 slide 22, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-8-inframarginal-rent.png" alt="Inframarginal rent when generator output is constrained at capacity G = 250 MW" loading="lazy">
+          <figcaption>Figure 8-3: Inframarginal rent $\mu^* = \lambda - C'(g^*)$ when capacity is binding at $g^* = G = 250\ \text{MW}$ (Source: Lecture 8 slide 24, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+        </figure>
+      </div>
+
+      <h3 id="sec-consumer">Consumer Utility Function &amp; Optimal Behaviour</h3>
+      <p>A consumer consuming electricity at a rate $d$ MW has a utility or value function $U(d)$ in €/h measuring their benefit (e.g. manufacturing profit). Typically $U'(d) > 0$ with diminishing marginal utility $U''(d) < 0$.</p>
+      <p><strong>Example</strong>: A widget manufacturer has the utility function (monotonically increasing and concave over $d \in [0, 20]\ \text{MW}$):</p>
+      <div class="math-block">$$
+      U(d) = 0.0667\, d^3 - 8\, d^2 + 300\, d \quad [\text{€/h}]
+      $$</div>
+      <p>Facing market price $\lambda$ €/MWh, a price-taking consumer maximises net consumer surplus:</p>
+      <div class="math-block">$$
+      \max_d \bigl[U(d) - \lambda d\bigr]
+      $$</div>
+      <p>KKT stationarity yields:</p>
+      <div class="math-block">$$
+      U'(d^*) \equiv \frac{\mathrm{d}U}{\mathrm{d}d}(d^*) = \lambda
+      $$</div>
+      <p>$U'(d)$ is the <strong>inverse demand curve</strong> (or marginal utility curve), showing the price $\lambda$ the consumer is willing to pay at each consumption rate $d$. Here $U'(d) = 0.2\, d^2 - 16\, d + 300$; reversing the axes yields the demand function $D(\lambda) = -\sqrt{(\lambda + 20)/0.2} + 40$ (satisfying $D(U'(d)) = d$).</p>
+
+      <p>The area under the inverse demand curve gives <strong>gross consumer surplus</strong> ($U(d^*)$), while the area below $U'(d)$ and above the market price $\lambda$ is <strong>net consumer surplus</strong>, $U(d^*) - \lambda d^*$. If consumption is bounded by machinery size $d \le D \leftrightarrow \mu$ (e.g. $d^* = D = 10\ \text{MW}$), KKT stationarity gives $\mu^* = U'(d^*) - \lambda$, the marginal value of relaxing the consumption limit.</p>
+
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-8-consumer-surplus.png" alt="Inverse demand curve and net consumer surplus above market price" loading="lazy">
+        <figcaption>Figure 8-4: Net consumer surplus below the inverse demand (marginal utility) curve and above the electricity price (Source: Lecture 8 slide 31, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+      </figure>
+
+      <div class="callout tip">
+        <div class="callout-title">Time-Shifting and Location-Shifting of Demand (China Practice)</div>
+        <ul>
+          <li><strong>Time-shifting</strong>: Consumers can shift electricity consumption across time in response to price signals. Across China, industrial and commercial <strong>time-of-use (TOU) tariffs (including midday deep-valley rates)</strong>, regenerative electric heating, and off-peak industrial scheduling are widely deployed—in provinces such as Shandong, Zhejiang, and Guangdong, commercial users cut costs by scheduling production, thermal storage, or behind-the-meter BESS charging during midday solar troughs and negative-price hours.</li>
+          <li><strong>Location-shifting</strong>: Electricity-intensive industries relocate to regions with cheap, reliable power (e.g. aluminium smelting requires ~15 MWh/tonne). China exhibits two national-scale spatial rebalancing initiatives: (1) <strong>westward green migration of aluminium smelting</strong>, where capacity has shifted from high-cost eastern coal provinces (Shandong, Henan) toward <strong>Yunnan</strong> ("Green Aluminium Valley" powered by hydro), <strong>Xinjiang</strong>, and <strong>Inner Mongolia</strong> (low-cost coal and desert renewable bases); and (2) the <strong>"East Data, West Computing"</strong> initiative, steering data-centre computing loads to western renewable and UHV-sending hubs (Inner Mongolia, Gansu, Ningxia, Guizhou).</li>
+        </ul>
+      </div>
+
+      <h2 id="sec-single-node">4. Supply and Demand at a Single Node</h2>
+
+      <h3 id="sec-welfare-max">Welfare Maximisation &amp; Market Clearing</h3>
+      <p>Extending to many consumers $b$ (consumption $d_b$, utility $U_b(d_b)$) and many generators $s$ (output $g_s$, cost $C_s(g_s)$) at a single node, we horizontally aggregate individual marginal cost and marginal utility curves to form market supply and demand curves; their intersection determines clearing quantity and price $\lambda^*$.</p>
+      <p>The linear numerical example below (aggregate marginal generation cost $C'(q) = 0.1\,q$ €/MWh, aggregate marginal consumer utility $U'(q) = 10 - 0.1\,q$ €/MWh) illustrates clearing at $q^* = 50\ \text{MW}$ and $\lambda^* = 5\ \text{€/MWh}$:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">Cleared Power $q$ [MW]</th>
+              <th class="num">Aggregate Marginal Cost $C'(q)$ [€/MWh]</th>
+              <th class="num">Aggregate Marginal Utility $U'(q)$ [€/MWh]</th>
+              <th>Market State &amp; Marginal Net Benefit (€/MWh)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="num">20</td><td class="num">2.0</td><td class="num">8.0</td><td>$U' > C'$, marginal net benefit $6.0\ \text{€/MWh}$ (note: integrating a discrete $1\ \text{MW} \times 1\ \text{h}$ increment yields $5.9\ \text{€}$)</td></tr>
+            <tr><td class="num">40</td><td class="num">4.0</td><td class="num">6.0</td><td>$U' > C'$, marginal net benefit $2.0\ \text{€/MWh}$ (note: integrating a discrete $1\ \text{MW} \times 1\ \text{h}$ increment yields $1.9\ \text{€}$)</td></tr>
+            <tr><td class="num"><strong>50</strong></td><td class="num"><strong>5.0</strong></td><td class="num"><strong>5.0</strong></td><td><strong>Market clearing point ($\lambda^* = 5\ \text{€/MWh}$, producer surplus 125 €/h + consumer surplus 125 €/h = 250 €/h)</strong></td></tr>
+            <tr><td class="num">60</td><td class="num">6.0</td><td class="num">4.0</td><td>$C' > U'$, excess generation causes marginal net loss $2.0\ \text{€/MWh}$</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-8-market-clearing.png" alt="Single-node aggregate marginal generation cost and marginal consumer utility clearing at 5 EUR/MWh" loading="lazy">
+        <figcaption>Figure 8-5: Single-node aggregate supply and demand curves clearing at $\lambda^* = 5\ \text{€/MWh}$ with consumer and producer surplus decomposition (Source: Lecture 8 slide 36, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+      </figure>
+
+      <p>From the social planner's perspective, we maximise total economic welfare (sum of consumer and producer surplus):</p>
+      <div class="math-block">$$
+      \max_{\{d_b\}, \{g_s\}} \left[\sum_b U_b(d_b) - \sum_s C_s(g_s)\right]
+      $$</div>
+      <p>subject to the supply–demand balance constraint (plus any generator capacity limits):</p>
+      <div class="math-block">$$
+      g(\{d_b\}, \{g_s\}) = \sum_b d_b - \sum_s g_s = 0 \quad\leftrightarrow\quad \lambda
+      $$</div>
+      <p>The shadow price $\lambda$ is the market price, equal to the marginal cost of supplying an extra 1 MW of demand. Applying KKT stationarity over $\{x\} = \{d_b\} \cup \{g_s\}$ yields:</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      0 &= \frac{\partial f}{\partial d_b} - \lambda^* \frac{\partial g}{\partial d_b} = U_b'(d_b^*) - \lambda^* = 0 \\
+      0 &= \frac{\partial f}{\partial g_s} - \lambda^* \frac{\partial g}{\partial g_s} = -C_s'(g_s^*) + \lambda^* = 0
+      \end{aligned}
+      $$</div>
+      <p>This gives the central result of microeconomics (the First Fundamental Theorem of Welfare Economics applied to electricity markets):</p>
+      <div class="math-block">$$
+      U_b'(d_b^*) = \lambda^*, \qquad C_s'(g_s^*) = \lambda^*
+      $$</div>
+
+      <div class="callout info">
+        <div class="callout-title">Central Theorem: Why Decentralised Markets Maximise Total Welfare</div>
+        <p>The welfare-maximising combination of production and consumption can be achieved by the decentralised profit-maximising decisions of producers and utility-maximising decisions of consumers, provided perfect competition holds (many price-taking actors, homogeneous goods, perfect information, no entry/exit barriers) and the market price equals the shadow price $\lambda^*$ of the supply-balance constraint. (If inequality constraints such as generator capacities bind, these equations receive additional multiplier terms $\mu_i^* > 0$.)</p>
+      </div>
+
+      <h3 id="sec-real-examples">Real Electricity Market Platforms</h3>
+      <ul>
+        <li><strong>China's multi-tier power trading platforms</strong>: <strong>Beijing Power Exchange</strong> operates inter-provincial medium/long-term and inter-provincial spot markets across the State Grid area, <strong>Guangzhou Power Exchange</strong> operates the Southern Regional Electricity Market, and provincial exchanges (<strong>Shandong, Shanxi, Guangdong, Gansu</strong>, etc.) publish day-ahead and real-time clearing prices, load/renewable forecasts, and congested corridors.</li>
+        <li><strong>Open international teaching datasets</strong>: <a href="https://energy-charts.de" target="_blank" rel="noopener">energy-charts.de</a> (hourly load and generation by source) and <a href="https://www.epexspot.com" target="_blank" rel="noopener">epexspot.com</a> (hourly day-ahead auction supply/demand bid curves) provide open-access hourly datasets well-suited for quantitative coursework exercises (note that in practice substantial electricity is also traded over-the-counter, OTC, so exchange bid curves only partially map onto the system-wide merit order).</li>
+      </ul>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="Lecture Navigation">
+          <a class="pager-link pager-prev" href="es-7-optimisation.html">
+            <span class="pager-label">← Previous Lecture</span>
+            <span class="pager-title">Lecture 7: Optimisation</span>
+          </a>
+          <a class="pager-link pager-next" href="es-9-complex_markets.html">
+            <span class="pager-label">Next Lecture →</span>
+            <span class="pager-title">Lecture 9: Complex Markets</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>Original Course: Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin (Summer Semester 2025) · Copyright © Tom Brown, 2018–2025, unless otherwise attributed · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>; localized and adapted with verified Chinese empirical data and literature (Edition Date: Dec 23, 2026).</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← Back to Course Index (Energy Systems 2025)</a></span>
+            <span>Built on pies_web Design System · Local <a href="../vendor/katex/LICENSE">KaTeX 0.16.11 (MIT)</a></span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

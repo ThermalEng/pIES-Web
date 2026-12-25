@@ -10,7 +10,7 @@
  * - 实时展示依据 output_contract 静态推导的输出列与量纲预览。
  */
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import {
   Alert,
@@ -35,13 +35,21 @@ import type {
 } from '../../types'
 import type { StageCatalogEntryDto } from '../config'
 import { createGeneratorDataset, updateGeneratorRecipe } from './api'
+import { formatSeriesDuration } from './mappers'
 import {
+  DEFAULT_FORMULA_BUILTIN_VARS,
+  DEFAULT_FORMULA_FUNCTIONS,
   buildDefaultArrayItem,
   buildDefaultGeneratorParameters,
   collectSelectableColumns,
   deriveStaticOutputPreview,
   findDescendantDatasetIds,
   readDataReferenceConstraint,
+  suggestFormulaAlias,
+  validateDailySchedulePeriods,
+  validateEqualLengthInputs,
+  validateFormulaExpression,
+  validateGeneratorParameterSemantics,
 } from './generatorDag'
 import type { SelectableColumnOption } from './generatorDag'
 
@@ -52,12 +60,63 @@ export interface DataGeneratorDialogProps {
   datasets: Dataset[]
   latestVersionByDs: Record<number, DatasetVersion | undefined>
   editingDataset: Dataset | null
+  /** 若为 true，提示保存后将自动触发数据序列生成（用于建模页快速入口）。 */
+  autoRegenerate?: boolean
+  projectBaseline?: {
+    resolution?: string | null
+    start_year?: number | null
+    operation_years?: number | null
+  } | null
   onClose: () => void
   onSaved: (dataset: Dataset, isEdit: boolean) => void
 }
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return v !== null && typeof v === 'object' && !Array.isArray(v)
+}
+
+/** 在公式输入框光标处插入代码片段，按需防粘连自动补单空格。 */
+function insertFormulaTokenAtCursor(
+  current: string,
+  token: string,
+  range: [number, number] | null,
+): { next: string; caret: number } {
+  const start = range ? Math.max(0, Math.min(range[0], current.length)) : current.length
+  const end = range ? Math.max(start, Math.min(range[1], current.length)) : current.length
+  const before = current.slice(0, start)
+  const after = current.slice(end)
+  const needSpaceBefore = before.length > 0 && !/[\s(,]$/.test(before) && !/^[),]/.test(token)
+  const needSpaceAfter = after.length > 0 && !/^[\s),]/.test(after) && !/^[(]$/.test(token)
+  const inserted = `${needSpaceBefore ? ' ' : ''}${token}${needSpaceAfter ? ' ' : ''}`
+  return {
+    next: `${before}${inserted}${after}`,
+    caret: before.length + inserted.length,
+  }
+}
+
+const FORMULA_FUNC_CHIPS: readonly { name: string; snippet: string }[] = [
+  { name: 'max', snippet: 'max(a, b)' },
+  { name: 'min', snippet: 'min(a, b)' },
+  { name: 'clip', snippet: 'clip(x, lo, hi)' },
+  { name: 'if_else', snippet: 'if_else(cond, a, b)' },
+  { name: 'abs', snippet: 'abs(x)' },
+  { name: 'sqrt', snippet: 'sqrt(x)' },
+  { name: 'round', snippet: 'round(x, 2)' },
+  { name: 'pow', snippet: 'pow(a, b)' },
+  { name: 'floor', snippet: 'floor(x)' },
+  { name: 'ceil', snippet: 'ceil(x)' },
+  { name: 'exp', snippet: 'exp(x)' },
+  { name: 'log', snippet: 'log(x)' },
+  { name: 'sin', snippet: 'sin(x)' },
+  { name: 'cos', snippet: 'cos(x)' },
+]
+
+const FORMULA_BUILTIN_HINTS: Readonly<Record<string, { zh: string; en: string }>> = {
+  step: { zh: '时间步序号 (0..N-1)', en: 'Step index (0..N-1)' },
+  hour_of_day: { zh: '日内小时 (0..23.75)', en: 'Hour of day (0..23.75)' },
+  day_of_year: { zh: '年内第几天 (1..366)', en: 'Day of year (1..366)' },
+  month: { zh: '月份 (1..12)', en: 'Month (1..12)' },
+  year: { zh: '年份', en: 'Calendar year' },
 }
 
 function localizedPluginTitle(plugin: StageCatalogEntryDto, zh: boolean): string {
@@ -105,12 +164,23 @@ function decodeRefValue(encoded: string): { dataset_id: number | ''; column: str
   return { dataset_id: Number.isInteger(idNum) && idNum >= 1 ? idNum : '', column: col }
 }
 
-function formatRefOptionLabel(opt: SelectableColumnOption, zh: boolean): string {
+function formatRefOptionLabel(
+  opt: SelectableColumnOption,
+  zh: boolean,
+  projectBaseline?: DataGeneratorDialogProps['projectBaseline'],
+): string {
   const unitPart = opt.unit ? ` [${opt.unit}]` : ''
   const resPart = opt.resolution ? ` · ${opt.resolution}` : ''
+  const duration = formatSeriesDuration({
+    rowCount: opt.rowCount,
+    resolution: opt.resolution,
+    locale: zh ? 'zh' : 'en',
+    projectBaseline,
+  })
+  const durPart = duration ? ` · ${duration}` : ''
   const modePart = opt.sourceMode ? ` · ${opt.sourceMode}` : ''
   const pendingPart = !opt.hasVersions ? (zh ? ' (待生成)' : ' (pending)') : ''
-  return `${opt.datasetName} (#${opt.datasetId}) · ${opt.column}${unitPart}${resPart}${modePart}${pendingPart}`
+  return `${opt.datasetName} (#${opt.datasetId}) · ${opt.column}${unitPart}${resPart}${durPart}${modePart}${pendingPart}`
 }
 
 function parseDatasetColumnRef(
@@ -295,6 +365,8 @@ export function DataGeneratorDialog({
   datasets,
   latestVersionByDs,
   editingDataset,
+  autoRegenerate = false,
+  projectBaseline,
   onClose,
   onSaved,
 }: DataGeneratorDialogProps) {
@@ -310,6 +382,8 @@ export function DataGeneratorDialog({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [diagnostics, setDiagnostics] = useState<Diagnostic[]>([])
+  const formulaInputRefs = useRef<Record<string, HTMLTextAreaElement | null>>({})
+  const formulaRangesRef = useRef<Record<string, [number, number] | null>>({})
 
   const selectedPlugin = useMemo(
     () => plugins.find((p) => p.ref === pluginRef) ?? null,
@@ -349,8 +423,8 @@ export function DataGeneratorDialog({
   )
 
   const outputPreview = useMemo(
-    () => deriveStaticOutputPreview(selectedPlugin, params, allUnfilteredColumns),
-    [selectedPlugin, params, allUnfilteredColumns],
+    () => deriveStaticOutputPreview(selectedPlugin, params, allUnfilteredColumns, projectBaseline),
+    [selectedPlugin, params, allUnfilteredColumns, projectBaseline],
   )
 
   const handlePluginChange = (nextRef: string) => {
@@ -390,6 +464,18 @@ export function DataGeneratorDialog({
     const built = buildSubmittedParameters(selectedPlugin?.parameters_schema, params, zh)
     if (built.error || built.parameters === null) {
       setError(built.error ?? (zh ? '参数校验失败' : 'Parameter validation failed'))
+      return
+    }
+
+    const semanticError = validateGeneratorParameterSemantics(
+      selectedPlugin?.parameters_schema,
+      built.parameters,
+      allUnfilteredColumns,
+      projectBaseline,
+      locale,
+    )
+    if (semanticError) {
+      setError(semanticError)
       return
     }
 
@@ -434,6 +520,53 @@ export function DataGeneratorDialog({
       .map(([key, prop]) => ({ key, prop, required: reqSet.has(key) }))
   }, [selectedPlugin])
 
+  const formulaInputsMetaByField = useMemo(() => {
+    const map: Record<
+      string,
+      { aliasField: string; sourceField: string; reserved: string[] }
+    > = {}
+    for (const { prop } of schemaProps) {
+      if (!isPlainObject(prop.formula_expression)) continue
+      const rule = prop.formula_expression
+      const inputsField = typeof rule.inputs_field === 'string' ? rule.inputs_field : ''
+      const aliasField = typeof rule.alias_field === 'string' ? rule.alias_field : ''
+      const sourceField = typeof rule.source_field === 'string' ? rule.source_field : ''
+      if (!inputsField || !aliasField) continue
+      const funcs =
+        Array.isArray(rule.allowed_functions) && rule.allowed_functions.length > 0
+          ? rule.allowed_functions.filter((x): x is string => typeof x === 'string')
+          : [...DEFAULT_FORMULA_FUNCTIONS]
+      const builtins =
+        Array.isArray(rule.builtin_vars) && rule.builtin_vars.length > 0
+          ? rule.builtin_vars.filter((x): x is string => typeof x === 'string')
+          : [...DEFAULT_FORMULA_BUILTIN_VARS]
+      map[inputsField] = {
+        aliasField,
+        sourceField,
+        reserved: [...funcs, ...builtins],
+      }
+    }
+    return map
+  }, [schemaProps])
+
+  const insertFormulaToken = (fieldKey: string, token: string) => {
+    const curVal = typeof params[fieldKey] === 'string' ? (params[fieldKey] as string) : ''
+    const { next, caret } = insertFormulaTokenAtCursor(
+      curVal,
+      token,
+      formulaRangesRef.current[fieldKey] ?? null,
+    )
+    updateParam(fieldKey, next)
+    formulaRangesRef.current[fieldKey] = [caret, caret]
+    requestAnimationFrame(() => {
+      const el = formulaInputRefs.current[fieldKey]
+      if (el) {
+        el.focus()
+        el.setSelectionRange(caret, caret)
+      }
+    })
+  }
+
   const renderScalarInput = (
     inputId: string,
     prop: Record<string, unknown>,
@@ -459,14 +592,26 @@ export function DataGeneratorDialog({
           ? String(prop.default)
           : ''
     if (Array.isArray(prop.enum)) {
+      const semOpts =
+        isPlainObject(prop.engineering_semantics) && isPlainObject(prop.engineering_semantics.options)
+          ? (prop.engineering_semantics.options as Record<string, unknown>)
+          : null
       return (
         <Select id={inputId} value={textVal} onChange={(e) => onChange(e.target.value)}>
           <option value="">—</option>
-          {prop.enum.map((opt) => (
-            <option key={String(opt)} value={String(opt)}>
-              {String(opt)}
-            </option>
-          ))}
+          {prop.enum.map((opt) => {
+            const optKey = String(opt)
+            const rawOptSem = semOpts && isPlainObject(semOpts[optKey]) ? semOpts[optKey] : null
+            const optLabel =
+              rawOptSem && isPlainObject(rawOptSem.label)
+                ? engineeringText(rawOptSem.label as EngineeringSemantics['label'], locale) ?? optKey
+                : optKey
+            return (
+              <option key={optKey} value={optKey}>
+                {optLabel}
+              </option>
+            )
+          })}
         </Select>
       )
     }
@@ -499,7 +644,7 @@ export function DataGeneratorDialog({
         >
           <option value="">
             {options.length === 0
-              ? (zh ? '暂无满足条件的上游数据列（请先上传数据或插入上游生成器）' : 'No eligible upstream columns available')
+              ? (zh ? '暂无满足条件的上游数据列（请先上传数据或生成上游数据序列）' : 'No eligible upstream columns available')
               : (zh ? '请选择上游数据集与列…' : 'Select upstream dataset & column…')}
           </option>
           {currentKey && !hasCurrentInOptions ? (
@@ -507,7 +652,7 @@ export function DataGeneratorDialog({
           ) : null}
           {options.map((opt) => (
             <option key={refOptionKey(opt)} value={refOptionKey(opt)}>
-              {formatRefOptionLabel(opt, zh)}
+              {formatRefOptionLabel(opt, zh, projectBaseline)}
             </option>
           ))}
         </Select>
@@ -522,7 +667,7 @@ export function DataGeneratorDialog({
       title={
         isEdit
           ? (zh ? `编辑数据生成器配方 · ${editingDataset?.name ?? ''}` : `Edit Data Generator Recipe · ${editingDataset?.name ?? ''}`)
-          : (zh ? '插入数据生成器' : 'Insert Data Generator')
+          : (zh ? '生成数据序列' : 'Generate data series')
       }
       size="lg"
       footer={
@@ -539,16 +684,22 @@ export function DataGeneratorDialog({
           >
             {isEdit
               ? (zh ? '保存配方' : 'Save recipe')
-              : (zh ? '保存生成器（不立即执行）' : 'Save generator (recipe only)')}
+              : autoRegenerate
+                ? (zh ? '生成数据序列' : 'Generate data series')
+                : (zh ? '保存生成数据序列（不立即执行）' : 'Save data series (recipe only)')}
           </Button>
         </>
       }
     >
       <div className="ies-stack">
         <Alert variant="info">
-          {zh
-            ? '保存配方仅登记数据生成器与上游依赖关系，不立即启动容器生成。完成配置后请点击顶部「重新生成全部」按依赖拓扑序统一生成不可变版本。'
-            : 'Saving registers the generator recipe and DAG dependencies without running containers immediately. Click "Regenerate All" to execute all generators in topological order.'}
+          {autoRegenerate
+            ? (zh
+                ? '保存生成数据序列配方后将自动触发生成，完成后新序列会直接出现在下拉选项中。'
+                : 'Saving this data series recipe automatically triggers generation; once complete, the new series appears in the dropdown.')
+            : (zh
+                ? '保存配方仅登记生成数据序列及其上游依赖关系，不立即启动容器生成。完成配置后请点击顶部「重新生成全部」按依赖拓扑序统一生成不可变版本。'
+                : 'Saving registers the data series recipe and DAG dependencies without running containers immediately. Click "Regenerate All" to execute all generators in topological order.')}
         </Alert>
 
         {plugins.length === 0 ? (
@@ -648,18 +799,91 @@ export function DataGeneratorDialog({
                       )
                       const rows = Array.isArray(params[key]) ? (params[key] as Record<string, unknown>[]) : []
                       const minItems = typeof prop.minItems === 'number' ? prop.minItems : 0
+                      const scheduleCheck = isPlainObject(prop.daily_schedule)
+                        ? validateDailySchedulePeriods(rows, projectBaseline?.resolution, locale, {
+                            requireExactCoverage: prop.daily_schedule.require_exact_coverage !== false,
+                            rejectSubResolutionBoundaries:
+                              prop.daily_schedule.reject_sub_resolution_boundaries !== false,
+                          })
+                        : null
+                      const formulaInputMeta = formulaInputsMetaByField[key]
+                      const rootEqualLenRule =
+                        selectedPlugin?.parameters_schema &&
+                        isPlainObject(selectedPlugin.parameters_schema.equal_length_inputs) &&
+                        selectedPlugin.parameters_schema.equal_length_inputs.inputs_field === key
+                          ? selectedPlugin.parameters_schema.equal_length_inputs
+                          : null
+                      const equalLengthError = rootEqualLenRule
+                        ? validateEqualLengthInputs(
+                            params,
+                            rootEqualLenRule,
+                            allUnfilteredColumns,
+                            projectBaseline,
+                            locale,
+                          )
+                        : null
 
                       return (
                         <div key={key} className="ies-subblock" style={{ gridColumn: '1 / -1' }}>
                           <div className="ies-flex ies-flex--between" style={{ marginBottom: '8px' }}>
                             <div>
-                              <strong>{label}</strong>
+                              <div className="ies-flex ies-flex--wrap" style={{ gap: '6px', alignItems: 'center' }}>
+                                <strong>{label}</strong>
+                                {scheduleCheck ? (
+                                  <Badge
+                                    size="sm"
+                                    variant={scheduleCheck.ok ? 'success' : 'warning'}
+                                    label={
+                                      scheduleCheck.ok
+                                        ? (zh ? '24h 覆盖完整 (48/48)' : '24h complete (48/48)')
+                                        : (zh
+                                            ? `已覆盖 ${scheduleCheck.coveredSlots}/48`
+                                            : `Covered ${scheduleCheck.coveredSlots}/48`)
+                                    }
+                                  />
+                                ) : null}
+                                {rootEqualLenRule ? (
+                                  <Badge
+                                    size="sm"
+                                    variant={equalLengthError ? 'warning' : 'success'}
+                                    label={
+                                      equalLengthError
+                                        ? (zh ? '长度/分辨率不一致' : 'Length/resolution mismatch')
+                                        : (zh ? '等长校验通过' : 'Equal-length OK')
+                                    }
+                                  />
+                                ) : null}
+                              </div>
                               {hint ? <div className="ies-text-note">{hint}</div> : null}
+                              {scheduleCheck && !scheduleCheck.ok && scheduleCheck.error ? (
+                                <div style={{ color: 'var(--ies-color-danger, #c62828)', fontSize: '0.82rem', marginTop: '4px' }}>
+                                  {scheduleCheck.error}
+                                </div>
+                              ) : null}
+                              {equalLengthError ? (
+                                <div style={{ color: 'var(--ies-color-danger, #c62828)', fontSize: '0.82rem', marginTop: '4px' }}>
+                                  {equalLengthError}
+                                </div>
+                              ) : null}
                             </div>
                             <Button
                               size="sm"
                               variant="secondary"
-                              onClick={() => updateParam(key, [...rows, buildDefaultArrayItem(itemSchema)])}
+                              onClick={() => {
+                                const newItem = buildDefaultArrayItem(itemSchema)
+                                if (formulaInputMeta) {
+                                  const existingAliases = rows
+                                    .map((r) => (isPlainObject(r) && typeof r[formulaInputMeta.aliasField] === 'string'
+                                      ? String(r[formulaInputMeta.aliasField]).trim()
+                                      : ''))
+                                    .filter(Boolean)
+                                  newItem[formulaInputMeta.aliasField] = suggestFormulaAlias(
+                                    existingAliases,
+                                    formulaInputMeta.reserved,
+                                  )
+                                }
+                                updateParam(key, [...rows, newItem])
+                              }}
                             >
                               {zh ? '+ 添加一项' : '+ Add item'}
                             </Button>
@@ -704,9 +928,39 @@ export function DataGeneratorDialog({
                                       const subId = `dg-param-${key}-${idx}-${subKey}`
                                       const subLabel = propLabel(subKey, rawSub, locale)
                                       const patchRow = (nextVal: unknown) => {
-                                        const nextRows = rows.map((r, i) =>
-                                          i === idx ? { ...r, [subKey]: nextVal } : r,
-                                        )
+                                        const nextRows = rows.map((r, i) => {
+                                          if (i !== idx) return r
+                                          const updated: Record<string, unknown> = { ...r, [subKey]: nextVal }
+                                          if (
+                                            formulaInputMeta &&
+                                            subKey === formulaInputMeta.sourceField &&
+                                            isPlainObject(nextVal) &&
+                                            typeof nextVal.column === 'string' &&
+                                            nextVal.column.trim()
+                                          ) {
+                                            const curAlias =
+                                              typeof updated[formulaInputMeta.aliasField] === 'string'
+                                                ? String(updated[formulaInputMeta.aliasField]).trim()
+                                                : ''
+                                            if (!curAlias) {
+                                              const otherAliases = rows
+                                                .filter((_, j) => j !== idx)
+                                                .map((other) =>
+                                                  isPlainObject(other) &&
+                                                  typeof other[formulaInputMeta.aliasField] === 'string'
+                                                    ? String(other[formulaInputMeta.aliasField]).trim()
+                                                    : '',
+                                                )
+                                                .filter(Boolean)
+                                              updated[formulaInputMeta.aliasField] = suggestFormulaAlias(
+                                                otherAliases,
+                                                formulaInputMeta.reserved,
+                                                nextVal.column.trim(),
+                                              )
+                                            }
+                                          }
+                                          return updated
+                                        })
                                         updateParam(key, nextRows)
                                       }
                                       if (isPlainObject(rawSub.data_reference)) {
@@ -733,6 +987,217 @@ export function DataGeneratorDialog({
                       )
                     }
 
+                    if (isPlainObject(prop.formula_expression)) {
+                      const rule = prop.formula_expression
+                      const inputsField = typeof rule.inputs_field === 'string' ? rule.inputs_field : ''
+                      const aliasField = typeof rule.alias_field === 'string' ? rule.alias_field : ''
+                      const sourceField = typeof rule.source_field === 'string' ? rule.source_field : ''
+                      const allowedFuncs =
+                        Array.isArray(rule.allowed_functions) && rule.allowed_functions.length > 0
+                          ? rule.allowed_functions.filter((x): x is string => typeof x === 'string')
+                          : [...DEFAULT_FORMULA_FUNCTIONS]
+                      const allowedFuncSet = new Set(allowedFuncs)
+                      const builtinVars =
+                        Array.isArray(rule.builtin_vars) && rule.builtin_vars.length > 0
+                          ? rule.builtin_vars.filter((x): x is string => typeof x === 'string')
+                          : [...DEFAULT_FORMULA_BUILTIN_VARS]
+
+                      const rawInputs = Array.isArray(params[inputsField])
+                        ? (params[inputsField] as Record<string, unknown>[])
+                        : []
+                      const aliasChips = rawInputs
+                        .map((item) => {
+                          if (!isPlainObject(item)) return null
+                          const alias =
+                            typeof item[aliasField] === 'string' ? item[aliasField].trim() : ''
+                          if (!alias) return null
+                          const src = sourceField && isPlainObject(item[sourceField]) ? item[sourceField] : null
+                          const dsId = src ? Number(src.dataset_id) : NaN
+                          const col = src && typeof src.column === 'string' ? src.column.trim() : ''
+                          const opt =
+                            Number.isInteger(dsId) && dsId >= 1 && col
+                              ? allUnfilteredColumns.find(
+                                  (c) => c.datasetId === dsId && c.column === col,
+                                )
+                              : undefined
+                          return { alias, opt }
+                        })
+                        .filter((x): x is { alias: string; opt: SelectableColumnOption | undefined } => x !== null)
+
+                      const exprVal =
+                        typeof params[key] === 'string'
+                          ? (params[key] as string)
+                          : typeof prop.default === 'string'
+                            ? prop.default
+                            : ''
+                      const liveFormulaErr = exprVal.trim()
+                        ? validateFormulaExpression(params, key, rule, locale)
+                        : null
+
+                      return (
+                        <div
+                          key={key}
+                          className="ies-subblock"
+                          data-testid={`dg-formula-editor-${key}`}
+                          style={{ gridColumn: '1 / -1' }}
+                        >
+                          <div className="ies-flex ies-flex--between" style={{ marginBottom: '6px' }}>
+                            <div className="ies-flex ies-flex--wrap" style={{ gap: '6px', alignItems: 'center' }}>
+                              <label htmlFor={`dg-param-${key}`} style={{ fontWeight: 600 }}>
+                                {label}
+                                {required ? <span style={{ color: 'var(--ies-color-danger, #c62828)' }}> *</span> : null}
+                              </label>
+                              {exprVal.trim() ? (
+                                <Badge
+                                  size="sm"
+                                  variant={liveFormulaErr ? 'warning' : 'success'}
+                                  label={
+                                    liveFormulaErr
+                                      ? (zh ? '公式有误' : 'Check formula')
+                                      : (zh ? '公式有效' : 'Formula valid')
+                                  }
+                                />
+                              ) : null}
+                            </div>
+                          </div>
+                          {hint ? (
+                            <div className="ies-text-note" style={{ marginBottom: '8px' }}>
+                              {hint}
+                            </div>
+                          ) : null}
+
+                          <div className="ies-stack--sm" style={{ marginBottom: '8px' }}>
+                            <div className="ies-flex ies-flex--wrap" style={{ gap: '6px', alignItems: 'center' }}>
+                              <span className="ies-text-note" style={{ fontWeight: 500 }}>
+                                {zh ? '插入数据列代码：' : 'Insert column alias:'}
+                              </span>
+                              {aliasChips.length > 0 ? (
+                                aliasChips.map(({ alias, opt }, chipIdx) => (
+                                  <Button
+                                    key={`${alias}-${chipIdx}`}
+                                    type="button"
+                                    size="sm"
+                                    variant="secondary"
+                                    title={
+                                      opt
+                                        ? `${opt.datasetName} (#${opt.datasetId}) · ${opt.column}${opt.unit ? ` [${opt.unit}]` : ''}`
+                                        : alias
+                                    }
+                                    onClick={() => insertFormulaToken(key, alias)}
+                                  >
+                                    <span className="ies-mono">{alias}</span>
+                                    {opt ? (
+                                      <span style={{ opacity: 0.75, marginLeft: '4px', fontSize: '0.78rem' }}>
+                                        ({opt.column}{opt.unit ? ` · ${opt.unit}` : ''})
+                                      </span>
+                                    ) : null}
+                                  </Button>
+                                ))
+                              ) : (
+                                <span className="ies-text-note">
+                                  {zh ? '请先在上方添加输入列并设置变量代码' : 'Add input columns with aliases above'}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="ies-flex ies-flex--wrap" style={{ gap: '6px', alignItems: 'center' }}>
+                              <span className="ies-text-note" style={{ fontWeight: 500 }}>
+                                {zh ? '内置时间变量：' : 'Time vars:'}
+                              </span>
+                              {builtinVars.map((v) => {
+                                const vHint = FORMULA_BUILTIN_HINTS[v]
+                                return (
+                                  <Button
+                                    key={v}
+                                    type="button"
+                                    size="sm"
+                                    variant="secondary"
+                                    title={vHint ? (zh ? vHint.zh : vHint.en) : v}
+                                    onClick={() => insertFormulaToken(key, v)}
+                                  >
+                                    <span className="ies-mono">{v}</span>
+                                  </Button>
+                                )
+                              })}
+                            </div>
+
+                            <div className="ies-flex ies-flex--wrap" style={{ gap: '6px', alignItems: 'center' }}>
+                              <span className="ies-text-note" style={{ fontWeight: 500 }}>
+                                {zh ? '函数与运算符：' : 'Functions & ops:'}
+                              </span>
+                              {FORMULA_FUNC_CHIPS.filter((c) => allowedFuncSet.has(c.name)).map((chip) => (
+                                <Button
+                                  key={chip.name}
+                                  type="button"
+                                  size="sm"
+                                  variant="secondary"
+                                  onClick={() => insertFormulaToken(key, chip.snippet)}
+                                >
+                                  <span className="ies-mono">{chip.snippet}</span>
+                                </Button>
+                              ))}
+                              {['+', '-', '*', '/', '(', ')'].map((op) => (
+                                <Button
+                                  key={op}
+                                  type="button"
+                                  size="sm"
+                                  variant="secondary"
+                                  onClick={() => insertFormulaToken(key, op)}
+                                >
+                                  <span className="ies-mono">{op}</span>
+                                </Button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <textarea
+                            id={`dg-param-${key}`}
+                            ref={(el) => {
+                              formulaInputRefs.current[key] = el
+                            }}
+                            className={`ies-input ies-textarea ies-mono ${liveFormulaErr ? 'ies-input--invalid' : ''}`.trim()}
+                            rows={3}
+                            value={exprVal}
+                            placeholder={zh ? '例如：max(x1 - x2, 0)' : 'e.g. max(x1 - x2, 0)'}
+                            aria-invalid={Boolean(liveFormulaErr) || undefined}
+                            onChange={(e) => {
+                              formulaRangesRef.current[key] = [
+                                e.target.selectionStart ?? e.target.value.length,
+                                e.target.selectionEnd ?? e.target.value.length,
+                              ]
+                              updateParam(key, e.target.value)
+                            }}
+                            onSelect={(e) => {
+                              const target = e.currentTarget
+                              formulaRangesRef.current[key] = [
+                                target.selectionStart ?? target.value.length,
+                                target.selectionEnd ?? target.value.length,
+                              ]
+                            }}
+                            onKeyUp={(e) => {
+                              const target = e.currentTarget
+                              formulaRangesRef.current[key] = [
+                                target.selectionStart ?? target.value.length,
+                                target.selectionEnd ?? target.value.length,
+                              ]
+                            }}
+                            onClick={(e) => {
+                              const target = e.currentTarget
+                              formulaRangesRef.current[key] = [
+                                target.selectionStart ?? target.value.length,
+                                target.selectionEnd ?? target.value.length,
+                              ]
+                            }}
+                          />
+                          {liveFormulaErr ? (
+                            <div style={{ color: 'var(--ies-color-danger, #c62828)', fontSize: '0.82rem', marginTop: '4px' }}>
+                              {liveFormulaErr}
+                            </div>
+                          ) : null}
+                        </div>
+                      )
+                    }
+
                     return (
                       <FormField key={key} label={label} htmlFor={`dg-param-${key}`} required={required} hint={hint}>
                         {renderScalarInput(`dg-param-${key}`, prop, params[key], (v) => updateParam(key, v), label)}
@@ -748,7 +1213,14 @@ export function DataGeneratorDialog({
                 <div className="ies-flex ies-flex--wrap" style={{ gap: '8px', alignItems: 'center' }}>
                   <strong>{zh ? '静态输出预览' : 'Static output preview'}</strong>
                   <Badge size="sm" variant="neutral" label={outputPreview.schema} />
-                  <Badge size="sm" variant="info" label={outputPreview.sourceMode} />
+                  <Badge
+                    size="sm"
+                    variant={outputPreview.sourceMode ? 'info' : 'neutral'}
+                    label={
+                      outputPreview.sourceMode ||
+                      (zh ? '随输入自动推导' : 'Derived from inputs')
+                    }
+                  />
                 </div>
                 <div className="ies-flex ies-flex--wrap" style={{ gap: '6px', marginTop: '8px' }}>
                   {outputPreview.columns.length > 0 ? (

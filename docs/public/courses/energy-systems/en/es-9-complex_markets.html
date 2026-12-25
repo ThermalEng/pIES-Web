@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lecture 9: Complex Markets — Energy Systems</title>
+  <meta name="description" content="Energy Systems Lecture 9: Linear generation costs &amp; inelastic demand, welfare maximisation vs. cost minimisation, multi-node network LMP &amp; congestion rent, 3-node PTDF &amp; China provincial negative prices, European bidding zones &amp; FBMC, and multi-period storage optimisation.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="../es-9-complex_markets.html">
+  <link rel="alternate" hreflang="en" href="es-9-complex_markets.html">
+  <script defer src="../vendor/katex/katex.min.js"></script>
+  <script defer src="../vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>Energy Systems Lecture Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a class="nav-link" href="index.html">Course Index</a>
+        <a class="nav-link" href="pies-cases-guide.html">pIES Cases &amp; Comparison</a>
+        <a class="lang-switch" href="../es-9-complex_markets.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">Dark Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Table of Contents">
+      <div class="toc-title">Table of Contents</div>
+      <ul class="toc-list">
+        <li><a href="#sec-rev">1. Optimisation &amp; Welfare Maximisation Revision</a></li>
+        <li><a class="toc-sub" href="#sec-minmax-signs">min/max and KKT Multiplier Signs</a></li>
+        <li><a href="#sec-linear-node">2. Single Node: Linear Costs &amp; Utility</a></li>
+        <li><a class="toc-sub" href="#sec-inelastic">Perfectly Inelastic Demand &amp; KKT Derivation</a></li>
+        <li><a class="toc-sub" href="#sec-cost-min">From Welfare Maximisation to Cost Minimisation</a></li>
+        <li><a href="#sec-network">3. Optimising Nodes in a Network</a></li>
+        <li><a class="toc-sub" href="#sec-two-node-lin">Two-Node Linear Example &amp; Congestion Rent</a></li>
+        <li><a class="toc-sub" href="#sec-two-node-quad">Two-Node Quadratic Cost Comparison</a></li>
+        <li><a href="#sec-three-node">4. Advanced: 3-Node System &amp; PTDF</a></li>
+        <li><a class="toc-sub" href="#sec-redispatch-3">Economic Dispatch, Redispatch &amp; Nodal Prices</a></li>
+        <li><a class="toc-sub" href="#sec-neg-lmp">Negative Nodal Prices</a></li>
+        <li><a href="#sec-europe">5. The European Market &amp; Congestion Management</a></li>
+        <li><a class="toc-sub" href="#sec-bz-solutions">Redispatch, Smaller Zones, LMP &amp; FBMC</a></li>
+        <li><a href="#sec-storage">6. Storage Optimisation &amp; Market Bidding</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 09</span>
+        <span class="meta-pill">Energy Systems 2025</span>
+        <span class="pies-carrier pies-carrier--elec">LMP · Congestion · Storage</span>
+      </div>
+
+      <h1>Complex Markets</h1>
+      <p class="lead">
+        This lecture extends single-node market clearing to complex electricity networks and multi-period storage coupling: clarifying KKT multiplier sign conventions between maximisation and minimisation, deriving Locational Marginal Pricing (LMP) and congestion rent, illustrating counter-intuitive loop flows and negative nodal prices via a 3-node PTDF example, examining European bidding-zone congestion versus China's provincial LMP design, and linking storage shadow values to market bidding alongside an authentic pIES storage arbitrage run.
+      </p>
+
+      <h2 id="sec-rev">1. Optimisation &amp; Welfare Maximisation Revision</h2>
+
+      <h3 id="sec-minmax-signs">min/max and KKT Multiplier Signs</h3>
+      <p>Recall the KKT conditions from Lecture 8 for a maximisation problem $\max_x f(x)$ subject to $g_i(x) = c_i \leftrightarrow \lambda_i$ and $h_j(x) \le d_j \leftrightarrow \mu_j$. In a maximisation problem (e.g. welfare maximisation), increasing $d_j$ can only enlarge the feasible space ($X \subseteq X' \implies \max_{x \in X} f(x) \le \max_{x \in X'} f(x)$), so dual feasibility requires $\mu_j^* \ge 0$.</p>
+      <p>When turning to a <strong>minimisation problem</strong> (e.g. cost minimisation), we use:</p>
+      <div class="math-block">$$
+      \min_{x \in X} f(x) = -\max_{x \in X} \bigl[-f(x)\bigr]
+      $$</div>
+      <p>We keep our definition of the Lagrangian and almost all KKT conditions:</p>
+      <div class="math-block">$$
+      L(x,\lambda,\mu) = f(x) - \sum_i \lambda_i\bigl[g_i(x)-c_i\bigr] - \sum_j \mu_j\bigl[h_j(x)-d_j\bigr]
+      $$</div>
+      <p>except the multiplier signs flip: since enlarging the feasible set can only lower the minimum ($\min_{x \in X} f(x) \ge \min_{x \in X'} f(x)$), inequality multipliers satisfy $\mu_j^* \le 0$ and equality multipliers $\lambda_i^*$ also change sign.</p>
+
+      <p>Recall also the central welfare-maximisation result: for $\max \sum_b U_b(d_b) - \sum_s C_s(g_s)$ subject to $\sum_b d_b - \sum_s g_s = 0 \leftrightarrow \lambda$, stationarity yields $U_b'(d_b^*) = \lambda^*$ and $C_s'(g_s^*) = \lambda^*$.</p>
+
+      <h2 id="sec-linear-node">2. Single Node: Linear Costs &amp; Utility</h2>
+      <p>We now simplify to linear generator costs $C_s(g_s) = o_s g_s$ ($0 \le g_s \le G_s$), giving constant marginal cost $C_s'(g_s) = o_s$ (forming a <strong>supply offer</strong>), and linear consumer utility $U_b(d_b) = v_b d_b$ ($0 \le d_b \le D_b$), giving constant marginal utility $U_b'(d_b) = v_b$ (forming a <strong>demand bid</strong>).</p>
+
+      <p><strong>Linear Supply–Demand Example (Kirschen &amp; Strbac, pp. 56–58)</strong>: Generator offers and consumer bids for 09:00–10:00 on 20 April 2016:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Generator Company</th>
+              <th class="num">Offer Quantity [MW]</th>
+              <th class="num">Marginal Cost [USD/MWh]</th>
+              <th>Consumer Company</th>
+              <th class="num">Bid Quantity [MW]</th>
+              <th class="num">Marginal Utility [USD/MWh]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Red</td><td class="num">200</td><td class="num">12</td><td>Orange</td><td class="num">200</td><td class="num">25</td></tr>
+            <tr><td>Blue</td><td class="num">100</td><td class="num">13</td><td>Yellow</td><td class="num">100</td><td class="num">23</td></tr>
+            <tr><td>Red</td><td class="num">50</td><td class="num">15</td><td>Purple</td><td class="num">150</td><td class="num">22</td></tr>
+            <tr><td>Green</td><td class="num">150</td><td class="num">16</td><td>Yellow</td><td class="num">50</td><td class="num">13</td></tr>
+            <tr><td>Green</td><td class="num">50</td><td class="num">17</td><td>Purple</td><td class="num">50</td><td class="num">11</td></tr>
+            <tr><td>Blue</td><td class="num">50</td><td class="num">18</td><td>Orange</td><td class="num">50</td><td class="num">10</td></tr>
+            <tr><td>Red</td><td class="num">150</td><td class="num">20</td><td>—</td><td class="num">—</td><td class="num">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Stacking offers in ascending cost order and bids in descending utility order, the supply and demand curves intersect at 450 MW and a system marginal price of $\lambda^* = 16\ \text{USD/MWh}$. Dispatch and settlements are:</p>
+
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-9-supply-demand-steps.png" alt="Stepwise supply offer and demand bid curves clearing at 450 MW and 16 USD/MWh" loading="lazy">
+        <figcaption>Figure 9-1: Stepwise linear supply and demand curves clearing at 450 MW and $\lambda^* = 16\ \text{USD/MWh}$ (Source: Lecture 9 slide 10, Kirschen &amp; Strbac).</figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th class="num">Production [MWh]</th>
+              <th class="num">Consumption [MWh]</th>
+              <th class="num">Revenue [USD]</th>
+              <th class="num">Expense [USD]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Red</td><td class="num">250</td><td class="num">—</td><td class="num">4,000</td><td class="num">—</td></tr>
+            <tr><td>Blue</td><td class="num">100</td><td class="num">—</td><td class="num">1,600</td><td class="num">—</td></tr>
+            <tr><td>Green</td><td class="num">100</td><td class="num">—</td><td class="num">1,600</td><td class="num">—</td></tr>
+            <tr><td>Orange</td><td class="num">—</td><td class="num">200</td><td class="num">—</td><td class="num">3,200</td></tr>
+            <tr><td>Yellow</td><td class="num">—</td><td class="num">100</td><td class="num">—</td><td class="num">1,600</td></tr>
+            <tr><td>Purple</td><td class="num">—</td><td class="num">150</td><td class="num">—</td><td class="num">2,400</td></tr>
+            <tr><td><strong>Total</strong></td><td class="num"><strong>450</strong></td><td class="num"><strong>450</strong></td><td class="num"><strong>7,200</strong></td><td class="num"><strong>7,200</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sec-inelastic">Perfectly Inelastic Demand &amp; KKT Derivation</h3>
+      <p>To analyse the KKT equations further, consider a single demand bid of volume $D$ that is <strong>perfectly inelastic</strong> up to a very high marginal utility $v \gg o_s\ (\forall s)$, i.e. $U(d) = vd\ (d \le D)$, where $v$ is the <strong>Value of Lost Load (VOLL)</strong>:</p>
+      <div class="math-block">$$
+      \max_{d, \{g_s\}} \left[vd - \sum_s o_s g_s\right]
+      $$</div>
+      <p>subject to:</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      d - \sum_s g_s &= 0 \quad\leftrightarrow\quad \lambda \\
+      d &\le D \quad\leftrightarrow\quad \mu \\
+      g_s &\le G_s \quad\leftrightarrow\quad \bar{\mu}_s \\
+      -g_s &\le 0 \quad\leftrightarrow\quad \underline{\mu}_s
+      \end{aligned}
+      $$</div>
+
+      <p><strong>Case 1: Single generator type (marginal cost $o$, capacity $G$)</strong></p>
+      <ul>
+        <li><strong>When $D < G$</strong>: Since $v \gg o$, $g^* = d^* = D$. Since $0 < g^* < G$, complementary slackness gives $\underline{\mu}^* = \bar{\mu}^* = 0$. Stationarity $\frac{\partial L}{\partial g} = -o + \lambda^* - \bar{\mu}^* + \underline{\mu}^* = 0$ yields $\lambda^* = o$ (the generator sets the price; zero generator profit and large consumer surplus). For demand, $\frac{\partial L}{\partial d} = v - \lambda^* - \mu^* = 0$ gives $\mu^* = v - \lambda^*$, the marginal benefit of increasing demand.</li>
+        <li><strong>When $D > G$</strong>: The generator dispatches at full capacity $g^* = d^* = G$, so $\underline{\mu}^* = 0$. Since $d^* < D$, $\mu^* = 0$. Demand stationarity gives $\lambda^* = v$ (demand sets the price; zero consumer surplus), and generator stationarity yields $\bar{\mu}^* = v - o$, the <strong>inframarginal rent</strong> (contribution margin towards fixed costs).</li>
+      </ul>
+
+      <p><strong>Case 2: Several generators with strictly ordered costs ($o_1 < o_2 < \dots < o_S$)</strong></p>
+      <p>When enough capacity is available ($D < \sum_s G_s$), the cheapest generators are dispatched first. Let $m$ be the marginal generator where $\sum_{s=1}^{m-1} G_s < D < \sum_{s=1}^m G_s$:</p>
+      <ul>
+        <li>For $s \le m-1$: $g_s^* = G_s$, $\underline{\mu}_s^* = 0$, and $\bar{\mu}_s^* = \lambda^* - o_s$ (inframarginal rents).</li>
+        <li>For the marginal unit $s = m$: $g_m^* = D - \sum_{s=1}^{m-1} G_s$. Since $0 < g_m^* < G_m$, $\underline{\mu}_m^* = \bar{\mu}_m^* = 0$ and therefore $\lambda^* = o_m$.</li>
+      </ul>
+      <p>For example, with $G_1 = 300\ \text{MW}$, $G_2 = 400\ \text{MW}$, $o_1 = 10\ \text{€/MWh}$, $o_2 = 30\ \text{€/MWh}$, and $D = 500\ \text{MW}$, we obtain $m = 2$, $g_1^* = 300\ \text{MW}$, $g_2^* = 200\ \text{MW}$, $\lambda^* = o_2 = 30\ \text{€/MWh}$, and $\bar{\mu}_1^* = o_2 - o_1 = 20\ \text{€/MWh}$.</p>
+
+      <h3 id="sec-cost-min">From Welfare Maximisation to Cost Minimisation</h3>
+      <p>Treating demand as rigidly fixed at $D$ and introducing a dummy generator $g_d = D - \sum_s g_s$ representing <strong>load shedding</strong> (with marginal cost $o_S = v$ and capacity $G_S = \infty$), substituting $d = D - g_d$ and dropping the constant $vD$ recasts welfare maximisation via $\max [-f(x)] = -\min f(x)$ into <strong>total generation cost minimisation</strong> (writing $d$ for constant $D$):</p>
+      <div class="math-block">$$
+      \min_{\{g_s\}} \sum_s o_s g_s
+      $$</div>
+      <p>subject to:</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      \sum_s g_s - d &= 0 \quad\leftrightarrow\quad \lambda \\
+      g_s &\le G_s \quad\leftrightarrow\quad \bar{\mu}_s \\
+      -g_s &\le 0 \quad\leftrightarrow\quad \underline{\mu}_s
+      \end{aligned}
+      $$</div>
+      <p>Note: Because KKT multipliers change sign when switching from maximisation to minimisation, the sign of the balance constraint is also reversed to $\sum_s g_s - d = 0$ so that the marginal price $\lambda$ remains positive.</p>
+
+      <h2 id="sec-network">3. Optimising Nodes in a Network</h2>
+      <p>Extending to multiple nodes $i$ and transmission lines $\ell$ (flows $f_\ell$, incidence matrix $K_{i\ell}$), fixed nodal demand $d_i$ is met by local generation or network flows. Including linearised DC power flow Kirchhoff's Voltage Law (KVL) cycle constraints and thermal limits gives:</p>
+      <div class="math-block">$$
+      \min_{\{g_{i,s}\}, \{f_\ell\}} \sum_{i,s} o_{i,s} g_{i,s}
+      $$</div>
+      <p>subject to:</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      \sum_s g_{i,s} - d_i &= \sum_\ell K_{i\ell} f_\ell \quad\leftrightarrow\quad \lambda_i \qquad (\text{nodal power balance}) \\
+      g_{i,s} &\le G_{i,s} \quad\leftrightarrow\quad \bar{\mu}_{i,s}, \qquad -g_{i,s} \le 0 \quad\leftrightarrow\quad \underline{\mu}_{i,s} \\
+      \sum_{\ell} C_{\ell c} x_\ell f_\ell &= 0 \quad\leftrightarrow\quad \lambda_c \qquad (\text{KVL cycle constraint}) \\
+      f_\ell &\le F_\ell \quad\leftrightarrow\quad \bar{\mu}_\ell, \qquad -f_\ell \le F_\ell \quad\leftrightarrow\quad \underline{\mu}_\ell
+      \end{aligned}
+      $$</div>
+      <p>Each node $i$ now has its own locational market price $\lambda_i$.</p>
+
+      <h3 id="sec-two-node-lin">Two-Node Linear Example &amp; Congestion Rent</h3>
+      <p>Consider two nodes connected by a single line $|f| \le F$: node 1 has $d_1 = 100\ \text{MW}$, $G_1 = 300\ \text{MW}$, $o_1 = 10\ \text{€/MWh}$; node 2 has $d_2 = 100\ \text{MW}$, $G_2 = 300\ \text{MW}$, $o_2 = 20\ \text{€/MWh}$, with balances $g_1 - d_1 = f \leftrightarrow \lambda_1$ and $g_2 - d_2 = -f \leftrightarrow \lambda_2$.</p>
+      <ul>
+        <li><strong>$F = 0$ (separated islands)</strong>: $f^* = 0$, $g_1^* = 100\ \text{MW}$, $g_2^* = 100\ \text{MW}$, $\lambda_1^* = 10\ \text{€/MWh}$, $\lambda_2^* = 20\ \text{€/MWh}$.</li>
+        <li><strong>$F = 50\ \text{MW}$ (congested line)</strong>: Cheap node 1 exports up to capacity $f^* = 50\ \text{MW}$, so $g_1^* = 150\ \text{MW}$, $g_2^* = 50\ \text{MW}$, $\lambda_1^* = 10\ \text{€/MWh}$, $\lambda_2^* = 20\ \text{€/MWh}$. From flow stationarity $\frac{\partial L}{\partial f} = \lambda_1^* - \lambda_2^* - \bar{\mu}^* + \underline{\mu}^* = 0$, we get $\bar{\mu}^* = \lambda_1^* - \lambda_2^* = -10\ \text{€/MWh}$, representing the system cost reduction per MW of transmission expansion.</li>
+        <li><strong>$F = \infty$ (unrestricted capacity)</strong>: $f^* = 100\ \text{MW}$, $g_1^* = 200\ \text{MW}$, $g_2^* = 0$. Since $\bar{\mu}^* = \underline{\mu}^* = 0$, price equalisation holds: $\lambda_1^* = \lambda_2^* = 10\ \text{€/MWh}$.</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Case</th>
+              <th class="num">$\lambda_1^*$ [€/MWh]</th>
+              <th class="num">$\lambda_2^*$ [€/MWh]</th>
+              <th class="num">Demand Pays [€/h]</th>
+              <th class="num">Generator Revenue [€/h]</th>
+              <th class="num">Flow $f^*$ [MW]</th>
+              <th class="num">Congestion Rent [€/h]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>$F = 0$</td><td class="num">10</td><td class="num">20</td><td class="num">3,000</td><td class="num">3,000</td><td class="num">0</td><td class="num">0</td></tr>
+            <tr><td>$F = 50\ \text{MW}$</td><td class="num">10</td><td class="num">20</td><td class="num">3,000</td><td class="num">2,500</td><td class="num">50</td><td class="num">500</td></tr>
+            <tr><td>$F = \infty$</td><td class="num">10</td><td class="num">10</td><td class="num">2,000</td><td class="num">2,000</td><td class="num">100</td><td class="num">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>At $F = 50\ \text{MW}$, consumers pay 3,000 €/h while generators receive only 2,500 €/h; the 500 €/h difference is the <strong>congestion rent</strong> (merchandising surplus) collected by the network operator. Summing the price-weighted nodal balances yields:</p>
+      <div class="math-block">$$
+      \sum_i \lambda_i^* d_i - \sum_i \lambda_i^* \sum_s g_{i,s}^* = -\sum_i \lambda_i^* \sum_\ell K_{i\ell} f_\ell^* = \sum_\ell f_\ell^* \bigl(\lambda_{\text{end}}^* - \lambda_{\text{start}}^*\bigr)
+      $$</div>
+      <p>Thus each line's congestion rent equals $\Delta\lambda \times f$—buying low at the sending node and selling high at the receiving node—and vanishes only if flow or price difference is zero.</p>
+
+      <h3 id="sec-two-node-quad">Two-Node Quadratic Cost Comparison</h3>
+      <p>With linear marginal costs $C_1'(g_1) = 10 + 0.01\,g_1$ ($d_1 = 500\ \text{MW}$) and $C_2'(g_2) = 13 + 0.02\,g_2$ ($d_2 = 1,500\ \text{MW}$), the equilibria under $F=0$, $F=\infty$, and $F=400\ \text{MW}$ compare as follows:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th class="num">Separate Markets ($F=0$)</th>
+              <th class="num">Single Market ($F=\infty$)</th>
+              <th class="num">Constrained Market ($F=400$)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>$g_1^*$ [MW] / $\lambda_1^*$ [€/MWh]</td><td class="num">500 / 15.00</td><td class="num">1,433 / 24.33</td><td class="num">900 / 19.00</td></tr>
+            <tr><td>$g_2^*$ [MW] / $\lambda_2^*$ [€/MWh]</td><td class="num">1,500 / 43.00</td><td class="num">567 / 24.33</td><td class="num">1,100 / 35.00</td></tr>
+            <tr><td>Flow $f^*$ [MW] / $\bar{\mu}^*$ [€/MWh]</td><td class="num">0 / -28</td><td class="num">933 / 0</td><td class="num">400 / -16</td></tr>
+            <tr><td>Generator revenue $\sum \lambda_s g_s$ [€/h]</td><td class="num">72,000</td><td class="num">48,660</td><td class="num">55,600</td></tr>
+            <tr><td>Demand payments $\sum \lambda_s d_s$ [€/h]</td><td class="num">72,000</td><td class="num">48,660</td><td class="num">62,000</td></tr>
+            <tr><td>Congestion rent [€/h]</td><td class="num">0</td><td class="num">0</td><td class="num">6,400</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="sec-three-node">4. Advanced: 3-Node System &amp; PTDF</h2>
+      <p>For meshed networks, it is convenient to use the <strong>Power Transfer Distribution Factors (PTDF)</strong> formulation $f_\ell = \sum_k \text{PTDF}_{\ell k} p_k$ (where $p_k = \sum_s g_{k,s} - d_k$), replacing nodal balance and KVL cycle equations with one overall power conservation constraint $\sum_i p_i = 0$ and thermal limits $|f_\ell| \le F_\ell$.</p>
+
+      <h3 id="sec-redispatch-3">Economic Dispatch, Redispatch &amp; Nodal Prices</h3>
+      <p>Consider Kirschen &amp; Strbac's 3-node system ($\sum_i d_i = 410\ \text{MW}$, with $d_1=50\ \text{MW}$, $d_2=60\ \text{MW}$, $d_3=300\ \text{MW}$):</p>
+      <ul>
+        <li><strong>Generators</strong>: Node 1 has A (140 MW, 7.5 €/MWh) and B (285 MW, 6 €/MWh); Node 2 has C (90 MW, 14 €/MWh); Node 3 has D (85 MW, 10 €/MWh).</li>
+        <li><strong>Lines</strong>: $1 \to 2$ (reactance 0.2 p.u., capacity 126 MW); $1 \to 3$ (0.2 p.u., 250 MW); $2 \to 3$ (0.1 p.u., 130 MW).</li>
+      </ul>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-9-3node-topology.png" alt="Three-node meshed network topology with generators A, B, C, D and loads" loading="lazy">
+          <figcaption>Figure 9-2: Three-node meshed system topology and load distribution (total demand 410 MW; Source: Lecture 9 slide 44, Kirschen &amp; Strbac).</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-9-ptdf-feasible-space.png" alt="PTDF feasible injection rectangle in (Z1, Z2) space with infeasible unconstrained economic dispatch point" loading="lazy">
+          <figcaption>Figure 9-3: Feasible injection space under PTDF limits (red rectangle) and the infeasible unconstrained dispatch point (black dot) (Source: Lecture 9 slide 46, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+        </figure>
+      </div>
+
+      <p>Taking node 3 as slack bus, the PTDF matrix and line flows are:</p>
+      <div class="math-block">$$
+      \text{PTDF} = \begin{pmatrix} 2/5 & -1/5 & 0 \\ 3/5 & 1/5 & 0 \\ 2/5 & 4/5 & 0 \end{pmatrix}, \qquad
+      \begin{aligned}
+      f_{1\to 2} &= \tfrac{1}{5}(2p_1 - p_2) \\
+      f_{1\to 3} &= \tfrac{1}{5}(3p_1 + p_2) \\
+      f_{2\to 3} &= \tfrac{2}{5}(p_1 + 2p_2)
+      \end{aligned}
+      $$</div>
+      <p><strong>1. Unconstrained Economic Dispatch</strong>: Dispatching cheapest units gives $g_B = 285\ \text{MW}$, $g_A = 125\ \text{MW}$, $g_C = g_D = 0$, with $\lambda = o_A = 7.5\ \text{€/MWh}$. With $p_1 = 360\ \text{MW}$ and $p_2 = -60\ \text{MW}$, $f_{1\to 2} = 156\ \text{MW} > 126\ \text{MW}$, violating line $1 \to 2$.</p>
+      <p><strong>2. Economic Redispatch</strong>: Transferring $x\ \text{MW}$ from A (node 1) to D (node 3) gives $f_{1\to 2} = 156 - \frac{2}{5}x = 126 \implies x = 75\ \text{MW}$ ($g_A = 50\ \text{MW}$, $g_D = 75\ \text{MW}$), at a redispatch cost of $75 \times (10 - 7.5) = 187.5\ \text{€/h}$.</p>
+      <p><strong>3. Nodal Marginal Prices</strong> (cost of supplying an additional 1 MW at each node):</p>
+      <ul>
+        <li>Node 1 is served locally by A: $\lambda_1 = o_A = 7.5\ \text{€/MWh}$;</li>
+        <li>Node 3 cannot import more from node 1 due to $f_{1\to 2}$, so it is served locally by D: $\lambda_3 = o_D = 10\ \text{€/MWh}$;</li>
+        <li>At node 2, increasing demand by $\varepsilon$ ($p_2 \to p_2 - \varepsilon$) while holding $f_{1\to 2} = \frac{1}{5}(2p_1 - p_2) = 126$ requires $p_1 \to p_1 - \frac{1}{2}\varepsilon$ and $p_3 \to p_3 + \frac{3}{2}\varepsilon$, yielding:
+          <div class="math-block">$$
+          \lambda_2 = 1.5\,o_D - 0.5\,o_A = 1.5 \times 10 - 0.5 \times 7.5 = 11.25\ \text{€/MWh}
+          $$</div>
+          Note that $\lambda_2$ is a composite price, not the marginal cost of any single generator.</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Line</th>
+              <th class="num">Flow [MW]</th>
+              <th class="num">'From' Price [€/MWh]</th>
+              <th class="num">'To' Price [€/MWh]</th>
+              <th class="num">Congestion Rent [€/h]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>$1 \to 2$</td><td class="num">126</td><td class="num">7.50</td><td class="num">11.25</td><td class="num">472.5</td></tr>
+            <tr><td>$1 \to 3$</td><td class="num">159</td><td class="num">7.50</td><td class="num">10.00</td><td class="num">397.5</td></tr>
+            <tr><td>$2 \to 3$</td><td class="num">66</td><td class="num">11.25</td><td class="num">10.00</td><td class="num">-82.5</td></tr>
+            <tr><td><strong>Total</strong></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num"><strong>787.5</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Two counter-intuitive insights follow: first, KVL forces a flow from higher-price node 2 to lower-price node 3, producing a negative congestion rent on $2 \to 3$; second, an uncongested line ($1 \to 3$) still earns congestion rent whenever congestion exists elsewhere in the network ($1 \to 2$). (Erratum note: slide 51 in the original PDF listed 427.5 for $1 \to 2$; $126 \times (11.25 - 7.50) = 472.5\ \text{€/h}$, summing to $472.5 + 397.5 - 82.5 = 787.5\ \text{€/h}$, matching total demand payments minus generator revenue $4,050 - 3,262.5 = 787.5\ \text{€/h}$.) </p>
+
+      <h3 id="sec-neg-lmp">Negative Nodal Prices</h3>
+      <p>Tightening $F_{2\to 3} = 65\ \text{MW}$ makes $2 \to 3$ binding while $1 \to 2$ is uncongested, giving $\lambda_2 = 2\,o_A - o_D = 5\ \text{€/MWh}$—lower than the marginal cost of any generator! Under severe congestion, nodal prices can even turn <strong>negative</strong>: in Harris's classic example, adding 10 MW of load at node E relieves a bottleneck and allows a 30 €/MWh generator B to replace a 60 €/MWh generator A, reducing total system cost by 300 €/h so that $\lambda_E = -30\ \text{€/MWh}$.</p>
+      <p><strong>Real LMP &amp; negative-price evidence in China's provincial spot markets</strong>: Shandong, Guangdong, Shanxi, and Gansu operate <strong>Locational Marginal Pricing (LMP)</strong> on the generation side. When local renewable peaks coincide with transmission bottlenecks, nodal LMPs fall below zero—for instance, Shandong recorded 845 h (DA) and 899 h (RT) of negative prices in 2023, rising to 10.93% (DA) and 14.21% (RT) in 2024 (Tang, Guo, Kirschen &amp; Kang, <em>Advances in Applied Energy</em>, 2025, 17, 100209, DOI: <code>10.1016/j.adapen.2025.100209</code>). Two distinct drivers must be separated: (a) pure congestion-driven negative LMPs from KVL loop flows, and (b) negative bidding by must-run CHP heating units or subsidised renewables.</p>
+
+      <div class="callout info">
+        <div class="callout-title">pIES Capability Boundary: Why pIES Cannot Endogenously Clear LMP or Congestion-Driven Negative Prices</div>
+        <p>In the integrated energy system planning tool <strong>pIES</strong> (v1.11.0), endogenous clearing of nodal LMPs and KVL congestion-driven negative nodal prices is outside the current solver boundary for three reasons:</p>
+        <ol>
+          <li><strong>No dual/shadow-price export</strong>: <code>ies.solver.highs</code> and <code>ResultAdapter</code> currently export only primal decision variables (<code>col_value</code>) and do not export nodal balance dual multipliers (<code>row_dual</code>), so $\lambda_{i,t}$ cannot be extracted.</li>
+          <li><strong>MILP binaries and presolve reduction</strong>: pIES models include charge/discharge mutual-exclusion binaries ($x \cdot y = 0$) and optional investment binaries (MILP), plus presolve row elimination prior to MPS export, so standard LP shadow prices do not exist without fixing integers and re-solving.</li>
+          <li><strong>KCL-only port network without KVL/PTDF</strong>: pIES enforces nodal power conservation (KCL) without line reactances or KVL cycle constraints; in a pure KCL transport model with strictly positive generator marginal costs, congestion-driven negative LMPs cannot arise mathematically.</li>
+        </ol>
+        <p>Accordingly, pIES is positioned as a <strong>price-taker</strong> optimisation workbench: it cannot endogenously clear market LMPs, but fully supports exogenous spot price time series (including negative-price hours) to optimise storage arbitrage and park investments (see Section 6).</p>
+      </div>
+
+      <h2 id="sec-europe">5. The European Market &amp; Congestion Management</h2>
+      <p>Continental Europe (such as the Germany–Luxembourg bidding zone; Austria was split from the German zone in October 2018) operates large <strong>zonal bidding zones</strong>: the day-ahead market only sees transmission constraints at borders between zones (mostly KCL-only) and ignores internal grid congestion.</p>
+      <p>Because German wind capacity is concentrated in the north while load centres lie in the south, this causes severe north–south internal line overloading; furthermore, under the linear lossless approximation, flows are governed by network topology, branch reactances, and nodal injections, sharing across parallel paths and creating unplanned <strong>loop flows</strong> through neighbouring countries that block cross-border trade (e.g. with Denmark).</p>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-9-eu-bidding-zones.png" alt="Map of existing European electricity market bidding zones" loading="lazy">
+          <figcaption>Figure 9-4: Existing European electricity market bidding zones (Source: Lecture 9 slide 55, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-9-de-congestion-loops.png" alt="Overloaded central German lines and loop flows through neighbouring countries" loading="lazy">
+          <figcaption>Figure 9-5: Central German line overloading and cross-border loop flows (Source: Lecture 9 slide 57, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+        </figure>
+      </div>
+
+      <h3 id="sec-bz-solutions">Redispatch, Smaller Zones, LMP &amp; FBMC</h3>
+      <p>Four main approaches address internal grid congestion:</p>
+      <ul>
+        <li><strong>Solution 1: Redispatch after market clearing</strong>: Network operators curtail northern wind (<em>Einspeisemanagement</em>) and ramp up southern thermal plants after day-ahead clearing. In 2017, this cost 1.4 billion EUR in Germany (0.8 billion EUR redispatch + 0.6 billion EUR renewable compensation) and wasted 5.5 TWh of $\text{CO}_2$-free generation, sometimes requiring Multilateral Remedial Actions (MRA), while giving no locational price signals for siting plants, storage, or P2X.</li>
+        <li><strong>Solution 2: Smaller bidding zones</strong>: Used in Scandinavia and Italy (where small consumer retail prices are uniformised for fairness), exposing inter-zonal congestion in implicit auctions. Fraunholz &amp; Hladik (2018) estimate a German North–South split could initially yield up to 12 €/MWh average price difference and cut redispatch costs by 39% in 2025 and 58% in 2035, though politically contentious.</li>
+        <li><strong>Solution 3: Nodal pricing (LMP)</strong>: Used in US markets, exposing all transmission congestion directly in market clearing.</li>
+        <li><strong>Solution 1.5: Flow-based market coupling (FBMC)</strong>: Uses PTDF matrices in zonal markets to represent critical line constraints directly rather than conservative ATC/NTC "boxing", applied in Central Western Europe (2015–2022) and extended across the northern "Core" region from June 2022.</li>
+      </ul>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-9-nordic-bidding-zones.png" alt="Nordic and Baltic smaller electricity market bidding zones" loading="lazy">
+          <figcaption>Figure 9-6: Smaller bidding zones in Scandinavia and the Baltics (NO1–NO5, SE1–SE4, DK1–DK2, etc.; Source: Lecture 9 slide 61, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-9-fbmc-domain.png" alt="Zonal market model and comparison of ATC rectangular domain versus FBMC polygonal flow domain" loading="lazy">
+          <figcaption>Figure 9-7: Zonal market model and ATC rectangular domain vs. FBMC polygonal flow domain (Source: Lecture 9 slide 64, Van den Bergh, Boury, Delarue).</figcaption>
+        </figure>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">China Market Design Contrast (Nodal Pricing vs. European Zonal Pricing)</div>
+        <p>China's provincial electricity spot market reforms (Guangdong, Shandong, Shanxi, Gansu, etc.) draw directly on US PJM/ERCOT practice by adopting <strong>Locational Marginal Pricing (LMP)</strong> on the generation side (with weighted uniform settlement for consumers), embedding Security-Constrained Economic Dispatch (SCED) directly into spot clearing to avoid Europe's "clear first, massive physical redispatch later" dilemma, while coupling across provinces via inter-provincial spot markets and UHV corridor limits.</p>
+      </div>
+
+      <h2 id="sec-storage">6. Storage Optimisation &amp; Market Bidding</h2>
+      <p>Just as network optimisation couples multiple nodes $i$ in space, storage optimisation couples multiple time periods $t$ (multi-period optimisation). Labelling conventional generators $s$ and storage $r$, we minimise total operating cost:</p>
+      <div class="math-block">$$
+      \min_{\{g_{i,s,t}\}, \{g_{i,r,t,\text{charge}}\}, \{g_{i,r,t,\text{discharge}}\}, \{f_{\ell,t}\}} \left[\sum_{i,s,t} o_{i,s} g_{i,s,t} + \sum_{i,r,t} o_{i,r,\text{charge}} g_{i,r,t,\text{charge}} + \sum_{i,r,t} o_{i,r,\text{discharge}} g_{i,r,t,\text{discharge}}\right]
+      $$</div>
+      <p>subject to nodal power balance (dual $\lambda_{i,t}$) and storage state-of-charge $e_{i,r,t}$ evolution (dual $\tilde{\lambda}_{i,r,t}$):</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      \sum_s g_{i,s,t} + \sum_r \bigl(g_{i,r,t,\text{discharge}} - g_{i,r,t,\text{charge}}\bigr) - d_{i,t} &= \sum_\ell K_{i\ell} f_{\ell,t} \quad\leftrightarrow\quad \lambda_{i,t} \\
+      e_{i,r,t} = \eta_0 e_{i,r,t-1} + \eta_1 g_{i,r,t,\text{charge}} &- \eta_2^{-1} g_{i,r,t,\text{discharge}} \quad\leftrightarrow\quad \tilde{\lambda}_{i,r,t}
+      \end{aligned}
+      $$</div>
+      <p>along with power limits $0 \le g_{i,r,t,\text{charge}} \le G_{i,r,\text{charge}}$, $0 \le g_{i,r,t,\text{discharge}} \le G_{i,r,\text{discharge}}$, energy capacity $0 \le e_{i,r,t} \le E_{i,r}$, and per-step KVL and thermal limits $|f_{\ell,t}| \le F_\ell$.</p>
+
+      <p><strong>Storage Arbitrage &amp; Shadow Value (China Independent BESS Evidence)</strong>: Storage performs "buy low, sell high" arbitrage across time rather than space—charging during low-price renewable surplus hours and discharging during high-price peak hours. In formal Chinese spot provinces (Shandong, Gansu, Shanxi), standalone electrochemical storage stations charge during zero/negative midday solar prices (even earning reverse payments in Shandong) and discharge at evening peaks, complemented by capacity leasing or frequency regulation. By end-2025, China's cumulative new-type storage reached 136 GW / 351 GWh (average duration 2.58 h), surpassing pumped hydro (NEA).</p>
+
+      <div class="callout tip">
+        <div class="callout-title">pIES Benchmark Run: 10 MW / 20 MWh Standalone LFP BESS in Shandong Spot Market (10-Year Horizon)</div>
+        <p>Contrasting with Section 4's endogenous-LMP boundary, feeding a <strong>calibrated synthetic 8,760 h Shandong-pattern spot price series</strong> anchored to Shandong 2023–2024 empirical statistics (Tang et al. 2025; deterministic <code>seed=501</code>, floor -0.08 CNY/kWh, cap 1.30 CNY/kWh, realised range -0.08 to 0.9964 CNY/kWh, mean 0.3418 CNY/kWh, 871 negative-price hours = 9.94%, midday mean 0.0008 CNY/kWh, evening-peak mean 0.6984 CNY/kWh) as an <strong>exogenous price input</strong> into <strong>pIES</strong> (<code>iesplan 1.11.0</code> + <code>ies.solver.highs@1.16.1</code> + <code>ies.evaluator.finance@1.2.0</code>) solves the 10-year (87,648 h) optimal dispatch and financial evaluation of a 10 MW / 20 MWh LFP BESS (18.0M CNY EPC, 0.36M CNY/yr O&amp;M, 6% discount rate; built-in <code>ies.device.battery</code> with 94% charge/discharge efficiency, i.e. model RTE $0.94 \times 0.94 = 88.360\%$; solve time 162.4 s, relative gap $5.14 \times 10^{-5}$; see <a href="../pies-cases/README.md"><code>pies-cases/README.md</code></a> for the full results &amp; methodology manifest):</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Metric Category</th>
+                <th>Key Indicator</th>
+                <th class="num">pIES Optimal Result</th>
+                <th>Methodology &amp; Boundary Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Year-1 Dispatch</td><td>Annual Charge / Discharge</td><td class="num">14,244.19 / 12,593.68 MWh</td><td>Yr-1 ratio 88.413% (initial SOC 50% = 10.0 MWh drops to 10% = 2.0 MWh, releasing 8.0 MWh = +7.52 MWh AC); <strong>Years 2–10 strictly equal 88.360%</strong> (10y cumulative 88.365%)</td></tr>
+              <tr><td>Cycling Intensity</td><td>Nominal 20 MWh FEC (AC-discharge basis)</td><td class="num">629.7 cycles/yr</td><td>787.1 cycles/yr on usable 16 MWh SOC window</td></tr>
+              <tr><td>Negative-Price Capture</td><td>Neg.-Price Charge Volume (Share)</td><td class="num">4,882.17 MWh (34.27%)</td><td>324.2k CNY/yr reverse charging revenue</td></tr>
+              <tr><td>Price Spread</td><td>Avg. Charge / Discharge Price (Spread)</td><td class="num">0.1115 / 0.5383 (0.4268) CNY/kWh</td><td>6.7798M CNY discharge rev., 1.5887M CNY net charge cost</td></tr>
+              <tr><td>Annual Margin</td><td>Arbitrage Margin / Net Cashflow After O&amp;M</td><td class="num">5.1911M / 4.8311M CNY/yr</td><td>Annual O&amp;M 0.3600M CNY/yr</td></tr>
+              <tr><td>10-Year Finance ($r=6\%$)</td><td>NPV / IRR</td><td class="num">+17.5618M CNY / 23.62%</td><td>Static / dynamic payback 3.73 / 4.35 yr</td></tr>
+              <tr><td>Levelised Cost of Storage</td><td>LCOS (Storage-Only / All-In)</td><td class="num">222.78 / 348.93 CNY/MWh</td><td>Price-taker, perfect foresight, no cycling degradation fee</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <figure class="lecture-figure">
+        <img src="../assets/figures/en/es-9-pies-run2-bess.png" alt="Realized BESS price spread and Year-1 arbitrage cashflow breakdown under calibrated Shandong spot profile in pIES Run 2" loading="lazy">
+        <figcaption>Figure 9-8: pIES Run 2 — Realised price spread and Year-1 arbitrage cashflow breakdown for 10 MW / 20 MWh LFP BESS under the calibrated Shandong spot profile (Source: pIES output <code>run2_sd_storage.json</code>).</figcaption>
+      </figure>
+
+      <p>Taking KKT stationarity for $g_{t,\text{discharge}}$ and $g_{t,\text{charge}}$ (dropping $i,r$ indices, assuming zero variable O&amp;M) under this lecture's unified minimisation convention ($\mathcal{L} = f - \sum \lambda g - \sum \mu h$, $h_{\text{upper}} = g - G \le 0 \leftrightarrow \bar{\mu} \le 0$, $h_{\text{lower}} = -g \le 0 \leftrightarrow \underline{\mu} \le 0$):</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      \frac{\partial \mathcal{L}}{\partial g_{t,\text{discharge}}} &= \eta_2^{-1}\tilde{\lambda}_t^* - \lambda_t^* - \bar{\mu}_{t,\text{discharge}}^* + \underline{\mu}_{t,\text{discharge}}^* = 0 \\
+      \frac{\partial \mathcal{L}}{\partial g_{t,\text{charge}}} &= -\eta_1\tilde{\lambda}_t^* + \lambda_t^* - \bar{\mu}_{t,\text{charge}}^* + \underline{\mu}_{t,\text{charge}}^* = 0
+      \end{aligned}
+      $$</div>
+      <p>Algebraic sign check: when $\lambda_t^* > \eta_2^{-1}\tilde{\lambda}_t^*$, the unit discharges at capacity ($\underline{\mu}_{t,\text{discharge}}^* = 0$), yielding $\bar{\mu}_{t,\text{discharge}}^* = \eta_2^{-1}\tilde{\lambda}_t^* - \lambda_t^* < 0$ (dual feasible and zero stationarity); similarly, when $\lambda_t^* < \eta_1\tilde{\lambda}_t^*$, the unit charges at capacity ($\underline{\mu}_{t,\text{charge}}^* = 0$), yielding $\bar{\mu}_{t,\text{charge}}^* = \lambda_t^* - \eta_1\tilde{\lambda}_t^* < 0$.</p>
+      <ul>
+        <li><strong>Discharging acts like a conventional generator</strong> with marginal cost $o_s = \eta_2^{-1}\tilde{\lambda}_t^*$, where the storage shadow price $\tilde{\lambda}_t^*$ (Bellman value / marginal storage value) acts as the "fuel cost".</li>
+        <li><strong>Charging acts like a flexible demand</strong> with willingness to pay $\eta_1\tilde{\lambda}_t^*$ (since storing 1 MWh internally requires $1/\eta_1\ \text{MWh}$ of grid electricity). For hydrogen storage, $\tilde{\lambda}_t^*$ is the hydrogen value; for a hydro dam, $\tilde{\lambda}_t^*$ is the opportunity cost of water that could generate during later high-price hours.</li>
+      </ul>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="Lecture Navigation">
+          <a class="pager-link pager-prev" href="es-8-electricity_markets.html">
+            <span class="pager-label">← Previous Lecture</span>
+            <span class="pager-title">Lecture 8: Electricity Markets</span>
+          </a>
+          <a class="pager-link pager-next" href="es-10-investment.html">
+            <span class="pager-label">Next Lecture →</span>
+            <span class="pager-title">Lecture 10: Investment</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>Original Course: Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin (Summer Semester 2025) · Copyright © Tom Brown, 2018–2025, unless otherwise attributed · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>; localized and adapted with verified Chinese empirical data and literature (Edition Date: Dec 23, 2026).</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← Back to Course Index (Energy Systems 2025)</a></span>
+            <span>Built on pies_web Design System · Local <a href="../vendor/katex/LICENSE">KaTeX 0.16.11 (MIT)</a></span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -50,20 +50,27 @@ export interface DraftConnectionDto {
 
 /** Copy-on-Drop 克隆请求载荷（model.clone_prototype，严格拒绝额外字段）。 */
 export interface ClonePrototypePayloadDto {
-  artifact_id?: number
-  prototype_id?: string
+  prototype_id: string
   name: string
   asset_origin?: DeviceKind
   position?: { x: number; y: number }
+  economics?: DeviceEconomics
 }
 
-/** Copy-on-Drop 分辨率不匹配未绑定提示。 */
-export interface UnboundSeedNoticeDto {
-  slot: string
-  path?: string | null
-  csv_resolution?: string | null
-  project_resolution?: string | null
+/** Copy-on-Drop 报价地区匹配回执。 */
+export interface QuoteMatchInfoDto {
+  action: 'no_economics' | 'matched' | 'unmatched_empty' | 'override'
   reason: string
+  matched_region?: string | null
+  supported_regions: string[]
+}
+
+/** Copy-on-Drop 拖入全新原型时自动按项目地区默认路由初始化财税科目的记录。 */
+export interface TaxCategoryRemappingDto {
+  slot: string
+  from_category: string
+  to_category: string
+  source: string
 }
 
 /** Copy-on-Drop 单条命令执行回执(result)。 */
@@ -71,7 +78,8 @@ export interface ClonePrototypeResultDto {
   device: string
   stored: boolean
   source_prototype?: SourcePrototypeRef | null
-  unbound_notices: UnboundSeedNoticeDto[]
+  quote_match?: QuoteMatchInfoDto
+  tax_category_remappings?: TaxCategoryRemappingDto[]
 }
 
 /** 画布节点深拷贝请求载荷（model.duplicate_device）。 */
@@ -88,6 +96,5 @@ export interface SaveDeviceToLibraryRequestDto {
   tier: DeviceTier
   tags: string[]
   include_economics: boolean
-  include_seed_data: boolean
   revision?: number
 }

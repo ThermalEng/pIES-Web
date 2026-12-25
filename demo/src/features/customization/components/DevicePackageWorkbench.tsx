@@ -3,7 +3,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml'
 
 import { SafeMarkdown } from '../../../components/SafeMarkdown'
@@ -17,20 +17,23 @@ import {
   FormField,
   Input,
   Select,
-  Table,
   Tabs,
-  TBody,
-  TD,
-  TH,
-  THead,
-  TR,
   Textarea,
 } from '../../../components/ui'
 import { errorMessage, useI18n } from '../../../i18n'
 import { pt } from '../../../i18n/pageMessages'
 import { buildYamlSkeleton, isValidDeviceId } from '../../modeling'
+import {
+  filterSizingPropertyNames,
+  renameAnnualSeriesYear,
+} from '../../modeling/components/DeviceEconomicsEditor'
 import { downloadBlob } from '../../../shared/download'
-import type { DeviceCategory, DeviceKind, DeviceTier } from '../../../types'
+import {
+  deriveAnnualConstantUnitCostUnit,
+  deriveInterfaceFlowUnitCostUnit,
+  deriveLinearUnitCostUnit,
+} from '../../../shared/units'
+import type { DeviceCategory, DeviceKind, DevicePropertyRole, DeviceTier } from '../../../types'
 import {
   diagnosticsFromApiError,
   exportDeviceModelZip,
@@ -49,9 +52,7 @@ import {
   derivePublicPublisherFromDeviceId,
   inferMediaType,
   normalizeAssetPath,
-  normalizeDataPath,
   readDevicePackageZip,
-  summarizeCsvEntry,
 } from '../devicePackageZip'
 import type { DevicePackageDraft } from '../devicePackageZip'
 import {
@@ -71,7 +72,7 @@ export interface DevicePackageWorkbenchProps {
   renderDiagnostics: (diagnostics: ModelDiagnosticDto[]) => ReactNode
 }
 
-type WorkbenchSection = 'device' | 'meta' | 'data' | 'media' | 'docs' | 'changelog'
+type WorkbenchSection = 'device' | 'meta' | 'media' | 'docs' | 'changelog'
 type DeviceSubTab = 'params' | 'ports' | 'equations' | 'economics'
 type DocLangTab = 'zh' | 'en'
 
@@ -83,6 +84,69 @@ const DEVICE_CATEGORIES: readonly DeviceCategory[] = [
   'load',
   'network',
 ]
+
+const SUPPORTED_ECON_CURRENCIES = ['CNY', 'USD', 'EUR', 'JPY', 'GBP'] as const
+const COMMON_ECON_REGIONS = ['CN-Mainland', 'US', 'EU', 'JP', 'GB'] as const
+const REGION_CODE_RE = /^[A-Z]{2}(?:-[A-Za-z0-9]+)?$/
+
+function isValidRegionCode(code: string): boolean {
+  return REGION_CODE_RE.test(code) && code !== 'CUSTOM'
+}
+
+function isPriceBasis(value: unknown): value is 'tax_inclusive' | 'tax_exclusive' {
+  return value === 'tax_inclusive' || value === 'tax_exclusive'
+}
+
+function extractCurrencyFromUnit(unit: unknown): string | null {
+  if (typeof unit !== 'string') return null
+  const m = unit.trim().match(/^(CNY|USD|EUR|JPY|GBP)\b/)
+  return m ? m[1] : null
+}
+
+function inferCurrencyFromEconomics(econ: Record<string, unknown>): string | null {
+  const construction = Array.isArray(econ.construction) ? econ.construction : []
+  for (const item of construction) {
+    if (!item || typeof item !== 'object') continue
+    const rec = item as Record<string, unknown>
+    const fixed = rec.fixed && typeof rec.fixed === 'object' ? (rec.fixed as Record<string, unknown>) : null
+    const fixedCur = extractCurrencyFromUnit(fixed?.unit)
+    if (fixedCur) return fixedCur
+    const linear = Array.isArray(rec.linear) ? rec.linear : []
+    for (const fac of linear) {
+      if (!fac || typeof fac !== 'object') continue
+      const uc = (fac as Record<string, unknown>).unit_cost
+      const ucCur = uc && typeof uc === 'object' ? extractCurrencyFromUnit((uc as Record<string, unknown>).unit) : null
+      if (ucCur) return ucCur
+    }
+  }
+  const maintenance = Array.isArray(econ.maintenance) ? econ.maintenance : []
+  for (const m of maintenance) {
+    if (!m || typeof m !== 'object') continue
+    const rec = m as Record<string, unknown>
+    const uc = rec.unit_cost
+    const ucCur = uc && typeof uc === 'object' ? extractCurrencyFromUnit((uc as Record<string, unknown>).unit) : null
+    if (ucCur) return ucCur
+    const sched = rec.schedule
+    if (sched && typeof sched === 'object' && !Array.isArray(sched)) {
+      for (const atom of Object.values(sched as Record<string, unknown>)) {
+        if (!atom || typeof atom !== 'object') continue
+        const sCur = extractCurrencyFromUnit((atom as Record<string, unknown>).unit)
+        if (sCur) return sCur
+      }
+    }
+  }
+  if (econ.energy_tariffs && typeof econ.energy_tariffs === 'object' && !Array.isArray(econ.energy_tariffs)) {
+    for (const tf of Object.values(econ.energy_tariffs as Record<string, unknown>)) {
+      if (!tf || typeof tf !== 'object') continue
+      const pricing = (tf as Record<string, unknown>).pricing
+      if (!pricing || typeof pricing !== 'object') continue
+      const val = (pricing as Record<string, unknown>).value
+      const valCur = val && typeof val === 'object' ? extractCurrencyFromUnit((val as Record<string, unknown>).unit) : null
+      if (valCur) return valCur
+    }
+  }
+  return null
+}
 
 function categoryLabel(cat: DeviceCategory, zh: boolean): string {
   const map: Record<DeviceCategory, [string, string]> = {
@@ -106,10 +170,155 @@ function parseDocRecord(yamlText: string): Record<string, unknown> | null {
   }
 }
 
-function defaultVolumeUnit(portUnit: string): string {
-  if (!portUnit || portUnit === 'kW' || portUnit === 'MW' || portUnit === 'W') return 'kWh'
-  if (portUnit.endsWith('/h') && portUnit.length > 2) return portUnit.slice(0, -2)
-  return portUnit
+function WorkbenchAnnualSeriesSchedule({
+  itemIdx,
+  schedule,
+  defaultUnit,
+  zh,
+  onChange,
+}: {
+  itemIdx: number
+  schedule: Record<string, unknown>
+  defaultUnit: string
+  zh: boolean
+  onChange: (nextSchedule: Record<string, { value: string; unit: string }>) => void
+}) {
+  const [yearDrafts, setYearDrafts] = useState<Record<string, string>>({})
+  const [conflictYear, setConflictYear] = useState<string | null>(null)
+
+  const normalizedSchedule = useMemo(() => {
+    const out: Record<string, { value: string; unit: string }> = {}
+    for (const [yr, rawAtom] of Object.entries(schedule)) {
+      const atom =
+        rawAtom && typeof rawAtom === 'object' && !Array.isArray(rawAtom)
+          ? (rawAtom as Record<string, unknown>)
+          : {}
+      out[yr] = {
+        value: String(atom.value ?? ''),
+        unit: String(atom.unit ?? defaultUnit),
+      }
+    }
+    return out
+  }, [schedule, defaultUnit])
+
+  useEffect(() => {
+    setYearDrafts((prev) => {
+      const next: Record<string, string> = {}
+      for (const k of Object.keys(prev)) {
+        if (Object.prototype.hasOwnProperty.call(normalizedSchedule, k)) next[k] = prev[k]
+      }
+      return next
+    })
+  }, [normalizedSchedule])
+
+  const commitYearRename = (yr: string) => {
+    const raw = yearDrafts[yr]
+    if (raw === undefined) return
+    const result = renameAnnualSeriesYear(normalizedSchedule, yr, raw)
+    if (!result.ok) {
+      if (result.reason === 'duplicate') {
+        setConflictYear(result.conflictYear ?? raw.trim())
+      }
+      setYearDrafts((prev) => {
+        const copy = { ...prev }
+        delete copy[yr]
+        return copy
+      })
+      return
+    }
+    setConflictYear(null)
+    setYearDrafts((prev) => {
+      const copy = { ...prev }
+      delete copy[yr]
+      return copy
+    })
+    if (result.schedule !== normalizedSchedule) onChange(result.schedule)
+  }
+
+  return (
+    <div className="ies-stack" style={{ gap: '6px' }}>
+      {conflictYear ? (
+        <Alert variant="error" closable onClose={() => setConflictYear(null)}>
+          {zh
+            ? `运营年 ${conflictYear} 已存在，已保留原记录，请修改为其他年份或先删除冲突年份。`
+            : `Operating year ${conflictYear} already exists; existing entry preserved. Use another year or remove the conflicting entry first.`}
+        </Alert>
+      ) : null}
+      {Object.entries(normalizedSchedule).map(([yr, atom]) => (
+        <div key={yr} className="ies-form-row" style={{ gap: '8px', alignItems: 'center' }}>
+          <Input
+            aria-label={`maintenance[${itemIdx}].year[${yr}]`}
+            value={yearDrafts[yr] ?? yr}
+            style={{ width: '64px' }}
+            onChange={(e) => {
+              setConflictYear(null)
+              setYearDrafts((prev) => ({ ...prev, [yr]: e.target.value }))
+            }}
+            onBlur={() => commitYearRename(yr)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                commitYearRename(yr)
+              }
+            }}
+          />
+          <Input
+            aria-label={`maintenance[${itemIdx}].schedule[${yr}].value`}
+            value={atom.value}
+            style={{ width: '100px' }}
+            onChange={(e) =>
+              onChange({
+                ...normalizedSchedule,
+                [yr]: { ...atom, value: e.target.value },
+              })
+            }
+          />
+          <Input
+            aria-label={`maintenance[${itemIdx}].schedule[${yr}].unit`}
+            value={atom.unit}
+            placeholder={defaultUnit}
+            style={{ width: '120px' }}
+            onChange={(e) =>
+              onChange({
+                ...normalizedSchedule,
+                [yr]: { ...atom, unit: e.target.value },
+              })
+            }
+          />
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-label={`remove maintenance[${itemIdx}].year[${yr}]`}
+            onClick={() => {
+              setConflictYear(null)
+              const next = { ...normalizedSchedule }
+              delete next[yr]
+              onChange(next)
+            }}
+          >
+            ×
+          </Button>
+        </div>
+      ))}
+      <div>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            setConflictYear(null)
+            const yrs = Object.keys(normalizedSchedule).map(Number).filter(Number.isFinite)
+            const nextYr = String(yrs.length > 0 ? Math.max(...yrs) + 1 : 1)
+            onChange({
+              ...normalizedSchedule,
+              [nextYr]: { value: '0', unit: defaultUnit },
+            })
+          }}
+        >
+          + {zh ? '添加运营年' : 'Add year'}
+        </Button>
+      </div>
+    </div>
+  )
 }
 
 export function DevicePackageWorkbench({
@@ -135,7 +344,6 @@ export function DevicePackageWorkbench({
   const [libraryOpen, setLibraryOpen] = useState(false)
   const [librarySearch, setLibrarySearch] = useState('')
   const [libraryLoadingId, setLibraryLoadingId] = useState<number | null>(null)
-  const [previewCsvPath, setPreviewCsvPath] = useState<string | null>(null)
   const [econRawOpen, setEconRawOpen] = useState(false)
   const [econRawText, setEconRawText] = useState('')
   const [econRawErr, setEconRawErr] = useState<string | null>(null)
@@ -147,11 +355,8 @@ export function DevicePackageWorkbench({
   const [diagnostics, setDiagnostics] = useState<ModelDiagnosticDto[]>([])
 
   const importInputRef = useRef<HTMLInputElement | null>(null)
-  const dataInputRef = useRef<HTMLInputElement | null>(null)
   const mediaInputRef = useRef<HTMLInputElement | null>(null)
   const draftRef = useRef(draft)
-  // 清空固定费后重新输入时沿用原币种（不写入 YAML）
-  const fixedUnitCacheRef = useRef<Record<string, string>>({})
   draftRef.current = draft
 
   const clearValidationState = useCallback(() => {
@@ -217,6 +422,66 @@ export function DevicePackageWorkbench({
     [mediaUrls],
   )
 
+  const [activeRelIdx, setActiveRelIdx] = useState<number | null>(null)
+  const relInputRefs = useRef<Record<number, HTMLInputElement | null>>({})
+
+  const allocateUniquePkgId = (prefix: string, existing: Array<unknown>): string => {
+    const taken = new Set<string>()
+    for (const v of existing) {
+      if (typeof v === 'string' && v.trim()) taken.add(v.trim())
+    }
+    let n = 1
+    while (taken.has(`${prefix}${n}`)) n += 1
+    return `${prefix}${n}`
+  }
+
+  const maintenanceKindLabel = (kind: unknown): string => {
+    if (kind === 'annual_constant') return zh ? '年度固定维护' : 'Annual fixed O&M'
+    if (kind === 'annual_series') return zh ? '指定年大修维护' : 'Scheduled overhaul'
+    if (kind === 'interface_flow') return zh ? '按流量变动维护' : 'Flow-based O&M'
+    return zh ? '维护费' : 'Maintenance'
+  }
+
+  const insertTokenIntoRelation = (token: string) => {
+    if (eqRelations.length === 0) return
+    const targetIdx =
+      activeRelIdx !== null && activeRelIdx >= 0 && activeRelIdx < eqRelations.length
+        ? activeRelIdx
+        : eqRelations.length - 1
+    const curExpr = typeof eqRelations[targetIdx]?.expression === 'string'
+      ? String(eqRelations[targetIdx].expression)
+      : ''
+    const el = relInputRefs.current[targetIdx]
+    const start = el && typeof el.selectionStart === 'number' ? el.selectionStart : curExpr.length
+    const end = el && typeof el.selectionEnd === 'number' ? el.selectionEnd : curExpr.length
+    const before = curExpr.slice(0, start)
+    const after = curExpr.slice(end)
+    const needLeftSpace = before.length > 0 && !/[\s(+\-*/=<>]$/.test(before)
+    const needRightSpace = after.length > 0 && !/^[\s)+\-*/=<>]/.test(after)
+    const inserted = `${needLeftSpace ? ' ' : ''}${token}${needRightSpace ? ' ' : ''}`
+    const nextExpr = `${before}${inserted}${after}`
+    const nextCaret = before.length + inserted.length
+    mutateYamlDoc((doc) => {
+      const eq = { ...((doc.equations as Record<string, unknown>) ?? {}) }
+      const rels = [...((eq.relations as Array<Record<string, unknown>>) ?? [])]
+      if (!rels[targetIdx]) return
+      rels[targetIdx] = { ...rels[targetIdx], expression: nextExpr }
+      eq.relations = rels
+      doc.equations = eq
+    })
+    requestAnimationFrame(() => {
+      const input = relInputRefs.current[targetIdx]
+      if (input) {
+        input.focus()
+        try {
+          input.setSelectionRange(nextCaret, nextCaret)
+        } catch {
+          // ignore selection error on unsupported input
+        }
+      }
+    })
+  }
+
   // Equations & predefined & economics projections from docRecord
   const eqSection = (docRecord?.equations && typeof docRecord.equations === 'object' && !Array.isArray(docRecord.equations))
     ? (docRecord.equations as Record<string, unknown>)
@@ -230,14 +495,24 @@ export function DevicePackageWorkbench({
   const predefinedObj = (docRecord?.predefined_interfaces && typeof docRecord.predefined_interfaces === 'object' && !Array.isArray(docRecord.predefined_interfaces))
     ? (docRecord.predefined_interfaces as Record<string, Record<string, unknown>>)
     : {}
-  const economicsObj = (docRecord?.economics && typeof docRecord.economics === 'object' && !Array.isArray(docRecord.economics))
-    ? (docRecord.economics as Record<string, unknown>)
-    : {}
-
-  const csvSummaries = useMemo(
-    () => draft.dataFiles.map((df) => summarizeCsvEntry(df.path, df.bytes)),
-    [draft.dataFiles],
-  )
+  const regionalEconomicsMap = (docRecord?.regional_economics && typeof docRecord.regional_economics === 'object' && !Array.isArray(docRecord.regional_economics))
+    ? (docRecord.regional_economics as Record<string, Record<string, unknown>>)
+    : null
+  const regionalRegionKeys = regionalEconomicsMap ? Object.keys(regionalEconomicsMap) : []
+  const isRegionalEcon = true
+  const [activeEconRegion, setActiveEconRegion] = useState<string>('')
+  const [newEconRegion, setNewEconRegion] = useState<string>('')
+  const [newEconRegionErr, setNewEconRegionErr] = useState<string | null>(null)
+  const [econCurrencyOverride, setEconCurrencyOverride] = useState<string | null>(null)
+  const effectiveEconRegion =
+    activeEconRegion && regionalEconomicsMap && Object.prototype.hasOwnProperty.call(regionalEconomicsMap, activeEconRegion)
+      ? activeEconRegion
+      : (regionalRegionKeys[0] ?? 'CN-Mainland')
+  const activeEconObj: Record<string, unknown> =
+    effectiveEconRegion && regionalEconomicsMap?.[effectiveEconRegion] && typeof regionalEconomicsMap[effectiveEconRegion] === 'object' && !Array.isArray(regionalEconomicsMap[effectiveEconRegion])
+      ? regionalEconomicsMap[effectiveEconRegion]
+      : {}
+  const activeCurrency = econCurrencyOverride ?? inferCurrencyFromEconomics(activeEconObj) ?? 'CNY'
 
   const predefinedPorts = useMemo(
     () => deviceForm.interfaces.filter((row) => row.type === 'predefined'),
@@ -247,11 +522,34 @@ export function DevicePackageWorkbench({
     () => deviceForm.interfaces.filter((row) => row.type === 'in' || row.type === 'out'),
     [deviceForm.interfaces],
   )
+  const billingProperties = useMemo(() => {
+    const rawProps =
+      docRecord?.properties && typeof docRecord.properties === 'object' && !Array.isArray(docRecord.properties)
+        ? (docRecord.properties as Record<string, Record<string, unknown>>)
+        : null
+    const options = deviceForm.properties.map((p) => {
+      const hasRaw = rawProps !== null && Object.prototype.hasOwnProperty.call(rawProps, p.name)
+      const rawVal = hasRaw ? rawProps[p.name]?.value : undefined
+      const isNumeric = hasRaw
+        ? rawVal === null || rawVal === undefined || typeof rawVal === 'number'
+        : p.value.trim() === '' || Number.isFinite(Number(p.value.trim()))
+      return { name: p.name, role: p.role, isNumeric }
+    })
+    const allowed = new Set(
+      filterSizingPropertyNames(
+        deviceForm.properties.map((p) => p.name),
+        options,
+      ),
+    )
+    return deviceForm.properties.filter((p) => allowed.has(p.name))
+  }, [deviceForm.properties, docRecord])
 
   useEffect(() => {
     if (econRawOpen) {
       setEconRawText(
-        Object.keys(economicsObj).length > 0 ? stringifyYaml(economicsObj, { lineWidth: 0 }) : '',
+        regionalEconomicsMap && Object.keys(regionalEconomicsMap).length > 0
+          ? stringifyYaml(regionalEconomicsMap, { lineWidth: 0 })
+          : '',
       )
       setEconRawErr(null)
     }
@@ -259,7 +557,6 @@ export function DevicePackageWorkbench({
 
   // Source handlers
   const handleNewPrototype = () => {
-    fixedUnitCacheRef.current = {}
     onChangeDraft(() => createEmptyDevicePackageDraft(buildYamlSkeleton()))
     clearValidationState()
     setSection('device')
@@ -267,7 +564,6 @@ export function DevicePackageWorkbench({
 
   const handleImportFileChange = async (file: File | null) => {
     if (!file) return
-    fixedUnitCacheRef.current = {}
     clearValidationState()
     if (file.name.toLowerCase().endsWith('.zip')) {
       setBusy(true)
@@ -306,7 +602,6 @@ export function DevicePackageWorkbench({
 
   const handlePickFromLibrary = async (art: LocalArtifactDto) => {
     setLibraryLoadingId(art.id)
-    fixedUnitCacheRef.current = {}
     clearValidationState()
     try {
       const blob = await exportDeviceModelZip(art.id)
@@ -390,37 +685,6 @@ export function DevicePackageWorkbench({
     downloadBlob(new Blob([copy], { type: 'application/zip' }), packed.filename)
   }
 
-  const handleUploadCsvFiles = async (files: FileList | null) => {
-    if (!files || files.length === 0) return
-    clearValidationState()
-    const existingPaths = new Set(draftRef.current.dataFiles.map((d) => d.path))
-    const accepted: Array<{ path: string; bytes: Uint8Array }> = []
-    const duplicates: string[] = []
-    for (const f of Array.from(files)) {
-      const path = normalizeDataPath(f.name)
-      if (existingPaths.has(path)) {
-        duplicates.push(path)
-        continue
-      }
-      existingPaths.add(path)
-      const bytes = new Uint8Array(await f.arrayBuffer())
-      accepted.push({ path, bytes })
-    }
-    if (accepted.length > 0) {
-      onChangeDraft((prev) => ({
-        ...prev,
-        dataFiles: [...prev.dataFiles, ...accepted].sort((a, b) => a.path.localeCompare(b.path)),
-      }))
-    }
-    if (duplicates.length > 0) {
-      setActionError(
-        zh
-          ? `存在同名数据序列，已跳过（如需替换请先移除原文件）：${duplicates.join('、')}`
-          : `Skipped duplicate data CSV path(s) (remove existing first to replace): ${duplicates.join(', ')}`,
-      )
-    }
-  }
-
   const handleUploadMediaFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return
     clearValidationState()
@@ -490,40 +754,63 @@ export function DevicePackageWorkbench({
   const navItems: Array<{ id: WorkbenchSection; label: string }> = [
     { id: 'device', label: pt('ies.eco.pkg_sec_device') },
     { id: 'meta', label: pt('ies.eco.pkg_sec_meta') },
-    { id: 'data', label: `${pt('ies.eco.pkg_sec_data')} (${draft.dataFiles.length})` },
     { id: 'media', label: `${pt('ies.eco.pkg_sec_media')} (${draft.mediaFiles.length})` },
     { id: 'docs', label: pt('ies.eco.pkg_sec_docs') },
     { id: 'changelog', label: pt('ies.eco.pkg_sec_changelog') },
   ]
 
-  // Economics helpers for new vs existing
-  const constructionItems = Array.isArray(economicsObj.construction)
-    ? (economicsObj.construction as Array<Record<string, unknown>>)
+  // Economics helpers for new vs existing (regional_economics only)
+  const constructionItems = Array.isArray(activeEconObj.construction)
+    ? (activeEconObj.construction as Array<Record<string, unknown>>)
     : []
-  const maintenanceItems = Array.isArray(economicsObj.maintenance)
-    ? (economicsObj.maintenance as Array<Record<string, unknown>>)
+  const maintenanceItems = Array.isArray(activeEconObj.maintenance)
+    ? (activeEconObj.maintenance as Array<Record<string, unknown>>)
     : []
   const tariffsMap =
-    economicsObj.energy_tariffs && typeof economicsObj.energy_tariffs === 'object' && !Array.isArray(economicsObj.energy_tariffs)
-      ? (economicsObj.energy_tariffs as Record<string, Record<string, unknown>>)
+    activeEconObj.energy_tariffs && typeof activeEconObj.energy_tariffs === 'object' && !Array.isArray(activeEconObj.energy_tariffs)
+      ? (activeEconObj.energy_tariffs as Record<string, Record<string, unknown>>)
       : {}
+
+  const mutateActiveEcon = (mutator: (econ: Record<string, unknown>) => void) => {
+    mutateYamlDoc((doc) => {
+      const regMap =
+        doc.regional_economics && typeof doc.regional_economics === 'object' && !Array.isArray(doc.regional_economics)
+          ? { ...(doc.regional_economics as Record<string, Record<string, unknown>>) }
+          : {}
+      const regionKey = effectiveEconRegion || Object.keys(regMap)[0] || 'CN-Mainland'
+      const econ = (regMap[regionKey] && typeof regMap[regionKey] === 'object' && !Array.isArray(regMap[regionKey]))
+        ? { ...regMap[regionKey] }
+        : { price_basis: 'tax_inclusive' }
+      mutator(econ)
+      if (!isPriceBasis(econ.price_basis)) {
+        econ.price_basis = 'tax_inclusive'
+      }
+      regMap[regionKey] = econ
+      doc.regional_economics = regMap
+      delete doc.economics
+    })
+  }
 
   const applyRawEconomicsYaml = () => {
     setEconRawErr(null)
     if (!econRawText.trim()) {
       mutateYamlDoc((doc) => {
         delete doc.economics
+        delete doc.regional_economics
       })
       return
     }
     try {
       const parsed = parseYaml(econRawText) as unknown
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        setEconRawErr(zh ? 'economics 必须是 YAML mapping 对象' : 'economics must be a YAML mapping')
+        setEconRawErr(
+          zh ? 'regional_economics 必须是 YAML mapping 对象' : 'regional_economics must be a YAML mapping',
+        )
         return
       }
       mutateYamlDoc((doc) => {
-        doc.economics = parsed
+        doc.regional_economics = parsed
+        delete doc.economics
       })
     } catch (err) {
       setEconRawErr(errorMessage(err))
@@ -687,6 +974,7 @@ export function DevicePackageWorkbench({
                             mutateYamlDoc((doc) => {
                               doc.asset_origin = nextOrigin
                               delete doc.economics
+                              delete doc.regional_economics
                             })
                           }}
                         >
@@ -760,8 +1048,8 @@ export function DevicePackageWorkbench({
                           <Input
                             value={row.value}
                             aria-label={`prop-value-${idx}`}
-                            placeholder="value"
-                            style={{ width: '90px' }}
+                            placeholder={zh ? '未设置(null)' : 'unset (null)'}
+                            style={{ width: '96px' }}
                             onChange={(e) => {
                               const next = [...deviceForm.properties]
                               next[idx] = { ...row, value: e.target.value }
@@ -801,6 +1089,22 @@ export function DevicePackageWorkbench({
                               updateDeviceForm({ properties: next })
                             }}
                           />
+                          <Select
+                            value={row.role ?? ''}
+                            aria-label={`prop-role-${idx}`}
+                            style={{ width: '110px' }}
+                            onChange={(e) => {
+                              const next = [...deviceForm.properties]
+                              const nextRole = e.target.value as DevicePropertyRole | ''
+                              next[idx] = { ...row, role: nextRole || undefined }
+                              updateDeviceForm({ properties: next })
+                            }}
+                          >
+                            <option value="">{zh ? '角色: 未设' : 'Role: auto'}</option>
+                            <option value="sizing">{zh ? 'sizing (规模)' : 'sizing'}</option>
+                            <option value="technical">{zh ? 'technical (技术)' : 'technical'}</option>
+                            <option value="constant">{zh ? 'constant (常数)' : 'constant'}</option>
+                          </Select>
                           {(['label', 'description'] as const).map((field) => {
                             const language = zh ? 'zh-CN' : 'en-US'
                             const label = field === 'label'
@@ -943,90 +1247,90 @@ export function DevicePackageWorkbench({
                           {predefinedPorts.map((port) => {
                             const cur = predefinedObj[port.name] ?? {}
                             const mode = typeof cur.mode === 'string' ? cur.mode : ''
-                            const path = typeof cur.path === 'string' ? cur.path : ''
-                            const col = typeof cur.column === 'string' ? cur.column : ''
                             const val = cur.value != null ? String(cur.value) : ''
+                            const monthlyArr = Array.isArray(cur.values)
+                              ? Array.from({ length: 12 }, (_, mIdx) =>
+                                  cur.values && (cur.values as unknown[])[mIdx] != null
+                                    ? String((cur.values as unknown[])[mIdx])
+                                    : '0',
+                                )
+                              : Array.from({ length: 12 }, () => '0')
                             return (
-                              <div key={port.name} className="ies-form-row" style={{ marginTop: '6px', flexWrap: 'wrap', gap: '8px' }}>
-                                <strong className="ies-mono" style={{ minWidth: '140px' }}>{port.name}</strong>
-                                <Select
-                                  value={mode}
-                                  onChange={(e) => {
-                                    const nextMode = e.target.value
-                                    mutateYamlDoc((doc) => {
-                                      const map = (doc.predefined_interfaces && typeof doc.predefined_interfaces === 'object')
-                                        ? ({ ...(doc.predefined_interfaces as Record<string, unknown>) })
-                                        : {}
-                                      if (!nextMode) {
-                                        delete map[port.name]
-                                      } else if (nextMode === 'constant') {
-                                        map[port.name] = { mode: 'constant', value: 0 }
-                                      } else {
-                                        map[port.name] = {
-                                          mode: nextMode,
-                                          path: draft.dataFiles[0]?.path ?? '',
-                                        }
-                                      }
-                                      if (Object.keys(map).length === 0) delete doc.predefined_interfaces
-                                      else doc.predefined_interfaces = map
-                                    })
-                                  }}
-                                >
-                                  <option value="">{zh ? '不预设来源' : 'Unbound'}</option>
-                                  <option value="constant">constant</option>
-                                  <option value="data_repeat">data_repeat (CSV)</option>
-                                  <option value="data_full">data_full (CSV)</option>
-                                </Select>
-                                {mode === 'constant' ? (
-                                  <Input
-                                    value={val}
-                                    placeholder="0"
-                                    style={{ width: '110px' }}
+                              <div key={port.name} className="ies-stack--sm" style={{ marginTop: '6px' }}>
+                                <div className="ies-form-row" style={{ flexWrap: 'wrap', gap: '8px' }}>
+                                  <strong className="ies-mono" style={{ minWidth: '140px' }}>{port.name}</strong>
+                                  <Select
+                                    value={mode}
                                     onChange={(e) => {
-                                      const num = Number(e.target.value)
+                                      const nextMode = e.target.value
                                       mutateYamlDoc((doc) => {
-                                        const map = { ...((doc.predefined_interfaces as Record<string, unknown>) ?? {}) }
-                                        map[port.name] = { mode: 'constant', value: Number.isFinite(num) ? num : 0 }
-                                        doc.predefined_interfaces = map
+                                        const map = (doc.predefined_interfaces && typeof doc.predefined_interfaces === 'object')
+                                          ? ({ ...(doc.predefined_interfaces as Record<string, unknown>) })
+                                          : {}
+                                        if (!nextMode) {
+                                          delete map[port.name]
+                                        } else if (nextMode === 'constant') {
+                                          const firstVal = mode === 'monthly' ? Number(monthlyArr[0]) : 0
+                                          map[port.name] = { mode: 'constant', value: Number.isFinite(firstVal) ? firstVal : 0 }
+                                        } else if (nextMode === 'monthly') {
+                                          const seed = mode === 'constant' ? Number(val) : 0
+                                          const fill = Number.isFinite(seed) ? seed : 0
+                                          map[port.name] = { mode: 'monthly', values: Array.from({ length: 12 }, () => fill) }
+                                        }
+                                        if (Object.keys(map).length === 0) delete doc.predefined_interfaces
+                                        else doc.predefined_interfaces = map
                                       })
                                     }}
-                                  />
-                                ) : null}
-                                {mode === 'data_repeat' || mode === 'data_full' ? (
-                                  <>
-                                    <Select
-                                      value={path}
-                                      onChange={(e) => {
-                                        const nextPath = e.target.value
+                                  >
+                                    <option value="">{zh ? '不预设来源' : 'Unbound'}</option>
+                                    <option value="constant">constant</option>
+                                    <option value="monthly">{zh ? 'monthly (1–12月)' : 'monthly (1–12)'}</option>
+                                  </Select>
+                                  {mode === 'constant' ? (
+                                    <WorkbenchNumericInput
+                                      value={val}
+                                      placeholder="0"
+                                      style={{ width: '110px' }}
+                                      onCommit={(num) => {
                                         mutateYamlDoc((doc) => {
                                           const map = { ...((doc.predefined_interfaces as Record<string, unknown>) ?? {}) }
-                                          map[port.name] = { ...(cur as Record<string, unknown>), mode, path: nextPath }
-                                          doc.predefined_interfaces = map
-                                        })
-                                      }}
-                                    >
-                                      <option value="">{zh ? '选择包内 data/*.csv' : 'Select bundled CSV'}</option>
-                                      {draft.dataFiles.map((df) => (
-                                        <option key={df.path} value={df.path}>{df.path}</option>
-                                      ))}
-                                    </Select>
-                                    <Input
-                                      value={col}
-                                      placeholder={zh ? '列名 (可选)' : 'column (opt)'}
-                                      style={{ width: '120px' }}
-                                      onChange={(e) => {
-                                        const nextCol = e.target.value.trim()
-                                        mutateYamlDoc((doc) => {
-                                          const map = { ...((doc.predefined_interfaces as Record<string, unknown>) ?? {}) }
-                                          const entry: Record<string, unknown> = { ...(cur as Record<string, unknown>), mode }
-                                          if (nextCol) entry.column = nextCol
-                                          else delete entry.column
-                                          map[port.name] = entry
+                                          map[port.name] = { mode: 'constant', value: num }
                                           doc.predefined_interfaces = map
                                         })
                                       }}
                                     />
-                                  </>
+                                  ) : null}
+                                </div>
+                                {mode === 'monthly' ? (
+                                  <div
+                                    style={{
+                                      display: 'grid',
+                                      gridTemplateColumns: 'repeat(6, minmax(0, 1fr))',
+                                      gap: '6px',
+                                      marginTop: '4px',
+                                    }}
+                                  >
+                                    {monthlyArr.map((mVal, mIdx) => (
+                                      <WorkbenchNumericInput
+                                        key={mIdx}
+                                        ariaLabel={`${port.name} month ${mIdx + 1}`}
+                                        value={mVal}
+                                        placeholder={`${mIdx + 1}`}
+                                        onCommit={(num) => {
+                                          mutateYamlDoc((doc) => {
+                                            const map = { ...((doc.predefined_interfaces as Record<string, unknown>) ?? {}) }
+                                            const prevVals = Array.isArray((map[port.name] as Record<string, unknown> | undefined)?.values)
+                                              ? [...((map[port.name] as Record<string, unknown>).values as number[])]
+                                              : Array.from({ length: 12 }, () => 0)
+                                            while (prevVals.length < 12) prevVals.push(0)
+                                            prevVals[mIdx] = num
+                                            map[port.name] = { mode: 'monthly', values: prevVals.slice(0, 12) }
+                                            doc.predefined_interfaces = map
+                                          })
+                                        }}
+                                      />
+                                    ))}
+                                  </div>
                                 ) : null}
                               </div>
                             )
@@ -1128,7 +1432,8 @@ export function DevicePackageWorkbench({
                               const rels: Array<Record<string, unknown>> = Array.isArray(eq.relations)
                                 ? [...(eq.relations as Array<Record<string, unknown>>)]
                                 : []
-                              rels.push({ id: `rel_${rels.length + 1}`, expression: '' })
+                              const nextId = allocateUniquePkgId('rel_', rels.map((r) => r.id))
+                              rels.push({ id: nextId, expression: '' })
                               eq.relations = rels
                               doc.equations = eq
                             })
@@ -1137,26 +1442,75 @@ export function DevicePackageWorkbench({
                           + {zh ? '添加关系' : 'Add relation'}
                         </Button>
                       </div>
+                      {eqRelations.length > 0 ? (
+                        <div
+                          className="ies-subblock"
+                          data-testid="pkg-equation-symbol-pills"
+                          style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}
+                        >
+                          <span className="ies-text-note">
+                            {zh
+                              ? '点击下方变量胶囊，将符号插入当前聚焦的方程光标处：'
+                              : 'Click a symbol pill to insert it at the cursor of the focused equation:'}
+                          </span>
+                          <div className="ies-flex ies-flex--wrap" style={{ gap: '6px' }}>
+                            {deviceForm.interfaces
+                              .filter((iface) => iface.name.trim())
+                              .map((iface) => (
+                                <Button
+                                  key={`iface-${iface.name}`}
+                                  size="sm"
+                                  variant="ghost"
+                                  type="button"
+                                  onClick={() => insertTokenIntoRelation(`${iface.name}[t]`)}
+                                >
+                                  <span className="ies-mono">{`${iface.name}[t]`}</span>
+                                </Button>
+                              ))}
+                            {deviceForm.properties
+                              .filter((prop) => prop.name.trim())
+                              .map((prop) => (
+                                <Button
+                                  key={`prop-${prop.name}`}
+                                  size="sm"
+                                  variant="ghost"
+                                  type="button"
+                                  onClick={() => insertTokenIntoRelation(prop.name)}
+                                >
+                                  <span className="ies-mono">{prop.name}</span>
+                                </Button>
+                              ))}
+                            {Object.keys(eqVarsObj)
+                              .filter((vname) => vname.trim())
+                              .map((vname) => (
+                                <Button
+                                  key={`var-${vname}`}
+                                  size="sm"
+                                  variant="ghost"
+                                  type="button"
+                                  onClick={() => insertTokenIntoRelation(`${vname}[t]`)}
+                                >
+                                  <span className="ies-mono">{`${vname}[t]`}</span>
+                                </Button>
+                              ))}
+                          </div>
+                        </div>
+                      ) : null}
                       {eqRelations.map((rel, idx) => (
-                        <div key={idx} className="ies-form-row" style={{ gap: '6px', flexWrap: 'wrap' }}>
-                          <Input
-                            value={typeof rel.id === 'string' ? rel.id : ''}
-                            placeholder="id"
-                            style={{ width: '140px' }}
-                            onChange={(e) =>
-                              mutateYamlDoc((doc) => {
-                                const eq = { ...((doc.equations as Record<string, unknown>) ?? {}) }
-                                const rels = [...((eq.relations as Array<Record<string, unknown>>) ?? [])]
-                                rels[idx] = { ...rels[idx], id: e.target.value }
-                                eq.relations = rels
-                                doc.equations = eq
-                              })
-                            }
-                          />
-                          <Input
+                        <div key={typeof rel.id === 'string' && rel.id ? rel.id : idx} className="ies-form-row" style={{ gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+                          <strong style={{ minWidth: '76px' }}>
+                            {zh ? `方程 #${idx + 1}` : `Relation #${idx + 1}`}
+                          </strong>
+                          <input
+                            className="ies-input"
+                            ref={(el) => {
+                              relInputRefs.current[idx] = el
+                            }}
+                            aria-label={zh ? `方程 #${idx + 1} 表达式` : `Relation #${idx + 1} expression`}
                             value={typeof rel.expression === 'string' ? rel.expression : ''}
                             placeholder="heat_out[t] = cop * electricity_in[t]"
                             style={{ flex: '1 1 280px', fontFamily: 'var(--ies-font-mono)' }}
+                            onFocus={() => setActiveRelIdx(idx)}
                             onChange={(e) =>
                               mutateYamlDoc((doc) => {
                                 const eq = { ...((doc.equations as Record<string, unknown>) ?? {}) }
@@ -1190,16 +1544,138 @@ export function DevicePackageWorkbench({
                   {/* 子选项卡 4: 默认经济参数 */}
                   {subTab === 'economics' ? (
                     <div className="ies-stack">
-                      <div className="ies-flex" style={{ justifyContent: 'space-between' }}>
+                      <div className="ies-flex ies-flex--wrap" style={{ justifyContent: 'space-between', gap: '8px', alignItems: 'center' }}>
                         <span className="ies-text-secondary">
                           {deviceForm.assetOrigin === 'existing'
                             ? (zh ? '存量/边界设备仅配置端口能源价格 (energy_tariffs)' : 'Existing device: energy_tariffs')
                             : (zh ? '新建设备配置建设费 (construction[]) 与运维费 (maintenance[])' : 'New device: construction[] & maintenance[]')}
                         </span>
-                        <Button size="sm" variant="ghost" onClick={() => setEconRawOpen((v) => !v)}>
-                          {econRawOpen ? (zh ? '收起 YAML 片段' : 'Hide YAML') : (zh ? '直接编辑 YAML 片段' : 'Edit YAML snippet')}
-                        </Button>
+                        <div className="ies-flex ies-flex--wrap" style={{ gap: '6px', alignItems: 'center' }}>
+                          <Select
+                            aria-label={zh ? '默认货币' : 'Default currency'}
+                            value={activeCurrency}
+                            style={{ width: '92px' }}
+                            onChange={(e) => setEconCurrencyOverride(e.target.value)}
+                          >
+                            {SUPPORTED_ECON_CURRENCIES.map((cur) => (
+                              <option key={cur} value={cur}>{cur}</option>
+                            ))}
+                          </Select>
+                          <Button size="sm" variant="ghost" onClick={() => setEconRawOpen((v) => !v)}>
+                            {econRawOpen ? (zh ? '收起 YAML 片段' : 'Hide YAML') : (zh ? '直接编辑 YAML 片段' : 'Edit YAML snippet')}
+                          </Button>
+                        </div>
                       </div>
+
+                      {isRegionalEcon && !econRawOpen ? (
+                        <div className="ies-subblock">
+                          <div className="ies-form-row" style={{ gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                            <strong style={{ fontSize: 'var(--ies-fs-xs)' }}>
+                              {zh ? '当前报价区域:' : 'Active region:'}
+                            </strong>
+                            <Select
+                              aria-label={zh ? '当前报价区域' : 'Active region'}
+                              value={effectiveEconRegion}
+                              style={{ width: '150px' }}
+                              onChange={(e) => {
+                                setActiveEconRegion(e.target.value)
+                                setEconCurrencyOverride(null)
+                                setNewEconRegionErr(null)
+                              }}
+                            >
+                              {regionalRegionKeys.map((rk) => (
+                                <option key={rk} value={rk}>{rk}</option>
+                              ))}
+                            </Select>
+                            <strong style={{ fontSize: 'var(--ies-fs-xs)' }}>
+                              {zh ? '含税口径:' : 'Price basis:'}
+                            </strong>
+                            <Select
+                              aria-label={zh ? '价格含税口径' : 'Price basis'}
+                              value={isPriceBasis(activeEconObj.price_basis) ? activeEconObj.price_basis : 'tax_inclusive'}
+                              style={{ width: '155px' }}
+                              onChange={(e) => {
+                                const nextBasis = e.target.value === 'tax_exclusive' ? 'tax_exclusive' : 'tax_inclusive'
+                                mutateActiveEcon((econ) => {
+                                  econ.price_basis = nextBasis
+                                })
+                              }}
+                            >
+                              <option value="tax_inclusive">{zh ? '含税 (tax_inclusive)' : 'Tax inclusive'}</option>
+                              <option value="tax_exclusive">{zh ? '不含税 (tax_exclusive)' : 'Tax exclusive'}</option>
+                            </Select>
+                            <Input
+                              value={newEconRegion}
+                              placeholder={zh ? '新增区域 (如 US, EU, JP)' : 'Add region (e.g. US, EU)'}
+                              list="ies-common-econ-regions"
+                              style={{ width: '165px' }}
+                              onChange={(e) => {
+                                setNewEconRegion(e.target.value)
+                                if (newEconRegionErr) setNewEconRegionErr(null)
+                              }}
+                            />
+                            <datalist id="ies-common-econ-regions">
+                              {COMMON_ECON_REGIONS.filter((r) => !regionalRegionKeys.includes(r)).map((r) => (
+                                <option key={r} value={r} />
+                              ))}
+                            </datalist>
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => {
+                                const code = newEconRegion.trim()
+                                if (!code) return
+                                if (!isValidRegionCode(code)) {
+                                  setNewEconRegionErr(
+                                    zh
+                                      ? `区域码 "${code}" 不合法，须符合 ISO2 或 ISO2-Subregion（如 US、CN-Mainland）且禁止 CUSTOM`
+                                      : `Invalid region code "${code}": use ISO2 or ISO2-Subregion (e.g. US, CN-Mainland), not CUSTOM`,
+                                  )
+                                  return
+                                }
+                                setNewEconRegionErr(null)
+                                mutateYamlDoc((doc) => {
+                                  const regMap = (doc.regional_economics && typeof doc.regional_economics === 'object' && !Array.isArray(doc.regional_economics))
+                                    ? { ...(doc.regional_economics as Record<string, Record<string, unknown>>) }
+                                    : {}
+                                  if (!Object.prototype.hasOwnProperty.call(regMap, code)) {
+                                    regMap[code] = { price_basis: 'tax_inclusive' }
+                                  }
+                                  doc.regional_economics = regMap
+                                  delete doc.economics
+                                })
+                                setActiveEconRegion(code)
+                                setEconCurrencyOverride(null)
+                                setNewEconRegion('')
+                              }}
+                            >
+                              + {zh ? '添加区域' : 'Add region'}
+                            </Button>
+                            {regionalRegionKeys.length > 1 && effectiveEconRegion ? (
+                              <Button
+                                size="sm"
+                                variant="danger-outline"
+                                onClick={() => {
+                                  const removing = effectiveEconRegion
+                                  mutateYamlDoc((doc) => {
+                                    if (!doc.regional_economics || typeof doc.regional_economics !== 'object') return
+                                    const regMap = { ...(doc.regional_economics as Record<string, Record<string, unknown>>) }
+                                    delete regMap[removing]
+                                    doc.regional_economics = regMap
+                                  })
+                                  setActiveEconRegion('')
+                                  setEconCurrencyOverride(null)
+                                }}
+                              >
+                                {zh ? '删除当前区域' : 'Remove region'}
+                              </Button>
+                            ) : null}
+                          </div>
+                          {newEconRegionErr ? (
+                            <p className="ies-custom-warn" style={{ marginTop: '4px' }}>{newEconRegionErr}</p>
+                          ) : null}
+                        </div>
+                      ) : null}
 
                       {econRawOpen ? (
                         <div className="ies-subblock">
@@ -1213,7 +1689,9 @@ export function DevicePackageWorkbench({
                           {econRawErr ? <p className="ies-custom-warn">{econRawErr}</p> : null}
                           <div style={{ marginTop: '6px' }}>
                             <Button size="sm" variant="secondary" onClick={applyRawEconomicsYaml}>
-                              {zh ? '应用 economics 片段' : 'Apply economics YAML'}
+                              {isRegionalEcon
+                                ? (zh ? '应用 regional_economics 片段' : 'Apply regional_economics YAML')
+                                : (zh ? '应用 economics 片段' : 'Apply economics YAML')}
                             </Button>
                           </div>
                         </div>
@@ -1226,30 +1704,30 @@ export function DevicePackageWorkbench({
                               size="sm"
                               variant="secondary"
                               onClick={() =>
-                                mutateYamlDoc((doc) => {
-                                  const econ = (doc.economics && typeof doc.economics === 'object')
-                                    ? ({ ...(doc.economics as Record<string, unknown>) })
-                                    : {}
+                                mutateActiveEcon((econ) => {
                                   const list: Array<Record<string, unknown>> = Array.isArray(econ.construction)
                                     ? [...(econ.construction as Array<Record<string, unknown>>)]
                                     : []
-                                  const firstProp = deviceForm.properties[0]
+                                  const firstProp = billingProperties[0]
+                                  const nextId = allocateUniquePkgId('capex_', list.map((it) => it.id))
                                   list.push({
-                                    id: `equip_${list.length + 1}`,
+                                    id: nextId,
                                     tax_category: 'equip_10y',
                                     ...(firstProp
                                       ? {
                                           linear: [
                                             {
                                               property: firstProp.name,
-                                              unit_cost: { value: '1000', unit: `CNY/${firstProp.unit || 'kW'}` },
+                                              unit_cost: {
+                                                value: '1000',
+                                                unit: deriveLinearUnitCostUnit(activeCurrency, firstProp.unit),
+                                              },
                                             },
                                           ],
                                         }
-                                      : { fixed: { value: '10000', unit: 'CNY' } }),
+                                      : { fixed: { value: '10000', unit: activeCurrency } }),
                                   })
                                   econ.construction = list
-                                  doc.economics = econ
                                 })
                               }
                             >
@@ -1257,119 +1735,204 @@ export function DevicePackageWorkbench({
                             </Button>
                           </div>
                           {constructionItems.map((item, idx) => {
-                            const fixed = item.fixed && typeof item.fixed === 'object' ? (item.fixed as Record<string, unknown>) : null
-                            const fixedCacheKey = typeof item.id === 'string' && item.id.trim() ? item.id.trim() : `#${idx}`
-                            const fixedHintUnit =
-                              (fixed && typeof fixed.unit === 'string' && fixed.unit.trim() ? fixed.unit : '')
-                              || fixedUnitCacheRef.current[fixedCacheKey]
-                              || 'CNY'
+                            const fixed = item.fixed && typeof item.fixed === 'object' && !Array.isArray(item.fixed)
+                              ? (item.fixed as Record<string, unknown>)
+                              : null
                             const linear = Array.isArray(item.linear) ? (item.linear as Array<Record<string, unknown>>) : []
                             return (
-                              <div key={idx} className="ies-subblock">
-                                <div className="ies-form-row" style={{ gap: '8px', flexWrap: 'wrap' }}>
-                                  <Input
-                                    value={typeof item.id === 'string' ? item.id : ''}
-                                    placeholder="id"
-                                    style={{ width: '120px' }}
-                                    onChange={(e) =>
-                                      mutateYamlDoc((doc) => {
-                                        const econ = { ...((doc.economics as Record<string, unknown>) ?? {}) }
-                                        const list = [...((econ.construction as Array<Record<string, unknown>>) ?? [])]
-                                        list[idx] = { ...list[idx], id: e.target.value }
-                                        econ.construction = list
-                                        doc.economics = econ
-                                      })
-                                    }
-                                  />
+                              <div key={typeof item.id === 'string' && item.id ? item.id : idx} className="ies-subblock">
+                                <div className="ies-form-row" style={{ gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                                  <strong style={{ minWidth: '88px' }}>
+                                    {zh ? `建设费 #${idx + 1}` : `Construction #${idx + 1}`}
+                                  </strong>
                                   <Input
                                     value={typeof item.tax_category === 'string' ? item.tax_category : ''}
                                     placeholder="tax_category (equip_10y)"
                                     style={{ width: '150px' }}
                                     onChange={(e) =>
-                                      mutateYamlDoc((doc) => {
-                                        const econ = { ...((doc.economics as Record<string, unknown>) ?? {}) }
+                                      mutateActiveEcon((econ) => {
                                         const list = [...((econ.construction as Array<Record<string, unknown>>) ?? [])]
                                         list[idx] = { ...list[idx], tax_category: e.target.value }
                                         econ.construction = list
-                                        doc.economics = econ
                                       })
                                     }
-                                  />
-                                  <Input
-                                    value={fixed ? String(fixed.value ?? '') : ''}
-                                    placeholder={
-                                      zh
-                                        ? `固定费 (${fixedHintUnit})`
-                                        : `fixed (${fixedHintUnit})`
-                                    }
-                                    style={{ width: '110px' }}
-                                    onChange={(e) => {
-                                      const v = e.target.value.trim()
-                                      mutateYamlDoc((doc) => {
-                                        const econ = { ...((doc.economics as Record<string, unknown>) ?? {}) }
-                                        const list = [...((econ.construction as Array<Record<string, unknown>>) ?? [])]
-                                        const next = { ...list[idx] }
-                                        const curFixed = next.fixed && typeof next.fixed === 'object' ? (next.fixed as Record<string, unknown>) : null
-                                        const cacheKey = typeof next.id === 'string' && next.id.trim() ? next.id.trim() : `#${idx}`
-                                        const liveUnit = typeof curFixed?.unit === 'string' && curFixed.unit.trim() ? curFixed.unit : ''
-                                        if (liveUnit) fixedUnitCacheRef.current[cacheKey] = liveUnit
-                                        const curUnit = liveUnit || fixedUnitCacheRef.current[cacheKey] || 'CNY'
-                                        if (v) next.fixed = { value: v, unit: curUnit }
-                                        else delete next.fixed
-                                        list[idx] = next
-                                        econ.construction = list
-                                        doc.economics = econ
-                                      })
-                                    }}
                                   />
                                   <Button
                                     size="sm"
                                     variant="danger-outline"
                                     onClick={() =>
-                                      mutateYamlDoc((doc) => {
-                                        const econ = { ...((doc.economics as Record<string, unknown>) ?? {}) }
+                                      mutateActiveEcon((econ) => {
                                         const list = [...((econ.construction as Array<Record<string, unknown>>) ?? [])]
-                                        delete fixedUnitCacheRef.current[typeof list[idx]?.id === 'string' && (list[idx].id as string).trim() ? (list[idx].id as string).trim() : `#${idx}`]
                                         list.splice(idx, 1)
                                         if (list.length === 0) delete econ.construction
                                         else econ.construction = list
-                                        if (Object.keys(econ).length === 0) delete doc.economics
-                                        else doc.economics = econ
                                       })
                                     }
                                   >
                                     {zh ? '删除' : 'Remove'}
                                   </Button>
                                 </div>
+                                <span className="ies-text-note" style={{ display: 'block', marginTop: '6px' }}>
+                                  {zh
+                                    ? '计费基准（固定造价，或按选定规模参数乘算）'
+                                    : 'Billing basis (fixed cost, or scaled by a parameter)'}
+                                </span>
+                                {fixed ? (
+                                  <div className="ies-form-row" style={{ gap: '8px', marginTop: '6px' }}>
+                                    <Select
+                                      aria-label={`construction[${idx}].fixed.property`}
+                                      value=""
+                                      onChange={(e) => {
+                                        const nextProp = e.target.value
+                                        if (!nextProp) return
+                                        const nextPropSpec = deviceForm.properties.find((p) => p.name === nextProp)
+                                        const nextUnit = deriveLinearUnitCostUnit(activeCurrency, nextPropSpec?.unit)
+                                        mutateActiveEcon((econ) => {
+                                          const list = [...((econ.construction as Array<Record<string, unknown>>) ?? [])]
+                                          const cur = { ...(list[idx] ?? {}) }
+                                          const curFixed = cur.fixed && typeof cur.fixed === 'object' ? (cur.fixed as Record<string, unknown>) : {}
+                                          const prevLins = Array.isArray(cur.linear) ? [...(cur.linear as Array<Record<string, unknown>>)] : []
+                                          delete cur.fixed
+                                          cur.linear = [
+                                            {
+                                              property: nextProp,
+                                              unit_cost: { value: String(curFixed.value ?? '0'), unit: nextUnit },
+                                            },
+                                            ...prevLins,
+                                          ]
+                                          list[idx] = cur
+                                          econ.construction = list
+                                        })
+                                      }}
+                                    >
+                                      <option value="">{zh ? '固定造价（不乘任何参数）' : 'Fixed cost (no scaling)'}</option>
+                                      {billingProperties.map((p) => (
+                                        <option key={p.name} value={p.name}>
+                                          {p.unit ? `${p.name} (${p.unit})` : p.name}
+                                        </option>
+                                      ))}
+                                    </Select>
+                                    <Input
+                                      aria-label={`construction[${idx}].fixed.value`}
+                                      value={String(fixed.value ?? '')}
+                                      placeholder="10000"
+                                      style={{ width: '100px' }}
+                                      onChange={(e) =>
+                                        mutateActiveEcon((econ) => {
+                                          const list = [...((econ.construction as Array<Record<string, unknown>>) ?? [])]
+                                          const curFixed = list[idx]?.fixed && typeof list[idx]?.fixed === 'object'
+                                            ? (list[idx].fixed as Record<string, unknown>)
+                                            : { unit: activeCurrency }
+                                          list[idx] = {
+                                            ...list[idx],
+                                            fixed: { ...curFixed, value: e.target.value },
+                                          }
+                                          econ.construction = list
+                                        })
+                                      }
+                                    />
+                                    <Input
+                                      aria-label={`construction[${idx}].fixed.unit`}
+                                      value={String(fixed.unit ?? activeCurrency)}
+                                      placeholder={activeCurrency}
+                                      style={{ width: '110px' }}
+                                      onChange={(e) =>
+                                        mutateActiveEcon((econ) => {
+                                          const list = [...((econ.construction as Array<Record<string, unknown>>) ?? [])]
+                                          const curFixed = list[idx]?.fixed && typeof list[idx]?.fixed === 'object'
+                                            ? (list[idx].fixed as Record<string, unknown>)
+                                            : { value: '0' }
+                                          list[idx] = {
+                                            ...list[idx],
+                                            fixed: { ...curFixed, unit: e.target.value },
+                                          }
+                                          econ.construction = list
+                                        })
+                                      }
+                                    />
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      aria-label={`remove construction[${idx}].fixed`}
+                                      onClick={() =>
+                                        mutateActiveEcon((econ) => {
+                                          const list = [...((econ.construction as Array<Record<string, unknown>>) ?? [])]
+                                          const next = { ...list[idx] }
+                                          delete next.fixed
+                                          list[idx] = next
+                                          econ.construction = list
+                                        })
+                                      }
+                                    >
+                                      ×
+                                    </Button>
+                                  </div>
+                                ) : null}
                                 {linear.map((fac, lidx) => {
                                   const uc = fac.unit_cost && typeof fac.unit_cost === 'object' ? (fac.unit_cost as Record<string, unknown>) : {}
+                                  const propName = typeof fac.property === 'string' ? fac.property : ''
+                                  const propSpec = deviceForm.properties.find((p) => p.name === propName)
+                                  const derivedUnit = deriveLinearUnitCostUnit(activeCurrency, propSpec?.unit)
                                   return (
                                     <div key={lidx} className="ies-form-row" style={{ gap: '8px', marginTop: '6px' }}>
                                       <Select
-                                        value={typeof fac.property === 'string' ? fac.property : ''}
-                                        onChange={(e) =>
-                                          mutateYamlDoc((doc) => {
-                                            const econ = { ...((doc.economics as Record<string, unknown>) ?? {}) }
+                                        aria-label={`construction[${idx}].linear[${lidx}].property`}
+                                        value={propName}
+                                        onChange={(e) => {
+                                          const nextProp = e.target.value
+                                          mutateActiveEcon((econ) => {
                                             const list = [...((econ.construction as Array<Record<string, unknown>>) ?? [])]
-                                            const lins = [...((list[idx]?.linear as Array<Record<string, unknown>>) ?? [])]
-                                            lins[lidx] = { ...lins[lidx], property: e.target.value }
-                                            list[idx] = { ...list[idx], linear: lins }
+                                            const cur = { ...(list[idx] ?? {}) }
+                                            const lins = [...((cur.linear as Array<Record<string, unknown>>) ?? [])]
+                                            if (!nextProp) {
+                                              if (cur.fixed != null) return
+                                              const moving = lins[lidx]
+                                              const movingUc = moving?.unit_cost && typeof moving.unit_cost === 'object'
+                                                ? (moving.unit_cost as Record<string, unknown>)
+                                                : {}
+                                              lins.splice(lidx, 1)
+                                              cur.fixed = { value: String(movingUc.value ?? '0'), unit: activeCurrency }
+                                              if (lins.length === 0) delete cur.linear
+                                              else cur.linear = lins
+                                              list[idx] = cur
+                                              econ.construction = list
+                                              return
+                                            }
+                                            const nextPropSpec = deviceForm.properties.find((p) => p.name === nextProp)
+                                            const nextUnit = deriveLinearUnitCostUnit(activeCurrency, nextPropSpec?.unit)
+                                            lins[lidx] = {
+                                              ...lins[lidx],
+                                              property: nextProp,
+                                              unit_cost: {
+                                                ...(lins[lidx]?.unit_cost as Record<string, unknown>),
+                                                unit: nextUnit,
+                                              },
+                                            }
+                                            cur.linear = lins
+                                            list[idx] = cur
                                             econ.construction = list
-                                            doc.economics = econ
                                           })
-                                        }
+                                        }}
                                       >
-                                        {deviceForm.properties.map((p) => (
-                                          <option key={p.name} value={p.name}>{p.name}</option>
+                                        {!fixed ? (
+                                          <option value="">{zh ? '固定造价（不乘任何参数）' : 'Fixed cost (no scaling)'}</option>
+                                        ) : null}
+                                        {propName && !billingProperties.some((p) => p.name === propName) ? (
+                                          <option value={propName}>{propSpec?.unit ? `${propName} (${propSpec.unit})` : propName}</option>
+                                        ) : null}
+                                        {billingProperties.map((p) => (
+                                          <option key={p.name} value={p.name}>
+                                            {p.unit ? `${p.name} (${p.unit})` : p.name}
+                                          </option>
                                         ))}
                                       </Select>
                                       <Input
+                                        aria-label={`construction[${idx}].linear[${lidx}].value`}
                                         value={String(uc.value ?? '')}
                                         placeholder="unit_cost value"
                                         style={{ width: '100px' }}
                                         onChange={(e) =>
-                                          mutateYamlDoc((doc) => {
-                                            const econ = { ...((doc.economics as Record<string, unknown>) ?? {}) }
+                                          mutateActiveEcon((econ) => {
                                             const list = [...((econ.construction as Array<Record<string, unknown>>) ?? [])]
                                             const lins = [...((list[idx]?.linear as Array<Record<string, unknown>>) ?? [])]
                                             lins[lidx] = {
@@ -1378,17 +1941,16 @@ export function DevicePackageWorkbench({
                                             }
                                             list[idx] = { ...list[idx], linear: lins }
                                             econ.construction = list
-                                            doc.economics = econ
                                           })
                                         }
                                       />
                                       <Input
-                                        value={String(uc.unit ?? 'CNY/kW')}
-                                        placeholder="CNY/kW"
+                                        aria-label={`construction[${idx}].linear[${lidx}].unit`}
+                                        value={String(uc.unit ?? derivedUnit)}
+                                        placeholder={derivedUnit}
                                         style={{ width: '110px' }}
                                         onChange={(e) =>
-                                          mutateYamlDoc((doc) => {
-                                            const econ = { ...((doc.economics as Record<string, unknown>) ?? {}) }
+                                          mutateActiveEcon((econ) => {
                                             const list = [...((econ.construction as Array<Record<string, unknown>>) ?? [])]
                                             const lins = [...((list[idx]?.linear as Array<Record<string, unknown>>) ?? [])]
                                             lins[lidx] = {
@@ -1397,13 +1959,64 @@ export function DevicePackageWorkbench({
                                             }
                                             list[idx] = { ...list[idx], linear: lins }
                                             econ.construction = list
-                                            doc.economics = econ
                                           })
                                         }
                                       />
+                                      <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        aria-label={`remove construction[${idx}].linear[${lidx}]`}
+                                        onClick={() =>
+                                          mutateActiveEcon((econ) => {
+                                            const list = [...((econ.construction as Array<Record<string, unknown>>) ?? [])]
+                                            const cur = { ...(list[idx] ?? {}) }
+                                            const lins = [...((cur.linear as Array<Record<string, unknown>>) ?? [])]
+                                            lins.splice(lidx, 1)
+                                            if (lins.length === 0) delete cur.linear
+                                            else cur.linear = lins
+                                            list[idx] = cur
+                                            econ.construction = list
+                                          })
+                                        }
+                                      >
+                                        ×
+                                      </Button>
                                     </div>
                                   )
                                 })}
+                                {billingProperties.length > 0 || !fixed ? (
+                                  <div style={{ marginTop: '6px' }}>
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      onClick={() =>
+                                        mutateActiveEcon((econ) => {
+                                          const list = [...((econ.construction as Array<Record<string, unknown>>) ?? [])]
+                                          const cur = { ...(list[idx] ?? {}) }
+                                          if (billingProperties.length === 0) {
+                                            cur.fixed = { value: '0', unit: activeCurrency }
+                                          } else {
+                                            const prevLins = Array.isArray(cur.linear) ? [...(cur.linear as Array<Record<string, unknown>>)] : []
+                                            const used = new Set(prevLins.map((ln) => String(ln.property ?? '')))
+                                            const nextProp = billingProperties.find((p) => !used.has(p.name)) ?? billingProperties[0]
+                                            prevLins.push({
+                                              property: nextProp.name,
+                                              unit_cost: {
+                                                value: '0',
+                                                unit: deriveLinearUnitCostUnit(activeCurrency, nextProp.unit),
+                                              },
+                                            })
+                                            cur.linear = prevLins
+                                          }
+                                          list[idx] = cur
+                                          econ.construction = list
+                                        })
+                                      }
+                                    >
+                                      + {zh ? '添加计费项' : 'Add term'}
+                                    </Button>
+                                  </div>
+                                ) : null}
                               </div>
                             )
                           })}
@@ -1415,124 +2028,399 @@ export function DevicePackageWorkbench({
                               size="sm"
                               variant="secondary"
                               onClick={() =>
-                                mutateYamlDoc((doc) => {
-                                  const econ = (doc.economics && typeof doc.economics === 'object')
-                                    ? ({ ...(doc.economics as Record<string, unknown>) })
-                                    : {}
+                                mutateActiveEcon((econ) => {
                                   const list: Array<Record<string, unknown>> = Array.isArray(econ.maintenance)
                                     ? [...(econ.maintenance as Array<Record<string, unknown>>)]
                                     : []
-                                  const firstProp = deviceForm.properties[0]
+                                  const firstProp = billingProperties[0]
+                                  const nextId = allocateUniquePkgId('maint_const_', list.map((it) => it.id))
                                   list.push({
-                                    id: `om_${list.length + 1}`,
+                                    id: nextId,
                                     kind: 'annual_constant',
                                     tax_category: 'om_service',
                                     ...(firstProp ? { property: firstProp.name } : {}),
                                     unit_cost: {
                                       value: '25',
-                                      unit: firstProp ? `CNY/${firstProp.unit || 'kW'}/a` : 'CNY/a',
+                                      unit: firstProp
+                                        ? deriveAnnualConstantUnitCostUnit(activeCurrency, firstProp.unit)
+                                        : deriveAnnualConstantUnitCostUnit(activeCurrency),
                                     },
                                   })
                                   econ.maintenance = list
-                                  doc.economics = econ
                                 })
                               }
                             >
                               + {zh ? '添加维护费' : 'Add maintenance item'}
                             </Button>
                           </div>
-                          {maintenanceItems.map((m, idx) => {
-                            const uc = m.unit_cost && typeof m.unit_cost === 'object' ? (m.unit_cost as Record<string, unknown>) : {}
-                            return (
-                              <div key={idx} className="ies-form-row" style={{ gap: '8px', flexWrap: 'wrap', padding: '8px', border: '1px solid var(--ies-color-border)', borderRadius: '6px' }}>
-                                <Input
-                                  value={typeof m.id === 'string' ? m.id : ''}
-                                  placeholder="id"
-                                  style={{ width: '110px' }}
-                                  onChange={(e) =>
-                                    mutateYamlDoc((doc) => {
-                                      const econ = { ...((doc.economics as Record<string, unknown>) ?? {}) }
-                                      const list = [...((econ.maintenance as Array<Record<string, unknown>>) ?? [])]
-                                      list[idx] = { ...list[idx], id: e.target.value }
-                                      econ.maintenance = list
-                                      doc.economics = econ
-                                    })
-                                  }
-                                />
-                                <Input
-                                  value={typeof m.tax_category === 'string' ? m.tax_category : ''}
-                                  placeholder="om_service"
-                                  style={{ width: '120px' }}
-                                  onChange={(e) =>
-                                    mutateYamlDoc((doc) => {
-                                      const econ = { ...((doc.economics as Record<string, unknown>) ?? {}) }
-                                      const list = [...((econ.maintenance as Array<Record<string, unknown>>) ?? [])]
-                                      list[idx] = { ...list[idx], tax_category: e.target.value }
-                                      econ.maintenance = list
-                                      doc.economics = econ
-                                    })
-                                  }
-                                />
-                                {m.kind === 'annual_constant' ? (
-                                  <>
-                                    <Input
-                                      value={String(uc.value ?? '')}
-                                      placeholder="25"
-                                      style={{ width: '90px' }}
-                                      onChange={(e) =>
-                                        mutateYamlDoc((doc) => {
-                                          const econ = { ...((doc.economics as Record<string, unknown>) ?? {}) }
+                          {(() => {
+                            const kindCounts: Record<string, number> = {}
+                            return maintenanceItems.map((m, idx) => {
+                              const k = typeof m.kind === 'string' ? m.kind : 'other'
+                              kindCounts[k] = (kindCounts[k] ?? 0) + 1
+                              const ordinal = kindCounts[k]
+                              const uc = m.unit_cost && typeof m.unit_cost === 'object' ? (m.unit_cost as Record<string, unknown>) : {}
+                              const mPropName = typeof m.property === 'string' ? m.property : ''
+                              const mPropSpec = deviceForm.properties.find((p) => p.name === mPropName)
+                              const derivedMaintUnit = mPropName
+                                ? deriveAnnualConstantUnitCostUnit(activeCurrency, mPropSpec?.unit)
+                                : deriveAnnualConstantUnitCostUnit(activeCurrency)
+                              const derivedSeriesUnit = mPropName
+                                ? deriveLinearUnitCostUnit(activeCurrency, mPropSpec?.unit)
+                                : activeCurrency
+                              const rawSchedule =
+                                m.schedule && typeof m.schedule === 'object' && !Array.isArray(m.schedule)
+                                  ? (m.schedule as Record<string, unknown>)
+                                  : {}
+                              const mIfaceName = typeof m.interface === 'string' ? m.interface : ''
+                              const mIfacePort = tariffPorts.find((p) => p.name === mIfaceName)
+                              const mAgg: 'integrate_positive' | 'sum_positive' =
+                                m.aggregation === 'sum_positive' ? 'sum_positive' : 'integrate_positive'
+                              const derivedFlowUnit = deriveInterfaceFlowUnitCostUnit(
+                                activeCurrency,
+                                mIfacePort?.unit ?? null,
+                                mAgg,
+                              )
+                              return (
+                                <div key={typeof m.id === 'string' && m.id ? m.id : idx} className="ies-subblock">
+                                  <div className="ies-form-row" style={{ gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                                    <strong style={{ minWidth: '112px' }}>
+                                      {`${maintenanceKindLabel(m.kind)} #${ordinal}`}
+                                    </strong>
+                                    <Select
+                                      aria-label={`maintenance[${idx}].kind`}
+                                      value={typeof m.kind === 'string' ? m.kind : 'annual_constant'}
+                                      onChange={(e) => {
+                                        const nextKind = e.target.value
+                                        mutateActiveEcon((econ) => {
                                           const list = [...((econ.maintenance as Array<Record<string, unknown>>) ?? [])]
-                                          list[idx] = {
-                                            ...list[idx],
-                                            unit_cost: { ...(list[idx]?.unit_cost as Record<string, unknown>), value: e.target.value },
+                                          const cur = list[idx] ?? {}
+                                          const curId = typeof cur.id === 'string' && cur.id
+                                            ? cur.id
+                                            : allocateUniquePkgId('maint_', list.map((it) => it.id))
+                                          const curCat = typeof cur.tax_category === 'string' && cur.tax_category.trim()
+                                            ? cur.tax_category
+                                            : (nextKind === 'annual_series' ? 'overhaul_10y' : 'om_service')
+                                          if (nextKind === 'annual_constant') {
+                                            const firstProp = billingProperties[0]
+                                            list[idx] = {
+                                              id: curId,
+                                              kind: 'annual_constant',
+                                              tax_category: curCat,
+                                              ...(firstProp ? { property: firstProp.name } : {}),
+                                              unit_cost: {
+                                                value: '25',
+                                                unit: firstProp
+                                                  ? deriveAnnualConstantUnitCostUnit(activeCurrency, firstProp.unit)
+                                                  : deriveAnnualConstantUnitCostUnit(activeCurrency),
+                                              },
+                                            }
+                                          } else if (nextKind === 'annual_series') {
+                                            const firstProp = billingProperties[0]
+                                            list[idx] = {
+                                              id: curId,
+                                              kind: 'annual_series',
+                                              tax_category: curCat,
+                                              ...(firstProp ? { property: firstProp.name } : {}),
+                                              schedule: {
+                                                '1': {
+                                                  value: '0',
+                                                  unit: firstProp
+                                                    ? deriveLinearUnitCostUnit(activeCurrency, firstProp.unit)
+                                                    : activeCurrency,
+                                                },
+                                              },
+                                            }
+                                          } else if (nextKind === 'interface_flow') {
+                                            const firstPort = tariffPorts[0]
+                                            list[idx] = {
+                                              id: curId,
+                                              kind: 'interface_flow',
+                                              tax_category: curCat,
+                                              interface: firstPort?.name ?? '',
+                                              aggregation: 'integrate_positive',
+                                              unit_cost: {
+                                                value: '0',
+                                                unit: deriveInterfaceFlowUnitCostUnit(
+                                                  activeCurrency,
+                                                  firstPort?.unit ?? null,
+                                                  'integrate_positive',
+                                                ),
+                                              },
+                                            }
                                           }
                                           econ.maintenance = list
-                                          doc.economics = econ
                                         })
-                                      }
-                                    />
+                                      }}
+                                    >
+                                      <option value="annual_constant">{zh ? '年度固定维护' : 'Annual fixed O&M'}</option>
+                                      <option value="annual_series">{zh ? '指定运营年大修' : 'Scheduled overhaul'}</option>
+                                      <option value="interface_flow">{zh ? '按端口流量变动' : 'Flow-based O&M'}</option>
+                                    </Select>
                                     <Input
-                                      value={String(uc.unit ?? 'CNY/kW/a')}
-                                      placeholder="CNY/kW/a"
+                                      aria-label={`maintenance[${idx}].tax_category`}
+                                      value={typeof m.tax_category === 'string' ? m.tax_category : ''}
+                                      placeholder="om_service"
                                       style={{ width: '120px' }}
                                       onChange={(e) =>
-                                        mutateYamlDoc((doc) => {
-                                          const econ = { ...((doc.economics as Record<string, unknown>) ?? {}) }
+                                        mutateActiveEcon((econ) => {
                                           const list = [...((econ.maintenance as Array<Record<string, unknown>>) ?? [])]
-                                          list[idx] = {
-                                            ...list[idx],
-                                            unit_cost: { ...(list[idx]?.unit_cost as Record<string, unknown>), unit: e.target.value },
-                                          }
+                                          list[idx] = { ...list[idx], tax_category: e.target.value }
                                           econ.maintenance = list
-                                          doc.economics = econ
                                         })
                                       }
                                     />
-                                  </>
-                                ) : (
-                                  <span className="ies-text-note">{String(m.kind)}</span>
-                                )}
-                                <Button
-                                  size="sm"
-                                  variant="danger-outline"
-                                  onClick={() =>
-                                    mutateYamlDoc((doc) => {
-                                      const econ = { ...((doc.economics as Record<string, unknown>) ?? {}) }
-                                      const list = [...((econ.maintenance as Array<Record<string, unknown>>) ?? [])]
-                                      list.splice(idx, 1)
-                                      if (list.length === 0) delete econ.maintenance
-                                      else econ.maintenance = list
-                                      if (Object.keys(econ).length === 0) delete doc.economics
-                                      else doc.economics = econ
-                                    })
-                                  }
-                                >
-                                  {zh ? '删除' : 'Remove'}
-                                </Button>
-                              </div>
-                            )
-                          })}
+                                    <Button
+                                      size="sm"
+                                      variant="danger-outline"
+                                      onClick={() =>
+                                        mutateActiveEcon((econ) => {
+                                          const list = [...((econ.maintenance as Array<Record<string, unknown>>) ?? [])]
+                                          list.splice(idx, 1)
+                                          if (list.length === 0) delete econ.maintenance
+                                          else econ.maintenance = list
+                                        })
+                                      }
+                                    >
+                                      {zh ? '删除' : 'Remove'}
+                                    </Button>
+                                  </div>
+
+                                  {m.kind === 'annual_constant' ? (
+                                    <div className="ies-form-row" style={{ gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginTop: '6px' }}>
+                                      <Select
+                                        aria-label={`maintenance[${idx}].property`}
+                                        value={mPropName}
+                                        onChange={(e) => {
+                                          const nextProp = e.target.value
+                                          const nextPropSpec = deviceForm.properties.find((p) => p.name === nextProp)
+                                          const nextUnit = nextProp
+                                            ? deriveAnnualConstantUnitCostUnit(activeCurrency, nextPropSpec?.unit)
+                                            : deriveAnnualConstantUnitCostUnit(activeCurrency)
+                                          mutateActiveEcon((econ) => {
+                                            const list = [...((econ.maintenance as Array<Record<string, unknown>>) ?? [])]
+                                            const cur = { ...(list[idx] ?? {}) }
+                                            if (!nextProp) {
+                                              delete cur.property
+                                            } else {
+                                              cur.property = nextProp
+                                            }
+                                            cur.unit_cost = {
+                                              ...(cur.unit_cost as Record<string, unknown>),
+                                              unit: nextUnit,
+                                            }
+                                            list[idx] = cur
+                                            econ.maintenance = list
+                                          })
+                                        }}
+                                      >
+                                        <option value="">{zh ? '固定年费（不乘任何参数）' : 'Fixed per year (no scaling)'}</option>
+                                        {mPropName && !billingProperties.some((p) => p.name === mPropName) ? (
+                                          <option value={mPropName}>{mPropSpec?.unit ? `${mPropName} (${mPropSpec.unit})` : mPropName}</option>
+                                        ) : null}
+                                        {billingProperties.map((p) => (
+                                          <option key={p.name} value={p.name}>
+                                            {p.unit ? `${p.name} (${p.unit})` : p.name}
+                                          </option>
+                                        ))}
+                                      </Select>
+                                      <Input
+                                        aria-label={`maintenance[${idx}].unit_cost.value`}
+                                        value={String(uc.value ?? '')}
+                                        placeholder="25"
+                                        style={{ width: '90px' }}
+                                        onChange={(e) =>
+                                          mutateActiveEcon((econ) => {
+                                            const list = [...((econ.maintenance as Array<Record<string, unknown>>) ?? [])]
+                                            list[idx] = {
+                                              ...list[idx],
+                                              unit_cost: { ...(list[idx]?.unit_cost as Record<string, unknown>), value: e.target.value },
+                                            }
+                                            econ.maintenance = list
+                                          })
+                                        }
+                                      />
+                                      <Input
+                                        aria-label={`maintenance[${idx}].unit_cost.unit`}
+                                        value={String(uc.unit ?? derivedMaintUnit)}
+                                        placeholder={derivedMaintUnit}
+                                        style={{ width: '120px' }}
+                                        onChange={(e) =>
+                                          mutateActiveEcon((econ) => {
+                                            const list = [...((econ.maintenance as Array<Record<string, unknown>>) ?? [])]
+                                            list[idx] = {
+                                              ...list[idx],
+                                              unit_cost: { ...(list[idx]?.unit_cost as Record<string, unknown>), unit: e.target.value },
+                                            }
+                                            econ.maintenance = list
+                                          })
+                                        }
+                                      />
+                                    </div>
+                                  ) : m.kind === 'annual_series' ? (
+                                    <div className="ies-stack" style={{ gap: '6px', marginTop: '6px' }}>
+                                      <Select
+                                        aria-label={`maintenance[${idx}].property`}
+                                        value={mPropName}
+                                        onChange={(e) => {
+                                          const nextProp = e.target.value
+                                          const nextPropSpec = deviceForm.properties.find((p) => p.name === nextProp)
+                                          const nextUnit = nextProp
+                                            ? deriveLinearUnitCostUnit(activeCurrency, nextPropSpec?.unit)
+                                            : activeCurrency
+                                          mutateActiveEcon((econ) => {
+                                            const list = [...((econ.maintenance as Array<Record<string, unknown>>) ?? [])]
+                                            const cur = { ...(list[idx] ?? {}) }
+                                            const prevSched =
+                                              cur.schedule && typeof cur.schedule === 'object' && !Array.isArray(cur.schedule)
+                                                ? (cur.schedule as Record<string, unknown>)
+                                                : {}
+                                            const nextSched: Record<string, unknown> = {}
+                                            for (const [yr, rawAtom] of Object.entries(prevSched)) {
+                                              const atomObj =
+                                                rawAtom && typeof rawAtom === 'object' && !Array.isArray(rawAtom)
+                                                  ? (rawAtom as Record<string, unknown>)
+                                                  : { value: '0' }
+                                              nextSched[yr] = { ...atomObj, unit: nextUnit }
+                                            }
+                                            if (!nextProp) delete cur.property
+                                            else cur.property = nextProp
+                                            cur.schedule = nextSched
+                                            list[idx] = cur
+                                            econ.maintenance = list
+                                          })
+                                        }}
+                                      >
+                                        <option value="">{zh ? '按年固定金额（不乘任何参数）' : 'Fixed per year (no scaling)'}</option>
+                                        {mPropName && !billingProperties.some((p) => p.name === mPropName) ? (
+                                          <option value={mPropName}>{mPropSpec?.unit ? `${mPropName} (${mPropSpec.unit})` : mPropName}</option>
+                                        ) : null}
+                                        {billingProperties.map((p) => (
+                                          <option key={p.name} value={p.name}>
+                                            {p.unit ? `${p.name} (${p.unit})` : p.name}
+                                          </option>
+                                        ))}
+                                      </Select>
+                                      <WorkbenchAnnualSeriesSchedule
+                                        itemIdx={idx}
+                                        schedule={rawSchedule}
+                                        defaultUnit={derivedSeriesUnit}
+                                        zh={zh}
+                                        onChange={(nextSched) =>
+                                          mutateActiveEcon((econ) => {
+                                            const list = [...((econ.maintenance as Array<Record<string, unknown>>) ?? [])]
+                                            list[idx] = { ...list[idx], schedule: nextSched }
+                                            econ.maintenance = list
+                                          })
+                                        }
+                                      />
+                                    </div>
+                                  ) : m.kind === 'interface_flow' ? (
+                                    <div className="ies-form-row" style={{ gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginTop: '6px' }}>
+                                      <Select
+                                        aria-label={`maintenance[${idx}].interface`}
+                                        value={mIfaceName}
+                                        onChange={(e) => {
+                                          const nextIface = e.target.value
+                                          const nextPort = tariffPorts.find((p) => p.name === nextIface)
+                                          const nextUnit = deriveInterfaceFlowUnitCostUnit(
+                                            activeCurrency,
+                                            nextPort?.unit ?? null,
+                                            mAgg,
+                                          )
+                                          mutateActiveEcon((econ) => {
+                                            const list = [...((econ.maintenance as Array<Record<string, unknown>>) ?? [])]
+                                            list[idx] = {
+                                              ...list[idx],
+                                              interface: nextIface,
+                                              unit_cost: {
+                                                ...(list[idx]?.unit_cost as Record<string, unknown>),
+                                                unit: nextUnit,
+                                              },
+                                            }
+                                            econ.maintenance = list
+                                          })
+                                        }}
+                                      >
+                                        {mIfaceName && !tariffPorts.some((p) => p.name === mIfaceName) ? (
+                                          <option value={mIfaceName}>{mIfaceName}</option>
+                                        ) : null}
+                                        {tariffPorts.length === 0 && !mIfaceName ? (
+                                          <option value="">{zh ? '无可用单向端口' : 'No unidirectional ports'}</option>
+                                        ) : null}
+                                        {tariffPorts.map((p) => (
+                                          <option key={p.name} value={p.name}>
+                                            {p.unit ? `${p.name} (${p.unit})` : p.name}
+                                          </option>
+                                        ))}
+                                      </Select>
+                                      <Select
+                                        aria-label={`maintenance[${idx}].aggregation`}
+                                        value={mAgg}
+                                        onChange={(e) => {
+                                          const nextAgg = e.target.value as 'integrate_positive' | 'sum_positive'
+                                          const nextUnit = deriveInterfaceFlowUnitCostUnit(
+                                            activeCurrency,
+                                            mIfacePort?.unit ?? null,
+                                            nextAgg,
+                                          )
+                                          mutateActiveEcon((econ) => {
+                                            const list = [...((econ.maintenance as Array<Record<string, unknown>>) ?? [])]
+                                            list[idx] = {
+                                              ...list[idx],
+                                              aggregation: nextAgg,
+                                              unit_cost: {
+                                                ...(list[idx]?.unit_cost as Record<string, unknown>),
+                                                unit: nextUnit,
+                                              },
+                                            }
+                                            econ.maintenance = list
+                                          })
+                                        }}
+                                      >
+                                        <option value="integrate_positive">{zh ? '按时间积分（如 kW → kWh）' : 'Integrate over time (e.g. kW → kWh)'}</option>
+                                        <option value="sum_positive">{zh ? '按步长求和' : 'Sum over steps'}</option>
+                                      </Select>
+                                      <Input
+                                        aria-label={`maintenance[${idx}].unit_cost.value`}
+                                        value={String(uc.value ?? '')}
+                                        placeholder="0.01"
+                                        style={{ width: '90px' }}
+                                        onChange={(e) =>
+                                          mutateActiveEcon((econ) => {
+                                            const list = [...((econ.maintenance as Array<Record<string, unknown>>) ?? [])]
+                                            list[idx] = {
+                                              ...list[idx],
+                                              unit_cost: { ...(list[idx]?.unit_cost as Record<string, unknown>), value: e.target.value },
+                                            }
+                                            econ.maintenance = list
+                                          })
+                                        }
+                                      />
+                                      <Input
+                                        aria-label={`maintenance[${idx}].unit_cost.unit`}
+                                        value={String(uc.unit ?? derivedFlowUnit)}
+                                        placeholder={derivedFlowUnit}
+                                        style={{ width: '120px' }}
+                                        onChange={(e) =>
+                                          mutateActiveEcon((econ) => {
+                                            const list = [...((econ.maintenance as Array<Record<string, unknown>>) ?? [])]
+                                            list[idx] = {
+                                              ...list[idx],
+                                              unit_cost: { ...(list[idx]?.unit_cost as Record<string, unknown>), unit: e.target.value },
+                                            }
+                                            econ.maintenance = list
+                                          })
+                                        }
+                                      />
+                                    </div>
+                                  ) : (
+                                    <span className="ies-text-note">{String(m.kind)}</span>
+                                  )}
+                                </div>
+                              )
+                          })
+                          })()}
                         </div>
                       ) : (
                         <div className="ies-stack">
@@ -1548,7 +2436,7 @@ export function DevicePackageWorkbench({
                               const activeTaxCat = typeof t?.tax_category === 'string' && t.tax_category.trim() ? t.tax_category : 'power_trade'
                               const pricing = t?.pricing && typeof t.pricing === 'object' ? (t.pricing as Record<string, unknown>) : null
                               const pkind = typeof pricing?.kind === 'string' ? pricing.kind : ''
-                              const isAdvancedPricing = Boolean(pkind && pkind !== 'constant' && pkind !== 'time_series')
+                              const isAdvancedPricing = Boolean(pkind && pkind !== 'constant')
                               const valObj = pricing?.value && typeof pricing.value === 'object' ? (pricing.value as Record<string, unknown>) : null
                               return (
                                 <div key={port.name} className="ies-subblock">
@@ -1569,10 +2457,7 @@ export function DevicePackageWorkbench({
                                         value={pkind}
                                         onChange={(e) => {
                                           const nextKind = e.target.value
-                                          mutateYamlDoc((doc) => {
-                                            const econ = (doc.economics && typeof doc.economics === 'object')
-                                              ? ({ ...(doc.economics as Record<string, unknown>) })
-                                              : {}
+                                          mutateActiveEcon((econ) => {
                                             const map = (econ.energy_tariffs && typeof econ.energy_tariffs === 'object')
                                               ? ({ ...(econ.energy_tariffs as Record<string, unknown>) })
                                               : {}
@@ -1589,31 +2474,24 @@ export function DevicePackageWorkbench({
                                                 tax_category: activeTaxCat,
                                                 pricing: {
                                                   kind: 'constant',
-                                                  value: { value: '0.65', unit: `CNY/${defaultVolumeUnit(port.unit)}` },
-                                                },
-                                              }
-                                            } else if (nextKind === 'time_series') {
-                                              map[port.name] = {
-                                                ...prevPortTariff,
-                                                direction: activeDir,
-                                                tax_category: activeTaxCat,
-                                                pricing: {
-                                                  kind: 'time_series',
-                                                  mode: 'data_repeat',
-                                                  path: draft.dataFiles[0]?.path ?? '',
+                                                  value: {
+                                                    value: '0.65',
+                                                    unit: deriveInterfaceFlowUnitCostUnit(
+                                                      activeCurrency,
+                                                      port.unit,
+                                                      'integrate_positive',
+                                                    ),
+                                                  },
                                                 },
                                               }
                                             }
                                             if (Object.keys(map).length === 0) delete econ.energy_tariffs
                                             else econ.energy_tariffs = map
-                                            if (Object.keys(econ).length === 0) delete doc.economics
-                                            else doc.economics = econ
                                           })
                                         }}
                                       >
                                         <option value="">{zh ? '不预设价格' : 'No default tariff'}</option>
                                         <option value="constant">{zh ? '固定单价 (constant)' : 'constant'}</option>
-                                        <option value="time_series">{zh ? '包内分时价格序列 (time_series)' : 'time_series (bundled CSV)'}</option>
                                       </Select>
                                     )}
                                     {pkind === 'constant' && valObj ? (
@@ -1622,8 +2500,7 @@ export function DevicePackageWorkbench({
                                           value={String(valObj.value ?? '')}
                                           style={{ width: '90px' }}
                                           onChange={(e) =>
-                                            mutateYamlDoc((doc) => {
-                                              const econ = { ...((doc.economics as Record<string, unknown>) ?? {}) }
+                                            mutateActiveEcon((econ) => {
                                               const map = { ...((econ.energy_tariffs as Record<string, Record<string, unknown>>) ?? {}) }
                                               const cur = { ...(map[port.name] ?? {}) }
                                               const pr = { ...((cur.pricing as Record<string, unknown>) ?? {}) }
@@ -1631,7 +2508,6 @@ export function DevicePackageWorkbench({
                                               cur.pricing = pr
                                               map[port.name] = cur
                                               econ.energy_tariffs = map
-                                              doc.economics = econ
                                             })
                                           }
                                         />
@@ -1639,8 +2515,7 @@ export function DevicePackageWorkbench({
                                           value={String(valObj.unit ?? '')}
                                           style={{ width: '110px' }}
                                           onChange={(e) =>
-                                            mutateYamlDoc((doc) => {
-                                              const econ = { ...((doc.economics as Record<string, unknown>) ?? {}) }
+                                            mutateActiveEcon((econ) => {
                                               const map = { ...((econ.energy_tariffs as Record<string, Record<string, unknown>>) ?? {}) }
                                               const cur = { ...(map[port.name] ?? {}) }
                                               const pr = { ...((cur.pricing as Record<string, unknown>) ?? {}) }
@@ -1648,34 +2523,10 @@ export function DevicePackageWorkbench({
                                               cur.pricing = pr
                                               map[port.name] = cur
                                               econ.energy_tariffs = map
-                                              doc.economics = econ
                                             })
                                           }
                                         />
                                       </>
-                                    ) : null}
-                                    {pkind === 'time_series' ? (
-                                      <Select
-                                        value={typeof pricing?.path === 'string' ? pricing.path : ''}
-                                        onChange={(e) =>
-                                          mutateYamlDoc((doc) => {
-                                            const econ = { ...((doc.economics as Record<string, unknown>) ?? {}) }
-                                            const map = { ...((econ.energy_tariffs as Record<string, Record<string, unknown>>) ?? {}) }
-                                            const cur = { ...(map[port.name] ?? {}) }
-                                            const pr = { ...((cur.pricing as Record<string, unknown>) ?? {}) }
-                                            pr.path = e.target.value
-                                            cur.pricing = pr
-                                            map[port.name] = cur
-                                            econ.energy_tariffs = map
-                                            doc.economics = econ
-                                          })
-                                        }
-                                      >
-                                        <option value="">{zh ? '选择包内价格 CSV' : 'Select bundled price CSV'}</option>
-                                        {draft.dataFiles.map((df) => (
-                                          <option key={df.path} value={df.path}>{df.path}</option>
-                                        ))}
-                                      </Select>
                                     ) : null}
                                   </div>
                                 </div>
@@ -1769,101 +2620,7 @@ export function DevicePackageWorkbench({
             </div>
           ) : null}
 
-          {/* 3. 数据序列 */}
-          {section === 'data' ? (
-            <div className="ies-stack">
-              <div className="ies-flex" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-                <strong>{`${pt('ies.eco.pkg_sec_data')} (${draft.dataFiles.length})`}</strong>
-                <div className="ies-flex" style={{ gap: '8px' }}>
-                  <input
-                    ref={dataInputRef}
-                    id="ies-pkg-data-upload"
-                    type="file"
-                    accept=".csv"
-                    multiple
-                    style={{ position: 'absolute', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' }}
-                    onChange={(e) => {
-                      void handleUploadCsvFiles(e.target.files)
-                      e.target.value = ''
-                    }}
-                  />
-                  <Button size="sm" variant="primary" icon="upload" onClick={() => dataInputRef.current?.click()}>
-                    {zh ? '添加数据/价格 CSV' : 'Add Data/Price CSV'}
-                  </Button>
-                </div>
-              </div>
-              <p className="ies-text-secondary" style={{ margin: 0 }}>
-                {zh
-                  ? '支持 ies.device-data@1.0.0 与 ies.price-series@1.0.0 标准 CSV（自动归入 data/ 目录，供默认绑定与候选场景选择）。'
-                  : 'Supports ies.device-data@1.0.0 and ies.price-series@1.0.0 CSV files under data/.'}
-              </p>
-              {csvSummaries.length === 0 ? (
-                <EmptyState icon="info" title={zh ? '尚未添加包内数据序列' : 'No bundled CSV files yet'} />
-              ) : (
-                <Table>
-                  <THead>
-                    <TR>
-                      <TH>{zh ? '包内路径' : 'Path'}</TH>
-                      <TH>{zh ? '类型' : 'Schema'}</TH>
-                      <TH>{zh ? '分辨率/行数' : 'Resolution / Rows'}</TH>
-                      <TH>{zh ? '列 / 单位' : 'Columns / Unit'}</TH>
-                      <TH className="ies-th-right">{zh ? '操作' : 'Actions'}</TH>
-                    </TR>
-                  </THead>
-                  <TBody>
-                    {csvSummaries.map((cs) => (
-                      <TR key={cs.path}>
-                        <TD className="ies-mono">{cs.path}</TD>
-                        <TD className="ies-mono">{cs.kind}</TD>
-                        <TD className="ies-mono">{`${cs.resolution ?? '—'} · ${cs.rowCount}`}</TD>
-                        <TD className="ies-mono">
-                          {cs.columns.join(', ') || '—'}
-                          {cs.unit ? ` (${cs.unit})` : ''}
-                        </TD>
-                        <TD align="right">
-                          <div className="ies-table__actions">
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => setPreviewCsvPath((cur) => (cur === cs.path ? null : cs.path))}
-                            >
-                              {previewCsvPath === cs.path ? (zh ? '收起' : 'Hide') : (zh ? '预览' : 'Preview')}
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="danger-outline"
-                              onClick={() => {
-                                onChangeDraft((prev) => ({
-                                  ...prev,
-                                  dataFiles: prev.dataFiles.filter((d) => d.path !== cs.path),
-                                }))
-                                clearValidationState()
-                              }}
-                            >
-                              {zh ? '移除' : 'Remove'}
-                            </Button>
-                          </div>
-                        </TD>
-                      </TR>
-                    ))}
-                  </TBody>
-                </Table>
-              )}
-              {previewCsvPath ? (
-                (() => {
-                  const target = csvSummaries.find((c) => c.path === previewCsvPath)
-                  if (!target) return null
-                  return (
-                    <pre className="ies-diag-disclosure__pre" style={{ maxHeight: '220px' }}>
-                      {target.previewLines.join('\n')}
-                    </pre>
-                  )
-                })()
-              ) : null}
-            </div>
-          ) : null}
-
-          {/* 4. 设备配图 */}
+          {/* 3. 设备配图 */}
           {section === 'media' ? (
             <div className="ies-stack">
               <div className="ies-flex" style={{ justifyContent: 'space-between' }}>
@@ -2154,5 +2911,79 @@ export function DevicePackageWorkbench({
         </div>
       </Dialog>
     </Card>
+  )
+}
+
+/**
+ * 本地文本草稿数值输入：允许在聚焦期间自由输入负号、小数点或科学计数法中间态，
+ * 失焦或进入合法完整数值时提交，避免同步 Number() 覆盖导致无法键入 `-5` 或 `0.85`。
+ */
+function WorkbenchNumericInput({
+  value,
+  onCommit,
+  placeholder,
+  ariaLabel,
+  style,
+}: {
+  value: string
+  onCommit: (num: number) => void
+  placeholder?: string
+  ariaLabel?: string
+  style?: CSSProperties
+}) {
+  const [draft, setDraft] = useState(value)
+  const [focused, setFocused] = useState(false)
+
+  useEffect(() => {
+    if (!focused) setDraft(value)
+  }, [value, focused])
+
+  const commitText = (raw: string) => {
+    const trimmed = raw.trim()
+    if (trimmed === '') {
+      setDraft(value)
+      return
+    }
+    const parsed = Number(trimmed)
+    if (Number.isFinite(parsed)) {
+      onCommit(parsed)
+      setDraft(String(parsed))
+    } else {
+      setDraft(value)
+    }
+  }
+
+  return (
+    <Input
+      aria-label={ariaLabel}
+      placeholder={placeholder}
+      style={style}
+      value={focused ? draft : value}
+      onFocus={() => {
+        setDraft(value)
+        setFocused(true)
+      }}
+      onChange={(e) => {
+        const next = e.target.value
+        setDraft(next)
+        const trimmed = next.trim()
+        if (
+          trimmed !== '' &&
+          !trimmed.endsWith('.') &&
+          !/^-?\d*\.\d*0$/.test(trimmed) &&
+          !/[eE][+-]?$/.test(trimmed) &&
+          trimmed !== '-0'
+        ) {
+          const parsed = Number(trimmed)
+          if (Number.isFinite(parsed)) {
+            onCommit(parsed)
+          }
+        }
+      }}
+      onBlur={() => {
+        setFocused(false)
+        commitText(draft)
+      }}
+    />
   )
 }

@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5 pIES Case Studies: Configuration Guide &amp; PyPSA Comparison — Energy Systems</title>
+  <meta name="description" content="Step-by-step pIES v2.0.0 configuration workflow, 12 UI screenshots, China-parameter vs. original PyPSA/EU-parameter re-runs, and three-way quantitative comparison across all 5 Energy Systems case studies.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="../pies-cases-guide.html">
+  <link rel="alternate" hreflang="en" href="pies-cases-guide.html">
+  <script defer src="../vendor/katex/katex.min.js"></script>
+  <script defer src="../vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>Energy Systems Lecture Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a class="nav-link" href="index.html">Course Index</a>
+        <a class="nav-link active" href="pies-cases-guide.html">pIES Cases &amp; Comparison</a>
+        <a class="lang-switch" href="../pies-cases-guide.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">Dark Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Table of Contents">
+      <div class="toc-title">On This Page</div>
+      <ul class="toc-list">
+        <li><a href="#sec-overview">1. Overview &amp; Three-Way Matrix</a></li>
+        <li><a href="#sec-workflow">2. Standard 7-Step pIES Workflow</a></li>
+        <li><a class="toc-sub" href="#sub-arch-diff">pIES vs. PyPSA Architecture</a></li>
+        <li><a href="#sec-run1">3. Run 1: 100 kWp Rooftop PV</a></li>
+        <li><a href="#sec-run2">4. Run 2: 10 MW Spot Arbitrage BESS</a></li>
+        <li><a href="#sec-run3">5. Run 3: Corridor Congestion</a></li>
+        <li><a href="#sec-run4">6. Run 4: 4-Region 95% CO₂ Cap</a></li>
+        <li><a href="#sec-run5">7. Run 5: Park Power-Heat Coupling</a></li>
+        <li><a href="#sec-repro">8. Results &amp; Methodology Archive</a></li>
+      </ul>
+      <hr class="sidebar-divider">
+      <div class="toc-title">Quick Links</div>
+      <ul class="toc-list">
+        <li><a href="index.html">← Back to Course Index</a></li>
+        <li><a href="../pies-cases/README.md">Results &amp; Methodology (README.md)</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">pIES v2.0.0 · iesplan 1.11.0</span>
+        <span class="meta-pill">HiGHS 1.16.1 (24 Solved Records: 23 Gap = 0, 1 Gap = 0.00514%)</span>
+        <span class="meta-pill">12 UI Screenshots</span>
+        <span class="pies-carrier pies-carrier--elec">Electricity</span>
+        <span class="pies-carrier pies-carrier--heat">Heat</span>
+        <span class="pies-carrier pies-carrier--gas">Gas / H₂</span>
+      </div>
+
+      <h1>5 pIES Case Studies: Configuration Guide &amp; PyPSA Comparison</h1>
+      <p class="lead">
+        This guide documents the exact modelling locations, standard 7-step configuration workflow, detailed input parameters, and 12 authentic pIES v2.0.0 UI screenshots for all 5 <strong>pIES benchmark demonstrations</strong> in this course. Furthermore, all 5 cases were re-run in the identical pIES engine using the original <strong>PyPSA / European lecture parameters</strong>, presenting a rigorous three-way quantitative comparison: China-parameter pIES vs. PyPSA-parameter pIES vs. original lecture / PyPSA literature benchmarks.
+      </p>
+
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Cases &amp; Scenarios</div>
+          <div class="pies-kpi-value">5 / 24 Runs</div>
+          <div class="pies-kpi-sub">13 China + 11 PyPSA/EU Scenarios</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Solver &amp; Gap</div>
+          <div class="pies-kpi-value">HiGHS 1.16.1</div>
+          <div class="pies-kpi-sub">23 Gap = 0; Run 2-CN Gap = 0.00514%</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">UI Screenshots</div>
+          <div class="pies-kpi-value">12 PNGs @2x</div>
+          <div class="pies-kpi-sub">1440×900 Light Mode (Click for Full Size)</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Archived Outputs</div>
+          <div class="pies-kpi-value">10 JSONs</div>
+          <div class="pies-kpi-sub">Sanitized in pies-cases/</div>
+        </div>
+      </div>
+
+      <h2 id="sec-overview">1. Overview &amp; Three-Way Comparison Matrix</h2>
+
+      <div class="callout info">
+        <div class="callout-title">Execution Environment, Currency Proxy &amp; Screenshot Provenance (incl. <code>v2.0.0+</code> Notes)</div>
+        <p><strong>Solver Pipeline &amp; Archive (Capture Baseline)</strong>: <code>iesplan 1.11.0</code> · <code>ies.generator.highs_milp@1.3.1</code> · <code>ies.solver.highs@1.16.1</code> · <code>ies.evaluator.finance@1.2.0</code> · <code>ies.evaluator.carbon_reliability@1.1.0</code>. Across all 10 JSON files, <strong>24</strong> <code>solved</code> records are archived (13 China, 11 EU/PyPSA): <strong>23</strong> have exact <code>relative_gap = 0.0</code> (including the 4 Run 5 records verified in Docker <code>engineering_solution.json</code> and backfilled), and 1 record (<code>run2_sd_storage.json</code>) has HiGHS <code>relative_gap = 5.1415×10⁻⁵</code> (<code>0.00514%</code>).</p>
+        <p><strong><code>pIES v2.0.0+</code> Equivalents</strong>: References to <code>ies.price-series</code>, <code>data_repeat</code>, and <code>@1.3.1 / @1.16.1 / @1.2.0 / @1.1.0</code> reflect the <code>iesplan 1.11.0</code> capture baseline. In <code>pIES v2.0.0+</code>, official devices are at <code>r4</code> (<code>regional_economics</code>, no embedded CSV), time-series data uses unified <code>ies.device-data@1.0.0</code> with <code>data_full</code> (expanded from <code>data_raw</code> via <code>naive@2.0.0</code> / <code>monthly_tou@2.0.0</code>, etc.), and core plugins upgraded to <code>ies.generator.highs_milp@1.4.1</code>, <code>ies.solver.highs@1.16.2</code>, <code>ies.evaluator.finance@1.3.1</code>, and <code>ies.evaluator.carbon_reliability@1.3.0</code>. Measured numbers, tables, screenshots, and videos remain untouched.</p>
+        <p><strong>Currency Proxy Notice</strong>: Because <code>iesplan 1.11.0</code> supports only <code>CNY</code> and <code>USD</code> in its built-in currency enum, all 5 PyPSA/EU-parameter runs use <code>USD</code> as a strict <strong>1:1 numerical proxy for <code>EUR</code> (<code>€</code>)</strong> (no FX conversion, pre-tax zero-tax basis), reported below directly as <code>€</code>.</p>
+        <p><strong>Screenshot Provenance</strong>: All 12 screenshots were captured in the pIES v2.0.0 light-mode Chinese workbench (<code>1440×900 @2x</code>) loaded with authentic Docker solver bundles; every topology, custom equation, parameter binding, and solved metric matches the archived JSONs.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Case</th>
+              <th>Lecture &amp; PDF Pages</th>
+              <th>China-Param pIES Run</th>
+              <th>PyPSA-Param pIES Re-Run</th>
+              <th>Original PDF / PyPSA Reference</th>
+              <th>Consistency &amp; Root-Cause Summary</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Run 1</strong><br>100 kWp Rooftop PV (20 y)</td>
+              <td><a href="es-12-dynamics.html#sub-pv-example">Lecture 12</a><br><code>es-12</code> p.11, 14, 16–18</td>
+              <td><code>0.35 CNY/kWh</code> ($r=5\%$): NPV <code>+152,348 CNY</code>, IRR <code>10.12%</code>, LCOE <code>249.09 CNY/MWh</code></td>
+              <td><code>0.10 €/kWh</code> ($r=5\%$): NPV <strong><code>+19,723.11 €</code></strong>, IRR <strong><code>7.758%</code></strong>, LCOE <strong><code>84.18 €/MWh</code></strong>; $r=8\%$: <code>-1,435.91 €</code></td>
+              <td>$r=5\%$: NPV <code>+19,698 €</code>, IRR <code>7.75%</code>, LCOE <code>84.19 €/MWh</code>; $r=8\%$: <code>-1,454 €</code></td>
+              <td>Near-exact match (<code>+25 €</code> / <code>+0.13%</code> difference is strictly from pIES counting 5 leap days across 2025–2044 = 175,320 h).</td>
+            </tr>
+            <tr>
+              <td><strong>Run 2</strong><br>10 MW / 20 MWh BESS</td>
+              <td><a href="es-6-storage.html#sec-1-4">Lecture 6</a> / <a href="es-9-complex_markets.html#sec-storage">Lecture 9</a><br><code>es-6</code> p.18–20; <code>es-11</code> p.19</td>
+              <td>Shandong 10 y @ 6%: Yr-1 disch. <code>12,593.7 MWh</code> (629.7 FEC), margin <code>5.1911 M CNY/a</code>, NPV <code>+17.5618 M CNY</code>, IRR <code>23.62%</code>, LCOS <code>222.78 CNY/MWh</code></td>
+              <td>DE 20 y @ 7% (<code>300 €/kW + 200 €/kWh</code>, RTE <code>81%</code>): disch. <strong><code>15,036.1 MWh</code></strong> (751.8 FEC), margin <strong><code>1,017.6 k€/a</code></strong>, NPV <strong><code>+1.56 M€</code></strong>, IRR <strong><code>9.74%</code></strong>, LCOS <strong><code>57.91 €/MWh</code></strong></td>
+              <td><code>es-6</code> p.20 formula at 200 cyc/a corrects to <code>175 €/MWh</code> (slide typo printed <code>22.5</code>); <code>es-9</code> p.77 DE wind+H₂ <code>43→144 €/MWh</code></td>
+              <td>EU 2030 unit CAPEX is <code>350 €/kWh</code> (vs. <code>900 CNY/kWh</code>), and RTE (81% vs. 88.36%), horizon (20 y vs. 10 y), price curve, and SOC window all differ; also verifies the p.20 slide unit typo.</td>
+            </tr>
+            <tr>
+              <td><strong>Run 3</strong><br>2-Region Corridor Congestion</td>
+              <td><a href="es-5-power_flow.html#sec-3-1">Lecture 5</a><br><code>es-5</code> p.56–57; <code>es-12</code> p.28</td>
+              <td>NW→EC (strict mutex): 800→2,000 MW curt. <code>10.98% → 1.47%</code>, cong. <code>2,515 → 0 h</code>, fuel saving <code>180.1 M CNY/a</code>, residual <code>0.000000</code></td>
+              <td>DE N→S (CCGT <code>37</code> vs. OCGT <code>54 €/MWh</code>, strict mutex): 800→2,000 MW curt. <strong><code>11.18% → 1.32%</code></strong>, cong. <strong><code>2,597 → 0 h</code></strong>, fuel saving <strong><code>21.012 M€/a</code></strong></td>
+              <td><code>es-5</code> p.57 PyPSA SciGRID Germany 585-node DC-OPF curtailment &amp; N–S bottleneck</td>
+              <td>Strict-mutex KCL/NTC corridor reproduces congestion-driven curtailment and downstream thermal displacement (exact 0.96 ratio); limitation is lack of meshed KVL loop flows.</td>
+            </tr>
+            <tr>
+              <td><strong>Run 4</strong><br>4-Region 95% CO₂-Cap Expansion</td>
+              <td><a href="es-1-orga_intro.html#sec-opt-model">Lecture 1</a> / <a href="es-11-renewables.html#sub-cost-compare">Lecture 11</a><br><code>es-1</code> p.66–71; <code>es-11</code> p.59–67</td>
+              <td>CN 4-reg (672 h): island <code>389.14</code> → opt. <code>295.12 CNY/MWh</code> (<strong><code>+31.9%</code> penalty</strong>), opt. trans. <code>1,247.0 TW·km</code></td>
+              <td>EU 4-reg (672 h, Schlachtberger 2030 costs, <code>77.5 Mt</code> cap): island <strong><code>98.25</code></strong> → opt. <strong><code>87.44 €/MWh</code></strong> (<strong><code>+12.4%</code></strong>), opt. trans. <strong><code>307.5 TW·km</code></strong></td>
+              <td>Slides (<code>es-11</code> p.62/64): <code>86 → 64 €/MWh</code> (<code>+34.4%</code>); Schlachtberger (2017) Table 2: <code>84.1 → 64.8 €/MWh</code> (<code>+29.8%</code>), opt. trans. <code>285.70 TW·km</code></td>
+              <td>Optimal grid (<code>307.5</code> vs. <code>285.70 TW·km</code>) and gas share align closely; absolute LCOE &amp; island penalty vary across region count, weather series, tech set, and legacy hydro without single-factor attribution.</td>
+            </tr>
+            <tr>
+              <td><strong>Run 5</strong><br>Park / Building Power-Heat Coupling</td>
+              <td><a href="es-13-sector_coupling.html#sub-heating">Lecture 13</a><br><code>es-13</code> p.35, 38, 40; <code>es-12</code> p.11</td>
+              <td>CN North: <strong>100% electric heat</strong> (PV <code>1,500</code> + ASHP <code>1,081.4</code> + TES <code>1,774</code> + <strong>boiler <code>0</code></strong>), 10 y inc. NPV <code>+9.8189 M CNY</code>, CO₂ <code>-39.49%</code></td>
+              <td>EU building (ASHP <code>1,050</code> vs. boiler <code>175 €/kW</code>, no CO₂ cap): <strong>hybrid heat</strong> (PV <code>1,500</code> + ASHP <strong><code>63.85</code></strong> + TES <code>239</code> + <strong>boiler <code>1,145.66</code></strong>), 20 y NPV <strong><code>+2,804.06 k€</code></strong>, CO₂ <strong><code>-22.88%</code></strong></td>
+              <td><code>es-13</code> p.40 equipment CAPEX; p.42 95% CO₂-cap scenario; p.52 qualitative discussion of carbon constraints &amp; heating electrification</td>
+              <td>Under each case's un-capped electricity/gas tariffs and CAPEX assumptions, the CN case selects 100% electric ASHP while the EU case selects a hybrid ASHP + peak gas boiler mix (multiple inputs differ simultaneously; no single-factor claim).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="sec-workflow">2. Standard 7-Step pIES Configuration Workflow</h2>
+      <p>In the pIES v2.0.0 project workbench (<code>/projects/:id/...</code>), the left sidebar follows a 4-group, 10-page engineering flow. All 5 cases strictly follow this <strong>7-step configuration order</strong>:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">Step</th>
+              <th>pIES Web UI Path</th>
+              <th>Model Schema (JSON / YAML)</th>
+              <th>Key Fields &amp; Dependencies</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num"><strong>①</strong></td>
+              <td>Projects <code>/projects</code> → <strong>New Project</strong></td>
+              <td><code>project_baseline</code></td>
+              <td>Set 4 immutable baseline parameters: <code>resolution = 1h</code>, <code>start_year = 2025</code>, <code>operation_years</code> (<code>1 / 10 / 20</code>), <code>scenario_mode: single</code>, and currency (<code>CNY / USD</code>).</td>
+            </tr>
+            <tr>
+              <td class="num"><strong>②</strong></td>
+              <td>Inputs → <strong>Data Management</strong> (<code>/data</code>)</td>
+              <td><code>datasets</code> &amp; <code>prices</code></td>
+              <td>Upload <code>ies.device-data@1.0.0</code> CSVs (irradiance, wind/PV CF, electricity/heat loads) and tariff series (<code>ies.price-series@1.0.0</code> in the <code>iesplan 1.11.0</code> capture baseline; unified into <code>ies.device-data@1.0.0</code> <code>data_full</code> via generator expansion in <code>v2.0.0+</code>) as immutable version <code>v1</code>.</td>
+            </tr>
+            <tr>
+              <td class="num"><strong>③</strong></td>
+              <td>Inputs → <strong>System Modelling</strong> (<code>/model</code>)</td>
+              <td><code>device_models</code> + <code>devices</code> + <code>connections</code></td>
+              <td>Place built-in prototypes or import custom <code>.device.yaml</code>, wire same-carrier ports (elec/heat/gas) into KCL buses, and fill the 3-tab inspector: <strong>Physical</strong> (<code>data_repeat</code> in the capture baseline; <code>data_full</code> or <code>constant</code> in <code>v2.0.0+</code>), <strong>Economics</strong> (CAPEX/FOM or <code>energy_tariffs</code>), and <strong>Advanced: Ports &amp; Equations</strong>.</td>
+            </tr>
+            <tr>
+              <td class="num"><strong>④</strong></td>
+              <td>Parameters → <strong>Finance Config</strong> (<code>/finance</code>)</td>
+              <td><code>finance</code> (<code>FinanceProfile</code>)</td>
+              <td>Bind regional tax/discount preset and generate an <code>Effective Finance</code> snapshot (required before saving planning configs).</td>
+            </tr>
+            <tr>
+              <td class="num"><strong>⑤</strong></td>
+              <td>Parameters → <strong>Planning Config</strong> (<code>/planning</code>)</td>
+              <td><code>planning</code> + <code>system_equations</code></td>
+              <td>Upper form: objective (<code>maximize system.after_tax_npv</code> or min annualized cost), capacity variables, and linear constraints (storage duration, <code>CAP_trans</code>). Lower <code>SystemEquationsEditor</code>: YAML cross-device/step constraints (e.g., Run 4 <code>cum_co2[t]</code>).</td>
+            </tr>
+            <tr>
+              <td class="num"><strong>⑥</strong></td>
+              <td>Parameters → <strong>Calc Config</strong> → <strong>Validation</strong> → <strong>Tasks</strong></td>
+              <td><code>CalculationConfig</code></td>
+              <td>The <code>iesplan 1.11.0</code> capture baseline used <code>ies.generator.highs_milp@1.3.1</code>, <code>ies.solver.highs@1.16.1</code> (<code>on_demand_mutex</code> or pure LP <code>off</code>), and evaluators (<code>finance@1.2.0</code>, <code>carbon_reliability@1.1.0</code>); <code>v2.0.0+</code> equivalents are <code>highs_milp@1.4.1</code>, <code>highs@1.16.2</code>, <code>finance@1.3.1</code>, and <code>carbon_reliability@1.3.0</code>. Pass 0-error validation and submit.</td>
+            </tr>
+            <tr>
+              <td class="num"><strong>⑦</strong></td>
+              <td>Outputs → <strong>Results Analysis</strong> (<code>/results</code>)</td>
+              <td><code>solution.json</code> + evaluators</td>
+              <td>Inspect <strong>Overview</strong> (KPIs + optimality status), <strong>Finance &amp; Cash Flow</strong>, <strong>Tax &amp; Process</strong>, <strong>Engineering &amp; Curves</strong>, and the dynamic <strong>Carbon &amp; Reliability Report</strong>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sub-arch-diff">pIES vs. PyPSA Core Architecture Comparison</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>pIES (<code>iesplan 1.11.0</code>)</th>
+              <th>PyPSA / PyPSA-Eur</th>
+              <th>Selection Guidance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Network Physics</strong></td>
+              <td>Port-network auto-aggregates to <strong>KCL nodal balance (NTC / transport model)</strong>; no reactance, voltage angle, or PTDF</td>
+              <td>Native linearised <strong>DC-OPF (KVL cycle matrix / PTDF)</strong> and full AC power flow</td>
+              <td>Both handle corridor thermal limits; meshed loop-flow congestion &amp; $N-1$ require PyPSA</td>
+            </tr>
+            <tr>
+              <td><strong>Duals / Shadow Prices &amp; LMP</strong></td>
+              <td>Exports primal <code>col_value</code> only; no <code>row_dual</code> export (price-taker perspective)</td>
+              <td>Native per-bus, per-step duals $\lambda_{n,t}$ (endogenous LMP, congestion rent, $\mu_{\mathrm{CO}_2}$)</td>
+              <td>Exogenous-tariff project feasibility → pIES; endogenous market clearing &amp; negative LMP → PyPSA</td>
+            </tr>
+            <tr>
+              <td><strong>Finance &amp; Tax Evaluation</strong></td>
+              <td>Built-in industrial <code>ies.evaluator.finance@1.2.0</code> (<code>iesplan 1.11.0</code> baseline; <code>@1.3.1</code> in <code>v2.0.0+</code>) — VAT/income tax, depreciation, exact leap-year 20 y cashflows, NPV/IRR/payback</td>
+              <td>Outputs annualized objective cost; tax cashflows &amp; IRR require external post-processing</td>
+              <td>Commercial/industrial park bankability analysis favors pIES</td>
+            </tr>
+            <tr>
+              <td><strong>Bilinear Mutex Anti-Degeneracy</strong></td>
+              <td>Native <code>x[t] * y[t] = 0</code> mutex with <code>on_demand_mutex</code> lazy-cut acceleration</td>
+              <td>Default LP (may trigger simultaneous charge/discharge or loop losses at negative/zero prices without penalty/MILP)</td>
+              <td>Negative-price storage &amp; bidirectional corridors are degeneracy-free out of the box in pIES</td>
+            </tr>
+            <tr>
+              <td><strong>Spatial Clustering &amp; MGA</strong></td>
+              <td>Supports <code>system_equations</code> global carbon caps &amp; regional representative weeks; no built-in spatial clustering or MGA workflow</td>
+              <td>Native 30–1,000 node 8,760 h expansion, spatial clustering, and MGA ecosystem</td>
+              <td>Continental meshed-grid MGA → PyPSA; parameter sweeps via external scripts/MCP → pIES</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ================================================================ -->
+      <h2 id="sec-run1">3. Run 1 (Lecture 12): 100 kWp Rooftop PV 20-Year Financial Evaluation</h2>
+      <p>Course reference: <a href="es-12-dynamics.html#sub-pv-example">Lecture 12 (Long-Term Dynamics)</a>, original PDF <code>es-12-dynamics.pdf</code> pp. 11, 14, 16–18.</p>
+
+      <h3>3.1 Configuration Location &amp; Order</h3>
+      <ol>
+        <li><strong>Project Baseline</strong>: <code>resolution = 1h</code>, <code>start_year = 2025</code>, <code>operation_years = 20</code> (2025–2044 including 5 leap years = <code>175,320 h</code>).</li>
+        <li><strong>Data Management</strong>: Upload 8,760 h calibrated irradiance CSV (<code>CN_Solar_Irradiance_1211h_8760h</code> / DE 1,000 h).</li>
+        <li><strong>System Modelling</strong>: Wire <code>pv</code> (<code>ies.device.pv</code>) <code>electric_out → grid.electricity_export</code> (<code>ies.device.grid_connection</code>); bind irradiance via <code>data_repeat</code> at <code>ambient_temperature = 25.0 °C</code>; set CAPEX/FOM in <code>pv → Economics</code> and export tariff in <code>grid → Economics</code>.</li>
+        <li><strong>Finance &amp; Planning</strong>: Zero-tax pre-tax <code>FinanceProfile</code> (100% CAPEX at $t=0$); <code>maximize system.after_tax_npv</code> with fixed <code>pv_cap ∈ [100, 100] kWp</code>.</li>
+      </ol>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/01-run1-pv-topology-params.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/01-run1-pv-topology-params.webp" alt="Run 1 pIES PV topology and physical parameters" loading="lazy"></a>
+          <figcaption>Fig. 1: Run 1 <code>System Modelling → pv → Physical</code> (100 kWp &amp; <code>CN_Solar_Irradiance_1211h_8760h</code> binding) · <a href="/images/tutorials/es-cases/01-run1-pv-topology-params.webp" target="_blank" rel="noopener">Full 2880×1800 ↗</a>.</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/02-run1-pv-finance-results.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/02-run1-pv-finance-results.webp" alt="Run 1 pIES 20-year financial cash flow results" loading="lazy"></a>
+          <figcaption>Fig. 2: Run 1 <code>Results → Finance &amp; Cash Flow</code> (0.35 CNY/kWh, $r=5\%$: NPV <code>152,348.41 CNY</code>, IRR <code>10.1%</code>, payback <code>8.44 / 11.25 yr</code>) · <a href="/images/tutorials/es-cases/02-run1-pv-finance-results.webp" target="_blank" rel="noopener">Full 2880×1800 ↗</a>.</figcaption>
+        </figure>
+      </div>
+
+      <h3>3.2 Input Parameters &amp; Three-Way Results</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th class="num">China pIES (0.35 CNY, $r=5\%$)</th>
+              <th class="num">PyPSA-Param pIES (0.10 €, $r=5\%$)</th>
+              <th class="num">PDF Analytical ($r=5\%$)</th>
+              <th class="num">PyPSA-Param pIES ($r=8\%$)</th>
+              <th class="num">PDF Analytical ($r=8\%$)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>CAPEX / FOM / Full-Load Hrs</td>
+              <td class="num">3,200 CNY/kWp / 45 CNY / 1,211 h</td>
+              <td class="num">800 €/kWp / 20 € / 1,000 h</td>
+              <td class="num">800 €/kWp / 20 € / 1,000 h</td>
+              <td class="num">800 €/kWp / 20 € / 1,000 h</td>
+              <td class="num">800 €/kWp / 20 € / 1,000 h</td>
+            </tr>
+            <tr>
+              <td>Yr-1 / 20 y Generation</td>
+              <td class="num">121.1 / 2,423.025 MWh</td>
+              <td class="num">100.0 / 2,000.452 MWh</td>
+              <td class="num">100.0 / 2,000.000 MWh</td>
+              <td class="num">100.0 / 2,000.452 MWh</td>
+              <td class="num">100.0 / 2,000.000 MWh</td>
+            </tr>
+            <tr>
+              <td><strong>NPV</strong></td>
+              <td class="num">+152,348.41 CNY</td>
+              <td class="num"><strong>+19,723.11 €</strong></td>
+              <td class="num">+19,698 €</td>
+              <td class="num"><strong>-1,435.91 €</strong></td>
+              <td class="num">-1,454 €</td>
+            </tr>
+            <tr>
+              <td><strong>IRR</strong></td>
+              <td class="num">10.122%</td>
+              <td class="num"><strong>7.758%</strong></td>
+              <td class="num">7.75%</td>
+              <td class="num"><strong>7.758%</strong></td>
+              <td class="num">7.75%</td>
+            </tr>
+            <tr>
+              <td>Static / Dynamic Payback</td>
+              <td class="num">8.442 / 11.245 yr</td>
+              <td class="num">9.998 / 14.206 yr</td>
+              <td class="num">10.000 / 14.207 yr</td>
+              <td class="num">9.998 / Never</td>
+              <td class="num">10.000 / Never</td>
+            </tr>
+            <tr>
+              <td><strong>LCOE</strong></td>
+              <td class="num">249.09 CNY/MWh</td>
+              <td class="num"><strong>84.18 €/MWh</strong></td>
+              <td class="num">84.19 €/MWh</td>
+              <td class="num"><strong>101.46 €/MWh</strong></td>
+              <td class="num">101.48 €/MWh</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ================================================================ -->
+      <h2 id="sec-run2">4. Run 2 (Lectures 6 &amp; 9): 10 MW / 20 MWh Spot Arbitrage BESS</h2>
+      <p>Course reference: <a href="es-6-storage.html#sec-1-4">Lecture 6 (Storage &amp; DSM)</a>, <a href="es-9-complex_markets.html#sec-storage">Lecture 9 (Complex Markets)</a>, original PDF <code>es-6-storage.pdf</code> pp. 18–20, <code>es-11-renewables.pdf</code> p. 19.</p>
+
+      <figure class="lecture-figure">
+        <a href="/images/tutorials/es-cases/03-run2-bess-tariff-economics.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/03-run2-bess-tariff-economics.webp" alt="Run 2 pIES BESS topology and Shandong spot tariff binding" loading="lazy"></a>
+        <figcaption>Fig. 3: Run 2 <code>System Modelling → grid → Economics</code> (both import &amp; export ports bound to <code>Shandong_Spot_Price_8760h v1</code>) · <a href="/images/tutorials/es-cases/03-run2-bess-tariff-economics.webp" target="_blank" rel="noopener">Full 2880×1800 ↗</a>.</figcaption>
+      </figure>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/04-run2-bess-dispatch-results.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/04-run2-bess-dispatch-results.webp" alt="Run 2 pIES hourly BESS dispatch and SOC curve" loading="lazy"></a>
+          <figcaption>Fig. 4: Run 2 <code>Results → Engineering &amp; Curves</code> (window <code>3008–3175</code>: hourly SOC &amp; ±10 MW arbitrage) · <a href="/images/tutorials/es-cases/04-run2-bess-dispatch-results.webp" target="_blank" rel="noopener">Full 2880×1800 ↗</a>.</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/05-run2-bess-finance-results.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/05-run2-bess-finance-results.webp" alt="Run 2 pIES 10-year storage financial overview" loading="lazy"></a>
+          <figcaption>Fig. 5: Run 2 <code>Results → Overview</code> (10 y NPV <code>17,561,842.50 CNY</code>, IRR <code>23.6%</code>; abs gap <code>1,964.66 CNY</code> = <code>0.00514%</code> on ~<code>38.21M</code> raw operating PV vs. <code>0.01119%</code> on net NPV; UI rounds to <code>0.0%</code>) · <a href="/images/tutorials/es-cases/05-run2-bess-finance-results.webp" target="_blank" rel="noopener">Full 2880×1800 ↗</a>.</figcaption>
+        </figure>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Parameter / Metric</th>
+              <th class="num">China pIES (Shandong 10 y @ 6%)</th>
+              <th class="num">PyPSA-Param pIES (DE 20 y @ 7%)</th>
+              <th>Original Lecture Reference</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>CAPEX / FOM / RTE</td>
+              <td class="num">900 CNY/kWh / 18 CNY/kWh/a / 88.36%</td>
+              <td class="num">300 €/kW + 200 €/kWh / 3%/a / 81.00%</td>
+              <td><code>es-6</code> pp. 18–19; <code>es-11</code> p. 61</td>
+            </tr>
+            <tr>
+              <td>Spot Price (Mean / Neg. Hrs)</td>
+              <td class="num">0.3418 CNY/kWh / 871 h (9.94%)</td>
+              <td class="num">66.76 €/MWh / 645 h (7.36%)</td>
+              <td>Calibrated to Shandong (Tang 2025) &amp; DE-AT (<code>es-11</code> p. 19)</td>
+            </tr>
+            <tr>
+              <td>Yr-1 Charge / Discharge</td>
+              <td class="num">14,244.2 / 12,593.7 MWh (629.7 FEC)</td>
+              <td class="num">18,563.1 / 15,036.1 MWh (751.8 FEC)</td>
+              <td><code>es-6</code> p. 20 assumes <code>200 cycles/a</code></td>
+            </tr>
+            <tr>
+              <td>Neg.-Price Charge Share / Rev</td>
+              <td class="num">34.27% / 324.2 k CNY/a</td>
+              <td class="num">22.24% / 84.00 k€/a</td>
+              <td>Exogenous price-taker perspective</td>
+            </tr>
+            <tr>
+              <td>Yr-1 Margin / Net Cashflow</td>
+              <td class="num">5.1911 / 4.8311 M CNY/a</td>
+              <td class="num">1,017.57 / 807.57 k€/a</td>
+              <td>Captured spread: <code>0.4268 CNY</code> vs. <code>73.81 €/MWh</code></td>
+            </tr>
+            <tr>
+              <td><strong>NPV / IRR / Static Payback</strong></td>
+              <td class="num">+17.5618 M CNY / 23.62% / 3.73 yr</td>
+              <td class="num"><strong>+1.56 M€ / 9.74% / 8.67 yr</strong></td>
+              <td><code>350 €/kWh</code> vs. <code>900 CNY/kWh</code>, plus RTE, horizon, price &amp; SOC differences</td>
+            </tr>
+            <tr>
+              <td><strong>Storage-Only / Full LCOS</strong></td>
+              <td class="num">222.78 / 348.93 CNY/MWh</td>
+              <td class="num"><strong>57.91 / 90.20 €/MWh</strong></td>
+              <td><code>es-6</code> p. 20 10%/a formula corrects to <code>175 €/MWh</code> at 200 cyc/a (<code>46.55 €/MWh</code> at 751.8 cyc/a)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ================================================================ -->
+      <h2 id="sec-run3">5. Run 3 (Lecture 5): 2-Region Corridor Congestion &amp; Curtailment</h2>
+      <p>Course reference: <a href="es-5-power_flow.html#sec-3-1">Lecture 5 (Power Flow)</a>, original PDF <code>es-5-power_flow.pdf</code> pp. 56–57, <code>es-12-dynamics.pdf</code> p. 28.</p>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/06-run3-corridor-topology-mutex.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/06-run3-corridor-topology-mutex.webp" alt="Run 3 pIES 2-region topology and corridor mutex equation" loading="lazy"></a>
+          <figcaption>Fig. 6: Run 3 <code>System Modelling → corridor → Advanced: Ports &amp; Equations</code> (6-node topology &amp; <code>flow_ab[t] * flow_ba[t] = 0</code>) · <a href="/images/tutorials/es-cases/06-run3-corridor-topology-mutex.webp" target="_blank" rel="noopener">Full 2880×1800 ↗</a>.</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/07-run3-corridor-results.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/07-run3-corridor-results.webp" alt="Run 3 pIES 800 MW corridor congestion and curtailment waveforms" loading="lazy"></a>
+          <figcaption>Fig. 7: Run 3 <code>Results → Engineering &amp; Curves</code> (window <code>8472–8639</code>: 800 MW flat-top binding, wind curtailment &amp; East thermal ramp) · <a href="/images/tutorials/es-cases/07-run3-corridor-results.webp" target="_blank" rel="noopener">Full 2880×1800 ↗</a>.</figcaption>
+        </figure>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric (800 MW → 2,000 MW)</th>
+              <th class="num">China pIES (NW → EC)</th>
+              <th class="num">PyPSA-Param pIES (DE North → South)</th>
+              <th>Original PyPSA SciGRID</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Upstream Wind / Thermal Marginal Cost</td>
+              <td class="num">2,500 MW (5,800 GWh) / 0.36 vs 0.34 CNY</td>
+              <td class="num">2,500 MW (6,000 GWh) / 54 (OCGT) vs 37 € (CCGT)</td>
+              <td><code>es-5</code> p. 57; <code>es-12</code> p. 28</td>
+            </tr>
+            <tr>
+              <td>Simultaneous Flow / Balance Residual</td>
+              <td class="num">0 h / 0.000000 GWh</td>
+              <td class="num">0 h / 0.000000 GWh</td>
+              <td>Strict mutex prevents loop-loss artifacts</td>
+            </tr>
+            <tr>
+              <td><strong>Wind Curtailment</strong></td>
+              <td class="num">637.01 (10.98%) → 85.31 GWh (1.47%)</td>
+              <td class="num"><strong>670.74 (11.18%) → 79.19 GWh (1.32%)</strong></td>
+              <td>Congestion drives northern curtailment</td>
+            </tr>
+            <tr>
+              <td><strong>Forward Congested Hours</strong></td>
+              <td class="num">2,515 h (28.71%) → 0 h (0.00%)</td>
+              <td class="num"><strong>2,597 h (29.65%) → 0 h (0.00%)</strong></td>
+              <td>Concentrated in winter high-wind periods</td>
+            </tr>
+            <tr>
+              <td>Reverse Economic Flow (South → North)</td>
+              <td class="num">220.85 GWh sent (212.02 rec.)</td>
+              <td class="num">168.85 GWh sent (162.09 rec.)</td>
+              <td>Occurs when $37/0.96 = 38.54 &lt; 54\text{ €/MWh}$</td>
+            </tr>
+            <tr>
+              <td>Curtailment Reduction / Thermal Displaced</td>
+              <td class="num">551.70 / 529.64 GWh (ratio 0.96)</td>
+              <td class="num"><strong>591.55 / 567.89 GWh</strong> (ratio 0.96)</td>
+              <td>Expansion displaces downstream thermal</td>
+            </tr>
+            <tr>
+              <td><strong>Annual Fuel Saving (Before Line CAPEX)</strong></td>
+              <td class="num">180.1 M CNY/a</td>
+              <td class="num"><strong>21.012 M€/a</strong></td>
+              <td>Must be weighed against annualized line CAPEX</td>
+            </tr>
+            <tr>
+              <td>Annual CO₂ Reduction</td>
+              <td class="num">0.413 MtCO₂/a</td>
+              <td class="num"><strong>0.189 MtCO₂/a</strong></td>
+              <td>CCGT (0.333 t/MWh) vs. coal (0.78 t/MWh)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ================================================================ -->
+      <h2 id="sec-run4">6. Run 4 (Lectures 1 &amp; 11): 4-Region 95% CO₂-Reduction Greenfield Expansion</h2>
+      <p>Course reference: <a href="es-1-orga_intro.html#sec-opt-model">Lecture 1</a>, <a href="es-11-renewables.html#sub-cost-compare">Lecture 11</a>, original PDF <code>es-1-orga_intro.pdf</code> pp. 66–71, <code>es-11-renewables.pdf</code> pp. 59–67.</p>
+      <p><strong>Topology &amp; Scaling</strong>: 4 macro-regions with <strong>22 intra-region device nodes + 4 bidirectional UHV corridors</strong> (NW &amp; NC have 6 devices each including H₂ storage; EC &amp; SC have 5 each without H₂ storage; $6 \times 2 + 5 \times 2 = 22$), homogeneously scaled at <code>1:10⁶</code> (<code>1 kW = 1 GW</code>, <code>1 tCO₂ = 1 MtCO₂</code>, <code>1,000 kW·km = 1 TW·km</code>) over 4 seasonal representative weeks (<code>672 h</code>, weight $w_t = 8760/672 \approx 13.0357$).</p>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/08-run4-4region-topology.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/08-run4-4region-topology.webp" alt="Run 4 pIES 4-region 22 intra-region devices and 4 UHV corridors" loading="lazy"></a>
+          <figcaption>Fig. 8: Run 4 <code>System Modelling</code> (NW/NC 6 devices each w/ H₂, EC/SC 5 devices each = 22 intra-region nodes + 4 UHV corridors) · <a href="/images/tutorials/es-cases/08-run4-4region-topology.webp" target="_blank" rel="noopener">Full 2880×1800 ↗</a>.</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/09-run4-planning-co2-eq.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/09-run4-planning-co2-eq.webp" alt="Run 4 pIES planning cap_trans_limit and system_equations co2_budget" loading="lazy"></a>
+          <figcaption>Fig. 9: Run 4 <code>Planning Config</code> (<code>cap_trans_limit &lt;= 500000</code> in model <code>kW·km</code> = <code>500 TW·km</code> at <code>1:10⁶</code> scale; bottom <code>system_equations</code> <code>cum_co2[t] &lt;= 29.917808 tCO₂</code>) · <a href="/images/tutorials/es-cases/09-run4-planning-co2-eq.webp" target="_blank" rel="noopener">Full 2880×1800 ↗</a>.</figcaption>
+        </figure>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric ($r = 7\%$)</th>
+              <th class="num">China pIES (Island → Opt.)</th>
+              <th class="num">PyPSA-Param pIES (Island → 50 → 125 → Opt.)</th>
+              <th class="num">Literature Benchmarks (Separated)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Nominal / 672 h-Weighted Load</td>
+              <td class="num">10,000 / 10,196.42 TWh</td>
+              <td class="num">3,150 / 3,190.50 TWh</td>
+              <td class="num">~3,150 TWh (8,760 h)</td>
+            </tr>
+            <tr>
+              <td>95% CO₂ Cap</td>
+              <td class="num">390.0 MtCO₂/a</td>
+              <td class="num">77.5 MtCO₂/a</td>
+              <td class="num">95% reduction vs. 1990</td>
+            </tr>
+            <tr>
+              <td><strong>System LCOE</strong></td>
+              <td class="num">389.14 → 295.12 CNY/MWh</td>
+              <td class="num"><strong>98.25 → 92.55 → 89.05 → 87.44 €/MWh</strong></td>
+              <td class="num"><strong>Course Slides (<code>es-11</code> p. 62/64)</strong>: 86 → 64 €/MWh (+34.4%)<br><strong>Schlachtberger (2017) Table 2</strong>: 84.1 → 64.8 €/MWh (+29.8%)</td>
+            </tr>
+            <tr>
+              <td><strong>Island Cost Penalty</strong></td>
+              <td class="num"><strong>+31.9%</strong></td>
+              <td class="num"><strong>+12.4%</strong></td>
+              <td class="num">Slides +34.4% / Paper Table 2 +29.8%</td>
+            </tr>
+            <tr>
+              <td><strong>Optimal Transmission Volume</strong></td>
+              <td class="num">1,247.0 TW·km</td>
+              <td class="num"><strong>307.5 TW·km</strong></td>
+              <td class="num">Slides N/A / <strong>Paper Table 2: 285.70 TW·km</strong></td>
+            </tr>
+            <tr>
+              <td>Gen-Normalized Shares (Wind/PV/Gas/Hydro)</td>
+              <td class="num"><strong>87.1 / 7.6 / 5.3 / 0%</strong></td>
+              <td class="num"><strong>72.4 / 23.2 / 4.4 / 0%</strong></td>
+              <td class="num">64 / 17 / 5 / 15% (incl. legacy hydro)</td>
+            </tr>
+            <tr>
+              <td>Load-Denominated Shares (+ Losses)</td>
+              <td class="num">92.3 / 8.1 / 5.6% (sum 106.01%: line 1.32% + stor 4.69%)</td>
+              <td class="num">77.8 / 25.0 / 4.7% (sum 107.57%: line 0.98% + stor 6.59%)</td>
+              <td class="num">—</td>
+            </tr>
+            <tr>
+              <td>672 h Open-Terminal Net Release (<code>E_init=50%→0</code>)</td>
+              <td class="num"><strong>0.39%–1.11%</strong> (Island: batt 0.25% + H₂ 0.86% = 1.11%; Opt: 0.45%)</td>
+              <td class="num"><strong>6.12%–7.38%</strong> (Island: batt 0.02% + H₂ 7.36% = 7.38%; Opt: 6.12%)</td>
+              <td class="num">8,760 h cyclic boundary (0% net release)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">Methodological Boundaries &amp; Attribution Notes</div>
+        <p><strong>(1) Distinct literature baselines</strong>: Original slides (<code>es-11</code> pp. 62/64) report <code>86 → 64 €/MWh</code> (<code>+34.4%</code>, without total grid volume), whereas Schlachtberger et al. (2017) Table 2 reports <code>84.1 → 64.8 €/MWh</code> (<code>+29.8%</code>) with <code>285.70 TW·km</code>. <strong>(2) Multi-factor differences</strong>: Because region count (4 vs. 30), weather horizon (672 h vs. 8,760 h), and technology set (greenfield vs. 14–15% legacy hydro) all change simultaneously, no single-factor attribution is claimed without controlled ablation. <strong>(3) Open-terminal storage boundary</strong>: Without a cyclic end-SOC constraint, <code>E_init=50% → E[671]=0</code> releases <code>0.39%–1.11%</code> of 672 h demand in China runs, and <code>6.12%–7.38%</code> in EU runs due to the fixed <code>168 h</code> H₂ duration.</p>
+      </div>
+
+      <!-- ================================================================ -->
+      <h2 id="sec-run5">7. Run 5 (Lecture 13): Industrial Park / Building Power-Heat Coupling</h2>
+      <p>Course reference: <a href="es-13-sector_coupling.html#sub-heating">Lecture 13 (Sector Coupling)</a>, original PDF <code>es-13-sector_coupling.pdf</code> pp. 35, 38, 40, 42, 52.</p>
+
+      <figure class="lecture-figure">
+        <a href="/images/tutorials/es-cases/10-run5-park-topology.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/10-run5-park-topology.webp" alt="Run 5 pIES 3-carrier park topology and heat pump parameters" loading="lazy"></a>
+        <figcaption>Fig. 10: Run 5 <code>System Modelling → hp → Physical</code> (electricity/heat/gas 8-device topology; optimal ASHP <code>1,081.36 kW_th</code>, <code>COP = 3</code>) · <a href="/images/tutorials/es-cases/10-run5-park-topology.webp" target="_blank" rel="noopener">Full 2880×1800 ↗</a>.</figcaption>
+      </figure>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/11-run5-park-results-dispatch.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/11-run5-park-results-dispatch.webp" alt="Run 5 pIES winter week heat pump and TES dispatch" loading="lazy"></a>
+          <figcaption>Fig. 11: Run 5 <code>Results → Engineering &amp; Curves</code> (winter week <code>1176–1343</code>: ASHP + TES supply 100% heat, boiler = <code>0</code>) · <a href="/images/tutorials/es-cases/11-run5-park-results-dispatch.webp" target="_blank" rel="noopener">Full 2880×1800 ↗</a>.</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/12-run5-park-carbon-report.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/12-run5-park-carbon-report.webp" alt="Run 5 pIES carbon and reliability evaluation report" loading="lazy"></a>
+          <figcaption>Fig. 12: Run 5 <code>Results → Carbon &amp; Reliability Report</code> (<code>1,830.33 tCO₂</code>, <code>-39.49%</code> reduction, <code>100%</code> reliability) · <a href="/images/tutorials/es-cases/12-run5-park-carbon-report.webp" target="_blank" rel="noopener">Full 2880×1800 ↗</a>.</figcaption>
+        </figure>
+      </div>
+
+      <figure class="video-figure">
+        <video class="video-player" controls preload="none" poster="/images/tutorials/es-cases/10-run5-park-topology.webp">
+          <source src="/videos/run5-park-walkthrough-en.mp4" type="video/mp4">
+          Your browser does not support HTML5 video. <a href="/videos/run5-park-walkthrough-en.mp4">Download English MP4 Walkthrough (3.15 MB)</a>.
+        </video>
+        <figcaption>Video 1: Run 5 (<code>ES13_North_China_Park_Coupling</code>) genuine from-scratch 7-step guided pIES v2.0.0 English UI walkthrough (55.6 s, 3.15 MB, 1440×900, from an empty 0-project workspace through 4 CSV uploads, empty-canvas device drag-and-wire, progressive typing, 5-stage task progress bar, pointer trajectory, and step HUD).</figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Parameter / Metric (5A Baseline → 5B Coupled)</th>
+              <th class="num">China pIES (North Park, 10 y @ 6%)</th>
+              <th class="num">PyPSA-Param pIES (EU Building, 20 y @ 7%)</th>
+              <th>Original Lecture Context</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>PV / ASHP / Boiler CAPEX</td>
+              <td class="num">3,200 / 1,450 / 380 CNY/kW</td>
+              <td class="num">600 / 1,050 / 175 €/kW</td>
+              <td><code>es-13</code> p. 40 EU building CAPEX; tariffs are comparative assumptions</td>
+            </tr>
+            <tr>
+              <td>TOU Electricity / Gas Price</td>
+              <td class="num">0.38–1.12 CNY/kWh / 3.50 CNY/m³</td>
+              <td class="num">0.18–0.30 €/kWh / 0.80 €/m³</td>
+              <td>Un-capped retail tariff assumptions</td>
+            </tr>
+            <tr>
+              <td><strong>Optimal Sizing (5B)</strong></td>
+              <td class="num">PV 1,500 + ASHP <strong>1,081.36</strong> + TES 1,774 + <strong>Boiler 0</strong></td>
+              <td class="num">PV 1,500 + ASHP <strong>63.85</strong> + TES 239 + <strong>Boiler 1,145.66</strong></td>
+              <td>Pure electrification vs. hybrid under respective un-capped inputs</td>
+            </tr>
+            <tr>
+              <td><strong>Heat Share (ASHP / Boiler)</strong></td>
+              <td class="num"><strong>100% / 0%</strong></td>
+              <td class="num"><strong>11.6% / 88.5%</strong></td>
+              <td><code>es-13</code> p. 42 (95% CO₂ cap) &amp; p. 52 qualitative discussion</td>
+            </tr>
+            <tr>
+              <td>Incremental CAPEX / Yr-1 OpEx Saving</td>
+              <td class="num">+6.0645 M CNY / -2.1581 M CNY/a</td>
+              <td class="num">+910.60 k€ / -350.63 k€/a</td>
+              <td>EU saving driven by 1,500 kWp PV self-consumption</td>
+            </tr>
+            <tr>
+              <td><strong>Incremental NPV / Static Payback</strong></td>
+              <td class="num">+9.8189 M CNY / 2.81 yr</td>
+              <td class="num"><strong>+2,804.06 k€ / 2.60 yr</strong></td>
+              <td>Strong project economics in both setups</td>
+            </tr>
+            <tr>
+              <td><strong>Annual CO₂ &amp; Reduction</strong></td>
+              <td class="num">3,024.74 → 1,830.33 tCO₂ (<strong>-39.49%</strong>)</td>
+              <td class="num">1,770.38 → 1,365.26 tCO₂ (<strong>-22.88%</strong>)</td>
+              <td>No single-factor claim; reflects the combined input differences</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ================================================================ -->
+      <h2 id="sec-repro">8. Results &amp; Methodology Archive</h2>
+      <p>All 10 sanitized solver output JSONs and methodology documentation are archived under <code>pies-cases/</code> (raw hourly CSVs are omitted from the static bundle; generation rules are documented in <code>README.md</code>):</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Case</th>
+              <th>China-Param JSON</th>
+              <th>PyPSA-Param JSON</th>
+              <th>Lecture Link</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Results &amp; Methodology</strong></td>
+              <td colspan="2"><a href="../pies-cases/README.md"><code>pies-cases/README.md</code></a> (24 records, gap breakdown, closures &amp; input rules)</td>
+              <td>All Lectures</td>
+            </tr>
+            <tr>
+              <td><strong>Run 1</strong> (100 kWp PV)</td>
+              <td><a href="../pies-cases/run1_pv_100kw.json"><code>run1_pv_100kw.json</code></a></td>
+              <td><a href="../pies-cases/pypsa-params/run1_pypsa.json"><code>pypsa-params/run1_pypsa.json</code></a></td>
+              <td><a href="es-12-dynamics.html#sub-pv-example">Lecture 12</a></td>
+            </tr>
+            <tr>
+              <td><strong>Run 2</strong> (Spot BESS)</td>
+              <td><a href="../pies-cases/run2_sd_storage.json"><code>run2_sd_storage.json</code></a></td>
+              <td><a href="../pies-cases/pypsa-params/run2_pypsa.json"><code>pypsa-params/run2_pypsa.json</code></a></td>
+              <td><a href="es-6-storage.html#sec-1-4">Lecture 6</a> / <a href="es-9-complex_markets.html#sec-storage">Lecture 9</a></td>
+            </tr>
+            <tr>
+              <td><strong>Run 3</strong> (Corridor Congestion)</td>
+              <td><a href="../pies-cases/run3_corridor_congestion.json"><code>run3_corridor_congestion.json</code></a></td>
+              <td><a href="../pies-cases/pypsa-params/run3_pypsa.json"><code>pypsa-params/run3_pypsa.json</code></a></td>
+              <td><a href="es-5-power_flow.html#sec-3-1">Lecture 5</a></td>
+            </tr>
+            <tr>
+              <td><strong>Run 4</strong> (4-Region NTC)</td>
+              <td><a href="../pies-cases/run4_china_4region_ntc.json"><code>run4_china_4region_ntc.json</code></a></td>
+              <td><a href="../pies-cases/pypsa-params/run4_pypsa.json"><code>pypsa-params/run4_pypsa.json</code></a></td>
+              <td><a href="es-1-orga_intro.html#sec-opt-model">Lecture 1</a> / <a href="es-11-renewables.html#sub-cost-compare">Lecture 11</a></td>
+            </tr>
+            <tr>
+              <td><strong>Run 5</strong> (Park Coupling)</td>
+              <td><a href="../pies-cases/run5_park_sector_coupling.json"><code>run5_park_sector_coupling.json</code></a></td>
+              <td><a href="../pies-cases/pypsa-params/run5_pypsa.json"><code>pypsa-params/run5_pypsa.json</code></a></td>
+              <td><a href="es-13-sector_coupling.html#sub-heating">Lecture 13</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="Page Navigation">
+          <a class="pager-link pager-prev" href="index.html">
+            <span class="pager-label">Home</span>
+            <span class="pager-title">← Energy Systems Course Index (14 Lectures)</span>
+          </a>
+          <a class="pager-link pager-next" href="es-1-orga_intro.html">
+            <span class="pager-label">Start Course</span>
+            <span class="pager-title">Lecture 1: Organisation &amp; Introduction →</span>
+          </a>
+        </nav>
+
+        <div class="attribution-footer">
+          <p>Original Course: Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin (Summer Semester 2025) · Copyright © Tom Brown, 2018–2024 (Lectures 1–6) / 2018–2025 (Lectures 7–14), unless otherwise attributed · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>; compiled from authentic pIES solver outputs and PyPSA-parameter re-runs (Edition Date: Dec 23, 2026).</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← Back to Course Index (Energy Systems 2025)</a></span>
+            <span>Built on pies_web Design System · Local <a href="../vendor/katex/LICENSE">KaTeX 0.16.11 (MIT)</a></span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

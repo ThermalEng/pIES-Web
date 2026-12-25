@@ -224,46 +224,6 @@ export default function LoginPage() {
             <Button type="submit" variant="primary" size="lg" fullWidth loading={loginBusy}>
               {t('ies.auth.login_submit')}
             </Button>
-            <div
-              className="ies-card"
-              style={{
-                marginTop: 12,
-                padding: '10px 12px',
-                background: 'var(--ies-color-surface-2)',
-                border: '1px solid var(--ies-color-border)',
-                borderRadius: 'var(--ies-radius-md)',
-                fontSize: 12.5,
-                lineHeight: 1.55,
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                <strong style={{ color: 'var(--ies-color-text)' }}>
-                  {locale === 'zh' ? '在线演示账号（只读预计算）' : 'Online Demo Account (Read-Only)'}
-                </strong>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={loginBusy}
-                  onClick={() => {
-                    setUsername('demo')
-                    setPassword('pies-demo-2026')
-                    setLoginError(null)
-                  }}
-                >
-                  {locale === 'zh' ? '一键填入' : 'Fill'}
-                </Button>
-              </div>
-              <div style={{ color: 'var(--ies-color-text-secondary)', fontFamily: 'var(--ies-font-mono)' }}>
-                {locale === 'zh' ? '用户名' : 'Username'}: <strong>demo</strong> &nbsp;|&nbsp;{' '}
-                {locale === 'zh' ? '密码' : 'Password'}: <strong>pies-demo-2026</strong>
-              </div>
-              <div style={{ color: 'var(--ies-color-text-muted)', marginTop: 4, fontSize: 12 }}>
-                {locale === 'zh'
-                  ? '全页面与真实 pIES 一致，内置脱敏预计算结果，不开放实时求解。'
-                  : 'Authentic pIES UI with precomputed anonymized cases; live solver disabled.'}
-              </div>
-            </div>
             {publicSettings?.registration_enabled ? (
               <div className="ies-login__switch">
                 <Button

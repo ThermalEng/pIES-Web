@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 3 讲：电力时间序列分析 — Energy Systems 2025</title>
+  <meta name="description" content="TU Berlin Energy Systems 2025 第 3 讲中文讲义（中国化改编版）：中国冬夏双峰与春节深谷负荷特性、持续曲线与傅里叶频谱、2025 中国电源结构、1979–2015 风电年际波动及 2024–2025 新能源消纳与弃电实证。">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="es-3-time_series.html">
+  <link rel="alternate" hreflang="en" href="en/es-3-time_series.html">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>能源系统（Energy Systems）讲义</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="index.html">课程目录</a>
+        <a class="nav-link active" href="es-3-time_series.html">第 3 讲</a>
+        <a class="lang-switch" href="en/es-3-time_series.html" lang="en" hreflang="en">English</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅主题">切换主题</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="本讲目录">
+      <div class="toc-title">本讲目录</div>
+      <ul class="toc-list">
+        <li><a href="#sec-consumption">1. 电力消费与负荷曲线</a></li>
+        <li><a class="toc-sub" href="#sec-load-stats">负荷聚合、持续曲线与概率密度</a></li>
+        <li><a class="toc-sub" href="#sec-fourier">傅里叶变换与负荷频谱</a></li>
+        <li><a href="#sec-generation">2. 电力生产与中国电源结构</a></li>
+        <li><a href="#sec-vre">3. 波动性可再生能源（VRE）</a></li>
+        <li><a class="toc-sub" href="#sec-solar-ts">光伏出力时间序列与频谱</a></li>
+        <li><a class="toc-sub" href="#sec-wind-ts">风电出力、威布尔分布与年际波动</a></li>
+        <li><a href="#sec-balancing">4. 供需失配与高比例新能源消纳</a></li>
+        <li><a class="toc-sub" href="#sec-mismatch">净负荷失配定义与中国弃电实证</a></li>
+        <li><a class="toc-sub" href="#sec-solutions">四种核心解决路径</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 03</span>
+        <span class="meta-pill">TU Berlin · SoSe 2025</span>
+        <span class="pies-carrier pies-carrier--elec">电力</span>
+      </div>
+
+      <h1>第 3 讲：电力时间序列分析</h1>
+      <p class="lead">
+        高比例可再生能源系统的规划与运行高度依赖对负荷与风光出力时间序列（Time Series）的定量刻画。本讲从中国电力消费的聚合统计特性出发，引入持续负荷曲线、概率密度函数与傅里叶频谱分析工具，剖析 2025 年中国全口径装机与发电结构、气象数据向光伏/风电标幺值出力的转换物理及中国 37 年风电年际波动实证，并结合 2024–2025 年全国弃风弃光数据定量揭示供需失配挑战。
+      </p>
+
+      <h2 id="sec-consumption">1. 电力消费与负荷曲线</h2>
+      <p>
+        电力是一种高㶲（High-exergy）、高度通用的二次能源载体，可灵活服务于照明、机械功、供热（电阻加热、热泵）、制冷、电子信息及工业电化学过程；相比之下，煤炭中的化学能只能通过燃烧释放。单个用户的开关启停呈离散阶跃特征，但当大量用户的用电行为叠加聚合时，统计平滑效应会形成连续、规律的国家级负荷曲线。
+      </p>
+      <p>
+        以中国为例，2024 年全社会用电量达 <strong><code>9,852.1 TWh</code></strong>（其中第一产业 <code>135.7 TWh</code>、第二产业 <code>6,387.4 TWh</code> 占 <code>64.8%</code>、第三产业 <code>1,834.8 TWh</code>、城乡居民 <code>1,494.2 TWh</code>，国家能源局）。与德国单一冬季傍晚高峰不同，中国国家级及多数省网负荷曲线呈现典型的<strong>「迎峰度夏 + 迎峰度冬」双峰结构</strong>（受夏季空调制冷与冬季电采暖共同驱动），且在节假日低谷上表现为显著的<strong>春节长假深谷</strong>（而非西方圣诞节低谷）。
+      </p>
+
+      <h3 id="sec-load-stats">负荷聚合、持续曲线与概率密度</h3>
+      <ul>
+        <li><strong>持续负荷曲线（Load Duration Curve）</strong>：将全年 <code>8,760 h</code> 的小时负荷值按从高到低降序排列，横轴为时间百分比（<code>0–100%</code>），可直观评估基荷、腰荷与尖峰负荷的持续时长。</li>
+        <li><strong>负荷概率密度函数（Probability Density Function, PDF）</strong>：满足归一化条件 $\int \text{pdf}(x)\,dx = 1$，用于刻画各负荷水平出现的统计频率。</li>
+      </ul>
+
+      <h3 id="sec-fourier">傅里叶变换与负荷频谱</h3>
+      <p>
+        对于周期为 $T$（本课程中通常取一年）的连续周期复信号 $f(t): [0, T] \to \mathbb{C}$，可通过<strong>傅里叶级数/变换（Fourier Transform）</strong>分解为不同频率简谐波的叠加，从而识别主导时间尺度：
+      </p>
+      <div class="math-block">
+        $$f(t) = \sum_{n=-\infty}^{n=\infty} a_n e^{-\frac{i 2\pi n t}{T}}, \qquad a_n = \frac{1}{T} \int_0^T dt \left[ f(t) e^{\frac{i 2\pi n t}{T}} \right]$$
+      </div>
+      <p>
+        对于实值函数 $f: [0, T] \to \mathbb{R}$，满足共轭对称性 $a_{-n} = a_n^*$；对于离散时间序列 $f_n$，工程上使用快速傅里叶变换（FFT）高效求解。利用欧拉公式 $e^{i\theta} = \cos\theta + i\sin\theta$ 及三角函数在周期内的正交性，可直接验证将展开式代回积分式即可精确还原出系数 $a_n$。
+      </p>
+      <p>
+        对电力负荷时间序列进行傅里叶变换后，频谱图上清晰呈现出主导周期峰：<strong>年周期与半年周期</strong>（$1\ \text{a}^{-1}$ 与 $2\ \text{a}^{-1}$，在中国对应冬夏双峰）、<strong>周周期</strong>（$52\ \text{a}^{-1}$，工业与商业工作日效应）以及最显著的<strong>日周期</strong>（$365\ \text{a}^{-1}$ 及倍频，对应午高峰与晚高峰双驼峰）。
+      </p>
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-3-fourier-decomposition.png" alt="周期信号分解为不同频率正弦波叠加的傅里叶分析示意图" loading="lazy">
+          <figcaption>图 3-1：傅里叶分解原理——将复杂周期信号拆解为不同频率简谐波之和（图源：原讲义第 9 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-3-fourier-approximations.png" alt="方波、锯齿波、三角波与半圆波的傅里叶级数高阶逼近图" loading="lazy">
+          <figcaption>图 3-2：典型周期波形的傅里叶级数多阶逼近效果（图源：原讲义第 10 页，MathWorld）。</figcaption>
+        </figure>
+      </div>
+
+      <h2 id="sec-generation">2. 电力生产与中国电源结构</h2>
+      <p>
+        除光伏（光电效应）和电化学电池外，现代电力系统中的绝大多数发电机（火电、核电、水电、风电）均通过旋转机械动能与交流发电机电磁感应产生电能（典型单机容量：户用屋顶光伏 <code>15 kW</code>、陆上/海上风电机组 <code>3–16 MW</code>、大型燃煤/核电机组 <code>1 GW</code> 级）。下表为国家统计局《中华人民共和国 2025 年国民经济和社会发展统计公报》披露的中国全口径电源结构：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>电源类别（中国 2025 年全口径）</th>
+              <th class="num">年末装机 [GW]</th>
+              <th class="num">装机占比 [%]</th>
+              <th class="num">全年发电量 [TWh]</th>
+              <th class="num">发电量占比 [%]</th>
+              <th class="num">同比发电增速 [%]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>火电（含煤电、气电、生物质等）</td>
+              <td class="num">1,539.04</td>
+              <td class="num">39.55</td>
+              <td class="num">6,327.15</td>
+              <td class="num">59.83</td>
+              <td class="num">-0.7</td>
+            </tr>
+            <tr>
+              <td>水电（含抽水蓄能）</td>
+              <td class="num">448.02</td>
+              <td class="num">11.51</td>
+              <td class="num">1,461.67</td>
+              <td class="num">13.82</td>
+              <td class="num">+2.5</td>
+            </tr>
+            <tr>
+              <td>太阳能发电（光伏）</td>
+              <td class="num">1,201.73</td>
+              <td class="num">30.88</td>
+              <td class="num">1,173.24</td>
+              <td class="num">11.09</td>
+              <td class="num">+39.8</td>
+            </tr>
+            <tr>
+              <td>并网风电</td>
+              <td class="num">640.01</td>
+              <td class="num">16.45</td>
+              <td class="num">1,127.92</td>
+              <td class="num">10.67</td>
+              <td class="num">+13.1</td>
+            </tr>
+            <tr>
+              <td>核电</td>
+              <td class="num">62.48</td>
+              <td class="num">1.61</td>
+              <td class="num">485.23</td>
+              <td class="num">4.59</td>
+              <td class="num">+7.6</td>
+            </tr>
+            <tr>
+              <td><strong>全国全口径总计（国家统计局公报）*</strong></td>
+              <td class="num"><strong>3,891.34</strong></td>
+              <td class="num"><strong>100.0</strong></td>
+              <td class="num"><strong>10,575.25</strong></td>
+              <td class="num"><strong>100.0</strong></td>
+              <td class="num"><strong>+4.8</strong></td>
+            </tr>
+            <tr>
+              <td>其中：清洁能源（水+核+风+光分项加总 / 公报数）*</td>
+              <td class="num">2,352.24</td>
+              <td class="num">60.45</td>
+              <td class="num">4,248.06 / 4,248.10</td>
+              <td class="num">40.17</td>
+              <td class="num">+14.4</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <small>* 注：总计行采用国家统计局《2025 年国民经济和社会发展统计公报》官方发布值。表中 5 类主要电源年末装机分项相加为 <code>3,891.28 GW</code>，与公报全口径总装机 <code>3,891.34 GW</code> 相差 <code>0.06 GW</code>（源于未单独列示的其他电源及四舍五入）；水、核、风、光四项发电量分项精确相加为 <code>4,248.06 TWh</code>，与公报单独汇总发布的清洁能源发电量 <code>4,248.10 TWh</code> 存在 <code>0.04 TWh</code> 统计舍入差。</small>
+      </p>
+
+      <div class="callout info">
+        <div class="callout-title">教学提示：容量不等于电量</div>
+        <p>对比装机占比与发电量占比可见，2025 年中国风光合计装机占比已高达 <strong><code>47.33%</code></strong>（<code>1,841.74 GW</code>，超越火电），但受限于较低的容量因子，其发电量合计占比为 <code>21.76%</code>（<code>2,301.16 TWh</code>）；而火电以 <code>39.55%</code> 的装机贡献了 <code>59.83%</code> 的发电量。</p>
+      </div>
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-3-cn-power-mix-2025.png" alt="2025 年中国火电、光伏、风电、水电、核电装机占比与发电量占比分组柱状对比图" loading="lazy">
+          <figcaption>图 3-3：2025 年中国分电源「装机占比 vs 发电量占比」对比（图源：基于国家统计局《2025 年统计公报》绘制）。</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-3-thermal-generator.png" alt="燃煤火电厂锅炉、汽轮机、冷凝器与交流发电机电磁感应发电原理示意图" loading="lazy">
+          <figcaption>图 3-4：传统热力发电厂旋转机械动能向交流电能转换示意图（图源：原讲义第 17 页，Wikipedia）。</figcaption>
+        </figure>
+      </div>
+
+      <h2 id="sec-vre">3. 波动性可再生能源（VRE）</h2>
+
+      <h3 id="sec-solar-ts">光伏出力时间序列与频谱</h3>
+      <p>
+        与负荷不同，光伏出力具有强烈的间歇性：每日夜间归零，且即使在全国尺度聚合下也很难达到 <code>1.0 p.u.</code>（标幺值）满发。光伏时间序列通常由气象再分析数据中的水平面太阳辐射强度（<code>W/m<sup>2</sup></code>）出发，结合组件倾角几何投影、环境温度修正及系统损耗计算得到（常用开源工具如 <code>atlite</code>、<code>model.energy</code>、<code>renewables.ninja</code>）。
+      </p>
+      <p>
+        在周均曲线上，光伏表现为明显的「夏高冬低」；其持续曲线显示全年超过一半时间出力接近或等于零；傅里叶频谱则高度集中于<strong>季节频率（$1\ \text{a}^{-1}$）</strong>与<strong>日频率（$365\ \text{a}^{-1}$）</strong>（无周周期）。
+      </p>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-3-solar-geometry.png" alt="太阳高度角、方位角与倾斜光伏组件表面倾角几何投影关系图" loading="lazy">
+        <figcaption>图 3-5：水平面太阳辐射向倾斜光伏组件表面的几何投影关系（图源：原讲义第 22 页，Volker Quaschning）。</figcaption>
+      </figure>
+
+      <h3 id="sec-wind-ts">风电出力、威布尔分布与年际波动</h3>
+      <p>
+        风电时间序列由轮毂高度（通常 <code>60–100 m</code>）的风速数据（<code>m/s</code>）通过风机功率曲线转换得到。理论上空气动能功率正比于风速的三次方（$P \propto v^3$），但工程上由于高风速出现概率低、按极大风速设计发电机不经济，风机在额定风速以上会保持恒功率输出直至切出风速。实际风速通常服从<strong>威布尔概率分布（Weibull Distribution）</strong>，尽管低风速时数较多，但绝大部分风电能量集中在 <code>5–15 m/s</code> 区间产出。
+      </p>
+      <ul>
+        <li><strong>时间尺度特征</strong>：周均风电出力呈现「冬高夏低」，且在 <code>2–3 周</code> 尺度上存在显著的准周期波动（天气尺度/Synoptic Scale）。</li>
+        <li><strong>物理成因——罗斯比波（Rossby Waves）</strong>：驱动中纬度大尺度天气系统的核心是高空西风带中的巨型行星波——罗斯比波（与木星、土星等旋转流体大气环流原理相同），其周期决定了风电频谱中的天气尺度特征峰。</li>
+        <li><strong>中国风电年际波动实证（Inter-annual Variability）</strong>：<strong>Sherman, Chen &amp; McElroy (<em>Scientific Reports</em>, 2017, DOI: <code>10.1038/s41598-017-16073-2</code>)</strong> 基于 37 年（1979–2015）<code>50 km × 50 km</code> 逐时再分析气象数据发现，中国风电可发电潜力受太平洋年代际振荡（PDO）、北极涛动（AO）及西伯利亚高压变暖调制，存在显著的年际与年代际波动——内蒙古西部与甘肃北部两大核心风电基地在 37 年间风电潜力分别呈现 <strong><code>15 ± 7%</code></strong> 与 <strong><code>17 ± 8%</code></strong> 的长期下降趋势，警示长期风电规划必须采用多年份气象序列。</li>
+      </ul>
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-3-wind-power-curve.png" alt="典型风电机组输出功率随轮毂高度风速变化的三次方爬坡与额定限功率曲线" loading="lazy">
+          <figcaption>图 3-6：风电机组典型功率曲线——切入、$v^3$ 爬坡、额定恒功率与切出特性（图源：原讲义第 28 页，Wikipedia）。</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-3-weibull-distribution.png" alt="风速威布尔频率分布与对应风能产出分布双曲线对比图" loading="lazy">
+          <figcaption>图 3-7：风速威布尔分布（红线）与风能产出分布（蓝线，集中于 5–15 m/s）（图源：原讲义第 29 页，Wikipedia）。</figcaption>
+        </figure>
+      </div>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-3-rossby-waves.png" alt="高空西风带大气罗斯比波行星波动形成机制示意图" loading="lazy">
+        <figcaption>图 3-8：驱动中纬度 2–3 周天气尺度波动的高空大气罗斯比波（图源：原讲义第 34 页，Stuart et al., 2019）。</figcaption>
+      </figure>
+
+      <h2 id="sec-balancing">4. 供需失配与高比例新能源消纳</h2>
+
+      <h3 id="sec-mismatch">净负荷失配定义与中国弃电实证</h3>
+      <p>
+        设负荷时间序列为 $\{d_t\}$，风电与光伏的标幺值可用率分别为 $\{w_t\} \in [0, 1]$ 与 $\{s_t\} \in [0, 1]$。若配置风电装机 $W$ 与光伏装机 $S$，则<strong>净负荷 / 功率失配（Residual Load / Mismatch）</strong>定义为：
+      </p>
+      <div class="math-block">
+        $$m_t = d_t - W w_t - S s_t$$
+      </div>
+      <div class="callout warning">
+        <div class="callout-title">均值平衡不等于实时平衡</div>
+        <p>
+          即便全年平均电量满足 $\langle m_t \rangle = 0$，电力系统仍必须满足<strong>每一小时的实时功率平衡</strong>：
+        </p>
+        <ul>
+          <li>当 $m_t &gt; 0$（风光出力不足）时，必须由可调度电源（如水库水电、煤电/气电或生物质电厂）提供<strong>备用发电（Backup Generation）</strong>；</li>
+          <li>当 $m_t &lt; 0$（风光出力过剩）时，必须对多余新能源进行<strong>弃风弃光（Curtailment / Spill）</strong>。</li>
+        </ul>
+      </div>
+      <p>
+        对失配序列 $m_t$ 进行傅里叶变换可见，由于风光在季节上具有「冬风夏光」的天然互补性，季节频率峰在 $m_t$ 中往往部分抵消，但<strong>天气尺度（2–3 周）波动与日内波动</strong>依然十分突出。全国新能源消纳监测预警中心实证数据直观印证了高比例风光装机下的失配与消纳压力：
+      </p>
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">2024 年全国弃风 / 弃光率</div>
+          <div class="pies-kpi-value">4.1% / 3.2%</div>
+          <div class="pies-kpi-sub">全国风电利用率 95.9%，光伏利用率 96.8%</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">2025 年全国弃风 / 弃光率</div>
+          <div class="pies-kpi-value">5.7% / 5.2%</div>
+          <div class="pies-kpi-sub">风光装机破 1,841 GW 后，风电/光伏利用率分别降至 94.3% / 94.8%</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">2025 年西部典型省份弃光率</div>
+          <div class="pies-kpi-value">13.7%–35.1%</div>
+          <div class="pies-kpi-sub">西藏 35.1%、青海 16.6%、新疆 13.7%（外送受限突出）</div>
+        </div>
+      </div>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-3-cn-curtailment-2024-2025.png" alt="2024 至 2025 年中国全国风电光伏及西部重点省份弃电率对比柱状图" loading="lazy">
+        <figcaption>图 3-9：2024–2025 年中国全国及西部外送受限省份新能源弃电率实证（图源：基于全国新能源消纳监测预警中心数据绘制）。</figcaption>
+      </figure>
+
+      <h3 id="sec-solutions">四种核心解决路径</h3>
+      <p>备用电源需要高额投资与燃料/碳成本，而直接弃电则是清洁能源的浪费。后续课程将系统探讨解决时空失配的四大技术路径：</p>
+      <ol>
+        <li><strong>跨区空间平滑</strong>：通过特高压等大规模输电网络整合全国尺度的风光水出力，利用天气系统的空间去相关性平抑波动；</li>
+        <li><strong>电力储能</strong>：利用抽水蓄能、磷酸铁锂电池或储氢将富余时段电能跨时段转移至短缺时段；</li>
+        <li><strong>需求侧管理（DSM）</strong>：将弹性用电负荷主动转移至风光富余时段；</li>
+        <li><strong>多部门耦合（Sector Coupling）</strong>：将富余电力消纳至供热、交通及工业部门，充分利用电动汽车电池、低成本蓄热以及电转气（Power-to-Gas，制氢/甲烷）提供的海量低成本灵活性。</li>
+      </ol>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="讲义翻页导航">
+          <a class="pager-link pager-prev" href="es-2-energy_balances.html">
+            <span class="pager-label">上一讲</span>
+            <span class="pager-title">第 2 讲：能量平衡与能源统计</span>
+          </a>
+          <a class="pager-link pager-next" href="es-4-networks.html">
+            <span class="pager-label">下一讲</span>
+            <span class="pager-title">第 4 讲：输电网络导论</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>原著信息：Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin（2025 夏季学期） · Copyright © Tom Brown, 2018–2024（另有署名标注的第三方材料除外） · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>；本中文网页版已做本地化翻译与改编（修订日期：2026 年 12 月 23 日），将通用欧洲案例替换为中国实证数据与文献。</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← 返回课程目录（Energy Systems 2025）</a></span>
+            <span>基于 pies_web 视觉规范构建</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? '浅色模式' : '深色模式';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

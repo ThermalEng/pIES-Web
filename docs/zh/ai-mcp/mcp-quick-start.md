@@ -7,7 +7,7 @@ description: 5 分钟接通外部 AI 客户端与 pIES 无状态 Streamable HTTP
 
 ::: info 本篇定位、验证基线与前置下载
 - **适用对象**：希望通过 **AI 助手直连**协同清洗非标负荷/电价 Excel、搭建模型草稿、排查校验错误及解读**封存证据**的能源规划工程师。
-- **验证基线（`pIES v2.0.0`）**：本指南工具矩阵、渐进式披露流程及示例已对照 **`pIES v2.0.0`** 核验。官方示范包设备均预置规范 `category` 元数据，AI 可直接开箱绑定 `ies.evaluator.carbon_reliability@1.1.0`（实测 `campus-pv-gas.zip`：`Gap = 0.0%`、`-41,888.89 CNY`、`21.11 tCO2` / `100.0%` 可再生能源占比；`campus-heat-pump.zip`：`Gap = 0.0%`、`501,160.69 CNY`、`292.61 tCO2` / `100.0%` 供能可靠率）。
+- **验证基线（`pIES v2.0.0`）**：本指南工具矩阵、渐进式披露流程及示例已对照 **`pIES v2.0.0`** 核验。官方示范包设备均预置规范 `category` 元数据，AI 可直接开箱绑定 `ies.evaluator.carbon_reliability@1.3.0`（历史基准实测 `campus-pv-gas.zip`：`Gap = 0.0%`、`-41,888.89 CNY`、`21.11 tCO2` / `100.0%` 可再生能源占比；`campus-heat-pump.zip`：`Gap = 0.0%`、`501,160.69 CNY`、`292.61 tCO2` / `100.0%` 供能可靠率）。
 - **官方工作流 Skill 包（可选下载）**：[**`pies-mcp-workflow.zip`**](/downloads/pies-mcp-workflow.zip)（仅提供工程操作顺序与非标 Excel 清洗检查表，不硬编码契约字典）。
 :::
 
@@ -164,7 +164,7 @@ pIES MCP 接口采用 **「默认摘要、按需展开（Summary-First）」** �
 > 「请在不改动我已冻结基准项目的前提下，使用 `apply_task_result` 派生或按光伏上限 `400 kWp`、`600 kWp`、`800 kWp` 分别准备规划配置并在我确认后提交测算；全部完成后调用 `get_task_result` 对照增量税后 NPV、IRR 与静态/动态回收期，严格依据封存证据起草汇报摘要。」
 
 > **示例 3（为项目叠加碳排评价器并自动绑定画布端口与预设）**：
-> 「请先调用 `list_available_plugins(kind="evaluator")` 检查我本地已启用的 `ies.evaluator.carbon_reliability@1.1.0`（或 `ies.evaluator.sample_carbon@1.1.0`），列出其声明的 `indicators` 与 `factor_presets` 并用 `plugin_ref` 展开完整 `parameters_schema`；再调用 `get_project` 识别画布中的外购电网连接端口、可再生发电设备与电负荷设备，从参考因子预设 Copy-on-Pick 选用 `0.5703 kgCO2/kWh` 填入 `evaluators[].parameters`，保存计算配置并运行 `validate_project` 确认无阻塞诊断。获我授权后提交任务，最终通过 `get_task_result` 读取双语碳排放与供能可靠性评价报告。」
+> 「请先调用 `list_available_plugins(kind="evaluator")` 检查我本地已启用的 `ies.evaluator.carbon_reliability@1.3.0`（或 `ies.evaluator.sample_carbon@1.3.0`），列出其声明的 `indicators` 与 `factor_presets` 并用 `plugin_ref` 展开完整 `parameters_schema`；再调用 `get_project` 识别画布中的外购电网连接端口、可再生发电设备与电负荷设备，从参考因子预设 Copy-on-Pick 选用 `0.5703 kgCO2/kWh` 填入 `evaluators[].parameters`，保存计算配置并运行 `validate_project` 确认无阻塞诊断。获我授权后提交任务，最终通过 `get_task_result` 读取双语碳排放与供能可靠性评价报告。」
 
 ---
 

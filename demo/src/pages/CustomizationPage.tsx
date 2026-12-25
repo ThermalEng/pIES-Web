@@ -19,6 +19,7 @@ import AdminEcosystemPage from './AdminEcosystemPage'
 
 import { useI18n, translateDiagnostic, errorMessage } from '../i18n'
 import { pt } from '../i18n/pageMessages'
+import { regionCodeToFlagEmoji } from '../shared/units'
 import {
   Alert,
   Badge,
@@ -69,7 +70,7 @@ import { DevicePackageWorkbench } from '../features/customization/components/Dev
 import { MarketSubmitDialog } from '../features/customization/components/MarketSubmitDialog'
 import { OfflineImportDialog } from '../features/customization/components/OfflineImportDialog'
 import { buildYamlSkeleton } from '../features/modeling'
-import { downloadBlob } from '../shared/download'
+import { downloadBlob, downloadTextFile } from '../shared/download'
 import { resolveLocalizedText } from '../shared/localizedText'
 import type { DeviceCategory, DeviceTier } from '../types'
 
@@ -89,18 +90,6 @@ const PLUGIN_KINDS: readonly PluginKindFilter[] = [
 ]
 
 type PageTab = 'mine' | 'market' | 'admin'
-
-function downloadTextFile(filename: string, text: string) {
-  const blob = new Blob([text], { type: 'text/yaml;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  document.body.appendChild(a)
-  a.click()
-  document.body.removeChild(a)
-  URL.revokeObjectURL(url)
-}
 
 export default function CustomizationPage() {
   const { locale } = useI18n()
@@ -153,7 +142,6 @@ export default function CustomizationPage() {
   const [modelCarrierFilter, setModelCarrierFilter] = useState<string>('all')
   const [modelEconFilter, setModelEconFilter] = useState<'all' | 'yes' | 'no'>('all')
   const [modelStateFilter, setModelStateFilter] = useState<'all' | 'local_installed' | 'local_uninstalled' | 'remote'>('all')
-  const [modelSeedFilter, setModelSeedFilter] = useState<'all' | 'yes' | 'no'>('all')
 
   // 1.9.0 设备包编辑器工作台草稿 & .algorithm.zip 上传
   const [pkgDraft, setPkgDraft] = useState<DevicePackageDraft>(() =>
@@ -398,12 +386,9 @@ export default function CustomizationPage() {
         if (modelEconFilter === 'yes' && !ds?.has_economics) return false
         if (modelEconFilter === 'no' && ds?.has_economics) return false
         if (modelStateFilter !== 'all' && entry.memberState !== modelStateFilter) return false
-        const hasSeed = Boolean(ds?.seed_datasets && ds.seed_datasets.length > 0)
-        if (modelSeedFilter === 'yes' && !hasSeed) return false
-        if (modelSeedFilter === 'no' && hasSeed) return false
         return true
       }),
-    [modelEntries, modelCatFilter, modelTierFilter, modelCarrierFilter, modelEconFilter, modelStateFilter, modelSeedFilter],
+    [modelEntries, modelCatFilter, modelTierFilter, modelCarrierFilter, modelEconFilter, modelStateFilter],
   )
 
   const pluginEntries = useMemo(
@@ -591,15 +576,6 @@ export default function CustomizationPage() {
                       <option value="local_uninstalled">{pt('ies.eco.state_local_uninstalled')}</option>
                       <option value="remote">{pt('ies.eco.state_remote')}</option>
                     </Select>
-                    <Select
-                      aria-label={pt('ies.eco.filter_seed')}
-                      value={modelSeedFilter}
-                      onChange={(e) => setModelSeedFilter(e.target.value as 'all' | 'yes' | 'no')}
-                    >
-                      <option value="all">{pt('ies.eco.filter_seed')}: {pt('ies.eco.all')}</option>
-                      <option value="yes">{pt('ies.eco.yes')}</option>
-                      <option value="no">{pt('ies.eco.no')}</option>
-                    </Select>
                   </div>
                 ) : null}
               </div>
@@ -686,32 +662,60 @@ export default function CustomizationPage() {
                               ) : null}
                               {entry.deviceSummary.key_properties && entry.deviceSummary.key_properties.length > 0 ? (
                                 <span className="ies-text-note">
-                                  {pt('ies.eco.summary_props')}: {entry.deviceSummary.key_properties.map((p) => `${p.id}=${p.value ?? ''}${p.unit ? p.unit : ''}`).join(', ')}
+                                  {pt('ies.eco.summary_props')}:{' '}
+                                  {entry.deviceSummary.key_properties
+                                    .map((p) => {
+                                      if (p.value === null || p.value === undefined) {
+                                        const unsetLabel = locale === 'zh' ? '未设置' : 'Unset'
+                                        return p.unit ? `${p.id}=${unsetLabel}(${p.unit})` : `${p.id}=${unsetLabel}`
+                                      }
+                                      return `${p.id}=${p.value}${p.unit ? p.unit : ''}`
+                                    })
+                                    .join(', ')}
                                 </span>
                               ) : null}
                               {entry.deviceSummary.has_economics ? (
                                 <>
                                   <Badge variant="info" size="sm" label={pt('ies.eco.summary_econ')} />
-                                  {entry.deviceSummary.economics_summary ? (
-                                    <span className="ies-text-note">
-                                      {[
-                                        ...(entry.deviceSummary.economics_summary.construction ?? []).flatMap((c) => [
-                                          ...(c.fixed ? [`${c.id}:${c.fixed.value}${c.fixed.unit}`] : []),
-                                          ...(c.linear ?? []).map((l) => `${l.property}:${l.unit_cost.value}${l.unit_cost.unit}`),
-                                        ]),
-                                        ...(entry.deviceSummary.economics_summary.maintenance ?? [])
-                                          .filter((m) => m.unit_cost)
-                                          .map((m) => `${m.id}:${m.unit_cost!.value}${m.unit_cost!.unit}`),
-                                        ...(entry.deviceSummary.economics_summary.energy_tariffs ?? []).map(
-                                          (tf) => `${tf.interface}:${tf.value ? `${tf.value.value}${tf.value.unit}` : tf.pricing_kind}`,
-                                        ),
-                                      ].join(' · ')}
-                                    </span>
-                                  ) : null}
+                                  {(entry.deviceSummary.supported_regions ?? []).map((rCode) => {
+                                    const flag = regionCodeToFlagEmoji(rCode)
+                                    return (
+                                      <Badge
+                                        key={rCode}
+                                        variant="neutral"
+                                        size="sm"
+                                        label={flag ? `${flag} ${rCode}` : rCode}
+                                      />
+                                    )
+                                  })}
+                                  {(() => {
+                                    const regMap = entry.deviceSummary.regional_economics_summary
+                                    const regEntries = regMap ? Object.entries(regMap).filter(([, b]) => Boolean(b)) : []
+                                    const primaryEcon = regEntries[0]?.[1] ?? null
+                                    if (!primaryEcon) return null
+                                    const prefix = regEntries.length > 1 && regEntries[0]?.[0]
+                                      ? `[${regEntries[0][0]}] `
+                                      : ''
+                                    const parts = [
+                                      ...(primaryEcon.construction ?? []).flatMap((c) => [
+                                        ...(c.fixed ? [`${c.id}:${c.fixed.value}${c.fixed.unit}`] : []),
+                                        ...(c.linear ?? []).map((l) => `${l.property}:${l.unit_cost.value}${l.unit_cost.unit}`),
+                                      ]),
+                                      ...(primaryEcon.maintenance ?? [])
+                                        .filter((m) => m.unit_cost)
+                                        .map((m) => `${m.id}:${m.unit_cost!.value}${m.unit_cost!.unit}`),
+                                      ...(primaryEcon.energy_tariffs ?? []).map(
+                                        (tf) => `${tf.interface}:${tf.value ? `${tf.value.value}${tf.value.unit}` : tf.pricing_kind}`,
+                                      ),
+                                    ]
+                                    if (parts.length === 0) return null
+                                    return (
+                                      <span className="ies-text-note">
+                                        {prefix}{parts.join(' · ')}
+                                      </span>
+                                    )
+                                  })()}
                                 </>
-                              ) : null}
-                              {entry.deviceSummary.seed_datasets && entry.deviceSummary.seed_datasets.length > 0 ? (
-                                <Badge variant="info" size="sm" label={pt('ies.eco.summary_seeds', { count: entry.deviceSummary.seed_datasets.length })} />
                               ) : null}
                               {entry.tags.length > 0 ? (
                                 <span className="ies-text-note">#{entry.tags.join(' #')}</span>

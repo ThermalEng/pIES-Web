@@ -12,6 +12,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent as ReactDragEvent, MouseEvent as ReactMouseEvent } from 'react'
+import { Link } from 'react-router-dom'
 import {
   Background,
   BackgroundVariant,
@@ -44,27 +45,48 @@ import {
   upsertDevice,
   validateModel,
 } from '../features/modeling'
-import type { UnboundSeedNoticeDto } from '../features/modeling'
 import {
   DeviceEconomicsEditor,
 } from '../features/modeling/components/DeviceEconomicsEditor'
-import type { PriceSeriesOption, TaxCategoryOption } from '../features/modeling/components/DeviceEconomicsEditor'
+import type { PriceSeriesOption } from '../features/modeling/components/DeviceEconomicsEditor'
+import { buildReferenceQuotes } from '../features/modeling/quoteLocalization'
 import { listEcosystemArtifacts, setArtifactPreferences } from '../features/customization'
 import type { LocalArtifactDto } from '../features/customization'
-import { getEffectiveFinance } from '../features/finance'
-import { importProjectSeedDataset, listDatasets, listVersions } from '../features/datasets'
+import {
+  getEffectiveFinance,
+  parseDefaultTaxCategories,
+  parseTaxCategoryOptions,
+} from '../features/finance'
+import type { DefaultTaxCategories, TaxCategoryOption } from '../features/finance'
+import {
+  DataGeneratorDialog,
+  DatasetUploadDialog,
+  QuickDataSeriesDialog,
+  resolveQuickRegenPollAction,
+  getDatasetRegenerationStatus,
+  listDatasets,
+  listDatasetsWithMeta,
+  listVersions,
+  regenerateDatasets,
+} from '../features/datasets'
+import { getStageCatalog } from '../features/config'
+import type { StageCatalogEntryDto } from '../features/config'
 import { PlatformSemanticsAlert, domainSemantics, usePlatformSemantics } from '../features/semantics'
 import type {
+  Dataset,
+  DatasetVersion,
   DeviceCategory,
   DeviceEquationsSpec,
   DeviceInterfaceSpec,
   DevicePropertySpec,
   DeviceTier,
   Diagnostic,
+  Project,
 } from '../types'
 import { useI18n, translateDiagnostic, errorMessage } from '../i18n'
 import { EngineeringHelp, engineeringText } from '../components/EngineeringHelp'
 import { parseYamlOrJsonObject, serializeYamlDoc } from '../shared/yamlDoc'
+import { computeProjectHorizonSteps } from '../shared/units'
 import {
   Alert,
   Badge,
@@ -141,7 +163,7 @@ function protoName(item: LocalArtifactDto, locale: 'zh' | 'en'): string {
 }
 
 function protoCategory(item: LocalArtifactDto): DeviceCategory {
-  const raw = item.metadata?.device_summary?.category ?? item.metadata?.category
+  const raw = item.metadata?.device_summary?.category
   if (typeof raw === 'string' && (DEVICE_CATEGORIES as readonly string[]).includes(raw)) {
     return raw as DeviceCategory
   }
@@ -149,7 +171,7 @@ function protoCategory(item: LocalArtifactDto): DeviceCategory {
 }
 
 function protoTier(item: LocalArtifactDto): DeviceTier {
-  const raw = item.metadata?.device_summary?.tier ?? item.metadata?.tier
+  const raw = item.metadata?.device_summary?.tier
   return raw === 'generic' ? 'generic' : 'specialized'
 }
 
@@ -162,8 +184,6 @@ function protoCarriers(item: LocalArtifactDto): string[] {
 function protoTags(item: LocalArtifactDto): string[] {
   const fromSummary = item.metadata?.device_summary?.tags
   if (Array.isArray(fromSummary)) return fromSummary.filter((t): t is string => typeof t === 'string')
-  const fromMeta = item.metadata?.tags
-  if (Array.isArray(fromMeta)) return fromMeta.filter((t): t is string => typeof t === 'string')
   return []
 }
 
@@ -275,6 +295,7 @@ function ModelCanvas({ projectId }: { projectId: number }) {
   const [connections, setConnections] = useState<LocalConnection[]>([])
   const [effectiveFinanceRevision, setEffectiveFinanceRevision] = useState<number | null>(null)
   const [taxCategories, setTaxCategories] = useState<TaxCategoryOption[]>([])
+  const [defaultTaxCategories, setDefaultTaxCategories] = useState<DefaultTaxCategories>({})
   const [taxCategoriesState, setTaxCategoriesState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [taxCategoriesError, setTaxCategoriesError] = useState<string | null>(null)
   const [taxCategoriesReload, setTaxCategoriesReload] = useState(0)
@@ -412,7 +433,6 @@ function ModelCanvas({ projectId }: { projectId: number }) {
   const devicePatchQueue = useRef<Promise<LocalDevice | undefined>>(Promise.resolve(undefined))
 
   const [issues, setIssues] = useState<IssueItem[]>([])
-  const [unboundNotices, setUnboundNotices] = useState<UnboundSeedNoticeDto[]>([])
   const [validateResult, setValidateResult] = useState<Diagnostic[] | null>(null)
   const [validating, setValidating] = useState(false)
   const validatingRef = useRef(false)
@@ -487,6 +507,7 @@ function ModelCanvas({ projectId }: { projectId: number }) {
   useEffect(() => {
     if (effectiveFinanceRevision === null) {
       setTaxCategories([])
+      setDefaultTaxCategories({})
       setTaxCategoriesState('idle')
       setTaxCategoriesError(null)
       return
@@ -498,13 +519,9 @@ function ModelCanvas({ projectId }: { projectId: number }) {
       try {
         const eff = await getEffectiveFinance(projectId)
         if (cancelled) return
-        const rawCats = (eff.effective_finance_config?.tax_categories ?? {}) as Record<string, Record<string, unknown>>
-        const opts: TaxCategoryOption[] = Object.entries(rawCats).map(([id, entry]) => ({
-          id,
-          kind: entry?.kind === 'capital' ? 'capital' : 'operating',
-          displayName: typeof entry?.display_name === 'string' && entry.display_name ? entry.display_name : id,
-        }))
-        setTaxCategories(opts)
+        const effConfig = (eff.effective_finance_config ?? null) as Record<string, unknown> | null
+        setTaxCategories(parseTaxCategoryOptions(effConfig))
+        setDefaultTaxCategories(parseDefaultTaxCategories(effConfig))
         setTaxCategoriesState('ready')
       } catch (err) {
         if (!cancelled) {
@@ -542,19 +559,19 @@ function ModelCanvas({ projectId }: { projectId: number }) {
   )
 
   const clonePrototypeToCanvas = useCallback(
-    async (proto: LocalArtifactDto, position: { x: number; y: number }) => {
+    async (
+      proto: LocalArtifactDto,
+      position: { x: number; y: number },
+    ) => {
       try {
         setSaveState('saving')
         const baseName = protoName(proto, locale)
         const name = uniqueDeviceName(baseName)
         const cloneRes = await clonePrototype(projectId, {
-          artifactId: proto.id,
+          prototypeId: proto.stable_id,
           name,
           position,
         })
-        if (cloneRes.unboundNotices.length > 0) {
-          setUnboundNotices(cloneRes.unboundNotices)
-        }
         const view = await getModel(projectId)
         const saved = (view.model.devices ?? []).find((d) => d.name === name)
         if (!saved) throw new Error(lt('load.created_missing'))
@@ -568,17 +585,17 @@ function ModelCanvas({ projectId }: { projectId: number }) {
         setCloneRefreshSeq((n) => n + 1)
         setSaveState('saved')
         setAutosave('saved')
-        const hasAutoSeedPredef = Object.values(saved.predefined_interfaces ?? {}).some(
-          (b) => b && typeof b === 'object' && 'dataset_version_id' in b,
-        )
-        const hasAutoSeedTariff = Object.values((saved.economics as { energy_tariffs?: Record<string, { pricing?: Record<string, unknown> }> } | undefined)?.energy_tariffs ?? {}).some(
-          (tf) => tf?.pricing && ('ref' in tf.pricing || (tf.pricing.months && typeof tf.pricing.months === 'object')),
-        )
-        if ((hasAutoSeedPredef || hasAutoSeedTariff) && cloneRes.unboundNotices.length === 0) {
+        if (cloneRes.quoteMatch?.action === 'unmatched_empty') {
           showFlash(
             locale === 'zh'
-              ? `已添加「${name}」并自动导入原型示例数据`
-              : `Added ${name} with prototype seed data`,
+              ? `已添加「${name}」。该原型无匹配当前地区/币种/口径的报价预设，经济参数已留空（可在侧栏查看其他地区参考报价）`
+              : `Added ${name} with empty economics (no preset matched current region/currency/basis; see read-only reference quotes in sidebar)`,
+          )
+        } else if (cloneRes.taxCategoryRemappings.length > 0) {
+          showFlash(
+            locale === 'zh'
+              ? `已添加「${name}」，并按当前地区财税模板映射 ${cloneRes.taxCategoryRemappings.length} 项默认科目`
+              : `Added ${name} and mapped ${cloneRes.taxCategoryRemappings.length} default tax category slot(s)`,
           )
         } else {
           showFlash(t('ies.modeling.device_added', { name }))
@@ -591,6 +608,7 @@ function ModelCanvas({ projectId }: { projectId: number }) {
     },
     [locale, projectId, setAutosave, showFlash, t, uniqueDeviceName],
   )
+
 
   const duplicateNode = useCallback(
     async (source: LocalDevice) => {
@@ -1072,23 +1090,6 @@ function ModelCanvas({ projectId }: { projectId: number }) {
         </Alert>
       ) : null}
 
-      {unboundNotices.length > 0 ? (
-        <Alert variant="warning" closable onClose={() => setUnboundNotices([])}>
-          <div>{lt('clone.unbound_title')}</div>
-          <ul style={{ margin: '4px 0 0', paddingLeft: '18px' }}>
-            {unboundNotices.map((n, idx) => (
-              <li key={`${n.slot}-${idx}`}>
-                {lt('clone.unbound_item', {
-                  slot: n.slot,
-                  csvRes: n.csv_resolution ?? '?',
-                  projRes: n.project_resolution ?? '?',
-                })}
-              </li>
-            ))}
-          </ul>
-        </Alert>
-      ) : null}
-
       {loadError && graphReady ? (
         <Alert variant="warning" title={lt('load.error', { reason: loadError })}>
           <Button variant="secondary" size="sm" onClick={() => void reloadGraph()} disabled={loading}>
@@ -1193,7 +1194,10 @@ function ModelCanvas({ projectId }: { projectId: number }) {
             {selectedDevice && !readBlocked ? (
               <DeviceSidebar
                 projectId={projectId}
+                projectRegion={project?.region ?? null}
                 projectResolution={project?.project_baseline?.resolution ?? null}
+                projectHorizonSteps={computeProjectHorizonSteps(project?.project_baseline)}
+                projectBaseline={project?.project_baseline ?? null}
                 currency={project?.currency ?? 'CNY'}
                 device={selectedDevice}
                 prototypes={prototypes}
@@ -1201,6 +1205,7 @@ function ModelCanvas({ projectId }: { projectId: number }) {
                 connectedPorts={selectedConnectedPorts}
                 cloneRefreshSeq={cloneRefreshSeq}
                 taxCategories={taxCategories}
+                defaultTaxCategories={defaultTaxCategories}
                 taxCategoriesState={taxCategoriesState}
                 taxCategoriesError={taxCategoriesError}
                 onRetryTaxCategories={() => setTaxCategoriesReload((n) => n + 1)}
@@ -1684,7 +1689,6 @@ function SaveToLibraryDialog({
   const [tagsText, setTagsText] = useState('')
   const [revisionText, setRevisionText] = useState('')
   const [includeEcon, setIncludeEcon] = useState(true)
-  const [includeSeed, setIncludeSeed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [errMsg, setErrMsg] = useState<string | null>(null)
 
@@ -1694,7 +1698,7 @@ function SaveToLibraryDialog({
     const srcProto = device.sourcePrototype?.id
       ? prototypes.find((p) => p.stable_id === device.sourcePrototype!.id)
       : undefined
-    const rawCat = srcProto?.metadata?.device_summary?.category ?? srcProto?.metadata?.category
+    const rawCat = srcProto?.metadata?.device_summary?.category
     const inheritedCat: DeviceCategory =
       typeof rawCat === 'string' && DEVICE_CATEGORIES.includes(rawCat as DeviceCategory)
         ? (rawCat as DeviceCategory)
@@ -1704,7 +1708,6 @@ function SaveToLibraryDialog({
     setTagsText('')
     setRevisionText('')
     setIncludeEcon(Boolean(device.economics && Object.keys(device.economics).length > 0))
-    setIncludeSeed(false)
     setErrMsg(null)
     setBusy(false)
   }, [open, device, prototypes])
@@ -1738,7 +1741,6 @@ function SaveToLibraryDialog({
         tier,
         tags,
         include_economics: includeEcon,
-        include_seed_data: includeSeed,
         ...(parsedRev !== undefined ? { revision: parsedRev } : {}),
       })
       onSaved(res)
@@ -1823,12 +1825,6 @@ function SaveToLibraryDialog({
           onChange={(e) => setIncludeEcon(e.target.checked)}
           label={lt('sidebar.save_lib_econ')}
         />
-        <Checkbox
-          id="mp-save-lib-seed"
-          checked={includeSeed}
-          onChange={(e) => setIncludeSeed(e.target.checked)}
-          label={lt('sidebar.save_lib_seed')}
-        />
       </div>
     </Dialog>
   )
@@ -1842,13 +1838,16 @@ type DatasetVersionOption = {
   id: number
   label: string
   columns: string[]
-  isSeed: boolean
-  seedNote: string | null
+  sourceMode: string | null
+  pointCount: number | null
 }
 
 function DeviceSidebar({
   projectId,
+  projectRegion,
   projectResolution,
+  projectHorizonSteps,
+  projectBaseline,
   currency,
   device,
   prototypes,
@@ -1856,6 +1855,7 @@ function DeviceSidebar({
   connectedPorts,
   cloneRefreshSeq,
   taxCategories,
+  defaultTaxCategories,
   taxCategoriesState,
   taxCategoriesError,
   onRetryTaxCategories,
@@ -1867,7 +1867,10 @@ function DeviceSidebar({
   onClose,
 }: {
   projectId: number
+  projectRegion: string | null
   projectResolution: string | null
+  projectHorizonSteps: number | null
+  projectBaseline: Project['project_baseline'] | null
   currency: string
   device: LocalDevice
   prototypes: LocalArtifactDto[]
@@ -1875,6 +1878,7 @@ function DeviceSidebar({
   connectedPorts: ReadonlySet<string>
   cloneRefreshSeq: number
   taxCategories: TaxCategoryOption[]
+  defaultTaxCategories: DefaultTaxCategories
   taxCategoriesState: 'idle' | 'loading' | 'ready' | 'error'
   taxCategoriesError: string | null
   onRetryTaxCategories: () => void
@@ -1914,11 +1918,206 @@ function DeviceSidebar({
   // -- 数据集版本 & 多列选项 --
   const [datasetVersions, setDatasetVersions] = useState<DatasetVersionOption[]>([])
   const [priceSeriesOptions, setPriceSeriesOptions] = useState<PriceSeriesOption[]>([])
-  const [importedSeedNotes, setImportedSeedNotes] = useState<Set<string>>(() => new Set())
   const [datasetVersionsState, setDatasetVersionsState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [datasetVersionsReload, setDatasetVersionsReload] = useState(0)
-  const [seedImportBusyPath, setSeedImportBusyPath] = useState<string | null>(null)
-  const [seedImportErr, setSeedImportErr] = useState<string | null>(null)
+
+  // -- 快速添加数据序列（+ 按钮：上传完整周期数据 / 生成数据序列） --
+  const [quickDataOpen, setQuickDataOpen] = useState(false)
+  const [uploadDialogOpen, setUploadDialogOpen] = useState(false)
+  const [generatorDialogOpen, setGeneratorDialogOpen] = useState(false)
+  const [generatorPlugins, setGeneratorPlugins] = useState<StageCatalogEntryDto[]>([])
+  const [generatorDatasets, setGeneratorDatasets] = useState<Dataset[]>([])
+  const [generatorLatestVersions, setGeneratorLatestVersions] = useState<Record<number, DatasetVersion | undefined>>({})
+  const [quickRegenTaskId, setQuickRegenTaskId] = useState<number | null>(null)
+  const [quickRegenName, setQuickRegenName] = useState('')
+  const [quickDataBanner, setQuickDataBanner] = useState<{
+    kind: 'info' | 'success' | 'error'
+    text: string
+    showDataLink?: boolean
+    retryGenerate?: boolean
+    retryPollTaskId?: number
+  } | null>(null)
+  const quickGenReqSeq = useRef(0)
+
+  const openQuickDataModal = useCallback(() => {
+    quickGenReqSeq.current += 1
+    if (quickRegenTaskId === null) {
+      setQuickDataBanner(null)
+    }
+    setQuickDataOpen(true)
+  }, [quickRegenTaskId])
+
+  const handleChooseQuickUpload = useCallback(() => {
+    quickGenReqSeq.current += 1
+    if (quickRegenTaskId === null) {
+      setQuickDataBanner(null)
+    }
+    setQuickDataOpen(false)
+    setUploadDialogOpen(true)
+  }, [quickRegenTaskId])
+
+  const handleChooseQuickGenerate = useCallback(() => {
+    setQuickDataOpen(false)
+    const seq = ++quickGenReqSeq.current
+    setQuickDataBanner({
+      kind: 'info',
+      text: locale === 'zh' ? '正在加载数据生成器目录与数据集列表…' : 'Loading data generators and datasets…',
+    })
+    void Promise.all([
+      getStageCatalog().then((cat) => cat.data_generators ?? []),
+      listDatasetsWithMeta(projectId),
+    ]).then(
+      ([plugins, metaItems]) => {
+        if (quickGenReqSeq.current !== seq) return
+        const latestMap: Record<number, DatasetVersion | undefined> = {}
+        for (const item of metaItems) {
+          if (item.latest_version) {
+            latestMap[item.dataset.id] = item.latest_version
+          }
+        }
+        setGeneratorPlugins(plugins)
+        setGeneratorDatasets(metaItems.map((item) => item.dataset))
+        setGeneratorLatestVersions(latestMap)
+        setQuickDataBanner(null)
+        setGeneratorDialogOpen(true)
+      },
+      (err) => {
+        if (quickGenReqSeq.current !== seq) return
+        setQuickDataBanner({
+          kind: 'error',
+          text:
+            locale === 'zh'
+              ? `加载数据生成器目录或数据集失败：${errorMessage(err)}`
+              : `Failed to load data generators or datasets: ${errorMessage(err)}`,
+          showDataLink: true,
+          retryGenerate: true,
+        })
+      },
+    )
+  }, [projectId, locale])
+
+  const handleGeneratorSaved = useCallback(
+    async (saved: Dataset) => {
+      setGeneratorDialogOpen(false)
+      setQuickRegenName(saved.name)
+      setQuickDataBanner({
+        kind: 'info',
+        text:
+          locale === 'zh'
+            ? `已创建「${saved.name}」，正在生成数据序列…`
+            : `Created "${saved.name}", generating data series…`,
+      })
+      try {
+        const res = await regenerateDatasets(projectId)
+        const st = res.task.status
+        if (st === 'completed') {
+          setQuickRegenTaskId(null)
+          setDatasetVersionsReload((n) => n + 1)
+          setQuickDataBanner({
+            kind: 'success',
+            text:
+              locale === 'zh'
+                ? `数据序列「${saved.name}」已生成，可在下拉列表中选用。`
+                : `Data series "${saved.name}" is ready in the dropdown.`,
+          })
+        } else if (st === 'queued' || st === 'running' || st === 'cancelling') {
+          setQuickRegenTaskId(res.task.id)
+        } else {
+          setQuickRegenTaskId(null)
+          setQuickDataBanner({
+            kind: 'error',
+            text:
+              locale === 'zh'
+                ? `数据序列生成未完成（状态：${st}），请前往数据管理页查看详情。`
+                : `Series generation did not complete (status: ${st}); check Data page.`,
+            showDataLink: true,
+          })
+        }
+      } catch (err) {
+        setQuickRegenTaskId(null)
+        setQuickDataBanner({
+          kind: 'error',
+          text: errorMessage(err),
+          showDataLink: true,
+        })
+      }
+    },
+    [projectId, locale],
+  )
+
+  useEffect(() => {
+    if (quickRegenTaskId === null) return
+    let cancelled = false
+    const timer = window.setInterval(() => {
+      void getDatasetRegenerationStatus(projectId)
+        .then((next) => {
+          if (cancelled) return
+          const action = resolveQuickRegenPollAction(quickRegenTaskId, next.latest_task)
+          if (action.kind === 'keep_polling') return
+          setQuickRegenTaskId(null)
+          if (action.kind === 'missing') {
+            setQuickDataBanner({
+              kind: 'error',
+              text:
+                locale === 'zh'
+                  ? `未能获取「${quickRegenName}」的生成任务状态（#${quickRegenTaskId}），请前往数据管理页确认。`
+                  : `Could not read status for generation task #${quickRegenTaskId} ("${quickRegenName}"); check Data page.`,
+              showDataLink: true,
+            })
+            return
+          }
+          if (action.kind === 'superseded') {
+            setDatasetVersionsReload((n) => n + 1)
+            setQuickDataBanner({
+              kind: 'info',
+              text:
+                locale === 'zh'
+                  ? `检测到更新的批量生成任务（#${action.newerTaskId}），已刷新数据序列列表，请前往数据管理页核对「${quickRegenName}」状态。`
+                  : `A newer regeneration task (#${action.newerTaskId}) superseded #${quickRegenTaskId}; series list refreshed — verify "${quickRegenName}" on Data page.`,
+              showDataLink: true,
+            })
+            return
+          }
+          if (action.kind === 'completed') {
+            setDatasetVersionsReload((n) => n + 1)
+            setQuickDataBanner({
+              kind: 'success',
+              text:
+                locale === 'zh'
+                  ? `数据序列「${quickRegenName}」已生成，可在下拉列表中选用。`
+                  : `Data series "${quickRegenName}" is ready in the dropdown.`,
+            })
+          } else {
+            setQuickDataBanner({
+              kind: 'error',
+              text:
+                locale === 'zh'
+                  ? `数据序列生成未完成（状态：${action.status}），请前往数据管理页查看详情。`
+                  : `Series generation did not complete (status: ${action.status}); check Data page.`,
+              showDataLink: true,
+            })
+          }
+        })
+        .catch((err) => {
+          if (cancelled) return
+          const failedTaskId = quickRegenTaskId
+          setQuickRegenTaskId(null)
+          setQuickDataBanner({
+            kind: 'error',
+            text:
+              locale === 'zh'
+                ? `查询「${quickRegenName}」生成状态失败：${errorMessage(err)}`
+                : `Failed to check generation status for "${quickRegenName}": ${errorMessage(err)}`,
+            showDataLink: true,
+            retryPollTaskId: failedTaskId,
+          })
+        })
+    }, 1500)
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+    }
+  }, [quickRegenTaskId, quickRegenName, projectId, locale])
 
   useEffect(() => {
     let cancelled = false
@@ -1928,53 +2127,54 @@ function DeviceSidebar({
         const datasets = await listDatasets({ project_id: projectId })
         const items: DatasetVersionOption[] = []
         const priceOpts: PriceSeriesOption[] = []
-        const seenPriceOids = new Set<string>()
-        const seedNotes = new Set<string>()
+        const seenPriceKeys = new Set<string>()
+        const currencyUnitRe = /^(?:[百千万亿])?(?:CNY|USD|EUR|JPY|GBP|元|人民币|美元|欧元|日元|英镑)\s*\//i
         for (const dataset of datasets.items) {
           const versions = await listVersions(projectId, dataset.id)
           for (const version of versions) {
-            const prov = version.provenance as Record<string, unknown> | null
-            const seedNote =
-              typeof prov?.conversion_note === 'string' && prov.conversion_note.startsWith('seed:')
-                ? prov.conversion_note
-                : null
-            if (seedNote) {
-              seedNotes.add(seedNote)
-            }
             if (projectResolution && version.resolution && version.resolution !== projectResolution) {
               continue
             }
             const sourceMode = version.quality_report?.source_mode
-            const isSeed = prov?.source_category === 'prototype_seed' || Boolean(seedNote)
-            const seedSuffix = isSeed ? (locale === 'zh' ? ' [原型示例]' : ' [Seed]') : ''
-            const verLabel = `${dataset.name} v${version.version_no}${version.resolution ? ` (${version.resolution})` : ''}${seedSuffix}`
+            const verLabel = `${dataset.name} v${version.version_no}${version.resolution ? ` (${version.resolution})` : ''}`
             const colSet = new Set<string>([
               ...Object.keys(version.units ?? {}),
               ...Object.keys(version.fields ?? {}),
             ])
             colSet.delete('step')
-            // data_raw 仅作数据生成器上游，禁止直接绑定到设备 predefined_interfaces
+            const colList = [...colSet]
+            // data_raw 仅作数据生成器上游，禁止直接绑定到设备 predefined_interfaces 或时变电价
             if (sourceMode !== 'data_raw') {
-              items.push({ id: version.id, label: verLabel, columns: [...colSet], isSeed, seedNote })
-            }
-
-            const oid = version.quality_report?.price_object_id
-            if (oid && !seenPriceOids.has(oid)) {
-              seenPriceOids.add(oid)
-              const unit = version.quality_report?.unit || version.units?.price || version.fields?.price?.unit || `${currency}/kWh`
-              const ptCount = version.quality_report?.row_count ?? 24
-              priceOpts.push({
-                oid,
-                label: `${verLabel} · ${ptCount}pt · ${unit}`,
-                resolution: version.resolution || '1h',
-                point_count: ptCount,
-                unit,
+              items.push({
+                id: version.id,
+                label: verLabel,
+                columns: colList,
+                sourceMode: sourceMode ?? null,
+                pointCount: version.quality_report?.row_count ?? null,
               })
+
+              const ptCount = version.quality_report?.row_count ?? 24
+              for (const col of colList) {
+                const colUnit = version.units?.[col] || version.fields?.[col]?.unit || ''
+                if (!colUnit || !currencyUnitRe.test(colUnit)) continue
+                const key = `${version.id}:${col}`
+                if (seenPriceKeys.has(key)) continue
+                seenPriceKeys.add(key)
+                const colSuffix = colList.length > 1 ? ` · ${col}` : ''
+                priceOpts.push({
+                  datasetVersionId: version.id,
+                  column: col,
+                  label: `${verLabel}${colSuffix} · ${ptCount}pt · ${colUnit}`,
+                  resolution: version.resolution || '1h',
+                  point_count: ptCount,
+                  unit: colUnit,
+                  source_mode: sourceMode ?? null,
+                })
+              }
             }
           }
         }
         if (!cancelled) {
-          setImportedSeedNotes(seedNotes)
           setDatasetVersions(items)
           setPriceSeriesOptions(priceOpts)
           setDatasetVersionsState('ready')
@@ -1987,45 +2187,6 @@ function DeviceSidebar({
       cancelled = true
     }
   }, [projectId, projectResolution, currency, locale, datasetVersionsReload, cloneRefreshSeq])
-
-  const sourceProto = useMemo(() => {
-    if (!device.sourcePrototype?.id) return null
-    return prototypes.find((p) => p.stable_id === device.sourcePrototype!.id) ?? null
-  }, [device.sourcePrototype?.id, prototypes])
-
-  const candidateSeedRevSuffix = useMemo(() => {
-    if (!sourceProto) return ''
-    const nodeRev = device.sourcePrototype?.revision
-    const libRev = sourceProto.version
-    if (nodeRev !== undefined && String(nodeRev) !== String(libRev)) {
-      return locale === 'zh'
-        ? `（节点源于 r${nodeRev}，当前设备库 r${libRev}）`
-        : ` (node from r${nodeRev}; library r${libRev})`
-    }
-    return locale === 'zh' ? `（当前设备库 r${libRev}）` : ` (library r${libRev})`
-  }, [device.sourcePrototype?.revision, locale, sourceProto])
-
-  const candidateSeeds = useMemo(() => {
-    const raw = sourceProto?.metadata?.seed_datasets ?? sourceProto?.metadata?.device_summary?.seed_datasets
-    return Array.isArray(raw) ? raw : []
-  }, [sourceProto])
-
-  const handleImportCandidateSeed = async (seedPath: string) => {
-    if (!sourceProto) return
-    setSeedImportBusyPath(seedPath)
-    setSeedImportErr(null)
-    try {
-      await importProjectSeedDataset(projectId, {
-        artifact_id: sourceProto.id,
-        seed_path: seedPath,
-      })
-      setDatasetVersionsReload((n) => n + 1)
-    } catch (err) {
-      setSeedImportErr(errorMessage(err))
-    } finally {
-      setSeedImportBusyPath(null)
-    }
-  }
 
   useEffect(() => {
     const switched = previousDevice.current.editorId !== device.editorId
@@ -2069,22 +2230,14 @@ function DeviceSidebar({
   const commitProperty = (key: string, spec: DevicePropertySpec) => {
     if (!propEdits.current.has(key)) return
     const raw = (propDrafts[key] ?? '').trim()
-    let nextValue: unknown
+    let nextValue: number | boolean | string | null
     if (typeof spec.value === 'boolean') {
       nextValue = raw === 'true'
     } else if (typeof spec.value === 'string') {
       nextValue = raw
+    } else if (raw === '') {
+      nextValue = null
     } else {
-      if (raw === '') {
-        setErrors((prev) => ({
-          ...prev,
-          [key]: lt('sidebar.param_invalid', {
-            min: spec.valid_range?.minimum ?? '—',
-            max: spec.valid_range?.maximum ?? '—',
-          }),
-        }))
-        return
-      }
       const num = Number(raw)
       if (!Number.isFinite(num)) {
         setErrors((prev) => ({
@@ -2140,19 +2293,51 @@ function DeviceSidebar({
     }))
   }
 
-  // ---- 预定义接口来源（多列共享数据集按 column 精确绑定） ----
-  type SourceDraft = { mode: string; value: string; datasetVersionId: string; column: string }
+  // ---- 预定义接口来源（多列共享数据集按 column 精确绑定；支持 constant / monthly / data_full） ----
+  const MONTH_LABELS_ZH = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'] as const
+  const MONTH_LABELS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const
+  const monthLabels = locale === 'zh' ? MONTH_LABELS_ZH : MONTH_LABELS_EN
+
+  type SourceDraft = {
+    mode: string
+    value: string
+    monthlyValues: string[]
+    datasetVersionId: string
+    column: string
+  }
+  const makeDefaultMonthly = (fill = '0'): string[] => Array.from({ length: 12 }, () => fill)
   const draftFromPredefined = (iface: string, predef = device.predefinedInterfaces): SourceDraft => {
     const raw = predef[iface]
     if (typeof raw === 'number') {
-      return { mode: 'constant', value: String(raw), datasetVersionId: '', column: '' }
+      return {
+        mode: 'constant',
+        value: String(raw),
+        monthlyValues: makeDefaultMonthly(String(raw)),
+        datasetVersionId: '',
+        column: '',
+      }
     }
     if (raw !== null && typeof raw === 'object') {
       const obj = raw as Record<string, unknown>
       if (obj.mode === 'constant') {
+        const valStr = obj.value != null ? String(obj.value) : ''
         return {
           mode: 'constant',
-          value: obj.value != null ? String(obj.value) : '',
+          value: valStr,
+          monthlyValues: makeDefaultMonthly(valStr || '0'),
+          datasetVersionId: '',
+          column: '',
+        }
+      }
+      if (obj.mode === 'monthly') {
+        const arr = Array.isArray(obj.values) ? obj.values : []
+        const monthlyValues = Array.from({ length: 12 }, (_, idx) =>
+          arr[idx] != null ? String(arr[idx]) : '0',
+        )
+        return {
+          mode: 'monthly',
+          value: monthlyValues[0] ?? '0',
+          monthlyValues,
           datasetVersionId: '',
           column: '',
         }
@@ -2160,11 +2345,12 @@ function DeviceSidebar({
       return {
         mode: typeof obj.mode === 'string' ? obj.mode : '',
         value: '',
+        monthlyValues: makeDefaultMonthly('0'),
         datasetVersionId: obj.dataset_version_id != null ? String(obj.dataset_version_id) : '',
         column: typeof obj.column === 'string' ? obj.column : '',
       }
     }
-    return { mode: '', value: '', datasetVersionId: '', column: '' }
+    return { mode: '', value: '', monthlyValues: makeDefaultMonthly('0'), datasetVersionId: '', column: '' }
   }
 
   const [sourceDrafts, setSourceDrafts] = useState<Record<string, SourceDraft>>({})
@@ -2213,6 +2399,23 @@ function DeviceSidebar({
       })).then(finish)
       return true
     }
+    if (draft.mode === 'monthly') {
+      if (draft.monthlyValues.length !== 12) return false
+      const parsed: number[] = []
+      for (const rawCell of draft.monthlyValues) {
+        const trimmed = rawCell.trim()
+        const num = Number(trimmed)
+        if (trimmed === '' || !Number.isFinite(num)) return false
+        parsed.push(num)
+      }
+      void onPatch((cur) => ({
+        predefinedInterfaces: {
+          ...cur.predefinedInterfaces,
+          [iface]: { mode: 'monthly', values: parsed },
+        },
+      })).then(finish)
+      return true
+    }
     if (!draft.datasetVersionId) return false
     const decl: Record<string, unknown> = {
       mode: draft.mode,
@@ -2231,7 +2434,11 @@ function DeviceSidebar({
     const ok = persistSource(iface, draft)
     setSourceErrors((prev) => ({
       ...prev,
-      [iface]: ok ? null : lt('source.value_required'),
+      [iface]: ok
+        ? null
+        : draft.mode === 'monthly'
+          ? lt('source.monthly_required')
+          : lt('source.value_required'),
     }))
   }
 
@@ -2406,6 +2613,51 @@ function DeviceSidebar({
       </div>
 
       <div className="mp-sidebar__body">
+        {quickDataBanner ? (
+          <div style={{ marginBottom: '10px' }} data-testid="mp-quick-data-banner">
+            <Alert variant={quickDataBanner.kind}>
+              <div className="ies-flex" style={{ gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                <span>{quickDataBanner.text}</span>
+                {quickDataBanner.retryGenerate ? (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    data-testid="mp-quick-data-retry-generate"
+                    onClick={handleChooseQuickGenerate}
+                  >
+                    {locale === 'zh' ? '重试' : 'Retry'}
+                  </Button>
+                ) : null}
+                {quickDataBanner.retryPollTaskId != null ? (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    data-testid="mp-quick-data-retry-poll"
+                    onClick={() => {
+                      const taskId = quickDataBanner.retryPollTaskId
+                      if (taskId == null) return
+                      setQuickDataBanner({
+                        kind: 'info',
+                        text:
+                          locale === 'zh'
+                            ? `正在重新查询「${quickRegenName}」的生成状态…`
+                            : `Retrying status check for "${quickRegenName}"…`,
+                      })
+                      setQuickRegenTaskId(taskId)
+                    }}
+                  >
+                    {locale === 'zh' ? '重试查询' : 'Retry status'}
+                  </Button>
+                ) : null}
+                {quickDataBanner.showDataLink ? (
+                  <Link className="ies-link" to={`/projects/${projectId}/data`}>
+                    {locale === 'zh' ? '前往数据管理 →' : 'Open Data page →'}
+                  </Link>
+                ) : null}
+              </div>
+            </Alert>
+          </div>
+        ) : null}
         {/* 选项卡 1: 物理参数与端口数据 */}
         <div
           id="mp-device-sidebar-panel-physical"
@@ -2418,6 +2670,7 @@ function DeviceSidebar({
           {propEntries.map(([key, propSpec]) => {
             const isBool = typeof propSpec.value === 'boolean'
             const isStr = typeof propSpec.value === 'string'
+            const isUnset = propSpec.value === null || propSpec.value === undefined
             const rangeText =
               propSpec.valid_range && (propSpec.valid_range.minimum != null || propSpec.valid_range.maximum != null)
                 ? `${propSpec.valid_range.minimum ?? '—'} ~ ${propSpec.valid_range.maximum ?? '—'}`
@@ -2431,6 +2684,9 @@ function DeviceSidebar({
                     </EngineeringHelp>
                   </span>
                   {propSpec.unit ? <span className="mp-param__unit">{propSpec.unit}</span> : null}
+                  {isUnset ? (
+                    <span className="mp-param__unset-badge">{lt('sidebar.param_unset_badge')}</span>
+                  ) : null}
                 </div>
                 <div className="mp-param__input-wrap">
                   {isBool ? (
@@ -2458,6 +2714,7 @@ function DeviceSidebar({
                       className="mp-param__input"
                       type={isStr ? 'text' : 'number'}
                       value={propDrafts[key] ?? ''}
+                      placeholder={isStr ? undefined : lt('sidebar.param_unset_placeholder')}
                       aria-label={`${key}${propSpec.unit ? ` (${propSpec.unit})` : ''}`}
                       aria-describedby={errors[key] ? `mp-param-err-${key}` : undefined}
                       invalid={Boolean(errors[key])}
@@ -2474,6 +2731,8 @@ function DeviceSidebar({
                   <div id={`mp-param-err-${key}`} className="mp-param__range" role="alert" style={{ color: 'var(--ies-danger-text)' }}>
                     {errors[key]}
                   </div>
+                ) : isUnset ? (
+                  <div className="mp-param__hint">{lt('sidebar.param_unset_hint')}</div>
                 ) : null}
               </div>
             )
@@ -2508,6 +2767,10 @@ function DeviceSidebar({
                 const draft = sourceDrafts[portName] ?? draftFromPredefined(portName)
                 const selectedVersion = datasetVersions.find((v) => String(v.id) === draft.datasetVersionId)
                 const colOptions = selectedVersion?.columns ?? []
+                const uiMode = draft.mode.startsWith('data_') ? 'data' : draft.mode
+                const showColumnSelect =
+                  Boolean(draft.datasetVersionId)
+                  && (colOptions.length > 1 || (Boolean(draft.column) && !colOptions.includes(draft.column)))
                 return (
                   <div className="mp-source" key={portName} data-testid={`mp-source-${portName}`}>
                     <div className="mp-param__head">
@@ -2520,21 +2783,57 @@ function DeviceSidebar({
                     </div>
                     <Select
                       id={`mp-source-mode-${portName}`}
-                      value={draft.mode}
+                      value={uiMode}
                       onChange={(event) => {
-                        const mode = event.target.value
-                        const next = { ...draft, mode }
-                        patchSource(portName, { mode })
+                        const picked = event.target.value
+                        if (picked === '') {
+                          const next = { ...draft, mode: '' }
+                          patchSource(portName, { mode: '' })
+                          persistSource(portName, next)
+                          setSourceErrors((prev) => ({ ...prev, [portName]: null }))
+                          return
+                        }
+                        if (picked === 'constant') {
+                          const nextVal =
+                            draft.mode === 'monthly'
+                              ? (draft.monthlyValues[0]?.trim() || '0')
+                              : draft.value
+                          const next = { ...draft, mode: 'constant', value: nextVal }
+                          patchSource(portName, { mode: 'constant', value: nextVal })
+                          persistSource(portName, next)
+                          setSourceErrors((prev) => ({ ...prev, [portName]: null }))
+                          return
+                        }
+                        if (picked === 'monthly') {
+                          const fillSeed =
+                            draft.mode === 'constant'
+                              && draft.value.trim() !== ''
+                              && Number.isFinite(Number(draft.value))
+                              ? draft.value.trim()
+                              : '0'
+                          const nextMonthly =
+                            draft.mode === 'monthly' && draft.monthlyValues.length === 12
+                              ? draft.monthlyValues
+                              : makeDefaultMonthly(fillSeed)
+                          const next = { ...draft, mode: 'monthly', monthlyValues: nextMonthly }
+                          patchSource(portName, { mode: 'monthly', monthlyValues: nextMonthly })
+                          persistSource(portName, next)
+                          setSourceErrors((prev) => ({ ...prev, [portName]: null }))
+                          return
+                        }
+                        const derivedMode = 'data_full'
+                        const next = { ...draft, mode: derivedMode }
+                        patchSource(portName, { mode: derivedMode })
                         persistSource(portName, next)
                         setSourceErrors((prev) => ({ ...prev, [portName]: null }))
                       }}
                     >
                       <option value="">{lt('source.mode_none')}</option>
-                      <option value="constant">constant</option>
-                      <option value="data_repeat">data_repeat</option>
-                      <option value="data_full">data_full</option>
+                      <option value="data">{locale === 'zh' ? '项目数据序列' : 'Project dataset series'}</option>
+                      <option value="constant">{locale === 'zh' ? '固定常数' : 'Fixed constant'}</option>
+                      <option value="monthly">{lt('source.mode_monthly')}</option>
                     </Select>
-                    {draft.mode === 'constant' ? (
+                    {uiMode === 'constant' ? (
                       <Input
                         id={`mp-source-value-${portName}`}
                         type="text"
@@ -2549,7 +2848,55 @@ function DeviceSidebar({
                         onBlur={() => commitSource(portName)}
                       />
                     ) : null}
-                    {draft.mode.startsWith('data_') ? (
+                    {uiMode === 'monthly' ? (
+                      <div className="mp-source-monthly" data-testid={`mp-source-monthly-${portName}`}>
+                        <div className="mp-source-monthly__head">
+                          <span>{portSpec.unit ? `${locale === 'zh' ? '单位' : 'Unit'}: ${portSpec.unit}` : lt('source.mode_monthly')}</span>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            id={`mp-source-monthly-fill-${portName}`}
+                            onClick={() => {
+                              const firstVal = draft.monthlyValues[0]?.trim() || '0'
+                              const filled = makeDefaultMonthly(firstVal)
+                              const next = { ...draft, mode: 'monthly', monthlyValues: filled }
+                              patchSource(portName, { monthlyValues: filled })
+                              const ok = persistSource(portName, next)
+                              setSourceErrors((prev) => ({
+                                ...prev,
+                                [portName]: ok ? null : lt('source.monthly_required'),
+                              }))
+                            }}
+                          >
+                            {lt('source.monthly_fill_all')}
+                          </Button>
+                        </div>
+                        <div className="mp-source-monthly__grid">
+                          {monthLabels.map((mLabel, mIdx) => (
+                            <label className="mp-source-monthly__cell" key={mIdx}>
+                              <span className="mp-source-monthly__label">{mLabel}</span>
+                              <Input
+                                id={`mp-source-monthly-${portName}-${mIdx + 1}`}
+                                type="text"
+                                inputMode="decimal"
+                                aria-label={`${portName} ${mLabel}`}
+                                value={draft.monthlyValues[mIdx] ?? '0'}
+                                invalid={Boolean(sourceErrors[portName])}
+                                onChange={(event) => {
+                                  const nextMonthly = [...draft.monthlyValues]
+                                  while (nextMonthly.length < 12) nextMonthly.push('0')
+                                  nextMonthly[mIdx] = event.target.value
+                                  patchSource(portName, { monthlyValues: nextMonthly })
+                                  setSourceErrors((prev) => ({ ...prev, [portName]: null }))
+                                }}
+                                onBlur={() => commitSource(portName)}
+                              />
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
+                    {uiMode === 'data' ? (
                       <>
                         {datasetVersionsState === 'loading' ? (
                           <p className="mp-sidebar__hint">{lt('source.loading')}</p>
@@ -2567,39 +2914,59 @@ function DeviceSidebar({
                             </Button>
                           </div>
                         ) : null}
-                        <Select
-                          id={`mp-source-version-${portName}`}
-                          value={draft.datasetVersionId}
-                          onChange={(event) => {
-                            const vidStr = event.target.value
-                            const ver = datasetVersions.find((v) => String(v.id) === vidStr)
-                            const cols = ver?.columns ?? []
-                            const nextCol = cols.includes(portName)
-                              ? portName
-                              : cols.length === 1
-                                ? cols[0]
-                                : ''
-                            const next = { ...draft, datasetVersionId: vidStr, column: nextCol }
-                            patchSource(portName, { datasetVersionId: vidStr, column: nextCol })
-                            persistSource(portName, next)
+                        <div
+                          style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'minmax(0, 1fr) auto',
+                            gap: '6px',
+                            alignItems: 'center',
                           }}
                         >
-                          <option value="">
-                            {datasetVersionsState === 'ready' && datasetVersions.length === 0
-                              ? lt('source.version_empty')
-                              : lt('source.version_choose')}
-                          </option>
-                          {draft.datasetVersionId
-                            && !datasetVersions.some((version) => String(version.id) === draft.datasetVersionId) ? (
-                              <option value={draft.datasetVersionId}>
-                                {lt('source.version_saved', { id: draft.datasetVersionId })}
-                              </option>
-                            ) : null}
-                          {datasetVersions.map((version) => (
-                            <option key={version.id} value={String(version.id)}>{version.label}</option>
-                          ))}
-                        </Select>
-                        {draft.datasetVersionId ? (
+                          <Select
+                            id={`mp-source-version-${portName}`}
+                            value={draft.datasetVersionId}
+                            onChange={(event) => {
+                              const vidStr = event.target.value
+                              const ver = datasetVersions.find((v) => String(v.id) === vidStr)
+                              const cols = ver?.columns ?? []
+                              const nextCol = cols.includes(portName)
+                                ? portName
+                                : cols.length === 1
+                                  ? cols[0]
+                                  : ''
+                              const nextMode = 'data_full'
+                              const next = { ...draft, mode: nextMode, datasetVersionId: vidStr, column: nextCol }
+                              patchSource(portName, { mode: nextMode, datasetVersionId: vidStr, column: nextCol })
+                              persistSource(portName, next)
+                            }}
+                          >
+                            <option value="">
+                              {datasetVersionsState === 'ready' && datasetVersions.length === 0
+                                ? lt('source.version_empty')
+                                : lt('source.version_choose')}
+                            </option>
+                            {draft.datasetVersionId
+                              && !datasetVersions.some((version) => String(version.id) === draft.datasetVersionId) ? (
+                                <option value={draft.datasetVersionId}>
+                                  {lt('source.version_saved', { id: draft.datasetVersionId })}
+                                </option>
+                              ) : null}
+                            {datasetVersions.map((version) => (
+                              <option key={version.id} value={String(version.id)}>{version.label}</option>
+                            ))}
+                          </Select>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            data-testid={`mp-source-add-series-${portName}`}
+                            aria-label={locale === 'zh' ? '添加数据序列' : 'Add data series'}
+                            title={locale === 'zh' ? '添加数据序列' : 'Add data series'}
+                            onClick={openQuickDataModal}
+                          >
+                            +
+                          </Button>
+                        </div>
+                        {showColumnSelect ? (
                           <Select
                             id={`mp-source-column-${portName}`}
                             aria-label={`${portName} ${lt('source.column')}`}
@@ -2627,12 +2994,12 @@ function DeviceSidebar({
                             {lt('source.column_pick_hint')}
                           </p>
                         ) : null}
-                        {selectedVersion?.isSeed ? (
-                          <div className="ies-flex" style={{ marginTop: '4px', gap: '6px' }}>
+                        {draft.datasetVersionId ? (
+                          <div className="ies-flex" style={{ marginTop: '4px', gap: '6px', flexWrap: 'wrap' }}>
                             <Badge
-                              variant="warning"
+                              variant="neutral"
                               size="sm"
-                              label={locale === 'zh' ? '原型示例数据（可按需替换实测）' : 'Prototype seed data'}
+                              label={locale === 'zh' ? '全周期' : 'Full horizon'}
                             />
                           </div>
                         ) : null}
@@ -2644,57 +3011,13 @@ function DeviceSidebar({
                   </div>
                 )
               })}
-              {sourceProto && candidateSeeds.filter((s) => s.kind !== 'price_series').length > 0 ? (
-                <div className="mp-source" data-testid="mp-candidate-device-seeds">
-                  <p className="mp-sidebar__hint" style={{ margin: '0 0 6px' }}>
-                    {locale === 'zh'
-                      ? `源设备包候选数据序列${candidateSeedRevSuffix}（可一键导入后选用）`
-                      : `Candidate seed datasets from library${candidateSeedRevSuffix}`}
-                  </p>
-                  {seedImportErr ? <Alert variant="error" title={seedImportErr} /> : null}
-                  {candidateSeeds
-                    .filter((s) => s.kind !== 'price_series')
-                    .map((ds) => {
-                      const expectedNote = `seed:${sourceProto.stable_id}@r${sourceProto.version}:${ds.path}`
-                      const imported = importedSeedNotes.has(expectedNote)
-                      const isMismatched = Boolean(
-                        projectResolution && ds.resolution && ds.resolution !== projectResolution,
-                      )
-                      return (
-                        <div key={ds.path} className="ies-flex" style={{ justifyContent: 'space-between', marginTop: '4px', gap: '6px' }}>
-                          <span className="ies-mono" style={{ fontSize: '0.75rem', wordBreak: 'break-all' }}>
-                            {`${ds.path} (${ds.resolution ?? '—'})`}
-                          </span>
-                          {imported ? (
-                            <Badge
-                              variant={isMismatched ? 'warning' : 'success'}
-                              size="sm"
-                              label={
-                                isMismatched
-                                  ? locale === 'zh'
-                                    ? '已导入（分辨率不匹配，不可绑定）'
-                                    : 'Imported (mismatch, cannot bind)'
-                                  : locale === 'zh'
-                                    ? '已导入'
-                                    : 'Imported'
-                              }
-                            />
-                          ) : (
-                            <Button
-                              size="sm"
-                              variant="secondary"
-                              loading={seedImportBusyPath === ds.path}
-                              disabled={seedImportBusyPath !== null}
-                              onClick={() => void handleImportCandidateSeed(ds.path)}
-                            >
-                              {locale === 'zh' ? '导入到项目' : 'Import'}
-                            </Button>
-                          )}
-                        </div>
-                      )
-                    })}
+              <div className="mp-source" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <div className="ies-flex" style={{ gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  <Link className="ies-link" to={`/projects/${projectId}/data`} style={{ fontSize: 'var(--ies-fs-xs)' }}>
+                    {locale === 'zh' ? '去数据管理生成 / 上传数据 →' : 'Generate or upload datasets in Data →'}
+                  </Link>
                 </div>
-              ) : null}
+              </div>
             </>
           ) : null}
         </div>
@@ -2706,61 +3029,30 @@ function DeviceSidebar({
           aria-labelledby="mp-device-sidebar-tab-economics"
           hidden={activeTab !== 'economics'}
         >
-          {sourceProto && candidateSeeds.filter((s) => s.kind === 'price_series').length > 0 ? (
-            <div className="mp-source" style={{ marginBottom: '10px' }} data-testid="mp-candidate-price-seeds">
-              <p className="mp-sidebar__hint" style={{ margin: '0 0 6px' }}>
-                {locale === 'zh'
-                  ? `源设备包候选价格序列${candidateSeedRevSuffix}`
-                  : `Candidate price series from library${candidateSeedRevSuffix}`}
-              </p>
-              {seedImportErr ? <Alert variant="error" title={seedImportErr} /> : null}
-              {candidateSeeds
-                .filter((s) => s.kind === 'price_series')
-                .map((ds) => {
-                  const expectedNote = `seed:${sourceProto.stable_id}@r${sourceProto.version}:${ds.path}`
-                  const imported = importedSeedNotes.has(expectedNote)
-                  const isMismatched = Boolean(
-                    projectResolution && ds.resolution && ds.resolution !== projectResolution,
-                  )
-                  return (
-                    <div key={ds.path} className="ies-flex" style={{ justifyContent: 'space-between', marginTop: '4px', gap: '6px' }}>
-                      <span className="ies-mono" style={{ fontSize: '0.75rem', wordBreak: 'break-all' }}>
-                        {`${ds.path} (${ds.resolution ?? '—'}${ds.unit ? ` · ${ds.unit}` : ''})`}
-                      </span>
-                      {imported ? (
-                        <Badge
-                          variant={isMismatched ? 'warning' : 'success'}
-                          size="sm"
-                          label={
-                            isMismatched
-                              ? locale === 'zh'
-                                ? '已导入（分辨率不匹配，不可绑定）'
-                                : 'Imported (mismatch, cannot bind)'
-                              : locale === 'zh'
-                                ? '已导入'
-                                : 'Imported'
-                          }
-                        />
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          loading={seedImportBusyPath === ds.path}
-                          disabled={seedImportBusyPath !== null}
-                          onClick={() => void handleImportCandidateSeed(ds.path)}
-                        >
-                          {locale === 'zh' ? '导入到项目' : 'Import'}
-                        </Button>
-                      )}
-                    </div>
-                  )
-                })}
+          {device.kind === 'existing' ? (
+            <div className="mp-source" style={{ marginBottom: '10px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <div className="ies-flex" style={{ gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                <Link className="ies-link" to={`/projects/${projectId}/data`} style={{ fontSize: 'var(--ies-fs-xs)' }}>
+                  {locale === 'zh' ? '去数据管理生成 / 上传价格数据 →' : 'Generate or upload price series in Data →'}
+                </Link>
+              </div>
             </div>
           ) : null}
           <DeviceEconomicsEditor
             deviceId={device.id}
             deviceKind={device.kind}
             currency={currency}
+            projectHorizonSteps={projectHorizonSteps}
+            referenceQuotes={(() => {
+              const srcId = device.sourcePrototype?.id
+              if (!srcId) return []
+              const proto = prototypes.find((p) => p.stable_id === srcId)
+              const hasLocalEconomics = Boolean(device.economics && Object.keys(device.economics).length > 0)
+              return buildReferenceQuotes(
+                proto?.metadata?.device_summary,
+                hasLocalEconomics ? projectRegion : null,
+              )
+            })()}
             ports={interfaceEntries.map(([name, spec]) => ({
               name,
               direction: spec.type,
@@ -2769,15 +3061,23 @@ function DeviceSidebar({
               connected: connectedPorts.has(name),
             }))}
             propertyNames={propertyNames}
+            propertyOptions={propEntries.map(([name, spec]) => ({
+              name,
+              label: engineeringText(spec.engineering_semantics?.label, locale) ?? name,
+              unit: spec.unit ?? '',
+              isNumeric: spec.value === null || spec.value === undefined || typeof spec.value === 'number',
+              ...(spec.role ? { role: spec.role } : {}),
+            }))}
             economics={device.economics}
             taxCategories={taxCategories}
+            defaultTaxCategories={defaultTaxCategories}
             taxCategoriesState={taxCategoriesState}
             taxCategoriesError={taxCategoriesError}
             onRetryTaxCategories={onRetryTaxCategories}
             priceSeriesOptions={priceSeriesOptions}
             priceSeriesState={datasetVersionsState}
             onRetryPriceSeries={() => setDatasetVersionsReload((n) => n + 1)}
-            embeddedInTab
+            onAddPriceSeries={openQuickDataModal}
             onDirtyChange={setEconDirty}
             onSave={onSaveEconomics}
           />
@@ -2870,6 +3170,32 @@ function DeviceSidebar({
           {armed ? `${t('ies.common.confirm')}?` : t('ies.modeling.delete_device')}
         </Button>
       </footer>
+
+      <QuickDataSeriesDialog
+        open={quickDataOpen}
+        onClose={() => setQuickDataOpen(false)}
+        onChooseUpload={handleChooseQuickUpload}
+        onChooseGenerate={handleChooseQuickGenerate}
+      />
+      <DatasetUploadDialog
+        projectId={projectId}
+        open={uploadDialogOpen}
+        title={locale === 'zh' ? '上传完整周期数据' : 'Upload full-horizon data'}
+        onClose={() => setUploadDialogOpen(false)}
+        onUploaded={() => setDatasetVersionsReload((n) => n + 1)}
+      />
+      <DataGeneratorDialog
+        projectId={projectId}
+        open={generatorDialogOpen}
+        plugins={generatorPlugins}
+        datasets={generatorDatasets}
+        latestVersionByDs={generatorLatestVersions}
+        editingDataset={null}
+        autoRegenerate
+        projectBaseline={projectBaseline}
+        onClose={() => setGeneratorDialogOpen(false)}
+        onSaved={(saved) => void handleGeneratorSaved(saved)}
+      />
     </section>
   )
 }

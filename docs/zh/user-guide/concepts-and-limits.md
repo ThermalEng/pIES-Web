@@ -41,8 +41,8 @@ description: 系统梳理 pIES 七类“版本”概念、单位与公历时间�
   - 比例类参数在常规界面表单按百分数数值填报（如 `8%` 填入 `8`），而在任务提交弹窗的「折现率」字段则按 `0..1` 小数填报（如 `8%` 填 `0.08`）；
   - 金额严格遵循项目创建时锁定的**单一结算币种**（如 `CNY` 或 `USD`，不支持同一项目内自动多币种换算）。切勿将单位文字混入纯数值输入框，或在上传数据 CSV 时混用功率（`kW`）与能量（`kWh`）单位。
 - **时间基准**：
-  - 项目本身**不设时区**；设备数据（`ies.device-data`）与价格序列（`ies.price-series`）一律使用从 `step = 0` 连续递增的标准步长 CSV；
-  - 循环基准模式 `data_repeat` 仅支持完整的 **1 天、1 周或 365 天（平年）** 周期点数（如 `1h` 分辨率对应 `24`、`168` 或 `8,760` 行）；
+  - 项目本身**不设时区**；设备数据与能源价格序列统一使用从 `step = 0` 连续递增的 `ies.device-data@1.0.0` 标准步长 CSV（原 `ies.price-series` 已合并退役）；
+  - 数据绑定仅支持 `constant`、`data_full` 与 `data_raw` 三类源模式（`data_repeat` 已退役）；直接绑定设备接口、分时电价或动态因子仅接受覆盖项目全运营期公历总步数的 `data_full`，典型日/周/年原始曲线须以 `data_raw` 上传并经数据生成器展开为 `data_full`；
   - 多年度全周期步数由创建项目时锁定的公历 **运行起始年（`start_year`）** 按实际公历自动推导，**闰年自动包含 2 月 29 日**（例如 `2026` 起 5 年期含 `2028` 闰年，共 `43,824` 个小时步）。
 
 ---
@@ -61,11 +61,11 @@ description: 系统梳理 pIES 七类“版本”概念、单位与公历时间�
 pIES 统一的工程经济与财税核算规范如下：
 
 1. **严格设备内聚经济二分（`existing` vs. `new`）**：所有设备具体费用统一写在「系统建模」设备实例的 `economics` 中，按 `asset_origin` 严格二分：
-   - **已建与虚拟边界设备（`existing`）**：仅可配置单向非负端口的 `energy_tariffs`（支持 `constant`、`time_series`、`monthly_daily`、`monthly_tiered` 四类定价，允许负现货电价按原合同方向月内线性冲减）及可选功率端口的按公历自然月峰值收费 `max_capacity_charge`，**禁止声明建设费或维护费**；
+   - **已建与虚拟边界设备（`existing`）**：仅可配置单向非负端口的 `energy_tariffs`（支持 `constant`、`time_series`、`monthly_tiered` 三类定价，其中 `time_series` 经 `dataset_version_id` 与可选 `column` 引用 `data_full` `ies.device-data@1.0.0` 价格列并允许负现货电价按原合同方向月内线性冲减；原 `monthly_daily` 已退役，分月典型日分时电价通过 `ies.data_generator.monthly_tou@2.0.0` 展开为 `data_full` 序列后以 `time_series` 绑定）及可选功率端口的按公历自然月峰值收费 `max_capacity_charge`，**禁止声明建设费或维护费**；
    - **新建设备（`new`）**：仅可配置多科目 `construction[]`（每项含可选 `fixed` 与 `linear[]` 并独立绑定 `capital` 税目）与可组合 `maintenance[]`（任意组合 `annual_constant` 年度固定、`annual_series` 指定运营年序列及 `interface_flow` 端口流量变动维护），**禁止声明 `energy_tariffs`**。*(燃气等体积流量使用 `m³` / `m³/h` 等受支持单位。)*
 2. **地区通用 `FinanceProfile` 与 `FinanceOverrides`**：地区财税预设仅承载跨项目通用的 `tax_categories`（`operating` / `capital`）、`credit_pools`、`surtaxes`、`income_tax` 与通用 `net_cashflows`，**禁止引用具体项目设备实例 ID**；单项目差异化税率覆写或引用设备实例的全局收付公式（`amounts`、`cash_movements`、`assets`、`net_cashflows`）统一写在 `FinanceOverrides` 中。
 3. **可选建自动门控（`mode: optional`）**：系统不设独立的费用发生条件开关；将新建设备关联至 `mode: optional` 建设单元后，未选建（`z = 0`）时其全部 `construction[]` 与 `maintenance[]` 费用自动归零，且其已连接外部端口流量强制为零。
-4. **按月梯度计价（`monthly_tiered`）凸性与求解边界**：按公历自然月累计能量分档计价时，购入单价单调不减（或外售单价单调不增）的凸阶梯无需引入额外整数变量，求解效率较高；**递减购入（后档单价更低）或递增外售属于非凸分段线性计价，会破坏线性松弛紧度并极大减慢通用 MILP 求解速度，需使用支持精确分段编码的专用求解器并谨慎控制长周期规模**。
+4. **按月梯度计价（`monthly_tiered`）凸性与求解边界**：按公历自然月累计能量分档计价时，购入单价单调不减（或外售单价单调不增）的凸阶梯在单调压紧认证成立时采用零整数连续分段包络，求解效率较高；**递减购入（后档单价更低）或递增外售属于非凸分段线性计价，会破坏线性松弛紧度并极大减慢通用 MILP 求解速度，需使用支持精确分段编码的专用求解器并谨慎控制长周期规模**。
 5. **账面折旧与期末残值自动回收**：所有资本化资产均**严格独立于 `income_tax.enabled` 开关**计算逐年直线折旧与年末账面净值（关闭所得税仅跳过折旧抵税并将所得税置零，绝不改变账面净值）；凡所属 `capital` 科目设置 `salvage_recovery: true` 的资产，在评价期末（`t = E`）自动将剩余账面净值作为税后现金流入记入期末残值回收明细并汇入评价期末年净现金流（设为 `false` 时无自动期末回款，**严禁**通过 `net_cashflows` 手动重复补记）。
 
 ---
@@ -73,7 +73,8 @@ pIES 统一的工程经济与财税核算规范如下：
 ## 5. 现行系统能力与明确边界
 
 - **开放 AI 协同接口（MCP）**：通过 `/api/mcp` 向外部 AI 助手提供平台导航指南、双语手册参考、按摘要优先读取的数据接口、标准化草稿校验以及封存任务结果获取能力，帮助工程师以自然语言高效完成建模、校验与成果汇报。
-- **自包含设备与数据生成器 DAG**：每个拖入画布的设备均独立复制自包含的物理参数、端口方程与经济配置（Copy-on-Drop），不受后续全局库更新影响；项目时间维度统一锁定于创建期的**四字段基线**（`resolution` / `start_year` / `operation_years` / `scenario_mode`），并由 5 款官方 `data_generator` 插件（`ies.data_generator.sample_load@1.0.0`、`ies.data_generator.tou_tariff@1.0.0`、`ies.data_generator.naive@1.0.0`、`ies.data_generator.seasonal_joint@1.0.0`、`ies.data_generator.resample@1.0.0`）按静态 DAG 依赖异步生成不可变数据集版本。项目克隆与 `.zip` 项目包完整携带上游依赖关系，**导入项目包到新环境时无需目标实例预装对应 `data_generator` 插件即可直接求解与浏览**。
+- **自包含设备与数据生成器 DAG**：官方 16 个设备原型统一升版至 `r4`（采用按地区分键的 `regional_economics`，**不做汇率换算**，且**不再捆绑示例 CSV**）；每个拖入画布的设备均独立复制自包含的物理参数、端口方程与匹配地区经济配置（Copy-on-Drop），不受后续全局库更新影响。项目时间维度统一锁定于创建期的**四字段基线**（`resolution` / `start_year` / `operation_years` / `scenario_mode`），并由 7 款官方 `data_generator` 插件（`ies.data_generator.sample_load@2.0.0`、`ies.data_generator.tou_tariff@3.0.0`、`ies.data_generator.monthly_tou@2.0.0`、`ies.data_generator.naive@2.0.0`、`ies.data_generator.seasonal_joint@2.0.0`、`ies.data_generator.resample@2.0.0`、`ies.data_generator.formula@1.0.0`）按静态 DAG 依赖异步生成不可变数据集版本。项目克隆与 `.zip` 项目包完整携带上游依赖关系，**导入项目包到新环境时无需目标实例预装对应 `data_generator` 插件即可直接求解与浏览**。
+- **规划约束类型与官方插件基线**：命名规划约束统一收口为 `scalar_relation`（取代原 5 类旧标签）、`step_relation` 与 `amount_relation` 三类。`2.0.0` 官方求解与评价套件版本为 `ies.generator.highs_milp@1.4.1`、`ies.solver.highs@1.16.2`、`ies.algorithm.economic_dispatch@1.1.1`、`ies.evaluator.finance@1.3.1`、`ies.evaluator.sample_carbon@1.3.0` 与 `ies.evaluator.carbon_reliability@1.3.0`，原生支持 5 种单一结算币种（`CNY`、`USD`、`EUR`、`JPY`、`GBP`）与内置多地区财税模板。
 - **单活动版本策略**：全局设备原型与算法插件遵循**单活动版本策略**，不支持同 ID 多版本并行安装、切换或对历史任务按旧版本号绑定；历史已封存计算结果始终保持只读原貌，不受后续插件更新或软件升级影响。
 - **扩展包完整性校验**：市场下载强制校验 `sha256` 摘要，带摘要信息的离线包会核验归档完整性，普通离线上传包则校验归档结构与格式合法性。
 - **开放扩展与治理边界**：各类专业结果评价（财务、可靠性、敏感性、碳排与多方案比选等）统一经开放 `evaluator` 插件或外部 MCP / API 扩展；项目包导入后会直接创建归属导入者的新项目（不设待处理提案管理列表）；管理员 **「审计日志」** 仅支持只读查询，日常运维巡检与数据备份恢复目前需在服务端操作；官方帮助中心同步提供简体中文与英文版。

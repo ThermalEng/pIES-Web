@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lecture 11: Cost Recovery &amp; Renewables — Energy Systems</title>
+  <meta name="description" content="TU Berlin Energy Systems Lecture 11 (China-localized English edition): cost recovery in long-term equilibrium, Lagrangian relaxation, merit-order &amp; PV market value cannibalisation in China spot markets, green hydrogen LCOH, and China 4-region NTC grid vs. storage trade-offs.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="../es-11-renewables.html">
+  <link rel="alternate" hreflang="en" href="es-11-renewables.html">
+  <script defer src="../vendor/katex/katex.min.js"></script>
+  <script defer src="../vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>Energy Systems Lecture Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a class="nav-link" href="index.html">Course Index</a>
+        <a class="nav-link" href="pies-cases-guide.html">pIES Cases &amp; Comparison</a>
+        <a class="nav-link" href="es-10-investment.html">Prev</a>
+        <a class="nav-link" href="es-12-dynamics.html">Next</a>
+        <a class="lang-switch" href="../es-11-renewables.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">Dark Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Lecture Contents">
+      <div class="toc-title">Contents</div>
+      <ul class="toc-list">
+        <li><a href="#sec-equilibrium">1. Cost Recovery in Long-Term Equilibrium</a></li>
+        <li><a class="toc-sub" href="#sub-single-node">Single Node with Optimised Capacities and Dispatch</a></li>
+        <li><a class="toc-sub" href="#sub-network-rent">Network of Nodes and Congestion Rent</a></li>
+        <li><a class="toc-sub" href="#sub-storage-co2">Storage Cost Recovery and CO₂ Duality</a></li>
+        <li><a class="toc-sub" href="#sub-lagrangian">Lagrangian Relaxation and Fundamental Welfare Theorem</a></li>
+        <li><a class="toc-sub" href="#sub-reality">Real-World Frictions, Missing Money &amp; Capacity Tariffs</a></li>
+        <li><a href="#sec-renewables">2. Integrating Renewables in Power Markets</a></li>
+        <li><a class="toc-sub" href="#sub-re-features">Characteristics of Renewables &amp; Residual Load</a></li>
+        <li><a class="toc-sub" href="#sub-merit-order">Merit Order Effect &amp; PV Market Value Cannibalisation</a></li>
+        <li><a href="#sec-hydrogen">3. Value of Hydrogen Storage &amp; Green Hydrogen</a></li>
+        <li><a class="toc-sub" href="#sub-h2-kkt">KKT Analysis of Electrolysers and Hydrogen Turbines</a></li>
+        <li><a class="toc-sub" href="#sub-h2-example">Provincial Green Hydrogen LCOH in China</a></li>
+        <li><a href="#sec-grid-vs-storage">4. Networks Versus Storage</a></li>
+        <li><a class="toc-sub" href="#sub-cn-grid">China 31-Province &amp; National 2060 Models</a></li>
+        <li><a class="toc-sub" href="#sub-cost-compare">pIES 4-Region Run, Literature &amp; Temporal Scales</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 11</span>
+        <span class="meta-pill">es-11-renewables.pdf</span>
+        <span class="meta-pill">TU Berlin · Summer Semester 2025 (China-Localized Edition)</span>
+        <span class="pies-carrier pies-carrier--elec">Electricity</span>
+        <span class="pies-carrier pies-carrier--gas">Hydrogen</span>
+      </div>
+
+      <h1>Cost Recovery &amp; Renewables</h1>
+      <p class="lead">
+        Using Karush-Kuhn-Tucker (KKT) optimality conditions, this lecture proves that all players in a power network (generators, storage, and network operators) recover their capital and operating costs in theory under perfect markets, long-term equilibrium, and linear (convex) costs. We then examine the merit order effect and market value cannibalisation of variable renewable energy (VRE) with empirical evidence from China's provincial spot markets (Shandong, Gansu, Shanxi), derive shadow prices and the levelised cost of hydrogen (LCOH) for hydrogen storage, and quantify the spatial-temporal trade-offs between transmission networks and storage across China's power system.
+      </p>
+
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Long-Term Equilibrium</div>
+          <div class="pies-kpi-value">LCOE = MV</div>
+          <div class="pies-kpi-sub">Zero-profit / full cost recovery rule</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">China Coal Capacity Tariff</div>
+          <div class="pies-kpi-value">100 / 165 CNY</div>
+          <div class="pies-kpi-sub">per kW·a (330 CNY/kW·a fixed cost base)</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">NW China Green H₂ LCOH</div>
+          <div class="pies-kpi-value">23 – 34 CNY/kg</div>
+          <div class="pies-kpi-sub">IM/XJ/GS hold 74.3% of national potential</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">China 2060 PV+Storage</div>
+          <div class="pies-kpi-value">&lt; 0.18 CNY/kWh</div>
+          <div class="pies-kpi-sub">7.2 PWh grid-compatible supply</div>
+        </div>
+      </div>
+
+      <h2 id="sec-equilibrium">1. Cost Recovery in Long-Term Equilibrium</h2>
+      <p>
+        We demonstrate that all players in the power network (generators, storage, and network operators) recover their costs in theory with perfect markets in long-term equilibrium and linear (actually convex) costs. If they did not cover their costs, they would leave the market; if they made a profit, others would join the market and competition would reduce the profit to zero (the <em>no/zero profit rule</em>). At the end of this section, we discuss why imperfect markets, frictions, and non-convexities break this picture in real life.
+      </p>
+
+      <h3 id="sub-single-node">Single Node with Optimised Capacities and Dispatch</h3>
+      <p>
+        Suppose we have generators labelled by $s$ at a single node with marginal costs $o_s$ arising from each unit of production $g_{s,t}$ and annualised capital costs $c_s$ that arise from fixed costs regardless of the rate of production (such as investment in building capacity $G_s$). For demand values $d_t$ in representative situation $t$, we minimise total annual system costs (including the hourly capacity factor $G_{s,t} \in [0, 1]$ for wind/solar):
+      </p>
+      <div class="math-block">
+        $$\min_{\{g_{s,t}\}, \{G_s\}} \left[ \sum_s c_s G_s + \sum_{s,t} o_s g_{s,t} \right]$$
+      </div>
+      <p>subject to:</p>
+      <div class="math-block">
+        $$\begin{aligned}
+        \sum_s g_{s,t} &= d_t \quad &\leftrightarrow \quad \lambda_t \\
+        -g_{s,t} &\le 0 \quad &\leftrightarrow \quad \underline{\mu}_{s,t} \\
+        g_{s,t} - G_{s,t} G_s &\le 0 \quad &\leftrightarrow \quad \bar{\mu}_{s,t}
+        \end{aligned}$$
+      </div>
+      <p>
+        Take the costs of generator $s$ at the optimal point: $c_s G_s^* + \sum_t o_s g_{s,t}^*$. Using KKT stationarity for $g_{s,t}^*$:
+      </p>
+      <div class="math-block">
+        $$0 = \frac{\partial \mathcal{L}}{\partial g_{s,t}} = o_s - \lambda_t^* - \bar{\mu}_{s,t}^* + \underline{\mu}_{s,t}^*$$
+      </div>
+      <p>we substitute for $o_s$ in the costs, and apply complementarity $\bar{\mu}_{s,t}^*(g_{s,t}^* - G_{s,t} G_s^*) = 0$ and $\underline{\mu}_{s,t}^* g_{s,t}^* = 0$:</p>
+      <div class="math-block">
+        $$\begin{aligned}
+        c_s G_s^* + o_s \sum_t g_{s,t}^* &= c_s G_s^* + \sum_t (\lambda_t^* + \bar{\mu}_{s,t}^* - \underline{\mu}_{s,t}^*) g_{s,t}^* \\
+        &= c_s G_s^* + \sum_t \lambda_t^* g_{s,t}^* + \sum_t \bar{\mu}_{s,t}^* G_{s,t} G_s^*
+        \end{aligned}$$
+      </div>
+      <p>Finally, using stationarity for capacity $G_s^*$, $0 = \frac{\partial \mathcal{L}}{\partial G_s} = c_s + \sum_t \bar{\mu}_{s,t}^* G_{s,t}$, yields <strong>full cost recovery</strong> from the market price $\lambda_t^*$:</p>
+      <div class="math-block">
+        $$c_s G_s^* + o_s \sum_t g_{s,t}^* = \sum_t \lambda_t^* g_{s,t}^*$$
+      </div>
+
+      <h3 id="sub-network-rent">Network of Nodes and Congestion Rent</h3>
+      <p>
+        Now consider a network of nodes $i$ connected by lines $\ell$. The investment problem becomes:
+      </p>
+      <div class="math-block">
+        $$\min_{\{g_{i,s,t}\}, \{G_{i,s}\}, f_{\ell,t}, F_\ell} \left[ \sum_{i,s} c_s G_{i,s} + \sum_{i,s,t} o_s g_{i,s,t} + \sum_\ell c_\ell F_\ell \right]$$
+      </div>
+      <div class="math-block">
+        $$\begin{aligned}
+        \sum_s g_{i,s,t} - \sum_\ell K_{i\ell} f_{\ell,t} &= d_{i,t} \quad &\leftrightarrow \quad \lambda_{i,t} \\
+        f_{\ell,t} - F_\ell &\le 0 \quad &\leftrightarrow \quad \bar{\mu}_{\ell,t} \\
+        -f_{\ell,t} - F_\ell &\le 0 \quad &\leftrightarrow \quad \underline{\mu}_{\ell,t}
+        \end{aligned}$$
+      </div>
+      <p>
+        Generator cost recovery follows exactly as before. For each transmission line's fixed costs $c_\ell F_\ell^*$, stationarity for capacity $F_\ell^*$ ($0 = \frac{\partial \mathcal{L}}{\partial F_\ell} = c_\ell + \sum_t \bar{\mu}_{\ell,t}^* + \sum_t \underline{\mu}_{\ell,t}^*$) gives:
+      </p>
+      <div class="math-block">
+        $$c_\ell F_\ell^* = -F_\ell^* \sum_t \left[ \underline{\mu}_{\ell,t}^* + \bar{\mu}_{\ell,t}^* \right]$$
+      </div>
+      <p>
+        At the optimal point, fixed costs equal the sum of marginal benefits of expanding the line at each time. Applying flow complementarity $\bar{\mu}_{\ell,t}^*(f_{\ell,t}^* - F_\ell^*) = 0$ and $\underline{\mu}_{\ell,t}^*(-f_{\ell,t}^* - F_\ell^*) = 0$, followed by stationarity for $f_{\ell,t}^*$ ($0 = \frac{\partial \mathcal{L}}{\partial f_{\ell,t}} = \sum_i \lambda_{i,t}^* K_{i\ell} - \bar{\mu}_{\ell,t}^* + \underline{\mu}_{\ell,t}^*$), we obtain:
+      </p>
+      <div class="math-block">
+        $$c_\ell F_\ell^* = -\sum_t \left[ \bar{\mu}_{\ell,t}^* - \underline{\mu}_{\ell,t}^* \right] f_{\ell,t}^* = -\sum_t \sum_i \lambda_{i,t}^* K_{i\ell} f_{\ell,t}^*$$
+      </div>
+      <div class="callout info">
+        <div class="callout-title">Congestion Rent and Optimal Congestion</div>
+        <p>
+          $-\sum_i \lambda_{i,t}^* K_{i\ell} f_{\ell,t}^*$ is the <strong>congestion rent</strong> on line $\ell$ at time $t$, i.e., the flow $f_{\ell,t}^*$ multiplied by the price difference across the line $\sum_i \lambda_{i,t}^* K_{i\ell}$. At long-term equilibrium, the network operator covers line investment costs exactly with congestion rent—meaning <strong>the optimum requires congestion at least some of the time</strong>.
+        </p>
+      </div>
+
+      <h3 id="sub-storage-co2">Storage Cost Recovery and CO₂ Duality</h3>
+      <p>
+        For storage unit $r$ at node $i$, the profits from arbitrage in the market ("buy low, sell high") also exactly cover the investment costs of discharging, charging, and energy storage capacity:
+      </p>
+      <div class="math-block">
+        $$c_{r,\mathrm{discharge}} G_{i,r,\mathrm{discharge}}^* + c_{r,\mathrm{charge}} G_{i,r,\mathrm{charge}}^* + c_{r,\mathrm{energy}} E_{i,r}^* = \sum_t \lambda_t^* g_{i,r,t,\mathrm{discharge}}^* - \sum_t \lambda_t^* g_{i,r,t,\mathrm{charge}}^*$$
+      </div>
+      <p>
+        If we add a global $\mathrm{CO}_2$ emissions constraint $\sum_{s,t} \frac{\varepsilon_s}{\eta_s} g_{s,t} \le \mathrm{CAP} \leftrightarrow \mu_{\mathrm{CO}_2}$ (where $\varepsilon_s$ is specific $\mathrm{CO}_2$ emissions per fuel thermal energy and $\eta_s$ is efficiency), stationarity becomes $0 = o_s - \lambda_t^* + \underline{\mu}_{s,t}^* - \bar{\mu}_{s,t}^* - \mu_{\mathrm{CO}_2}^* \frac{\varepsilon_s}{\eta_s}$, and cost recovery becomes:
+      </p>
+      <div class="math-block">
+        $$c_s G_s^* + o_s \sum_t g_{s,t}^* = \sum_t \lambda_t^* g_{s,t}^* + \mu_{\mathrm{CO}_2}^* \sum_t \frac{\varepsilon_s}{\eta_s} g_{s,t}^*$$
+      </div>
+      <p>
+        Since $\mu_{\mathrm{CO}_2}^* \le 0$ for minimisation problems, this cleanly illustrates the <strong>duality between a $\mathrm{CO}_2$ cap and a $\mathrm{CO}_2$ price</strong>: $o_s \to o_s - \mu_{\mathrm{CO}_2}^* \frac{\varepsilon_s}{\eta_s}$.
+      </p>
+
+      <h3 id="sub-lagrangian">Lagrangian Relaxation and Fundamental Welfare Theorem</h3>
+      <p>
+        Switching between costs and constraints is a special case of <strong>Lagrangian relaxation</strong>. For a general maximisation problem $\max_x f(x)$, lifting an inequality constraint $h_0(x) \le d_0 \leftrightarrow \mu_0$ into the objective with a fixed multiplier $\tilde{\mu}_0$:
+      </p>
+      <div class="math-block">
+        $$\max_x f(x) - \tilde{\mu}_0 (h_0(x) - d_0)$$
+      </div>
+      <p>
+        yields the exact same optimal solution $(x^*, \lambda^*, \mu^*)$ when $\tilde{\mu}_0 = \mu_0^*$. When $\mu_0^*$ is unknown beforehand, it can be found iteratively.
+      </p>
+      <p>
+        The Fundamental Welfare Theorem is likewise an instance of Lagrangian relaxation. Relaxing the balance constraint $\sum_b d_b - \sum_s g_s = 0 \leftrightarrow \lambda$ in total welfare maximisation:
+      </p>
+      <div class="math-block">
+        $$\max_{\{d_b\},\{g_s\}} \left[ \sum_b U_b(d_b) - \sum_s C_s(g_s) \right]$$
+      </div>
+      <p>
+        makes the problem separable, decomposing cleanly into independent sub-problems for each consumer $\max_{d_b} [U_b(d_b) - \tilde{\lambda} d_b]$ and each generator $\max_{g_s} [\tilde{\lambda} g_s - C_s(g_s)]$.
+      </p>
+
+      <h3 id="sub-reality">Real-World Frictions, Missing Money &amp; Capacity Tariffs</h3>
+      <p>Several real-world factors ("grit in the machine") alter this theoretical equilibrium:</p>
+      <ul>
+        <li><strong>Lumpiness, Sunk Costs &amp; Risks</strong>: Power plants are built in discrete blocks (e.g., 660 MW / 1,000 MW units); older generators have irreversible sunk costs; plant construction exhibits economies of scale (non-convexity); site-specific constraints, weather/macroeconomic uncertainty, fuel price volatility, policy risks, and exercise of market power all break price-taker assumptions.</li>
+        <li><strong>Missing Money Problem &amp; Price Caps</strong>: In an energy-only market, wholesale spot prices must occasionally exceed the variable cost of the highest-marginal-cost unit. However, political or administrative maximum market price caps (MPC) below the Value of Lost Load (VoLL)—such as Australia's NEM cap of 15,000 AUD/MWh (~9,300 €/MWh in 2020–2021) or Texas ERCOT's 9,000 USD/MWh—can prevent peaking units from recovering fixed costs, motivating Capacity Remuneration Mechanisms (CRMs).</li>
+      </ul>
+      <div class="callout info">
+        <div class="callout-title">China Institutional Contrast: Two-Part Coal Capacity Tariff Mechanism</div>
+        <p>
+          To address the "missing money" problem caused by tight provincial spot price caps (typically 1,000–1,500 CNY/MWh) and declining coal utilisation hours under rapid renewable growth, China's NDRC and NEA issued Document No. 1501 (2023) establishing a nationwide two-part coal capacity tariff effective <strong>January 1, 2024</strong>: anchored to a uniform fixed-cost benchmark of <strong>330 CNY/kW·a</strong>, coal plants recover ~30% (<strong>100 CNY/kW·a</strong>) in standard provinces and ~50% (<strong>165 CNY/kW·a</strong>) in 7 high-transition provinces (Henan, Hunan, Chongqing, Sichuan, Qinghai, Yunnan, Guangxi) during 2024–2025, rising to at least 50% nationwide from 2026 onward.
+        </p>
+      </div>
+      <div class="callout warning">
+        <div class="callout-title">Five Key Features of Transmission Investment</div>
+        <p>
+          (1) Load and generation do not coincide spatially; (2) transmission is a natural monopoly requiring regulation; (3) transmission is capital-intensive (equipment dominates operating costs); (4) assets have very long lifetimes (20–40 years, up to 60–80 years); and (5) investments are irreversible, lumpy (standardised voltage/MVA ratings), and exhibit strong economies of scale (dominated by line length rather than power rating).
+        </p>
+      </div>
+
+      <h2 id="sec-renewables">2. Integrating Renewables in Power Markets</h2>
+
+      <h3 id="sub-re-features">Characteristics of Renewables &amp; Residual Load</h3>
+      <p>
+        Variable Renewable Energy (VRE) such as wind and solar exhibits distinct characteristics: weather-driven variability, no upward controllability (can only curtail), limited multi-day forecastability (making frequent intraday/real-time auctions essential), near-zero marginal cost but high capital cost, zero direct $\mathrm{CO}_2$ emissions, small unit sizes (3–10 MW onshore turbines vs. 1,000 MW coal/nuclear), and a mix of distributed rooftop PV and centralised desert/offshore wind bases. Subtracting priority-feed-in VRE output from total demand yields the <strong>residual load</strong>, whose duration curve shifts conventional generation requirements away from baseload toward flexible mid-merit and peaking units.
+      </p>
+
+      <h3 id="sub-merit-order">Merit Order Effect &amp; PV Market Value Cannibalisation</h3>
+      <p>
+        Because zero-marginal-cost renewables enter at the bottom of the merit order, they push higher-marginal-cost thermal plants out of the market and depress spot clearing prices—the <strong>Merit Order Effect</strong>. Furthermore, VRE technologies cannibalise their own market value by depressing prices whenever correlated wind or solar generators produce simultaneously. The <strong>Market Value ($MV_s$)</strong> of technology $s$ is the generation-weighted average price it receives:
+      </p>
+      <div class="math-block">
+        $$MV_s = \frac{\sum_t \lambda_t^* g_{s,t}^*}{\sum_t g_{s,t}^*}$$
+      </div>
+      <p>
+        Empirical evidence from China's provincial spot markets vividly confirms this effect: as documented by Tang, Guo, Kirschen &amp; Kang (<em>Advances in Applied Energy</em>, 2025, DOI: <code>10.1016/j.adapen.2025.100209</code>) and Zhang, Xu &amp; Yang (<em>Sustainability</em>, 2026, DOI: <code>10.3390/su18104960</code>), rapid solar PV expansion in Shandong has driven frequent midday (11:00–14:00) zero and negative spot prices (<strong>10.93% day-ahead and 14.21% real-time hours negative in 2024</strong>), pulling PV's capture price ($MV_{\mathrm{PV}}$) markedly below the daily average spot price.
+      </p>
+      <p>
+        Dividing the Section 1 zero-profit cost-recovery identity by total yearly generation $\sum_t g_{s,t}^*$ yields the long-run equilibrium identity:
+      </p>
+      <div class="math-block">
+        $$\frac{c_s G_s^* + o_s \sum_t g_{s,t}^*}{\sum_t g_{s,t}^*} = \frac{\sum_t \lambda_t^* g_{s,t}^*}{\sum_t g_{s,t}^*} \quad \Longrightarrow \quad LCOE = MV$$
+      </div>
+      <div class="callout tip">
+        <div class="callout-title">Three Ways to Mitigate Market Value Drop</div>
+        <p>
+          <strong>Inter-regional UHV grids</strong> (spatial price arbitrage), <strong>electrochemical/pumped-hydro/hydrogen storage</strong> (temporal arbitrage), and <strong>national ETS carbon pricing</strong> (raising fossil-fuel marginal prices when thermal units set the clearing price) all help preserve VRE market value at high penetration.
+        </p>
+      </div>
+
+      <h2 id="sec-hydrogen">3. Value of Hydrogen Storage &amp; Green Hydrogen</h2>
+
+      <h3 id="sub-h2-kkt">KKT Analysis of Electrolysers and Hydrogen Turbines</h3>
+      <p>
+        Shadow prices reveal how the value of hydrogen links to electricity prices. Let $\eta_e$ be electrolyser efficiency and $\eta_f$ be fuel cell / hydrogen turbine efficiency, with electricity market values $MV_e$ and $MV_f$. The storage state-of-charge constraint is:
+      </p>
+      <div class="math-block">
+        $$e_t = e_{t-1} + \eta_e g_{e,t} - \eta_f^{-1} g_{f,t} \quad \leftrightarrow \quad \tilde{\lambda}_t$$
+      </div>
+      <p>
+        where $\tilde{\lambda}_t$ is the shadow price/value of hydrogen. From stationarity for turbine dispatch $g_{f,t}$ ($0 = \eta_f^{-1}\tilde{\lambda}_t^* - \lambda_t^* + \underline{\mu}_{f,t}^* - \bar{\mu}_{f,t}^*$), the hydrogen turbine bids like a conventional generator with marginal cost $\eta_f^{-1}\tilde{\lambda}_t^*$. Multiplying by $g_{f,t}^*$, summing over $t$, and dividing by $\sum_t g_{f,t}^*$ yields:
+      </p>
+      <div class="math-block">
+        $$MV_f = \frac{c_f G_f}{\sum_t g_{f,t}} + \frac{\langle \tilde{\lambda}_t^* \rangle_f}{\eta_f} = LCOE_f$$
+      </div>
+      <p>
+        Similarly, stationarity for electrolyser consumption $g_{e,t}$ ($0 = -\eta_e\tilde{\lambda}_t^* + \lambda_t^* + \underline{\mu}_{e,t}^* - \bar{\mu}_{e,t}^*$) shows it bids as a flexible demand with willingness to pay $\eta_e\tilde{\lambda}_t^*$. Rearranging yields the equilibrium identity between average hydrogen value and the <strong>levelised cost of hydrogen (LCOH)</strong>:
+      </p>
+      <div class="math-block">
+        $$\langle \tilde{\lambda}_t^* \rangle_e = \frac{c_e G_e}{\eta_e \sum_t g_{e,t}} + \frac{MV_e}{\eta_e} = LCOH$$
+      </div>
+
+      <h3 id="sub-h2-example">Provincial Green Hydrogen LCOH in China</h3>
+      <p>
+        This KKT structure produces a characteristic four-step electricity price duration curve: scarcity load-shedding hours (where the hydrogen turbine recovers capital costs), hydrogen turbine marginal-cost hours ($\eta_f^{-1}\tilde{\lambda}_t^*$), electrolyser willingness-to-pay hours ($\eta_e\tilde{\lambda}_t^*$), and residual zero-price VRE hours.
+      </p>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-11-h2-price-steps.png" alt="Four-step electricity price duration curve with hydrogen storage" loading="lazy">
+        <figcaption>Figure 11-1: Four-step electricity price duration curve in a zero-emission system with hydrogen storage (1% load-shedding, 38% H₂ turbine, 43% electrolyser, 18% zero-price VRE; Source: original lecture slide 43, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+      </figure>
+      <p>In China's resource and industrial geography, green hydrogen exhibits strong regional concentration:</p>
+      <ul>
+        <li><strong>Provincial Green Hydrogen Potential &amp; LCOH</strong>: Man, Ma, Yu &amp; Ren (<em>Journal of Renewable and Sustainable Energy</em>, 2024, DOI: <code>10.1063/5.0183511</code>) show that <strong>Inner Mongolia, Xinjiang, and Gansu account for 74.3% of China's wind/solar green hydrogen potential</strong>, achieving the lowest national LCOH range of <strong>3.18–4.78 USD/kg</strong> (~<strong>23–34 CNY/kg</strong> or <strong>690–1,030 CNY/MWh<sub>H2</sub></strong>).</li>
+        <li><strong>On-Site Coal-Chemical Decarbonisation</strong>: Guo, Peng, Tian &amp; Mauzerall (<em>Nature Communications</em>, 2023, DOI: <code>10.1038/s41467-023-43540-4</code>) find that deploying local wind/solar electrolytic H₂/O₂ in coal-chemical hubs across Inner Mongolia, Shaanxi, Ningxia, and Xinjiang can cut 2030 sector GHG emissions by <strong>53%</strong> at an average abatement cost of just <strong>9 CNY/tCO<sub>2</sub>eq</strong> (with net cost savings in those four provinces).</li>
+      </ul>
+
+      <h2 id="sec-grid-vs-storage">4. Networks Versus Storage</h2>
+
+      <h3 id="sub-cn-grid">China 31-Province &amp; National 2060 Models</h3>
+      <p>
+        In a multi-node capacity expansion model, relaxing the aggregate transmission volume cap $\mathrm{CAP}_{\mathrm{trans}}$ quantifies the cost trade-off between balancing power in time (storage) versus space (transmission):
+      </p>
+      <div class="math-block">
+        $$\min_{F_\ell, f_{\ell,t}, G_{i,s}, g_{i,s,t}} \left[ \sum_\ell c_\ell F_\ell + \sum_{i,s} c_{i,s} G_{i,s} + \sum_{i,s,t} w_t o_{i,s} g_{i,s,t} \right]$$
+      </div>
+      <p>Core constraints fall into six categories:</p>
+      <ol>
+        <li><strong>Nodal Energy Balance (KCL)</strong>:
+          <div class="math-block">
+            $$\sum_s g_{i,s,t} - d_{i,t} = \sum_\ell K_{i\ell} f_{\ell,t} \quad \leftrightarrow \quad \lambda_{i,t}$$
+          </div>
+        </li>
+        <li><strong>Generation Availability &amp; Geographical Potential</strong>: $0 \le g_{i,s,t} \le G_{i,s,t} \cdot G_{i,s} \le G_{i,s} \le \hat{G}_{i,s}$;</li>
+        <li><strong>Storage Consistency</strong>:
+          <div class="math-block">
+            $$e_{i,s,t} = \eta_0 e_{i,s,t-1} + \eta_1 g_{i,s,t,\mathrm{store}} - \eta_2^{-1} g_{i,s,t,\mathrm{dispatch}}, \qquad 0 \le e_{i,s,t} \le E_{i,s}$$
+          </div>
+        </li>
+        <li><strong>Physical Power Flow (Kirchhoff's Laws)</strong>: Using incidence matrix $K \in \mathbb{R}^{N\times L}$ and cycle basis $C \in \mathbb{R}^{L\times(L-N+1)}$, $p_i = \sum_\ell K_{i\ell} f_\ell$ (KCL) and $\sum_\ell C_{\ell c} x_\ell f_\ell = 0$ (KVL);</li>
+        <li><strong>Transmission Thermal Limits</strong>: $|f_{\ell,t}| \le F_\ell$;</li>
+        <li><strong>Global $\mathrm{CO}_2$ &amp; Transmission Volume Caps</strong> (including time-step weight $w_t$ in hours, e.g., $w_t = 8,760 / 672 \approx 13.0357\text{ h/step}$ for 4 seasonal weeks so $672 \times 13.0357 = 8,760\text{ h}$):
+          <div class="math-block">
+            $$\sum_{i,s,t} w_t\, g_{i,s,t}\,\frac{\varepsilon_{i,s}}{\eta_s} \le \mathrm{CAP}_{\mathrm{CO}_2} \quad \leftrightarrow \quad \mu_{\mathrm{CO}_2}, \qquad \sum_\ell d_\ell F_\ell \le \mathrm{CAP}_{\mathrm{trans}} \quad \leftrightarrow \quad \mu_{\mathrm{trans}}$$
+          </div>
+        </li>
+      </ol>
+
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-11-nodal-balance.png" alt="Nodal energy balance Kirchhoff Current Law busbar diagram" loading="lazy">
+        <figcaption>Figure 11-2: Nodal energy balance (Kirchhoff's Current Law) at connected busbars (Source: original lecture slide 48, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>China Power &amp; Storage Technology (2024–2025 Basis)</th>
+              <th class="num">Overnight CAPEX Reference</th>
+              <th>Unit</th>
+              <th class="num">Lifetime (a)</th>
+              <th>Key Characteristics &amp; Sources</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Utility Solar PV</td>
+              <td class="num">2,770 – 3,450</td>
+              <td>CNY/kW</td>
+              <td class="num">25</td>
+              <td>2024 avg utilisation 1,211 h (CPIA / CREI)</td>
+            </tr>
+            <tr>
+              <td>Onshore Wind</td>
+              <td class="num">3,800 – 4,100</td>
+              <td>CNY/kW</td>
+              <td class="num">20–25</td>
+              <td>2024 avg utilisation 2,127 h; mega-bases &lt;4,000 CNY/kW</td>
+            </tr>
+            <tr>
+              <td>Offshore Wind</td>
+              <td class="num">~9,500</td>
+              <td>CNY/kW</td>
+              <td class="num">25</td>
+              <td>Near eastern coastal load centres, 3,000–3,800 h</td>
+            </tr>
+            <tr>
+              <td>Ultra-Supercritical Coal (USC)</td>
+              <td class="num">3,200 – 4,000</td>
+              <td>CNY/kW</td>
+              <td class="num">30–40</td>
+              <td>Efficiency 45%–50%, paired with 100/165 CNY/kW·a capacity tariff</td>
+            </tr>
+            <tr>
+              <td>LFP Battery Storage (2 h/4 h EPC)</td>
+              <td class="num">0.75 – 0.90</td>
+              <td>CNY/Wh</td>
+              <td class="num">15–20</td>
+              <td>2024–2025 BESS system avg 0.54–0.63 CNY/Wh (CNESA)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sub-cost-compare">pIES 4-Region Run, Literature &amp; Temporal Scales</h3>
+      <div class="callout tip">
+        <div class="callout-title">Authentic pIES Run (Run 4: China 4-Region 95% CO₂-Reduction Greenfield + $\mathrm{CAP}_{\mathrm{trans}}$ Sweep)</div>
+        <p>
+          Executed via the authentic pIES pipeline (<code>iesplan 1.11.0</code> + <code>ies.generator.highs_milp@1.3.1</code> + <code>ies.solver.highs@1.16.1</code>) across 4 Chinese macro-regions (Northwest <code>nw</code>, North <code>nc</code>, East <code>ec</code>, South <code>sc</code>) linked by 4 bidirectional UHV corridors (<code>nw-nc</code> 1,200 km, <code>nw-ec</code> 2,000 km, <code>nc-ec</code> 1,100 km, <code>ec-sc</code> 1,300 km) under a <strong>KCL/NTC</strong> model. Using <strong>4 seasonal representative weeks (Jan/Apr/Jul/Oct, 168 h each = 672 h, weight $w_t = 8,760/672 \approx 13.0357\text{ h/step}$)</strong> and <strong>1:10<sup>6</sup> homogeneous scaling</strong> (<code>1 kW = 1 GW</code> national equivalent; nominal 10,000 TWh/a, weighted annual load <strong>10,196.42 TWh/a</strong>), a 95% CO₂ cap relative to a hypothetical all-coal baseline ($10,000\text{ TWh} \times 0.78\text{ tCO}_2\text{/MWh} = 7,800\text{ MtCO}_2\text{/a}$) gives $390\text{ MtCO}_2\text{/a}$, enforced via <code>system_equations</code> ($\mathrm{cum\_co2}[671] \le 390 / 13.035714 = 29.9178\text{ tCO}_2$ scaled). Storage evolves continuously at $\Delta t = 1\text{ h}$ (<code>E_init = 50% → E[671] = 0</code>; combined electric-side battery + H₂ boundary release is 1.11% [0.25%+0.86%] for islanded, 0.39% for 500 TW·km, 0.46% for 1,200 TW·km, and 0.45% [0.07%+0.37%] for unbounded—whereas the EU counterpart releases 6.12%–7.38% due to fixed 168 h H₂ duration on a 672 h horizon). Using 2025–2030 Chinese annualised costs ($r = 7\%$), all 4 sweep points solved to exact optimality (<code>gap = 0.0</code>) in 8.47–54.61 s (see <a href="../pies-cases/README.md">Results &amp; Methodology Manifest</a>; network balance schematic in Figure 11-2 above):
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>pIES Metric (National Equivalent)</th>
+              <th class="num">Islanded (0 TW·km)</th>
+              <th class="num">Tight Cap (500 TW·km)</th>
+              <th class="num">Moderate (1,200 TW·km)</th>
+              <th class="num">Unbounded (1,247.0 TW·km)</th>
+              <th>Unit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Status / Total Time (Solver)</td>
+              <td class="num">solved / 8.47 s</td>
+              <td class="num">solved / 21.96 s</td>
+              <td class="num">solved / 24.78 s</td>
+              <td class="num">solved / 54.61 s</td>
+              <td>gap = 0.0</td>
+            </tr>
+            <tr>
+              <td><strong>System LCOE</strong></td>
+              <td class="num"><strong>389.14</strong></td>
+              <td class="num"><strong>312.82</strong></td>
+              <td class="num"><strong>295.17</strong></td>
+              <td class="num"><strong>295.12</strong></td>
+              <td>CNY/MWh</td>
+            </tr>
+            <tr>
+              <td>Cost Penalty vs. Unbounded</td>
+              <td class="num"><strong>+31.9%</strong></td>
+              <td class="num">+6.0%</td>
+              <td class="num">+0.02%</td>
+              <td class="num">0.0% (base)</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>Wind / PV / Gas Capacity</td>
+              <td class="num">3,440.2 / 3,147.4 / 597.4</td>
+              <td class="num">3,759.1 / 1,418.0 / 483.8</td>
+              <td class="num">4,244.9 / 616.2 / 225.0</td>
+              <td class="num">4,229.3 / 586.3 / 235.7</td>
+              <td>GW<sub>eq</sub></td>
+            </tr>
+            <tr>
+              <td>Battery Storage Capacity</td>
+              <td class="num">4,123.0</td>
+              <td class="num">1,372.7</td>
+              <td class="num">1,263.8</td>
+              <td class="num">1,239.8</td>
+              <td>GWh<sub>eq</sub></td>
+            </tr>
+            <tr>
+              <td>H₂ Power / Energy Capacity</td>
+              <td class="num">235.0 / 23,178.7</td>
+              <td class="num">151.6 / 8,264.4</td>
+              <td class="num">213.6 / 10,435.7</td>
+              <td class="num">210.9 / 10,112.8</td>
+              <td>GW<sub>eq</sub> / GWh<sub>eq</sub></td>
+            </tr>
+            <tr>
+              <td>Corridors (nw-nc / nw-ec / nc-ec / ec-sc)</td>
+              <td class="num">0 / 0 / 0 / 0</td>
+              <td class="num">59.8 / 0.0 / 297.4 / 77.8</td>
+              <td class="num">98.4 / 35.5 / 606.3 / 264.7</td>
+              <td class="num">99.7 / 54.5 / 599.5 / 276.1</td>
+              <td>GW<sub>eq</sub></td>
+            </tr>
+            <tr>
+              <td>VRE Curtailment Rate</td>
+              <td class="num">13.72%</td>
+              <td class="num">6.22%</td>
+              <td class="num">5.10%</td>
+              <td class="num">4.98%</td>
+              <td>%</td>
+            </tr>
+            <tr>
+              <td>Annual CO₂ (Cap 390 Mt<sub>eq</sub>)</td>
+              <td class="num">390.00 (binding)</td>
+              <td class="num">390.00 (binding)</td>
+              <td class="num">207.05 (slack)</td>
+              <td class="num">211.95 (-97.3%)</td>
+              <td>MtCO<sub>2,eq</sub>/a</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/en/es-11-run4-china-ntc.png" alt="pIES Run 4 China 4-region 95% CO2 reduction transmission cap sweep" loading="lazy">
+        <figcaption>Figure 11-3: pIES Run 4 China 4-region 95% CO₂-reduction transmission cap sweep (Left: system LCOE and +31.9% island penalty; Right: grid substitution of storage and curtailment; Source: plotted from pIES <code>run4_china_4region_ntc.json</code>).</figcaption>
+      </figure>
+      <p>
+        These pIES results confirm the strong substitution between inter-regional transmission and local storage, aligning with three peer-reviewed Chinese decarbonisation studies:
+      </p>
+      <ul>
+        <li><strong>31-Province Grid vs. Storage Trade-Off (Liu, Brown, Andresen, Schlachtberger &amp; Greiner, <em>Applied Energy</em>, 2019, DOI: <code>10.1016/j.apenergy.2019.02.009</code>)</strong>: Across 31 provincial nodes and 38 weather years (1979–2016), regional grids alone (RG) reach at most <strong>67.5%</strong> CO₂ reduction due to eastern land limits (costing <strong>93.6 €/MWh</strong>, +24.5% above RGDC). At 90% reduction, RGDC reaches <strong>2,231 TWkm</strong> at just <strong>4.5 €/MWh</strong> transmission cost (vs. 10.5 €/MWh for full AC UHV FCG), while battery costs stay at <strong>10.8 €/MWh</strong> even at 150% grid expansion due to summer cooling peaks.</li>
+        <li><strong>2060 Solar + Storage Economics (Lu, Chen, Nielsen, Zhang et al., <em>PNAS</em>, 2021, DOI: <code>10.1073/pnas.2103471118</code>)</strong>: Combined solar PV and storage can supply <strong>7.2 PWh</strong> (43.2% of 2060 demand) at below <strong>2.5 US cents/kWh (~0.18 CNY/kWh)</strong>.</li>
+        <li><strong>Plant-Level Co-Optimisation (Wang, Wang, Tanaka, Ciais et al., <em>Nature</em>, 2023, DOI: <code>10.1038/s41586-023-06180-8</code>)</strong>: Co-optimising <strong>3,844</strong> utility wind/solar plants with UHV transmission, storage, load flexibility, and learning lifts 2060 VRE supply from 9 PWh/a to <strong>15 PWh/a</strong> while cutting average abatement cost from <strong>97 USD/tCO<sub>2</sub></strong> to <strong>6 USD/tCO<sub>2</sub></strong>.</li>
+        <li><strong>Temporal Scales of Flexibility</strong>: Pumped hydro (58.69 GW) and batteries (136 GW / 351 GWh by end-2025) balance <strong>daily</strong> cycles; hydrogen storage balances <strong>synoptic (weekly)</strong> weather variations; and large hydro reservoirs balance <strong>seasonal</strong> cycles.</li>
+      </ul>
+      <div class="callout info">
+        <div class="callout-title">pIES Capability Boundary: 4-Region KCL/NTC vs. Meshed DC-OPF Literature</div>
+        <p>
+          Run 4 uses a <strong>4-region KCL/NTC transport model</strong> over <strong>672 h representative weeks</strong> because pIES (<code>network.py</code> / <code>milp/project.py</code>) builds nodal KCL balance equations without line reactances $x_\ell$, bus voltage angles $\theta_i$, or KVL/PTDF compilers (see <a href="es-5-power_flow.html#sec-2-2">Lecture 5 KVL equations</a>), and full 8,760 h 4-region dense coupling converges slowly in HiGHS. Note that Liu, Brown et al. (2019) likewise model inter-provincial China corridors as controllable KCL transport, whereas full meshed-loop KVL DC-OPF (e.g., PyPSA-Eur), 38-year Dunkelflaute extremes, and 3,844-plant siting remain grounded in the cited empirical literature.
+        </p>
+      </div>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="Lecture Pagination">
+          <a class="pager-link pager-prev" href="es-10-investment.html">
+            <span class="pager-label">Previous</span>
+            <span class="pager-title">Lecture 10: Capacity Investment</span>
+          </a>
+          <a class="pager-link pager-next" href="es-12-dynamics.html">
+            <span class="pager-label">Next</span>
+            <span class="pager-title">Lecture 12: Long-Term Dynamics</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>Original Course: Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin (Summer Semester 2025) · Copyright © Tom Brown, 2018–2025, unless otherwise attributed · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>; localized and adapted with verified Chinese empirical data and literature (Edition Date: Dec 23, 2026).</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← Back to Course Index (Energy Systems 2025)</a></span>
+            <span>Built on pies_web Design System · Local <a href="../vendor/katex/LICENSE">KaTeX 0.16.11 (MIT)</a></span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

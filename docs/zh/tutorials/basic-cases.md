@@ -6,7 +6,7 @@ description: 深度拆解两份官方基础示范包（园区光伏与燃气供�
 # 两个基础案例教程
 
 ::: info 教程定位与适用说明
-本文基于随软件发布的两份官方基础示范包（已在 **`pIES v2.0.0`** 环境下实测核验），带您对比掌握**税后 NPV 收益最大化规划**与**纯成本最小化规划**两类核心建模范式，并逐项核对设备参数、目标表达式与财务指标口径。`v2.0.0` 示范包中的全部设备节点均已预置规范的 `category` 分类元数据（`boundary` / `generation` / `conversion` / `load`），导入后即可开箱即用绑定 `ies.evaluator.carbon_reliability@1.1.0` 等类型化评价器。
+本文基于随软件发布的两份官方基础示范包（已在 **`pIES v2.0.0`** 环境下实测核验），带您对比掌握**税后 NPV 收益最大化规划**与**纯成本最小化规划**两类核心建模范式，并逐项核对设备参数、目标表达式与财务指标口径。`v2.0.0` 示范包中的全部设备节点均已预置规范的 `category` 分类元数据（`boundary` / `generation` / `conversion` / `load`），导入后即可开箱即用绑定 `ies.evaluator.carbon_reliability@1.3.0` 等类型化评价器。（*注：文中 `5.16 s` / `5.11 s` 等耗时与截图源自首次基线实测，当前 `v2.0.0+` 官方默认套件已升级至 `highs_milp@1.4.1`、`highs@1.16.2`、`finance@1.3.1` 与 `carbon_reliability@1.3.0`。*）
 :::
 
 ## 双示范包下载与核心对照
@@ -60,7 +60,7 @@ description: 深度拆解两份官方基础示范包（园区光伏与燃气供�
 
 - **财务配置**：引用地区财税预设 `campus-pv-gas`（`base_year = 2025`、`currency = CNY`、`price_basis = tax_inclusive` 含税口径、`region = CN-North`、`income_tax.enabled = false`）。包含 `cap_equip`（15 年直线折旧、残值率 `0`、不开启期末残值回收）与 `op_elec`、`op_heat`、`op_maint`（增值税率均为 `0`），项目覆盖为空。
 - **规划配置**：目标函数为 `maximize system.after_tax_npv`；决策变量 `pv_cap` 绑定至 `pv1.rated_capacity_kwp`，寻优区间 `[50, 200] kWp`；无额外线性约束。
-- **计算配置**：`mode = planning`、`generator = ies.generator.highs_milp@1.3.1`、`solver = ies.solver.highs@1.16.1`、`evaluators = [ies.evaluator.finance@1.2.0]`、`precision = medium`、`time_limit_seconds = 600`、`outputs = ["solution"]`。
+- **计算配置（当前 `v2.0.0+` 官方套件）**：`mode = planning`、`generator = ies.generator.highs_milp@1.4.1`、`solver = ies.solver.highs@1.16.2`、`evaluators = [ies.evaluator.finance@1.3.1]`、`precision = medium`、`time_limit_seconds = 600`、`outputs = ["solution"]`。
 
 ### 1.4 运行步骤与界面实景
 
@@ -97,7 +97,7 @@ description: 深度拆解两份官方基础示范包（园区光伏与燃气供�
 
 | 核对指标 | 预期优化结果 | 口径与工程计算核对 |
 | :--- | ---: | :--- |
-| 求解耗时 / 状态 / Gap | `5.16 s` · `optimal` · `0.0%` | 典型求解耗时约 `5.16 s`（`highs_milp@1.3.1` + `highs@1.16.1`） |
+| 求解耗时 / 状态 / Gap | `5.16 s` · `optimal` · `0.0%` | 历史基线实测耗时约 `5.16 s`（当前默认套件：`highs_milp@1.4.1` + `highs@1.16.2`） |
 | 最优光伏装机（`pv_cap`） | `50.0 kWp` | 1 年期收益低于造价，收敛于规划下界 `[50, 200]` 的 `50.0 kWp` |
 | 建设总投资（CAPEX） | `150,000.00 CNY` | `50.0 kWp × 3,000 CNY/kWp`（于 `Year 0` 一次性支付） |
 | 年累计光伏上网电量 | `219,000.00 kWh` | `50.0 kWp × (500 / 1000) × 8,760 h`（恒定功率 `25.0 kW`） |
@@ -146,7 +146,7 @@ description: 深度拆解两份官方基础示范包（园区光伏与燃气供�
 
 - **财务配置**：引用地区财税预设 `campus-heat-pump`（`base_year = 2025`、`currency = CNY`、`price_basis = tax_inclusive`、`region = CN-North`、`income_tax.enabled = false`）。包含 `cap_equip`（15 年直线折旧、残值率 `0`）与 `op_elec`、`op_maint`（增值税率均为 `0`），项目覆盖为空。
 - **规划配置**：目标方向设为 **「最小化」（`minimize`）**，声明式表达式显式累加电网购电、热泵建设成本与热泵运维支出：`grid1__electricity_import__energy_purchase + hp1__construction + hp1__maintenance`；决策变量 `hp_cap` 绑定至 `hp1.rated_heat_kw`，寻优区间 `[50, 1000] kW`。
-- **计算配置**：`mode = planning`、`generator = ies.generator.highs_milp@1.3.1`、`solver = ies.solver.highs@1.16.1`、`evaluators = [ies.evaluator.finance@1.2.0]`、`precision = medium`、`time_limit_seconds = 600`、`outputs = ["solution"]`。
+- **计算配置（当前 `v2.0.0+` 官方套件）**：`mode = planning`、`generator = ies.generator.highs_milp@1.4.1`、`solver = ies.solver.highs@1.16.2`、`evaluators = [ies.evaluator.finance@1.3.1]`、`precision = medium`、`time_limit_seconds = 600`、`outputs = ["solution"]`。
 
 ### 2.4 操作步骤与界面实景
 
@@ -191,7 +191,7 @@ description: 深度拆解两份官方基础示范包（园区光伏与燃气供�
 
 | 核对指标 | 预期优化结果 | 口径与工程计算核对 |
 | :--- | ---: | :--- |
-| 求解耗时 / 状态 / Gap | `5.11 s` · `optimal` · `0.0%` | 典型求解耗时约 `5.11 s`（`highs_milp@1.3.1` + `highs@1.16.1`） |
+| 求解耗时 / 状态 / Gap | `5.11 s` · `optimal` · `0.0%` | 历史基线实测耗时约 `5.11 s`（当前默认套件：`highs_milp@1.4.1` + `highs@1.16.2`） |
 | 目标函数值（未折现总成本） | `501,160.69 CNY` | 精确值 `501,160.6857 CNY`（`CAPEX + 购电 + 固定运维 + 可变运维`） |
 | 最优热泵装机（`hp_cap`） | `50.0 kW` | 在 `[50, 1000] kW` 范围内取满足 `30 kW` 热负荷的最小建设下界 |
 | 建设总投资（CAPEX） | `140,000.00 CNY` | `50.0 kW × 2,800 CNY/kW` |
@@ -221,7 +221,7 @@ description: 深度拆解两份官方基础示范包（园区光伏与燃气供�
    - 在设备节点的「经济参数 → 维护（`maintenance[]`）」中，除按装机容量计提的年度固定运维（`annual_constant`）外，还可叠加按指定端口累计能量/流量计提的可变运维（`interface_flow`，如案例 2 的 `0.008 CNY/kWh` 耗电维护费），从而在多能比选时精确反映高负荷运行的设备损耗差异。
 
 ::: tip 拓展建议：并联接入碳排与可靠性评价（`pIES v2.0.0` 实测参考）
-两份示范包全部设备均已内置规范 `category` 元数据，导入后可在 **「计算配置」** 中直接添加 `ies.evaluator.carbon_reliability@1.1.0`（默认绑定电网 `0.5703 kgCO2/kWh`、天然气 `2.162 kgCO2/m³`）并同步输出中英文双语报告。在 `pIES v2.0.0` 实测中，两案例主求解目标保持不变（`Gap = 0.0%`），并联评价结果如下：
+两份示范包全部设备均已内置规范 `category` 元数据，导入后可在 **「计算配置」** 中直接添加 `ies.evaluator.carbon_reliability@1.3.0`（默认绑定电网 `0.5703 kgCO2/kWh`、天然气 `2.162 kgCO2/m³`）并同步输出中英文双语报告。在 `pIES v2.0.0` 基线实测中，两案例主求解目标保持不变（`Gap = 0.0%`），并联评价结果如下：
 - **案例 1（`campus-pv-gas.zip`）**：目标值 `-41,888.89 CNY`，总碳排放 **`21.11 tCO2`**（精确值 `21.106787 tCO2`，来自 `9,762.62 m³` 天然气燃烧，电网购电 `0 kWh`），可再生能源发电占比 **`100.0%`**（`219,000.0 kWh`；因未绑定电负荷设备，供能可靠率标注不可用）；
 - **案例 2（`campus-heat-pump.zip`）**：目标值 `501,160.69 CNY`，总碳排放 **`292.61 tCO2`**（精确值 `292.612783 tCO2`，来自 `513,085.71 kWh` 外购电），供能可靠率 **`100.0%`**（末端电负荷 `438,000.0 kWh`，绿电占比 `0.0%`）。
 

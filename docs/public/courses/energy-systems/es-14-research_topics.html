@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 14 讲：前沿研究专题 — 能源系统讲义</title>
+  <meta name="description" content="TU Berlin Energy Systems 第 14 讲中国本地化中文讲义：优化模型局限与替代范式、2022 四川极端干旱与多年气象鲁棒性、气候变化对中国跨区输电影响、土地与分布式光伏敏感性、高分辨率空间规划及中国电力转型近最优空间（MGA）。">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="es-14-research_topics.html">
+  <link rel="alternate" hreflang="en" href="en/es-14-research_topics.html">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>能源系统（Energy Systems）讲义</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="index.html">课程目录</a>
+        <a class="nav-link" href="es-13-sector_coupling.html">上一讲</a>
+        <a class="lang-switch" href="en/es-14-research_topics.html" lang="en" hreflang="en">English</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅主题">切换主题</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="本讲目录">
+      <div class="toc-title">本讲目录</div>
+      <ul class="toc-list">
+        <li><a href="#sec-skeptical">1. 现实世界并非完美优化模型</a></li>
+        <li><a class="toc-sub" href="#sub-paradigms">替代建模范式</a></li>
+        <li><a href="#sec-weather">2. 对不同气象年份与极端事件的鲁棒性</a></li>
+        <li><a href="#sec-climate">3. 气候变化对中国能源系统的影响</a></li>
+        <li><a class="toc-sub" href="#sub-corr-length">风速空间相关性与气候变暖冲击</a></li>
+        <li><a href="#sec-uncertainty">4. 土地政策与装机形态敏感性</a></li>
+        <li><a href="#sec-spatial">5. 空间尺度与高分辨率选址优化</a></li>
+        <li><a class="toc-sub" href="#sub-kmeans">加权 k-means 网络聚类</a></li>
+        <li><a class="toc-sub" href="#sub-grid-scale">中国全厂级与次省级空间规划实证</a></li>
+        <li><a href="#sec-mga">6. 近最优能源系统（MGA）</a></li>
+        <li><a class="toc-sub" href="#sub-mga-cn">中国电力转型近最优可行域研究</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 14</span>
+        <span class="meta-pill">es-14-research_topics.pdf</span>
+        <span class="meta-pill">TU Berlin · 2025 夏季学期（中国本地化版）</span>
+        <span class="pies-carrier pies-carrier--elec">电力</span>
+        <span class="pies-carrier pies-carrier--heat">热力</span>
+        <span class="pies-carrier pies-carrier--gas">氢能</span>
+      </div>
+
+      <h1>前沿研究专题</h1>
+      <p class="lead">
+        优化模型给出的「唯一最优解」往往带有虚假的精确感。本讲从模型批判出发，结合中国能源系统前沿研究，探讨五大核心议题：2022 年四川极端高温干旱与多年份气象波动的鲁棒性、气候变化对中国 2060 跨区输电需求的重塑、耕地生态红线约束下的分布式光伏敏感性、全厂级高分辨率空间选址规划，以及通过「近最优可行域探索（MGA）」为区域均衡与社会接受度留出决策空间。
+      </p>
+
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">2022 四川极端干旱</div>
+          <div class="pies-kpi-value">降水偏少 ~60%</div>
+          <div class="pies-kpi-sub">凸显单一气象年规划的脆弱性</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">气候变化跨区输电</div>
+          <div class="pies-kpi-value">4,048 – 4,054 GW</div>
+          <div class="pies-kpi-sub">2060 年非化石发电需超 93.2%</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">土地收紧分布式光伏</div>
+          <div class="pies-kpi-value">≥ 740 GW</div>
+          <div class="pies-kpi-sub">&gt;80% 光伏倾向距负荷中心 100 km 内</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">全厂级优化减排成本</div>
+          <div class="pies-kpi-value">97 → 6 USD/t</div>
+          <div class="pies-kpi-sub">3,844 座电站精细选址协同降本</div>
+        </div>
+      </div>
+
+      <h2 id="sec-skeptical">1. 现实世界并非完美优化模型</h2>
+      <p>
+        历史上的长期能源预测不乏重大偏差。例如 1956 年美国地质学家 M. King Hubbert 曾预测美国石油产量在 1970 年代达峰后将一蹶不振，核电则将持续高速扩张；然而现实中页岩油水力压裂技术使美国石油产量在过去十年重回高峰，核电反而陷入停滞。这也提醒我们审视 2020 年代模型可能犯下的错误：
+      </p>
+      <ul>
+        <li>低估或高估技术渗透速度（如低估中国光伏与新能源车增速，高估部分欧美陆上风电增速）；</li>
+        <li>低估社会心理与公众接受度因素（如对核电、跨区输电线路与风机的抵触）；</li>
+        <li>基于不确定数据外推（如油气储量、光伏与储能学习曲线）；</li>
+        <li>偏向求解数学上容易而非政策上真正关键的问题；</li>
+        <li>忽略短期气象预测误差与长期成本/政策/技术不确定性；</li>
+        <li>忽略系统应对 N-k 故障、极端灾害或蓄意攻击的鲁棒性需求；</li>
+        <li>忽略市场力滥用、块状投资、局部最优与非凸非线性效应。</li>
+      </ul>
+
+      <h3 id="sub-paradigms">替代建模范式</h3>
+      <p>除数学优化外，能源系统研究还广泛采用三类互补范式：</p>
+      <ul>
+        <li><strong>仿真模型（Simulation models）</strong>：计算高效、透明度高且易纳入复杂物理规则，但无法从数学上证明全局最优性。</li>
+        <li><strong>系统动力学（Systems dynamics）</strong>：擅长刻画长期演化与非线性反馈回路，但参数标定困难且面临计算挑战。</li>
+        <li><strong>基于主体的建模（Agent-based modelling, ABM）</strong>：能精细参数化异质性社会行为并捕捉涌现效应（Emergent effects），但结论高度依赖行为假设的准确性。</li>
+      </ul>
+
+      <h2 id="sec-weather">2. 对不同气象年份与极端事件的鲁棒性</h2>
+      <p>
+        多数能源规划算例仅基于单个代表气象年进行容量优化，但这忽略了年际气象振荡、风电十年际波动以及极端复合灾害；而直接联合优化三四十年（超 262,800 小时）逐时数据在计算上又极为昂贵。
+      </p>
+      <ul>
+        <li><strong>2022 年四川极端复合高温干旱事件</strong>：2022 年夏季四川盆地遭遇历史罕见高温干旱，降水量较常年偏少近六成，主力水库来水锐减，导致作为「西电东送」核心送端的四川水电出力大幅塌陷，叠加居民空调负荷暴涨，被迫对省内电解铝、工业硅、化工等高耗能产业实施有序限电停产并调整外送计划。该事件深刻揭示了单一水电或单一年份气象规划的脆弱性，直接推动国家加速川渝特高压交流网架及「水风光火储」多能互补互济建设。</li>
+        <li><strong>中国长序列气象年际波动实证</strong>：Sherman, Chen &amp; McElroy（<em>Scientific Reports</em>, 2017, DOI: <code>10.1038/s41598-017-16073-2</code>）量化了中国 1979–2015 年 37 年风电潜力的显著年际波动；Liu, Brown et al.（<em>Applied Energy</em>, 2019, DOI: <code>10.1016/j.apenergy.2019.02.009</code>）则基于 1979–2016 年 38 年逐时气象数据检验了中国 31 省水风光出力与跨区互联的鲁棒性。</li>
+      </ul>
+
+      <h2 id="sec-climate">3. 气候变化对中国能源系统的影响</h2>
+      <p>
+        气候变化不仅改变全球平均气温，还会重塑区域风速、云量与来水分布，并放大极端高温/干旱频次。在量化风电空间平滑效应时，风速时间序列的皮尔逊相关系数随空间距离 $x$ 呈指数衰减，可通过拟合下式确定<strong>相关长度（Correlation length）$L$</strong>：
+      </p>
+      <div class="math-block">
+        $$\rho \sim e^{-x/L}$$
+      </div>
+
+      <h3 id="sub-corr-length">风速空间相关性与气候变暖冲击</h3>
+      <ul>
+        <li><strong>气候变化加剧中国跨区输电需求（Su, Duan &amp; Chen, <em>Environmental Science &amp; Technology</em>, 2025, DOI: <code>10.1021/acs.est.5c07966</code>）</strong>：耦合全球气候模式集合与中国电力系统脱碳模型，发现气候变化会加剧中国区域供需错配与经济损失；在气候变化影响下，实现中国 2060 碳中和目标将需要超过 <strong>93.2%</strong> 的发电量来自非化石能源，并需新增高达 <strong>4,047.6–4,053.9 GW</strong> 的跨区输电容量以对冲区域气候风险。</li>
+        <li><strong>区域风资源衰减风险（Sherman et al., 2017）</strong>：受西伯利亚高压变暖减弱影响，内蒙古西部与甘肃北部等传统风电富集区在过去数十年已呈现出 <strong>15%–17%</strong> 的风电潜力下降趋势，凸显了高比例新能源规划纳入未来气候情景的紧迫性。</li>
+      </ul>
+
+      <h2 id="sec-uncertainty">4. 土地政策与装机形态敏感性</h2>
+      <p>
+        针对中国 2060 碳中和电力系统的土地利用约束与装机形态敏感性，Zhang, Zhu, Chen, Zhang, Lu, Zhang, Zhang &amp; Davidson（<em>PNAS</em>, 2024, DOI: <code>10.1073/pnas.2306517121</code>）构建了耦合全年度逐时运行、次省级选址土地约束与电网互联的高分辨率模型，得出以下关键发现：
+      </p>
+      <ul>
+        <li><strong>装机与年均增速量级</strong>：实现 2060 碳中和需将中国风电与光伏装机分别扩增至 <strong>2,000–3,900 GW</strong>，2046–2060 年期间风光合计年均新增装机可达 <strong>300 GW/年</strong>。</li>
+        <li><strong>近负荷布局优势</strong>：在严格考虑现行耕地保护与生态红线选址政策时，超过 <strong>80%</strong> 的光伏与 <strong>55%</strong> 的风电倾向于布局在距离主要负荷中心 <strong>100 km 以内</strong>。</li>
+        <li><strong>土地收紧触发分布式光伏爆发</strong>：当土地选址政策进一步收紧、集中式电站与农业用地竞争加剧时，高负荷地区至少有 <strong>740 GW</strong> 的<strong>分布式光伏</strong>将变得具有经济最优性，揭示了土地政策与装机形态之间的强敏感性权衡。</li>
+      </ul>
+
+      <h2 id="sec-spatial">5. 空间尺度与高分辨率选址优化</h2>
+      <p>
+        粗粒度的省级单节点模型往往忽略了省内输电断面阻塞与局地风光资源禀赋的巨大差异；而直接求解全国数千个变电站节点的全网模型在计算上又过于庞大，因此需要借助网络聚类与多尺度空间建模方法。
+      </p>
+
+      <h3 id="sub-kmeans">加权 k-means 网络聚类</h3>
+      <p>
+        为保留现有主要输电走廊（而非依赖当前电价或发电调度），常用基于空间坐标 $(x_i, y_i)$ 的加权 $k$-means 聚类算法，将 $N$ 个原始节点划分为 $k \le N$ 个簇 $N_c$：
+      </p>
+      <div class="math-block">
+        $$\min_{\{(x_c, y_c)\}} \sum_{c=1}^{k} \sum_{i \in N_c} w_i \left\| \begin{pmatrix} x_c \\ y_c \end{pmatrix} - \begin{pmatrix} x_i \\ y_i \end{pmatrix} \right\|^2$$
+      </div>
+      <p>
+        节点权重 $w_i$ 取该处的平均负荷与常规电源装机之和。聚类后，各簇质心作为新节点聚合水电、负荷、风光时间序列及开发潜力，簇间联络线合并为等效线路并按聚类程度调整 $n-1$ 安全裕度。空间分辨率提升同时带来「更精确捕捉内部阻塞」与「更充分挖掘局地优质资源」两种竞争效应。
+      </p>
+
+      <h3 id="sub-grid-scale">中国全厂级与次省级空间规划实证</h3>
+      <p>
+        高分辨率空间建模在中国新能源规划中同样意义重大：一方面，Zhang et al.（<em>PNAS</em>, 2024）在次省级土地选址分辨率上证明，精细刻画省内优质风光站点与耕地生态红线约束，有助于避免对远端「沙戈荒」开发的过度依赖、充分发掘负荷中心周边优质资源；另一方面，Wang, Wang, Tanaka, Ciais et al.（<em>Nature</em>, 2023, DOI: <code>10.1038/s41586-023-06180-8</code>）在 <strong>3,844 座单体大型风光电站</strong>粒度上，将其基准路径（CFED，2060 年风光发电约 <strong>9 PWh/a</strong>）与「电站精细选址 + 特高压输电 + 储能 + 负荷灵活性 + 技术学习曲线」<strong>多要素联合优化路径</strong>对比，发现综合协同可将 2060 年风光发电潜力提升至 <strong>15 PWh/a</strong>，并将平均碳减排成本从 <strong>97 USD/tCO<sub>2</sub></strong> 大幅压低至 <strong>6 USD/tCO<sub>2</sub></strong>（注意该降本红利源于选址、电网、储能、需求响应与学习效应的联合作用，而非单一空间分辨率细化所致）。
+      </p>
+
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-14-cn-land-spatial.png" alt="中国 2060 土地约束近负荷布局比例与多要素联合优化发电/减排成本对比图" loading="lazy">
+        <figcaption>图 14-1：中国高分辨率空间选址与多要素联合优化实证（左：生态红线约束下距负荷中心 100 km 内风光布局比例，Zhang et al., <em>PNAS</em> 2024；右：CFED 基准 vs 3,844 电站联合优化潜力与减排成本，Wang et al., <em>Nature</em> 2023）。</figcaption>
+      </figure>
+      <h2 id="sec-mga">6. 近最优能源系统（MGA）</h2>
+      <p>
+        无论是调整跨区输电扩建上限还是改变土地开发潜力，系统总成本在最优点 $f(x^*)$ 附近都呈现出极其<strong>平坦（Flat）</strong>的特征——这意味着在成本几乎相同的条件下，存在大量结构截然不同的可行解（简并性，Degeneracy）。
+      </p>
+      <p>
+        借鉴<strong>生成备选方案方法（Method to Generate Alternatives, MGA）</strong>，可在允许总成本相对最优点上浮不超过 $\varepsilon$ 的近最优可行域内，朝政策或社会关注的方向极小化或极大化特定决策变量 $x$：
+      </p>
+      <div class="math-block">
+        $$\min / \max \ x \quad \text{s.t.} \quad f(x) \le (1 + \varepsilon) \cdot f(x^*)$$
+      </div>
+
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-14-mga-concept.png" alt="近最优可行域探索 MGA 几何原理示意图" loading="lazy">
+        <figcaption>图 14-2：近最优能源系统可行域探索（MGA）几何示意——在目标值上浮不超过 $\varepsilon$ 的平坦区域内极值化特定决策变量（图源：原讲义第 49 页，Fabian Neumann / TU Berlin，CC BY 4.0）。</figcaption>
+      </figure>
+      <h3 id="sub-mga-cn">中国电力转型近最优可行域研究</h3>
+      <ul>
+        <li><strong>中国电力部门转型 MGA 区域影响评估（Wang, Yue, <em>Journal of Cleaner Production</em>, 2025, Vol. 498, 145198, DOI: <code>10.1016/j.jclepro.2025.145198</code>）</strong>：将 MGA 方法应用于中国电力系统深度脱碳规划，系统探索在极小额外系统成本容差（$\varepsilon$）内不同区域电源布局、跨省输电与储能组合的近最优可行解集合，量化各省份在产业转型、投资分配与就业上的区域差异，证明中国能源转型同样存在广阔的近最优决策空间。</li>
+        <li><strong>跨区输电与沿海海风/氢储能的平坦权衡（Liu, Brown et al., <em>Applied Energy</em>, 2019）</strong>：中国 31 省 90% 减排模型同样表明，在最优跨区输电体积上下浮动 <strong>±25%</strong> 范围内总成本曲线高度平坦，允许决策者在「特高压西电东送」与「东部沿海海上风电 + 氢储能」之间进行弹性权衡（但各维度的极小值无法同时实现）。</li>
+      </ul>
+      <div class="callout tip">
+        <div class="callout-title">课程总结：为社会选择留出空间</div>
+        <p>
+          优化目标函数在最优点附近的「平坦性」，并非模型的缺陷，而是能源转型的宝贵机遇——它意味着社会不必被唯一「数学最优解」绑架，而是只需付出极小的额外经济代价，就能挑选出兼顾区域协调发展、生态保护与公众接受度的可行脱碳方案。
+        </p>
+      </div>
+      <div class="callout info">
+        <div class="callout-title">pIES 能力边界说明：为何多气候年大尺度空间选址（DC-OPF）与近最优探索（MGA）仍引用实证文献</div>
+        <p>
+          pIES 当前定位为面向园区与区域综合能源系统的<strong>单目标 MILP 规划与财务评价工作台</strong>，内核不包含自动空间网络聚类 / 交流环网直流潮流（DC-OPF）编译器，也未内置自动松弛目标函数 $f(x) \le (1 + \varepsilon)f(x^*)$ 并沿多维技术方向迭代极值扫描的原生 MGA 工作流；因此，涉及 3,844 座电站全国高分辨率选址、多气候年集合模拟及全国电力转型 MGA 的前沿结论仍直接引用经同行评审的中国实证文献。在工程实践中，用户可借助 pIES 开放的 <strong>MCP 接口或外部脚本</strong>批量调用求解器，对电价、造价、碳排上限或通道容量等关键参数开展自动化多方案灵敏度扫描。
+        </p>
+      </div>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="讲义翻页">
+          <a class="pager-link pager-prev" href="es-13-sector_coupling.html">
+            <span class="pager-label">上一讲</span>
+            <span class="pager-title">第 13 讲：多部门耦合（Sector Coupling）</span>
+          </a>
+          <a class="pager-link pager-next" href="index.html">
+            <span class="pager-label">课程完结</span>
+            <span class="pager-title">返回全部 14 讲课程目录</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>原著信息：Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin（2025 夏季学期） · Copyright © Tom Brown, 2018–2025（另有署名标注的第三方材料除外） · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>；本中文网页版已做本地化翻译与改编（修订日期：2026 年 12 月 23 日），将通用欧洲案例替换为中国实证数据与文献。</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← 返回课程目录（Energy Systems 2025）</a></span>
+            <span>基于 pies_web 视觉规范构建</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? '浅色模式' : '深色模式';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

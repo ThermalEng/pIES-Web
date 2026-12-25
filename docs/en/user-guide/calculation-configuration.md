@@ -19,13 +19,13 @@ Before editing YAML, keep two plain-language roles separate (full field schemas 
 Open **Setup → Finance**; both text editors and the read-only merged preview operate in **YAML** (accepting pasted JSON directly):
 
 1. **① Select or register a Regional Tax Profile (`ies.finance-profile@1.0.0`)**:
-   - Under **Regional tax profiles**, pick a registered profile (such as the bundled `cn_sichuan_park_2026` featuring 8 built-in tax categories) and click **Reference / switch**, or paste/author a regional YAML document, click **Register**, and reference it on the project.
+   - Under **Regional tax profiles**, pick a registered profile (such as the bundled `cn_sichuan_park_2026` featuring 8 built-in tax categories) and click **Reference / switch**, load a built-in 2.0 regional finance template (matched to the project's region and currency across Mainland China, US, EU, Japan, and UK tax/depreciation baselines) to register and bind in one click, or paste/author a regional YAML document, click **Register**, and reference it on the project. Whenever a template or custom category uses rate-schedule/accelerated depreciation (`method: "schedule"`), task preflight automatically verifies that the selected generator/algorithm and primary financial evaluator declare the `finance.schedule_depreciation` capability.
    - Regional profiles **forbid** equipment unit costs, energy price catalogs, and references to project device IDs, system equation blocks, or construction unit IDs. Key sections are:
      - `profile`: Stable `id`, `region` label, `currency`, `base_year`, and `price_basis` (`tax_inclusive` or `tax_exclusive`, which must match every price entered in **System Modeling**);
      - `tax_categories`: **Standard tax &amp; depreciation dictionary** bridging device `economics` to regional tax/depreciation rules, split by `kind`:
        - `operating` (for `existing` `energy_tariffs` / `max_capacity_charge`, `new` expensed `maintenance`, and `cash_movements`): declares `display_name`, `vat_rate`, `deductible_ratio`, `credit_pool`, and `cit_included`;
-       - `capital` (for `new` `construction[]`, capitalized `annual_series` overhauls, and global `assets`): declares `display_name`, `vat_rate`, `deductible_ratio`, `credit_pool`, and `depreciation` (`{method: "straight_line", life_years, residual_ratio, salvage_recovery}`);
-       - `credit_pool` must be `null` **if and only if** `vat_rate` is `"0"`; any category with `vat_rate > 0` must point to a declared `credit_pools` ID (set `deductible_ratio: {value: "0", unit: "1"}` for non-creditable VAT invoices).
+       - `capital` (for `new` `construction[]`, capitalized `annual_series` overhauls, and global `assets`): declares `display_name`, `vat_rate`, `deductible_ratio`, `credit_pool`, and `depreciation` (supporting straight-line `{method: "straight_line", life_years, residual_ratio, salvage_recovery}` and statutory rate-schedule / accelerated `{method: "schedule", rates, residual_ratio, salvage_recovery}`);
+       - `credit_pool` must be `null` when `vat_rate` is `"0"`; categories with `vat_rate > 0` and `deductible_ratio > 0` must point to a declared `credit_pools` ID; categories with `vat_rate > 0` and `deductible_ratio == 0` may either point to a credit pool (non-creditable VAT invoices) or set `credit_pool: null` (pool-less sales tax).
      - `credit_pools`: Shared VAT credit pools (`opening_credit`, `receivable_policy: end_receivable`, `refunds`);
      - `surtaxes`: Derived surtaxes (e.g., urban maintenance tax, education surcharge), selecting strictly one of `base_pool` or `base_from` (mutually exclusive) within an acyclic DAG;
      - `income_tax`: Corporate income tax rules (`enabled`, `rate`, `loss_carryforward_years`, `opening_losses`). **Straight-line book depreciation and terminal salvage recovery are strictly independent of `income_tax.enabled`**: disabling CIT skips depreciation tax deductions and sets CIT to `0` without changing ending book values or automatic terminal salvage inflows;
@@ -40,7 +40,7 @@ Open **Setup → Finance**; both text editors and the read-only merged preview o
 </figure>
 
 ::: tip Where Energy Tariffs and Maintenance Live
-Energy time-series tariffs, monthly daily curves, and monthly tiered schedules are configured directly on `existing` devices in **System Modeling**; routine and periodic overhaul maintenance costs are configured directly on `new` devices in **System Modeling**—never on this page.
+Constant tariffs, time-series tariffs, and monthly tiered schedules are configured directly on `existing` devices in **System Modeling** (retired `monthly_daily` is replaced by `ies.data_generator.monthly_tou@2.0.0`, expanding 12 monthly typical-day curves into a full-horizon `data_full` series bound via `time_series`); routine and periodic overhaul maintenance costs are configured directly on `new` devices in **System Modeling**—never on this page.
 :::
 
 ---
@@ -57,7 +57,7 @@ Open **Setup → Planning Config** to specify your optimization objective, decis
   <figcaption>Figure 4-2: Planning Config upper cards (① optimization objective, ② device decision variables &amp; bounds).</figcaption>
 </figure>
 
-3. **① Named constraints**: Scroll down to **Named constraints** to add linear or ratio constraints (for example, `battery_2h_ratio` enforcing `bat_energy == 2 h * bat_power` to couple storage energy and power at a 2-hour duration).
+3. **① Named constraints**: Scroll down to **Named constraints** to add scalar constraints (consolidated under the **`scalar_relation`** type, replacing the 5 legacy labels `load_balance`, `capacity_limit`, `co2_limit`, `annual_purchase_cost_limit`, and `ratio`; for example, a `scalar_relation` named `battery_2h_ratio` enforcing `bat_energy == 2 h * bat_power` to couple storage energy and power at a 2-hour duration).
 
 <figure class="pies-figure">
   <img src="/images/en-v2/b06-04b-planning-constraint.png" alt="Named constraints section showing callout 1 on battery 2-hour ratio constraint" />
@@ -85,7 +85,7 @@ Open **Setup → Calc Config** to configure solver and post-solve evaluation exe
    - **Pre-switch &amp; pre-save error guard**: If a numeric input or inline JSON editor has validation errors, the UI prompts you to fix parameter input errors before switching views or saving so invalid edits are never silently discarded.
 2. **② Stage plugin selector &amp; pre-selection indicator preview**:
    - **Staged (`generator` + `solver`) or Unified (`algorithm`)**: Pick one mutually exclusive path; selecting a plugin renders its schema-driven parameter inputs and syncs them into slotted `options` (`{"generator": {...}, "solver": {...}}` or `{"algorithm": {...}}`).
-   - **Parallel evaluators &amp; pre-run indicator transparency**: When you select an evaluator under **Select Evaluator plugin**, a read-only **Declared indicators** preview strip immediately renders below **Add evaluator** showing every output indicator name and physical unit—giving full visibility before running any computation (read-only transparency without per-indicator toggles or thresholds). Each task permits at most **1** primary financial evaluator (such as official `ies.evaluator.finance@1.2.0`), while generic report evaluators (carbon, reliability, custom domains) are unlimited; `[]` skips evaluation and returns the engineering solution directly.
+   - **Parallel evaluators &amp; pre-run indicator transparency**: When you select an evaluator under **Select Evaluator plugin**, a read-only **Declared indicators** preview strip immediately renders below **Add evaluator** showing every output indicator name and physical unit—giving full visibility before running any computation (read-only transparency without per-indicator toggles or thresholds). Each task permits at most **1** primary financial evaluator (such as official `ies.evaluator.finance@1.3.1`), while generic report evaluators (carbon, reliability, custom domains) are unlimited; `[]` skips evaluation and returns the engineering solution directly.
 3. **③ Top-right `Save calculation config` button &amp; dataset protection**:
    - Click **Save calculation config** in the top right to commit the revision (e.g., `v1`), validating all entity, port, and factor bindings automatically. **Newly created projects start with an unsaved blank Calculation Config**—you must save it explicitly before **Validation** can pass or tasks can be submitted.
    - Any dynamic factor dataset currently referenced by Calc Config is protected from accidental deletion (`409 DATA-DAG-002`) and is automatically included and remapped across project clones and `.zip` package exports/imports (keeping references intact even before the target instance installs the evaluator plugin).
@@ -103,7 +103,7 @@ Three plain-language concepts govern schema-driven evaluators and binding-enable
 - **Parameter Binding**: Connecting plugin inputs in the form directly to live project canvas devices, ports, or compatible dynamic dataset columns—without hand-typing internal IDs.
 - **Copy-on-Pick Preset**: Applying a plugin-bundled parameter or reference factor preset copies concrete values and units straight into your project's config without keeping any runtime back-reference to the plugin; future plugin upgrades never silently alter saved project parameters.
 
-Expanding a configured evaluator card (such as `ies.evaluator.carbon_reliability@1.1.0`) exposes three zero-code binding regions:
+Expanding a configured evaluator card (such as `ies.evaluator.carbon_reliability@1.3.0`) exposes three zero-code binding regions:
 
 1. **① Top `Declared indicators` preview &amp; `Parameter presets (Copy-on-Pick)` bar**:
    - Displays read-only badges for every declared indicator (e.g., total CO2 emissions in `tCO2`, supply reliability in `%`, renewable electricity share in `%`).
@@ -115,7 +115,7 @@ Expanding a configured evaluator card (such as `ies.evaluator.carbon_reliability
 3. **③ `Factor source` switch (`Constant` / `Dataset column`) &amp; `Copy from reference factor preset…` picker**:
    - Each binding lets you toggle **Factor source** between **Constant** and **Dataset column**:
      - Under **Constant**, enter a numeric value and unit manually or pick from **Copy from reference factor preset…** (for example, national grid average `0.5703 kgCO2/kWh` or pipeline natural gas `2.162 kgCO2/m³`); presets matching the bound port's carrier and product dimension appear first.
-     - Under **Dataset column** (such as hourly marginal grid emission factors), the dropdown automatically excludes unaligned raw datasets (`data_raw`) and dimensionally incompatible columns, showing only valid `data_repeat`, `data_full`, or `price_series` columns.
+     - Under **Dataset column** (such as hourly marginal grid emission factors), the dropdown automatically excludes unaligned raw datasets (`data_raw`) and dimensionally incompatible columns, showing only valid `data_full` (`ies.device-data@1.0.0`) columns (`data_repeat` and `ies.price-series` are retired).
    - **Automatic dimensional check**: Both the form and backend validate **`port aggregate × factor unit = target result dimension`** (for example, an hourly-integrated electricity port in `kW × h = kWh` multiplied by `kgCO2/kWh` or compatible `tCO2/MWh` yields `kgCO2`), catching unit mismatches early.
 
 <figure class="pies-figure">
@@ -127,15 +127,15 @@ Expanding a configured evaluator card (such as `ies.evaluator.carbon_reliability
 
 The official plugins preinstalled and enabled out of the box include:
 
-- **Data generators (`data_generator`, used in Data)**: `ies.data_generator.sample_load@1.0.0`, `ies.data_generator.tou_tariff@1.0.0`, `ies.data_generator.naive@1.0.0`, `ies.data_generator.seasonal_joint@1.0.0`, and `ies.data_generator.resample@1.0.0`;
+- **Data generators (`data_generator`, used in Data)**: `ies.data_generator.sample_load@2.0.0`, `ies.data_generator.tou_tariff@3.0.0` (custom 30-min periods, negative prices &amp; 24 h coverage check), `ies.data_generator.monthly_tou@2.0.0`, `ies.data_generator.naive@2.0.0` (cycle repeat with optional day/week/year growth), `ies.data_generator.seasonal_joint@2.0.0`, `ies.data_generator.resample@2.0.0`, and `ies.data_generator.formula@1.0.0` (equal-length multi-column formula synthesis);
 - **Solve &amp; evaluation stage plugins (used in Calc Config)**:
-  - `ies.generator.highs_milp@1.3.1` (MILP bundle generator reading self-contained project nodes and frozen datasets, supporting device-bound economics, convex/non-convex monthly tiers, max-capacity charges, composable maintenance, and terminal salvage recovery);
-  - `ies.solver.highs@1.16.1` (HiGHS mathematical solver);
-  - `ies.evaluator.finance@1.2.0` (primary financial evaluator computing after-tax cash flows, depreciation, taxes, and financial KPIs consistently with modeled device economics).
+  - `ies.generator.highs_milp@1.4.1` (MILP bundle generator reading self-contained project nodes and frozen datasets, supporting device-bound economics, convex/non-convex monthly tiers, max-capacity charges, composable maintenance, scheduled/MACRS depreciation, pool-less sales tax, and terminal salvage recovery);
+  - `ies.solver.highs@1.16.2` (HiGHS mathematical solver);
+  - `ies.evaluator.finance@1.3.1` (primary financial evaluator computing after-tax cash flows, scheduled/MACRS depreciation, taxes, and financial KPIs across multi-region, multi-currency templates consistently with modeled device economics).
 
-You can also install official replaceable reference plugins from `pIES-Market` or locally: `ies.solver.highspy_ref` (external `highspy` `.mps` solver), `ies.algorithm.economic_dispatch` (iterative unified dispatch reference), and **`ies.evaluator.carbon_reliability@1.1.0`** / **`ies.evaluator.sample_carbon@1.1.0`** (self-describing carbon and reliability evaluators declaring indicator catalogs and Copy-on-Pick reference factor presets, supporting constant or dynamic time-series bindings and bilingual evaluation reports).
+You can also install official replaceable reference plugins from `pIES-Market` or locally: `ies.solver.highspy_ref@1.1.0` (external `highspy==1.16.1` `.mps` solver), `ies.algorithm.economic_dispatch@1.1.1` (iterative unified dispatch reference), and **`ies.evaluator.carbon_reliability@1.3.0`** / **`ies.evaluator.sample_carbon@1.3.0`** (self-describing carbon and reliability evaluators declaring indicator catalogs and Copy-on-Pick reference factor presets, supporting constant or dynamic time-series bindings and bilingual evaluation reports).
 
-> Note: Rebuilding containers on already-initialized instances never overwrites local official plugins silently; see [Chapter 7: Accounts, Administration, and Troubleshooting](/en/user-guide/administration-and-troubleshooting) for online and offline upgrade instructions.
+> Note: Starting in `2.0.0`, restarting after an image upgrade incrementally converges active official plugins automatically without resurrecting admin-disabled items; see [Chapter 7: Accounts, Administration, and Troubleshooting](/en/user-guide/administration-and-troubleshooting) for online and offline upgrade instructions.
 
 ### Quick Reference for Calculation Config Fields
 

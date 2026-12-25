@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lecture 10: Investment — Energy Systems</title>
+  <meta name="description" content="Energy Systems Lecture 10: Duration curves and capacity factors (China empirical power &amp; spot-price data), long-run investment optimisation for dispatchable generation, screening curves and LCOE, and transmission investment optimisation.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="../es-10-investment.html">
+  <link rel="alternate" hreflang="en" href="es-10-investment.html">
+  <script defer src="../vendor/katex/katex.min.js"></script>
+  <script defer src="../vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>Energy Systems Lecture Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a class="nav-link" href="index.html">Course Index</a>
+        <a class="nav-link" href="pies-cases-guide.html">pIES Cases &amp; Comparison</a>
+        <a class="lang-switch" href="../es-10-investment.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">Dark Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Table of Contents">
+      <div class="toc-title">Table of Contents</div>
+      <ul class="toc-list">
+        <li><a href="#sec-duration">1. Duration Curves &amp; Capacity Factors (China)</a></li>
+        <li><a class="toc-sub" href="#sec-load-gen-price">Load, Utilization Hours &amp; Price Duration Curves</a></li>
+        <li><a href="#sec-gen-invest">2. Investment Optimisation: Dispatchable Generation</a></li>
+        <li><a class="toc-sub" href="#sec-long-run">Long-Run Efficiency &amp; Multi-Scenario Formulation</a></li>
+        <li><a class="toc-sub" href="#sec-kkt-invest">KKT Conditions &amp; Inframarginal Rent Equilibrium</a></li>
+        <li><a class="toc-sub" href="#sec-screening">Screening Curve &amp; Relation to LCOE</a></li>
+        <li><a class="toc-sub" href="#sec-invest-ex">Example: 2 Generation Technologies &amp; Load Shedding</a></li>
+        <li><a href="#sec-trans-invest">3. Investment Optimisation: Transmission</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 10</span>
+        <span class="meta-pill">Energy Systems 2025</span>
+        <span class="pies-carrier pies-carrier--elec">Capacity Expansion · Screening Curve</span>
+      </div>
+
+      <h1>Investment</h1>
+      <p class="lead">
+        This lecture moves from short-run dispatch to long-run capacity expansion optimisation, promoting generator, storage, and transmission capacities to decision variables. Using load, generation, and price duration curves, we prove via KKT conditions that optimal capacity mixes equate each technology's annualised fixed cost to its expected inframarginal rent, derive the classical geometric screening-curve method, and extend the framework to optimal transmission investment.
+      </p>
+
+      <h2 id="sec-duration">1. Duration Curves &amp; Capacity Factors (China)</h2>
+
+      <h3 id="sec-load-gen-price">Load, Utilization Hours &amp; Price Duration Curves</h3>
+      <p>To understand annual power system behaviour and its investment implications, sorting an 8,760 h time series in descending order against the fraction of time (0.0 to 1.0 p.u.) yields a <strong>duration curve</strong>. The equivalent fraction of time a plant runs at full capacity over the year (utilization hours divided by 8,760 h) is its <strong>capacity factor</strong>. Using 2024–2025 China empirical power data:</p>
+      <ul>
+        <li><strong>Load duration curve</strong>: China's national load exhibits a pronounced dual winter–summer peak. Total 2024 electricity consumption reached 9,852.1 TWh (natural leap-year average load 1,121.6 GW over 8,784 h, or 1,124.7 GW on a standard 8,760 h basis), with CEC projecting a 2025 national peak load of ~1,550 GW.</li>
+        <li><strong>Technology duration curves &amp; capacity factors (2024 NEA / CEC statistics)</strong>: Different technologies occupy distinct baseload, mid-merit, and peaking roles (table shows both 8,760 h standard-year and 8,784 h leap-year equivalents):</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Technology</th>
+              <th class="num">2024 Utilization Hours [h]</th>
+              <th class="num">Capacity Factor (8,760 h / 8,784 h) [%]</th>
+              <th>Duration Curve &amp; Operational Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Nuclear</td><td class="num">7,683</td><td class="num">87.7 / 87.5</td><td>Very flat duration curve (60.83 GW in 2024); classic baseload plant</td></tr>
+            <tr><td>Coal</td><td class="num">4,628</td><td class="num">52.8 / 52.7</td><td>Core baseload and mid-merit balancing fleet</td></tr>
+            <tr><td>Conventional Hydro</td><td class="num">3,683</td><td class="num">42.0 / 41.9</td><td>Seasonal inflow-driven baseload and flexible regulation</td></tr>
+            <tr><td>Gas</td><td class="num">2,363</td><td class="num">27.0 / 26.9</td><td>Peaking profile (partially flat where heat-driven CHP)</td></tr>
+            <tr><td>Wind</td><td class="num">2,127</td><td class="num">24.3 / 24.2</td><td>Weather-driven variable output</td></tr>
+            <tr><td>Solar PV</td><td class="num">1,211</td><td class="num">13.8 / 13.8</td><td>Strong diurnal cycle concentrated around midday</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="lecture-figure">
+        <img src="../assets/figures/en/es-10-cn-capacity-factors.png" alt="Horizontal bar chart of China 2024 utilization hours and equivalent capacity factors by technology" loading="lazy">
+        <figcaption>Figure 10-1: China 2024 utilization hours and 8,760 h equivalent capacity factors across generation technologies (Source: NEA &amp; China Electricity Council, 2024–2025 Supply-Demand Report).</figcaption>
+      </figure>
+
+      <ul>
+        <li><strong>Price duration curve</strong>: In Shandong's 2024 spot market, day-ahead clearing prices mostly hovered within coal marginal costs (~250–450 CNY/MWh), spiked above 800–1,000 CNY/MWh during rare summer peaks, and fell below 0 CNY/MWh for 10.93% (DA) to 14.21% (RT) of the year (reaching below -80 CNY/MWh; Tang et al., <em>Advances in Applied Energy</em>, 2025)—illustrating the "steeper peak + wider midday negative-price tail" shape under high VRE penetration.</li>
+      </ul>
+      <p>The central question is: <strong>what determines the distribution of investment across different generation technologies, and how is it linked to variable costs, capital costs, and capacity factors?</strong></p>
+
+      <h2 id="sec-gen-invest">2. Investment Optimisation: Dispatchable Generation</h2>
+
+      <h3 id="sec-long-run">Long-Run Efficiency &amp; Multi-Scenario Formulation</h3>
+      <p>Whereas short-run equilibria ensure static efficiency for fixed capacities, <strong>long-run (dynamic) efficiency</strong> also requires optimal capacity investment. Under perfect competition and free entry, decentralised profit-maximising investment decisions again reproduce the system-optimal portfolio.</p>
+
+      <p>Economic and operational trade-offs across generation technologies are summarised below:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fuel / Prime Mover</th>
+              <th>Marginal Cost</th>
+              <th>Capital Cost</th>
+              <th>Controllable</th>
+              <th>Predictable Days Ahead</th>
+              <th>$\text{CO}_2$</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Oil</td><td>V. High</td><td>Low</td><td>Yes</td><td>Yes</td><td>Medium</td></tr>
+            <tr><td>Gas OCGT</td><td>High</td><td>Low</td><td>Yes</td><td>Yes</td><td>Medium</td></tr>
+            <tr><td>Gas CCGT</td><td>Medium</td><td>Medium</td><td>Yes</td><td>Yes</td><td>Medium</td></tr>
+            <tr><td>Hard Coal</td><td>Medium</td><td>Lowish</td><td>Yes</td><td>Yes</td><td>High</td></tr>
+            <tr><td>Brown Coal</td><td>Low</td><td>Medium</td><td>Partly</td><td>Yes</td><td>High</td></tr>
+            <tr><td>Nuclear</td><td>V. Low</td><td>High</td><td>Partly</td><td>Yes</td><td>Zero</td></tr>
+            <tr><td>Hydro Dam</td><td>Zero</td><td>High</td><td>Yes</td><td>Yes</td><td>Zero</td></tr>
+            <tr><td>Wind / Solar</td><td>Zero</td><td>High</td><td>Down</td><td>Partly</td><td>Zero</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>For investment, we must consider a multiplicity of demand situations $d_t$ occurring with probability $p_t > 0$ ($\sum_t p_t = 1$). Promoting generator capacities $G_s$ (with specific hourly capital cost $c_s$ in €/MW/h and marginal cost $o_s$ in €/MWh) to decision variables, we minimise average hourly total system costs:</p>
+      <div class="math-block">$$
+      \min_{\{g_{s,t}\}, \{G_s\}} \left[\sum_s c_s G_s + \sum_{s,t} p_t o_s g_{s,t}\right]
+      $$</div>
+      <p>subject to (rescaling KKT multipliers by $p_t$):</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      \sum_s g_{s,t} &= d_t \quad\leftrightarrow\quad p_t \lambda_t \\
+      -g_{s,t} &\le 0 \quad\leftrightarrow\quad p_t \underline{\mu}_{s,t} \\
+      g_{s,t} - G_s &\le 0 \quad\leftrightarrow\quad p_t \bar{\mu}_{s,t}
+      \end{aligned}
+      $$</div>
+      <p>Assume ordering $o_1 \le o_2 \le \dots \le o_S = v$, where $s = S$ represents load shedding at VOLL $v$ with $c_S = 0$.</p>
+
+      <div class="callout info">
+        <div class="callout-title">Units and Scaling Note</div>
+        <p>The objective has units €/h (average hourly system cost): $\sum_{s,t} p_t o_s g_{s,t}$ is expected hourly production cost, while $c_s G_s$ is investment cost averaged over each hour—the annualised investment cost $a(r,T)I_0$ (via annuity factor $a(r,T)$, see <a href="es-12-dynamics.html#sub-annuity">Lecture 12 annuity section</a>, plus fixed O&amp;M $B$) divided by $8,760\ \text{h}$, i.e. $c_s = \frac{a(r,T)I_0}{8760}$ in $\text{€}\cdot\text{MW}^{-1}\text{h}^{-1}$. Optimising yearly costs instead uses annualised $c_s$ directly with weights $\sum_t w_t = 8,760$.</p>
+      </div>
+
+      <h3 id="sec-kkt-invest">KKT Conditions &amp; Inframarginal Rent Equilibrium</h3>
+      <p>Under this course's unified minimisation Lagrangian convention $\mathcal{L} = f - \sum \lambda g - \sum \mu h$ ($h \le 0 \implies \mu \le 0$), stationarity for $g_{s,t}^*$ and $G_s^*$ gives:</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      \frac{\partial \mathcal{L}}{\partial g_{s,t}} &= p_t\bigl(o_s - \lambda_t^* + \underline{\mu}_{s,t}^* - \bar{\mu}_{s,t}^*\bigr) = 0 \\
+      \frac{\partial \mathcal{L}}{\partial G_s} &= c_s + \sum_t p_t \bar{\mu}_{s,t}^* = 0
+      \end{aligned}
+      $$</div>
+      <p>with dual feasibility $\underline{\mu}_{s,t}^*, \bar{\mu}_{s,t}^* \le 0$ and complementary slackness $\bar{\mu}_{s,t}^*(g_{s,t}^* - G_s^*) = 0$, $\underline{\mu}_{s,t}^* g_{s,t}^* = 0$. <strong>Numerical verification</strong>: at full output ($g_{s,t}^* = G_s^*$, $\underline{\mu}_{s,t}^* = 0$) with $o_s = 20\ \text{€/MWh}$ and $\lambda_t^* = 30\ \text{€/MWh}$, stationarity gives $\bar{\mu}_{s,t}^* = o_s - \lambda_t^* = -10 \le 0$; substituting back yields $20 - 30 + 0 - (-10) = 0$.</p>
+
+      <p>For each $t$, dispatch matches the fixed-capacity solution: the marginal unit $m$ satisfying $K_{m-1} < d_t < K_m$ ($K_s = \sum_{p=1}^s G_p^*$) sets $\lambda_t^* = o_m$; cheaper units ($s < m$) run full with $\bar{\mu}_{s,t}^* = o_s - \lambda_t^* \le 0$; more expensive units ($s > m$) stay offline.</p>
+
+      <p>Since $\bar{\mu}_{s,t}^*$ is non-zero only when $\lambda_t^* > o_s$, capacity stationarity becomes:</p>
+      <div class="math-block">$$
+      c_s = -\sum_t p_t \bar{\mu}_{s,t}^* = \sum_{t \mid \lambda_t^* > o_s} p_t \bigl(\lambda_t^* - o_s\bigr)
+      $$</div>
+      <p>Thus, <strong>at the optimal generation mix, each technology's fixed cost $c_s$ equals the area under the price–duration curve and above its marginal cost $o_s$</strong> (its expected inframarginal rent): increase capacity until marginal profit equals the cost of extra capacity.</p>
+
+      <p>Writing $\theta_s = P(d_t > K_s)$ for the fraction of time load exceeds $K_s$, this expands to:</p>
+      <div class="math-block">$$
+      c_s = (v - o_s)\,P(d > K_{S-1}) + \sum_{j=s+1}^{S-1} (o_j - o_s)\,P(K_{j-1} < d \le K_j)
+      $$</div>
+      <p>For $S = 4$ (3 generators plus load shedding): $c_3 = (v - o_3)\theta_3$, $c_2 = (v - o_2)\theta_3 + (o_3 - o_2)(\theta_2 - \theta_3)$, and $c_1 = (v - o_1)\theta_3 + (o_3 - o_1)(\theta_2 - \theta_3) + (o_2 - o_1)(\theta_1 - \theta_2)$.</p>
+
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-10-duration-rent-areas.png" alt="Load duration curve and price duration curve showing inframarginal rent area c1 for baseload generator 1" loading="lazy">
+        <figcaption>Figure 10-2: Load duration curve (top) and price duration curve (bottom) showing how capital cost $c_1$ equals the shaded inframarginal rent area above $o_1$ (Source: Lecture 10 slide 26, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+      </figure>
+
+      <h3 id="sec-screening">Screening Curve &amp; Relation to LCOE</h3>
+      <p>Rewriting recursively with $\theta_s = P(d > K_s)$:</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      c_{S-1} + \theta_{S-1} o_{S-1} &= v\,\theta_{S-1} \\
+      c_s + \theta_s o_s &= c_{s+1} + \theta_s o_{s+1} \qquad (\forall s = 1, \dots, S-2)
+      \end{aligned}
+      $$</div>
+      <p>Here $\theta_s$ are the optimal boundary capacity factors. Plotting $c_s + o_s\theta$ (intercept $c_s$, slope $o_s$) against $\theta \in [0, 1]$ yields the <strong>screening curve</strong>: the lower envelope identifies the least-cost technology for each capacity factor interval ($[0, \theta_2]$ load shedding, $[\theta_2, \theta_1]$ peaking plant 2, $[\theta_1, 1]$ baseload plant 1).</p>
+      <p>Dividing $c_s + o_s\theta$ by $\theta$ gives the <strong>Levelised Cost of Electricity (LCOE)</strong>:</p>
+      <div class="math-block">$$
+      \text{LCOE}_s(\theta) = \frac{c_s}{\theta} + o_s
+      $$</div>
+      <p>The intersection points $\theta_s$ are identical, though hyperbolae are harder to read visually. Note that as $\theta \to 1$, $\text{LCOE}_s \to c_s + o_s$ (not $o_s$ alone—for the peaker below, $\text{LCOE}_2 \to 10 + 12 = 22\ \text{€/MWh}$, approaching $o_s$ only when $c_s \ll o_s$).</p>
+      <p><strong>Graphical procedure</strong>: Project the screening-curve intersections $\theta_s$ vertically onto the aligned load duration curve $d(\theta)$ to read cumulative capacities $K_s = d(\theta_s)$, then difference to obtain $G_s^* = K_s - K_{s-1}$.</p>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-10-screening-curve.png" alt="Linear screening curve showing c_s + o_s theta intersections" loading="lazy">
+          <figcaption>Figure 10-3: Screening curve ($c_s + o_s\theta$) and optimal switching points $\theta_2, \theta_1$ (Source: Lecture 10 slide 28, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-10-lcoe-curve.png" alt="Hyperbolic LCOE curves versus capacity factor with identical intersection points" loading="lazy">
+          <figcaption>Figure 10-4: LCOE curves ($\mathrm{LCOE}_s(\theta) = c_s/\theta + o_s$) sharing the same intersections $\theta_2, \theta_1$ (Source: Lecture 10 slide 29, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+        </figure>
+      </div>
+
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-10-screening-vs-ldc.png" alt="Projecting screening curve intersections onto load duration curve to obtain optimal generator capacities" loading="lazy">
+        <figcaption>Figure 10-5: Projecting screening-curve intersections onto the load duration curve to deduce optimal capacities $G_p^*$ (Source: Lecture 10 slide 30, Biggar &amp; Hesamzadeh, 2014).</figcaption>
+      </figure>
+
+      <h3 id="sec-invest-ex">Example: 2 Generation Technologies &amp; Load Shedding</h3>
+      <p>Let $d(\theta) = 1000 - 1000\theta\ (0 \le \theta \le 1)$ with two generator types and load shedding:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Generator</th>
+              <th class="num">$o_s$ [€/MWh]</th>
+              <th class="num">$c_s$ [€/MW/h]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1 (Baseload)</td><td class="num">2</td><td class="num">15</td></tr>
+            <tr><td>2 (Peaking)</td><td class="num">12</td><td class="num">10</td></tr>
+            <tr><td>Load Shedding (LS)</td><td class="num">1,012</td><td class="num">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ol>
+        <li><strong>Intersection $\theta_1$</strong> (Generator 1 vs. Generator 2):
+          <div class="math-block">$$
+          15 + 2\theta_1 = 10 + 12\theta_1 \implies \theta_1 = 0.5
+          $$</div>
+          so $K_1 = G_1^* = d(0.5) = 500\ \text{MW}$.</li>
+        <li><strong>Intersection $\theta_2$</strong> (Generator 2 vs. Load Shedding):
+          <div class="math-block">$$
+          10 + 12\theta_2 = 1012\theta_2 \implies \theta_2 = 0.01
+          $$</div>
+          so $K_2 = G_1^* + G_2^* = d(0.01) = 990\ \text{MW}$, giving $G_2^* = 490\ \text{MW}$ and $G_{\text{LS}}^* = 10\ \text{MW}$ (shed 1% of the time).</li>
+      </ol>
+
+      <h2 id="sec-trans-invest">3. Investment Optimisation: Transmission</h2>
+      <p>Optimal transmission capacity $F_\ell$ (with specific capital cost $c_\ell$) is likewise determined by minimising long-run total system cost (enforcing KCL at nodes $i$ without KVL):</p>
+      <div class="math-block">$$
+      \min_{\{g_{i,s,t}\}, \{G_{i,s}\}, \{f_{\ell,t}\}, \{F_\ell\}} \left[\sum_{i,s} c_{i,s} G_{i,s} + \sum_{i,s,t} p_t o_{i,s} g_{i,s,t} + \sum_\ell c_\ell F_\ell\right]
+      $$</div>
+      <p>subject to nodal balance $\sum_s g_{i,s,t} - \sum_\ell K_{i\ell} f_{\ell,t} = d_{i,t} \leftrightarrow p_t \lambda_{i,t}$, generator limits, and line thermal limits:</p>
+      <div class="math-block">$$
+      f_{\ell,t} - F_\ell \le 0 \quad\leftrightarrow\quad p_t \bar{\mu}_{\ell,t}, \qquad -f_{\ell,t} - F_\ell \le 0 \quad\leftrightarrow\quad p_t \underline{\mu}_{\ell,t}
+      $$</div>
+      <p>From flow stationarity, $\bar{\mu}_{\ell,t}^*$ or $\underline{\mu}_{\ell,t}^*$ is non-zero only when line $\ell$ is congested, equalling the nodal price difference:</p>
+      <div class="math-block">$$
+      \frac{\partial \mathcal{L}}{\partial f_{\ell,t}} = p_t \left(\sum_i K_{i\ell} \lambda_{i,t}^* - \bar{\mu}_{\ell,t}^* + \underline{\mu}_{\ell,t}^*\right) = 0
+      $$</div>
+      <p>Stationarity with respect to $F_\ell$ ($\frac{\partial \mathcal{L}}{\partial F_\ell} = 0$) yields the optimal transmission investment rule:</p>
+      <div class="math-block">$$
+      c_\ell = -\sum_t p_t \bigl(\bar{\mu}_{\ell,t}^* + \underline{\mu}_{\ell,t}^*\bigr)
+      $$</div>
+      <p>Exactly as for generation, <strong>transmission is expanded until the marginal benefit of extra capacity (expected congestion rent per incremental MW) equals the marginal cost $c_\ell$ of extra transmission capacity</strong>.</p>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="Lecture Navigation">
+          <a class="pager-link pager-prev" href="es-9-complex_markets.html">
+            <span class="pager-label">← Previous Lecture</span>
+            <span class="pager-title">Lecture 9: Complex Markets</span>
+          </a>
+          <a class="pager-link pager-next" href="es-11-renewables.html">
+            <span class="pager-label">Next Lecture →</span>
+            <span class="pager-title">Lecture 11: Cost Recovery &amp; High Renewables</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>Original Course: Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin (Summer Semester 2025) · Copyright © Tom Brown, 2018–2025, unless otherwise attributed · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>; localized and adapted with verified Chinese empirical data and literature (Edition Date: Dec 23, 2026).</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← Back to Course Index (Energy Systems 2025)</a></span>
+            <span>Built on pies_web Design System · Local <a href="../vendor/katex/LICENSE">KaTeX 0.16.11 (MIT)</a></span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

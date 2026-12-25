@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 13 讲：多部门耦合（Sector Coupling） — 能源系统讲义</title>
+  <meta name="description" content="TU Berlin Energy Systems 第 13 讲中国本地化中文讲义：中国碳排分部门结构、新能源汽车与 V2G、北方清洁取暖与煤改电、钢铁水泥煤化工绿氢脱碳、农林秸秆生物质及开源综合能源计算平台 pIES。">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="es-13-sector_coupling.html">
+  <link rel="alternate" hreflang="en" href="en/es-13-sector_coupling.html">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>能源系统（Energy Systems）讲义</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="index.html">课程目录</a>
+        <a class="nav-link" href="es-12-dynamics.html">上一讲</a>
+        <a class="nav-link" href="es-14-research_topics.html">下一讲</a>
+        <a class="lang-switch" href="en/es-13-sector_coupling.html" lang="en" hreflang="en">English</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅主题">切换主题</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="本讲目录">
+      <div class="toc-title">本讲目录</div>
+      <ul class="toc-list">
+        <li><a href="#sec-invitation">1. 部门耦合导论</a></li>
+        <li><a class="toc-sub" href="#sub-emissions">中国碳排放分部门结构与时间尺度</a></li>
+        <li><a href="#sec-heat-transport">2. 建筑供热与陆路交通</a></li>
+        <li><a class="toc-sub" href="#sub-link-model">多能流转换图建模（pIES 拓扑）</a></li>
+        <li><a class="toc-sub" href="#sub-transport">中国新能源汽车、DSM 与 V2G</a></li>
+        <li><a class="toc-sub" href="#sub-heating">中国北方清洁取暖、热泵与「煤改电」</a></li>
+        <li><a class="toc-sub" href="#sub-decarb-path">建筑节能与零碳协同路径</a></li>
+        <li><a href="#sec-industry">3. 工业、航运与航空</a></li>
+        <li><a class="toc-sub" href="#sub-steel-cement">中国钢铁氢冶金、水泥与碳管理</a></li>
+        <li><a class="toc-sub" href="#sub-chemicals-fuels">煤化工绿氢脱碳与合成燃料</a></li>
+        <li><a href="#sec-biomass">4. 生物质能的中国国情定位</a></li>
+        <li><a href="#sec-open-modelling">5. 开源能源建模与 pIES</a></li>
+        <li><a href="#sec-conclusions">6. 总结</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 13</span>
+        <span class="meta-pill">es-13-sector_coupling.pdf</span>
+        <span class="meta-pill">TU Berlin · 2025 夏季学期（中国本地化版）</span>
+        <span class="pies-carrier pies-carrier--elec">电力</span>
+        <span class="pies-carrier pies-carrier--heat">热力</span>
+        <span class="pies-carrier pies-carrier--gas">燃气/氢能</span>
+      </div>
+
+      <h1>多部门耦合（Sector Coupling）</h1>
+      <p class="lead">
+        实现碳中和不能仅局限于电力部门。在中国，电力与供热（43%–48%）叠加工业部门（33%–36%）合计贡献约 80% 的二氧化碳排放。本讲系统阐述如何将可再生能源电力深度耦合至建筑供热、新能源汽车交通以及钢铁、水泥、煤化工等难减排行业：不仅利用低成本绿电替代化石能源，更充分挖掘车网互动（V2G）、北方清洁取暖热泵与蓄热（TES）、绿氢耦合煤化工与氢冶金的跨部门灵活性，并介绍农林秸秆生物质定位及开源建模生态（openmod 与 pIES）。
+      </p>
+
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">中国电热+工业排放</div>
+          <div class="pies-kpi-value">~80%</div>
+          <div class="pies-kpi-sub">电力供热 43–48% + 工业 33–36%</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">中国新能源车渗透率</div>
+          <div class="pies-kpi-value">40.9% → 47.9%</div>
+          <div class="pies-kpi-sub">2024 1,286.6 万 / 2025 1,649 万辆</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">北方冬季清洁取暖率</div>
+          <div class="pies-kpi-value">83%</div>
+          <div class="pies-kpi-sub">2024 年底累计替代散煤超 4 亿吨</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">煤化工绿氢减排成本</div>
+          <div class="pies-kpi-value">9 元/tCO<sub>2</sub>eq</div>
+          <div class="pies-kpi-sub">2030 年可减排行业基准的 53%</div>
+        </div>
+      </div>
+
+      <h2 id="sec-invitation">1. 部门耦合导论</h2>
+      <p>
+        应对波动性可再生能源（VRE）通常有四种路径：通过跨区电网空间平滑、利用储能实现时间转移、通过需求侧管理调整用电时段，以及将富余电力消纳至交通、供热与工业等其他用能部门。<strong>部门耦合（Sector Coupling）</strong>不仅是一种消纳可再生能源的手段，更是实现全社会深度脱碳的必由之路。这一理念早在热电联产（CHP）时代便已起步，而历史文献中（如 1865 年 Jevons 引述的伦敦《泰晤士报》讨论、1923 年 Haldane 的风电制氢构想以及 1975 年 Bent Sørensen 的丹麦 100% 可再生能源方案）也早有先声。
+      </p>
+
+      <h3 id="sub-emissions">中国碳排放分部门结构与时间尺度</h3>
+      <p>
+        据国际能源署（IEA）《中国能源体系碳中和路线图》及公开研究汇总，中国二氧化碳排放的分部门结构与欧美存在显著差异：<strong>电力与供热部门占约 43%–48%</strong>（第一大排放源），<strong>工业部门（含钢铁、水泥、化工等工艺排放）占约 33%–36%</strong>，<strong>交通运输部门占约 8%</strong>，<strong>建筑部门直接排放占约 5%–6%</strong>。电力与工业合计约占八成，决定了中国脱碳必须采取「绿电替代 + 工业绿氢/电气化」与「交通/建筑灵活互动」双轨并进的策略。
+      </p>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-13-cn-emissions.png" alt="中国二氧化碳排放分部门结构柱状图" loading="lazy">
+        <figcaption>图 13-1：中国二氧化碳排放分部门占比结构（电热与工业合计占约八成；数据来源：IEA《中国能源体系碳中和路线图》）。</figcaption>
+      </figure>
+      <p>不同时间尺度的供需波动需要差异化的耦合与平衡手段：</p>
+      <ul>
+        <li><strong>日内波动</strong>：电化学电池、抽水蓄能、小型储热、需求侧管理（新能源汽车充电、工业错峰）以及跨时区东西向电网。</li>
+        <li><strong>周际波动</strong>：储氢/甲烷化学储能、大型蓄热、水库以及全国骨干特高压电网。</li>
+        <li><strong>季节性波动</strong>：长时化学储能（氢/甲烷）、跨季储热、西南大水库群以及跨纬度南北向电网。</li>
+      </ul>
+
+      <h2 id="sec-heat-transport">2. 建筑供热与陆路交通</h2>
+      <p>
+        从终端能效看，直接电气化（热泵利用环境热源、电动驱动替代内燃机）远高于先制氢再燃烧或合成电燃料（e-fuels）的路线；但需注意「效率不等于成本」，在风光资源极度廉价的「沙戈荒」大基地，绿电制氢/合成氨与电燃料仍具显著经济竞争力。电转气/液（<strong>Power-to-Gas/Liquid, P2G/L</strong>）利用电解水制取氢气 $\mathrm{H}_2$，再与碳氧化物合成甲烷 $\mathrm{CH}_4$、绿色甲醇或液态烃类 $\mathrm{C}_n\mathrm{H}_m$，兼具长周期储能与工业原料双重价值（注意氢气的体积能量密度约为天然气的 1/3）。
+      </p>
+
+      <h3 id="sub-link-model">多能流转换图建模（pIES 拓扑）</h3>
+      <p>
+        在优化模型中，我们将电网拓扑扩展至多种能量载体（电力、氢气、甲烷、低温热力等），节点 $i$ 代表各自能量载体的守恒点，而边 $\ell$ 代表跨载体能量转换设备（热泵、电解槽、燃料电池、燃气锅炉等）。引入可能随时间变化的转换效率 $\eta_{\ell,t}$（例如空气源热泵性能系数随室外气温变化），节点平衡方程改写为：
+      </p>
+      <div class="math-block">
+        $$\sum_s g_{i,s,t} - \sum_\ell \alpha_{i\ell t} f_{\ell,t} = d_{i,t} \quad \leftrightarrow \quad \lambda_{i,t}$$
+      </div>
+      <p>
+        其中若转换边 $\ell$ 始于节点 $i$ 则 $\alpha_{i\ell t} = 1$，若止于节点 $i$ 则 $\alpha_{i\ell t} = -\eta_{\ell,t}$，其余为 0；转换过程通常单向受限 $0 \le f_{\ell,t} \le F_\ell$（在开源综合能源计算平台 <strong>pIES</strong> 中，各类跨载能转换设备如热泵、燃气锅炉、电制冷机与 CHP 等均通过可视化多能拓扑画布上的设备节点与电/热/冷/气端口连线建模，并在 <code>.device.yaml</code> 中声明转换效率与物理方程）。
+      </p>
+
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-13-sector-network.png" alt="电-热-氢-甲烷-交通多部门耦合网络拓扑示意图" loading="lazy">
+        <figcaption>图 13-2：多部门耦合多能流网络拓扑示意（电力、交通、供热、氢气与甲烷母线通过能量转换环节互联；图源：原讲义第 24 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+      </figure>
+      <h3 id="sub-transport">中国新能源汽车、DSM 与 V2G</h3>
+      <p>
+        中国已建成全球规模最大的新能源汽车与充换电生态：按中汽协「新能源汽车新车销量占汽车新车总销量」统一口径，2024 年中国新能源汽车销量达 <strong>1,286.6 万辆</strong>（占比 <strong>40.9%</strong>），2025 年销量进一步增至 <strong>1,649 万辆</strong>（全年占比 <strong>47.9%</strong>，其中 2025 年 12 月单月达 <strong>52.3%</strong>）；截至 2024 年底全国充电基础设施累计达 <strong>1,281.8 万台</strong>（桩车增量比 1:2.7）。海量车载动力电池正从单纯的新增负荷转变为优质分布式灵活性资源：
+      </p>
+      <ul>
+        <li><strong>超大城市 V2G 削峰填谷实证（Li, Li, Xiong, Tao et al., <em>Nature Communications</em>, 2025, DOI: <code>10.1038/s41467-025-65073-8</code>）</strong>：基于中国四大超大城市真实出行与充电行为建模，证实私家车车网互动（V2G）在城市电网削峰填谷中具有显著潜力，全面快充情景下可降低电网峰谷比 <strong>0%–12%</strong>。</li>
+        <li><strong>需求侧灵活资源（DSFR）宏观降本效应（Wei, Zhang, Du, Kang et al., <em>iScience</em>, 2025, DOI: <code>10.1016/j.isci.2025.112372</code>）</strong>：中国 2060 碳中和电力系统模型表明，电动汽车柔性充电与电制氢是需求侧灵活性的最大贡献者；综合引入占峰值负荷 25% 的需求侧灵活资源，可降低碳中和电力系统转型总成本约 <strong>20%</strong>、削减气电需求 <strong>42%</strong>。</li>
+        <li><strong>用户参与意愿驱动的可扩展性（Han, Wang, Zhou et al., <em>iScience</em>, 2026, DOI: <code>10.1016/j.isci.2026.115763</code>）</strong>：实证评估了激励机制与用户行为偏好下中国 V2G 资源的经济性与规模化推广路径。</li>
+      </ul>
+
+      <h3 id="sub-heating">中国北方清洁取暖、热泵与「煤改电」</h3>
+      <p>
+        热泵的能效核心指标是性能系数（Coefficient of Performance, COP），其与冷热源温差成反比：
+      </p>
+      <div class="math-block">
+        $$\mathrm{COP} = \frac{\text{从低温热源搬运至高温热汇的热量}}{\text{输入电功}} \propto \frac{1}{T_{\mathrm{sink}} - T_{\mathrm{source}}}$$
+      </div>
+      <p>
+        因此，地下土壤温度稳定的地源热泵（GSHP）全年 COP 保持平稳，而空气源热泵（ASHP）在冬季严寒期 COP 会显著下降。据清华大学建筑节能研究中心报告，中国北方城镇供暖能耗约 <strong>2.14 亿吨标准煤/年</strong>（占全国建筑运行总能耗约 20%）。截至 <strong>2024 年底</strong>，中国北方地区冬季<strong>清洁取暖率已达 83%</strong>，累计替代散煤超过 <strong>4 亿吨</strong>（国家能源局），形成了「城镇超低排放热电联产 + 工业余热 + 核能供暖」与「农村及城郊空气源/地源热泵 + 蓄热式电锅炉 + 生物质成型燃料」并举的格局。
+      </p>
+      <div class="callout tip">
+        <div class="callout-title">pIES 真实求解实跑示范（Run 5：中国华北工业园区 8,760 h 电-热多能耦合优化）</div>
+        <p>
+          调用真实 pIES 流水线（<code>iesplan 1.11.0</code> + 官方内置 <code>pv</code> / <code>heat_pump</code> / <code>thermal_storage</code> / <code>gas_boiler</code> / <code>grid_connection</code> + <code>ies.evaluator.carbon_reliability@1.1.0</code>），对华北典型工业园区（年电负荷 4,200 MWh、年热负荷 3,200 MWh<sub>th</sub>，光伏上限 1,500 kWp / 1,380 h/a，空气源热泵 $\mathrm{COP}=3.0$，华北 1–10 kV 峰平谷电价 1.12 / 0.72 / 0.38 元/kWh，余电上网 0.35 元/kWh，工业气价 3.50 元/m<sup>3</sup>，电网碳排因子 0.5366 tCO<sub>2</sub>/MWh，天然气 2.162 kgCO<sub>2</sub>/m<sup>3</sup>，10 年期 $r = 6\%$）开展全年 8,760 h 联合优化（求解耗时 2.21 s / 9.13 s，均求得全局最优）：
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>pIES 实跑对比指标（8,760 h）</th>
+              <th class="num">基准情景（纯电网+燃气锅炉）</th>
+              <th class="num">耦合优化（PV+ASHP+TES）</th>
+              <th class="num">耦合改造净变化（$\Delta$）</th>
+              <th>单位</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>最优设备配置</td>
+              <td class="num">燃气锅炉 1,500.0 kW</td>
+              <td class="num">PV 1,500 kWp + ASHP 1,081.36 kW<sub>th</sub> + TES 1,774.09 kWh / 357.62 kW + 锅炉 0 kW</td>
+              <td class="num"><strong>供热 100% 电气化</strong></td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>初始投资 CAPEX</td>
+              <td class="num">57.00</td>
+              <td class="num">663.45</td>
+              <td class="num"><strong>+606.45</strong></td>
+              <td>万元</td>
+            </tr>
+            <tr>
+              <td>首年净运行费用（电+气−售电）</td>
+              <td class="num">468.19</td>
+              <td class="num">252.38</td>
+              <td class="num"><strong>−215.81</strong></td>
+              <td>万元/a</td>
+            </tr>
+            <tr>
+              <td>10 年全周期 NPV（$r = 6\%$）</td>
+              <td class="num">−3,502.92</td>
+              <td class="num">−2,521.03</td>
+              <td class="num"><strong>+981.89</strong></td>
+              <td>万元</td>
+            </tr>
+            <tr>
+              <td>增量投资静态回收期</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td class="num"><strong>2.81</strong></td>
+              <td>年</td>
+            </tr>
+            <tr>
+              <td>年电网购电 / 光伏发电 / 气耗</td>
+              <td class="num">4,200.0 / 0.0 / 356,625 m<sup>3</sup></td>
+              <td class="num">3,411.0 / 2,070.0 / 0 m<sup>3</sup></td>
+              <td class="num">−789.0 / +2,070.0 / −356,625</td>
+              <td>MWh / m<sup>3</sup></td>
+            </tr>
+            <tr>
+              <td>蓄热罐年放热（谷电充热占比）</td>
+              <td class="num">0.00</td>
+              <td class="num">501.56（39.1%）</td>
+              <td class="num">+501.56</td>
+              <td>MWh<sub>th</sub>/a</td>
+            </tr>
+            <tr>
+              <td>年碳排放总量</td>
+              <td class="num">3,024.74</td>
+              <td class="num">1,830.33</td>
+              <td class="num"><strong>−1,194.41（−39.49%）</strong></td>
+              <td>tCO<sub>2</sub>/a</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-13-run5-park-coupling.png" alt="pIES Run 5 华北工业园区 8760 h 电热耦合年化成本与碳排对比图" loading="lazy">
+        <figcaption>图 13-3：pIES Run 5 华北工业园区 8,760 h 电-热多能耦合实跑对比（左：年化投资与净运行费用拆分；右：碳排放结构下降 39.49%；图源：基于 pIES <code>run5_park_sector_coupling.json</code> 实算数据绘制）。</figcaption>
+      </figure>
+      <figure class="video-figure">
+        <video class="video-player" controls preload="none" poster="/images/tutorials/es-cases/10-run5-park-topology.webp">
+          <source src="/videos/run5-park-walkthrough-zh.mp4" type="video/mp4">
+          您的浏览器不支持 HTML5 视频播放。<a href="/videos/run5-park-walkthrough-zh.mp4">点击下载中文实操录屏 MP4（3.07 MB）</a>
+        </video>
+        <figcaption>视频 13-1：pIES v2.0.0 Run 5 华北工业园区电-热耦合从零建模 7 步全流程实操录屏（空工作区新建项目 → 4 份 8,760 h CSV 上传 → 空白画布逐台拖拽连线与渐进输入 → 财务与规划约束 → 校验与 5 阶段任务求解进度 → 调度曲线与碳排评价，55.6 s，3.07 MB，1440×900）。</figcaption>
+      </figure>
+      <p>
+        <strong>年度电-热能量平衡与碳排闭合核验</strong>（残差均为 <code>0.000000 MWh</code>，完整 JSON 见 <a href="pies-cases/README.md"><code>pies-cases/README.md</code></a>）：
+      </p>
+      <ul>
+        <li><strong>基准情景 5A</strong>：电平衡为电网购电 $4,200.00\text{ MWh}_e = 4,200.00\text{ MWh}_e$ 园区电负荷；热平衡为燃气锅炉消耗 $356,625.44\text{ m}^3$ 天然气（$356,625.44 \times 9.97\text{ kWh/m}^3 \times 0.90 = 3,200.00\text{ MWh}_{\mathrm{th}}$）；碳排为电网 $2,253.72 +$ 燃气 $771.02 = 3,024.74\text{ tCO}_2\text{/a}$。</li>
+        <li><strong>耦合情景 5B</strong>：电平衡为光伏发电 $2,070.00$（自用 $1,877.39 +$ 上网 $192.61$）$+$ 电网购电 $3,410.98 - $ 余电上网 $192.61 = 4,200.00$ 园区电负荷 $+ 1,088.37\text{ MWh}_e$ 热泵耗电；热平衡为热泵产热 $3,265.12$（$\mathrm{COP}=3.0$）$+$ 储热放热 $501.56 - $ 储热充热 $566.68 = 3,200.00\text{ MWh}_{\mathrm{th}}$ 热负荷（其中储热净差 $65.12\text{ MWh}_{\mathrm{th}} =$ 充放转换损耗 $43.57 +$ 静态散热损耗 $22.26\text{ [}0.4\%\text{/h]} +$ 首尾 SOC 变化 $-0.71\text{ MWh}_{\mathrm{th}}$，由初值 $0.8870$ 降至终值 $0.1774\text{ MWh}_{\mathrm{th}}$）；碳排为 $1,830.33\text{ tCO}_2\text{/a}$。</li>
+      </ul>
+
+      <h3 id="sub-decarb-path">建筑节能与零碳协同路径</h3>
+      <p>
+        建筑电气化必须与电源清洁化、蓄热灵活性协同推进。Zhu, Liang, Zhang, Meng et al.（<em>iScience</em>, 2025, DOI: <code>10.1016/j.isci.2025.111775</code>）针对华北「2+26」城市「煤改电」（Coal-to-Electricity）政策开展了区域电力系统调度评估：在高比例可再生能源配合下，「煤改电」可使供暖碳排放最多削减 <strong>2/3</strong>；但在冬季寒潮叠加风光低谷期，大规模电采暖会显著放大电力系统失负荷概率（LOLP）与电价波动，亟须配套蓄热罐（TES）、建筑围护结构节能改造与跨区电网互济共同平抑冬季尖峰。伴随碳价攀升与电转气/柔性负荷规模化，高比例新能源电力市场中的零电价时段与弃风弃光率也将显著收敛。
+      </p>
+
+      <h2 id="sec-industry">3. 工业、航运与航空</h2>
+
+      <h3 id="sub-steel-cement">中国钢铁氢冶金、水泥与碳管理</h3>
+      <p>
+        工业部门的排放既来自高温工艺燃料燃烧（100 °C 以上难以用常规热泵满足），也来自化学反应过程本身。中国在全球重工业脱碳中处于核心地位：中国粗钢年产量约 <strong>10 亿吨</strong>（占全球 <strong>50%–55%</strong>，其中高炉-转炉长流程占约 <strong>90%</strong>，高于全球 73% 均值）；2024 年水泥产量约 <strong>18.25 亿吨</strong>（占全球 <strong>47%–53%</strong>，碳酸盐分解工艺排放占约 60%）。
+      </p>
+      <ul>
+        <li><strong>钢铁氢直接还原（H<sub>2</sub>-DRI）</strong>：传统高炉用焦炭还原铁矿石（$2\mathrm{Fe}_2\mathrm{O}_3 + 3\mathrm{C} \to 4\mathrm{Fe} + 3\mathrm{CO}_2$）；脱碳路线是利用绿氢直接还原（$\mathrm{Fe}_2\mathrm{O}_3 + 3\mathrm{H}_2 \to 2\mathrm{Fe} + 3\mathrm{H}_2\mathrm{O}$）配合电弧炉。中国<strong>河钢集团</strong>已投运全球首例 <strong>120 万吨级氢冶金示范工程</strong>（一期直接还原铁金属化率 &gt; 94%），<strong>中国宝武</strong>同步推进富氢碳循环高炉与「核能-制氢-冶金」研发。最新研究 Wang, Chen, Tao &amp; Wen（<em>Nature Communications</em>, 2025, DOI: <code>10.1038/s41467-025-59730-1</code>）对中国 <strong>570 座钢铁生产单元</strong>开展 1 km×1 km 高分辨率匹配评估，指出盲目铺开 H<sub>2</sub>-DRI 会受限于风光资源空间分布不均，必须与区域绿电布局及「西氢东送」协同优化。</li>
+        <li><strong>水泥工艺排放与碳管理（CCS/CCU/CDR）</strong>：石灰石煅烧（$\mathrm{CaCO}_3 \to \mathrm{CaO} + \mathrm{CO}_2$）难以通过燃料替代消除，必须依赖碳捕集与封存（CCS）或利用（CCU）。国际政策基准方面，欧盟《净零工业法案》规划 2030 年实现 50 MtCO<sub>2</sub>/a 封存、2050 年总捕集约 450 MtCO<sub>2</sub>/a（德国 OGE 规划初期 50 MtCO<sub>2</sub>/a 液态 $\mathrm{CO}_2$ 骨干管网）。<strong>中国制度对照</strong>：中国同步加速工业 CCUS 示范，并已正式批准将<strong>钢铁、水泥、铝冶炼</strong>三大高排放行业纳入全国碳排放权交易市场，以碳定价驱动工业工艺减排与碳捕集商业化。</li>
+      </ul>
+
+      <h3 id="sub-chemicals-fuels">煤化工绿氢脱碳与合成燃料</h3>
+      <p>
+        化工行业不仅需要工艺热，还需含碳/氢原料制备合成氨（$\mathrm{NH}_3$，哈伯-博世法）、乙烯（$\mathrm{C}_2\mathrm{H}_4$）与甲醇（$\mathrm{CH}_3\mathrm{OH}$）。据 Guo, Peng, Tian &amp; Mauzerall（<em>Nature Communications</em>, 2023, DOI: <code>10.1038/s41467-023-43540-4</code>），中国煤化工行业 2020 年排放达 <strong>1.1 GtCO<sub>2</sub>eq</strong>（占全国 9%），预计 2030 年升至 <strong>1.3 GtCO<sub>2</sub>eq</strong>；因地制宜利用当地廉价光伏或风电电解水制氢/制氧替代煤气化制氢，可削减 2030 年基准排放的 <strong>53%</strong>，平均减排成本低至 <strong>9 元/tCO<sub>2</sub>eq</strong>（内蒙古、陕西、宁夏、新疆四省区实现净成本节约）。
+      </p>
+      <p>
+        在交通燃料特性上，氢气质量能量密度（MJ/kg）极高，但体积能量密度（MJ/L）远逊于液态烃类燃料——因此远洋航运（倾向于绿色甲醇、绿氨或液氢）与航空（倾向于费托合成煤油或生物质可持续航空燃料 SAF）对高体积能量密度的合成燃料存在刚性需求。
+      </p>
+
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-13-carbon-flows.png" alt="全行业脱碳下的跨部门碳流与能源流耦合拓扑图" loading="lazy">
+        <figcaption>图 13-4：全行业深度脱碳场景下的电力、氢能、甲烷、碳捕集（CC/DAC）与合成烃类跨部门物质能量流（图源：原讲义第 70 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+      </figure>
+      <h2 id="sec-biomass">4. 生物质能的中国国情定位</h2>
+      <p>
+        不同于欧美部分地区占用耕地种植玉米、油菜等第一代能源作物的路线，中国严守 <strong>18 亿亩耕地红线</strong>，始终坚持<strong>「不与人争粮、不与粮争地」</strong>原则，严控粮食作物生物燃料，将生物质能源化利用聚焦于农林废弃物与有机残余物。
+      </p>
+      <p>
+        据<strong>农业农村部</strong>全国农作物秸秆资源台账监测，中国年农作物秸秆产生量超 <strong>8.6 亿吨</strong>，其中<strong>可收集量约 7.33 亿吨/年</strong>。随着电力与陆路交通全面电气化，这些第二代先进生物质资源正优先投向真正需要碳原子或难减排的领域：包括秸秆打捆直燃/成型燃料北方清洁供暖、生物质气化制绿色甲醇与可持续航空燃料（SAF），以及耦合 BECCS 提供负排放支撑。
+      </p>
+
+      <h2 id="sec-open-modelling">5. 开源能源建模与 pIES</h2>
+      <p>
+        <strong>开源能源建模（Open Energy Modelling）</strong>倡导从开源软件、开放数据到开放出版的全流程透明化：任何研究者或公众均可自由下载、审查、修改并复现模型。面对大规模能源基础设施投资决策，开源能够消除「黑箱」、避免重复造轮子、借助社区纠错提升研究质量，并增强公众对复杂基础设施权衡的信任。
+      </p>
+      <div class="callout info">
+        <div class="callout-title">openmod 倡议与开源综合能源计算平台 pIES</div>
+        <p>
+          <strong>openmod-initiative.org</strong> 自 2014 年在柏林创立以来，已汇聚全球（除南极洲外）700 余名高校、研究机构与行业建模者，持续推动能源建模领域的代码开源与数据开放。在本地化工程实践方面，开源综合能源计算平台 <strong>pIES</strong>（基于 MPL-2.0 协议，详见 <a href="https://pies.maopao.fun/zh/" target="_blank" rel="noopener noreferrer">pies.maopao.fun</a>）将多能拓扑可视化建模、内置工业级 HiGHS 求解器的 MILP 构模引擎与完整税后财务评价整合于同一本地浏览器工作台，支持 10–25 年逐时/半小时连续步长的容量扩展与运行调度联合优化，覆盖光伏、风电、电池储能、蓄热罐、热泵、燃气锅炉、电制冷机、热电联产（CHP）及电网/管网等多部门耦合设备，并提供模块化扩展市场与标准 MCP 接口支持 AI 协同分析。
+        </p>
+      </div>
+
+      <h2 id="sec-conclusions">6. 总结</h2>
+      <ul>
+        <li>中国电力供热与工业合计贡献约 80% 的碳排放，仅靠电力脱碳远远不够，必须同步推进建筑供热、新能源汽车交通与重工业的深度部门耦合。</li>
+        <li>通过直接电气化（新能源汽车、热泵）及绿氢/合成燃料（煤化工、氢冶金、航运航空），既能高效消纳低成本绿电，又能释放 V2G、蓄热与柔性制氢带来的跨部门降本红利（需求侧灵活性可降本约 20%）。</li>
+        <li>政策层面需强化全国碳市场向钢铁、水泥、铝冶炼扩围的碳定价信号，并完善分时电价、V2G 结算与清洁取暖配套机制。</li>
+        <li>面对成本演化、气候波动与用户行为等诸多不确定性，坚持开源建模与透明化工具链（如 pIES）至关重要。</li>
+      </ul>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="讲义翻页">
+          <a class="pager-link pager-prev" href="es-12-dynamics.html">
+            <span class="pager-label">上一讲</span>
+            <span class="pager-title">第 12 讲：能源系统长期演化动力学</span>
+          </a>
+          <a class="pager-link pager-next" href="es-14-research_topics.html">
+            <span class="pager-label">下一讲</span>
+            <span class="pager-title">第 14 讲：前沿研究专题</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>原著信息：Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin（2025 夏季学期） · Copyright © Tom Brown, 2018–2025（另有署名标注的第三方材料除外） · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>；本中文网页版已做本地化翻译与改编（修订日期：2026 年 12 月 23 日），将通用欧洲案例替换为中国实证数据与文献。</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← 返回课程目录（Energy Systems 2025）</a></span>
+            <span>基于 pies_web 视觉规范构建</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? '浅色模式' : '深色模式';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

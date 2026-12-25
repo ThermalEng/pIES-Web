@@ -9,6 +9,7 @@ import { runValidation } from '../validation'
 import { request } from '../../shared/http'
 import type {
   ConnectionInput,
+  DeviceEconomics,
   DeviceInput,
   DeviceKind,
   DraftModelSection,
@@ -17,8 +18,9 @@ import type {
 } from '../../types'
 import type {
   ClonePrototypePayloadDto,
+  QuoteMatchInfoDto,
   SaveDeviceToLibraryRequestDto,
-  UnboundSeedNoticeDto,
+  TaxCategoryRemappingDto,
 } from './contracts'
 import { connectionName, modelSectionFromView } from './mappers'
 
@@ -42,38 +44,43 @@ export async function sendCommands(
 export async function clonePrototype(
   projectId: number,
   input: {
-    artifactId?: number
-    prototypeId?: string
+    prototypeId: string
     name: string
     assetOrigin?: DeviceKind
     position?: { x: number; y: number }
+    economics?: DeviceEconomics
   },
 ): Promise<{
   revision: number
   deviceName: string
   sourcePrototype: SourcePrototypeRef | null
-  unboundNotices: UnboundSeedNoticeDto[]
+  quoteMatch: QuoteMatchInfoDto | null
+  taxCategoryRemappings: TaxCategoryRemappingDto[]
 }> {
   const payload: ClonePrototypePayloadDto = {
     name: input.name,
-    ...(input.artifactId !== undefined ? { artifact_id: input.artifactId } : {}),
-    ...(input.prototypeId !== undefined ? { prototype_id: input.prototypeId } : {}),
+    prototype_id: input.prototypeId,
     ...(input.assetOrigin !== undefined ? { asset_origin: input.assetOrigin } : {}),
     ...(input.position !== undefined ? { position: input.position } : {}),
+    ...(input.economics !== undefined ? { economics: input.economics } : {}),
   }
   const { revision, results } = await sendCommands(projectId, [
     { type: 'model.clone_prototype', payload: payload as unknown as Record<string, unknown> },
   ])
   const cmdResult = results?.[0]?.result ?? {}
-  const notices = Array.isArray(cmdResult.unbound_notices)
-    ? (cmdResult.unbound_notices as UnboundSeedNoticeDto[])
+  const remappings = Array.isArray(cmdResult.tax_category_remappings)
+    ? (cmdResult.tax_category_remappings as TaxCategoryRemappingDto[])
     : []
+  const quoteMatch =
+    cmdResult.quote_match && typeof cmdResult.quote_match === 'object'
+      ? (cmdResult.quote_match as QuoteMatchInfoDto)
+      : null
   const sourceProto =
     cmdResult.source_prototype && typeof cmdResult.source_prototype === 'object'
       ? (cmdResult.source_prototype as SourcePrototypeRef)
       : null
   const deviceName = typeof cmdResult.device === 'string' && cmdResult.device ? cmdResult.device : input.name
-  return { revision, deviceName, sourcePrototype: sourceProto, unboundNotices: notices }
+  return { revision, deviceName, sourcePrototype: sourceProto, quoteMatch, taxCategoryRemappings: remappings }
 }
 
 /** 画布节点深拷贝（model.duplicate_device）。 */
@@ -115,7 +122,6 @@ export async function upsertDevice(
 ): Promise<{ revision: number }> {
   const payload: Record<string, unknown> = { name: input.name }
   if (input.asset_origin !== undefined) payload.asset_origin = input.asset_origin
-  else if (input.kind !== undefined) payload.asset_origin = input.kind
   if (input.names !== undefined) payload.names = input.names
   if (input.source_prototype !== undefined) payload.source_prototype = input.source_prototype
   if (input.properties !== undefined) payload.properties = input.properties
@@ -177,7 +183,6 @@ export async function saveDeviceToLibrary(
     tier: body.tier,
     tags: body.tags,
     include_economics: body.include_economics,
-    include_seed_data: body.include_seed_data,
   }
   if (body.revision !== undefined) {
     payload.revision = body.revision

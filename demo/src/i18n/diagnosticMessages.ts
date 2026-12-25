@@ -33,17 +33,5 @@ function projectLocale(lang: 'zh-CN' | 'en-US'): Record<string, string> {
   return out
 }
 
-export const diagnosticMessagesZh: Record<string, string> = {
-  ...projectLocale('zh-CN'),
-  'ies.demo.compute_disabled':
-    '在线演示环境为纯前端预计算模式，不开放实时计算求解。您可直接前往「任务中心」或「结果分析」浏览已封存的完整优化结果，或按官网指南一键本地安装体验完整功能。',
-  'ies.demo.readonly_blocked':
-    '在线演示环境为只读预览模式，不支持修改、删除或上传保存。如需完整建模与计算能力，请访问 pies.maopao.fun 一键本地安装。',
-}
-export const diagnosticMessagesEn: Record<string, string> = {
-  ...projectLocale('en-US'),
-  'ies.demo.compute_disabled':
-    'Online Demo runs in pure-frontend precomputed mode without a live solver. Open Tasks or Results to inspect the full sealed optimization evidence, or install pIES locally at pies.maopao.fun.',
-  'ies.demo.readonly_blocked':
-    'Online Demo runs in read-only preview mode (saving, deleting, and uploads are disabled). Install pIES locally at pies.maopao.fun for full editing and computation.',
-}
+export const diagnosticMessagesZh: Record<string, string> = projectLocale('zh-CN')
+export const diagnosticMessagesEn: Record<string, string> = projectLocale('en-US')

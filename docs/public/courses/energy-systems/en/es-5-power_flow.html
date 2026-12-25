@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lecture 5: Power Flow — Energy Systems Lecture Notes</title>
+  <meta name="description" content="TU Berlin Energy Systems 2025 Lecture 5 (China-localized edition): Graph theory, linear DC power flow, PTDF matrix, Chinese inter-regional transmission congestion & UHV evidence, and full AC power flow equations.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="../es-5-power_flow.html">
+  <link rel="alternate" hreflang="en" href="es-5-power_flow.html">
+  <script defer src="../vendor/katex/katex.min.js"></script>
+  <script defer src="../vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>Energy Systems Lecture Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a class="nav-link" href="index.html">Course Index</a>
+        <a class="nav-link" href="pies-cases-guide.html">pIES Cases &amp; Comparison</a>
+        <a class="lang-switch" href="../es-5-power_flow.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">Dark Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Lecture Contents">
+      <div class="toc-title">Contents</div>
+      <ul class="toc-list">
+        <li><a href="#sec-1">1. Graph Theory</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-1-1">Network Definition &amp; Adjacency Matrix</a></li>
+            <li><a class="toc-sub" href="#sec-1-2">Degree, Degree Matrix &amp; Laplacian</a></li>
+            <li><a class="toc-sub" href="#sec-1-3">Incidence Matrix &amp; Cycle Matrix</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-2">2. Computing the Linear Power Flow</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-2-1">Load Flow Problem &amp; DC Analogy</a></li>
+            <li><a class="toc-sub" href="#sec-2-2">Kirchhoff's Laws &amp; 3-Node Example</a></li>
+            <li><a class="toc-sub" href="#sec-2-3">Solving via Voltage Angles &amp; PTDF</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-3">3. Consequences of Limiting Power Transfers</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-3-1">Line Loading Limits &amp; Redispatch</a></li>
+            <li><a class="toc-sub" href="#sec-3-2">Inter-Regional Transmission &amp; Backup Reduction</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-4">4. Full Power Flow Equations</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-4-1">Alternating Current &amp; Sinusoidal Waves</a></li>
+            <li><a class="toc-sub" href="#sec-4-2">Resistive, Capacitive &amp; Inductive Loads</a></li>
+            <li><a class="toc-sub" href="#sec-4-3">Complex Power &amp; Three Linearisation Assumptions</a></li>
+            <li><a class="toc-sub" href="#sec-4-4">Three-Phase Power</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 05</span>
+        <span class="meta-pill">Summer Semester 2025</span>
+        <span class="pies-carrier pies-carrier--elec">Power Network</span>
+      </div>
+
+      <h1>Lecture 5: Power Flow</h1>
+      <p class="lead">
+        Given a power injection pattern at the nodes of a network, how do we find the active power flows on every transmission line? Starting from graph theory, this lecture derives three equivalent formulations of the linear DC power flow (via line flows, nodal voltage angles, and Power Transfer Distribution Factors, PTDF), examines how thermal line loading limits constrain renewable integration and dispatch (illustrated with Chinese curtailment data and a pIES corridor-congestion run), and derives the linearisation assumptions from the full AC circuit physics and three-phase power fundamentals.
+      </p>
+
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Independent Cycles</div>
+          <div class="pies-kpi-value">$L - N + 1$</div>
+          <div class="pies-kpi-sub">Nullity of incidence matrix $K$</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Small-Angle Regime</div>
+          <div class="pies-kpi-value">$\le 30^\circ$</div>
+          <div class="pies-kpi-sub">$\sin(\theta_i - \theta_j) \approx \theta_i - \theta_j$</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">EHV / UHV Line Ratio</div>
+          <div class="pies-kpi-value">$X \gg R$</div>
+          <div class="pies-kpi-sub">China 500/1,000 kV &amp; EU 380 kV: $X \approx 10R$</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Grid Frequency</div>
+          <div class="pies-kpi-value">50 Hz</div>
+          <div class="pies-kpi-sub">China &amp; Europe 50 Hz (German rail 16.7 Hz)</div>
+        </div>
+      </div>
+
+      <h2 id="sec-1">1. Graph Theory</h2>
+
+      <p>
+        The goal of a power/load flow analysis is to find the active power flows $f_\ell$ in the lines of a network given a power injection pattern $P_i$ at the nodes. For example, given nodal injections $P_i = (50, 50, 0, -100)^\top$ on a 4-node network, what are the flows in lines 1–4? To answer this systematically, we first introduce the matrix representations of network topology from graph theory.
+      </p>
+
+      <h3 id="sec-1-1">Network Definition &amp; Adjacency Matrix</h3>
+      <p>
+        Following Newman, a network (graph) is a collection of vertices (nodes) joined by edges (links). More precisely (Bollobás), an undirected graph $G$ is an ordered pair of disjoint sets $(V, E)$ such that the edge set $E$ is a subset of the set $V^{(2)}$ of unordered pairs of vertices $V$. A graph with $N$ vertices (the order of the graph) and $L$ edges (the size of the graph) can be specified by its edge list. For instance, a 6-vertex, 7-edge graph has vertices $\{1, 2, 3, 4, 5, 6\}$ and edges $(1,2)$, $(1,3)$, $(1,6)$, $(2,3)$, $(3,4)$, $(4,5)$, $(4,6)$.
+      </p>
+      <p>
+        The adjacency matrix $A \in \mathbb{R}^{N \times N}$ has components:
+      </p>
+      <div class="math-block">
+        $$A_{ij} = \begin{cases} 1 & \text{if there is an edge between vertices } i \text{ and } j \\ 0 & \text{otherwise} \end{cases}$$
+      </div>
+      <p>
+        For the 6-vertex simple undirected graph above, $A$ is symmetric with zero diagonal elements:
+      </p>
+      <div class="math-block">
+        $$A = \begin{pmatrix}
+        0 & 1 & 1 & 0 & 0 & 1 \\
+        1 & 0 & 1 & 0 & 0 & 0 \\
+        1 & 1 & 0 & 1 & 0 & 0 \\
+        0 & 0 & 1 & 0 & 1 & 1 \\
+        0 & 0 & 0 & 1 & 0 & 0 \\
+        1 & 0 & 0 & 1 & 0 & 0
+        \end{pmatrix}$$
+      </div>
+      <ul>
+        <li><strong>Multigraph:</strong> There can be more than one parallel edge between a pair of vertices (e.g., $A_{16} = A_{61} = 3$, $A_{23} = A_{32} = 2$).</li>
+        <li><strong>Self-edges (Self-loops):</strong> A vertex can connect to itself; by convention $A_{ii} = 2$ for one self-edge.</li>
+        <li><strong>Weighted networks:</strong> Each edge can carry a positive or negative weight (e.g., susceptance or admittance).</li>
+        <li><strong>Components:</strong> A disconnected network splits into subgroups of vertices with no inter-group edges; its adjacency matrix takes a block-diagonal form.</li>
+        <li><strong>Directed networks (Digraphs):</strong> Each edge points from one vertex to another ($A_{ij} = 1$ if there is an edge from $j$ to $i$), yielding an asymmetric adjacency matrix in general.</li>
+      </ul>
+
+      <h3 id="sec-1-2">Degree, Degree Matrix &amp; Laplacian</h3>
+      <p>
+        The degree $k_i$ of a vertex $i$ is the number of edges connected to $i$, and $\langle k \rangle$ is the average degree of the network:
+      </p>
+      <div class="math-block">
+        $$k_i = \sum_{j=1}^n A_{ij}, \qquad \langle k \rangle = \frac{1}{n}\sum_i k_i = \frac{1}{n}\sum_{i=1}^n \sum_{j=1}^n A_{ij}$$
+      </div>
+      <p>
+        In our 6-vertex example, $k_5 = 1$, $k_2 = k_6 = 2$, $k_1 = k_3 = k_4 = 3$, and $\langle k \rangle = 2.33$. The degree matrix $D$ is diagonal with $D_{ii} = k_i$ and $D_{ij} = 0$ for $i \neq j$.
+      </p>
+      <p>
+        The Laplacian matrix $L \in \mathbb{R}^{N \times N}$ for an undirected graph is defined as:
+      </p>
+      <div class="math-block">
+        $$L = D - A = \begin{pmatrix}
+        3 & -1 & -1 & 0 & 0 & -1 \\
+        -1 & 2 & -1 & 0 & 0 & 0 \\
+        -1 & -1 & 3 & -1 & 0 & 0 \\
+        0 & 0 & -1 & 3 & -1 & -1 \\
+        0 & 0 & 0 & -1 & 1 & 0 \\
+        -1 & 0 & 0 & -1 & 0 & 2
+        \end{pmatrix}$$
+      </div>
+      <ul>
+        <li>For an undirected graph, $L$ inherits symmetry from $D$ and $A$.</li>
+        <li>Rows and columns sum to zero ($\sum_{i \in I} L_{ij} = 0, \forall j$), because each node's degree equals the number of adjacent nodes.</li>
+        <li><strong>Eigenvalues and eigenvectors:</strong> The number of eigenvectors with zero eigenvalue equals the number of connected components. For a connected graph, the unique zero eigenvector is $(1, 1, \dots, 1)^\top$, and the image of $L$ consists of differences across nodes (dimension $N - 1$). For a graph with two disconnected 3-node triangles, $L$ becomes block diagonal with two zero eigenvectors $(1,1,1,0,0,0)^\top$ and $(0,0,0,1,1,1)^\top$.</li>
+      </ul>
+
+      <h3 id="sec-1-3">Incidence Matrix &amp; Cycle Matrix</h3>
+      <p>
+        For a directed graph $G = (V, E)$ with $N$ nodes and $L$ oriented edges, the node-edge incidence matrix $K \in \mathbb{R}^{N \times L}$ has components:
+      </p>
+      <div class="math-block">
+        $$K_{i\ell} = \begin{cases} 1 & \text{if edge } \ell \text{ starts at node } i \\ -1 & \text{if edge } \ell \text{ ends at node } i \\ 0 & \text{otherwise} \end{cases}$$
+      </div>
+      <p>
+        Every column of $K$ sums to zero ($\sum_i K_{i\ell} = 0$) because each edge starts at one node ($+1$) and ends at another ($-1$). Furthermore, $K$ is directly related to the undirected Laplacian by:
+      </p>
+      <div class="math-block">
+        $$L = K K^\top \quad \Longleftrightarrow \quad L_{ij} = \sum_\ell K_{i\ell} K_{j\ell}$$
+      </div>
+      <p>
+        For $i = j$, $L_{ii} = \sum_\ell (K_{i\ell})^2 = k_i$; for $i \neq j$ with an edge between them, one of $K_{i\ell}, K_{j\ell}$ is $+1$ and the other is $-1$, giving $L_{ij} = -1$. Note that edge orientation is lost in $KK^\top$.
+      </p>
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-5-incidence-graph.png" alt="4-node directed graph for incidence matrix K" loading="lazy">
+          <figcaption>Fig. 5-1: 4-node, 4-edge directed graph used to construct the node-edge incidence matrix $K$ (Source: original slides p. 17, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-5-cycle-basis.png" alt="Independent cycle basis decomposition of a 5-edge network" loading="lazy">
+          <figcaption>Fig. 5-2: Independent cycle basis ($c_1 = f_1 + f_5 + f_4$, $c_2 = f_2 + f_3 - f_5$; the outer loop $c_3 = c_1 + c_2$ is not independent; Source: original slides p. 23, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+        </figure>
+      </div>
+      <p>
+        The kernel of $K$ (combinations of edges annihilated by $K$, $Kv = 0$) represents <strong>closed cycles</strong> in the graph: each node on a cycle has one incoming and one outgoing edge. Arranging independent cycles into the cycle matrix $C_{\ell c}$ gives $KC = 0$. Since $\dim \operatorname{im} K = N - 1$ for a connected graph, the rank-nullity theorem gives:
+      </p>
+      <div class="math-block">
+        $$L = \dim \operatorname{im} K + \dim \ker K \quad \Longrightarrow \quad \dim \ker K = L - N + 1$$
+      </div>
+      <ul>
+        <li><strong>Trees:</strong> Connected graphs with no cycles ($\dim \ker K = 0$), having a unique path between any pair of vertices and exactly $L = N - 1$ edges. A collection of trees is a forest.</li>
+        <li><strong>Planar networks:</strong> Networks that can be drawn on a plane without crossing edges (e.g., trees, road networks, and approximately power grids).</li>
+      </ul>
+
+      <h2 id="sec-2">2. Computing the Linear Power Flow</h2>
+
+      <h3 id="sec-2-1">Load Flow Problem &amp; DC Analogy</h3>
+      <p>
+        Consider $N$ nodes indexed by $i$ and $L$ directed edges indexed by $\ell$, with nodal power imbalance $p_i$ ($p_i > 0$ for net generation, $p_i < 0$ for net consumption). Ignoring losses, energy conservation requires $\sum_i p_i = 0$. Given line reactances $x_\ell$ and nodal voltage angles $\theta_i$, linear DC power flow is directly analogous to Ohm's law ($V_1 - V_2 = IR$) in DC circuits:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>DC Circuit Quantity</th>
+              <th>Symbol</th>
+              <th>Linear Power Flow Analogue</th>
+              <th>Symbol</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Current flow</td>
+              <td>$I$</td>
+              <td>Active power flow</td>
+              <td>$f_\ell$</td>
+            </tr>
+            <tr>
+              <td>Potential / voltage</td>
+              <td>$V_i$</td>
+              <td>Voltage angle</td>
+              <td>$\theta_i$</td>
+            </tr>
+            <tr>
+              <td>Resistance</td>
+              <td>$R$</td>
+              <td>Reactance</td>
+              <td>$x_\ell$</td>
+            </tr>
+            <tr>
+              <td>Ohm's Law</td>
+              <td>$I = \dfrac{V_i - V_j}{R}$</td>
+              <td>Linear power flow</td>
+              <td>$f_\ell = \dfrac{\theta_i - \theta_j}{x_\ell}$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sec-2-2">Kirchhoff's Laws &amp; 3-Node Example</h3>
+      <p>
+        <strong>Kirchhoff's Current Law (KCL)</strong> enforces nodal power conservation:
+      </p>
+      <div class="math-block">
+        $$p_i = \sum_\ell K_{i\ell} f_\ell \qquad \forall i$$
+      </div>
+      <p>
+        Only $N - 1$ of these equations are independent since $\sum_i K_{i\ell} = 0$. As soon as the network contains closed cycles ($L > N - 1$), KCL alone cannot determine the flows, and we need <strong>Kirchhoff's Voltage Law (KVL)</strong>: voltage (angle) differences around any closed cycle sum to zero. Expressing line flows via voltage angles gives:
+      </p>
+      <div class="math-block">
+        $$f_\ell = \frac{\theta_i - \theta_j}{x_\ell} = \frac{1}{x_\ell} \sum_i K_{i\ell} \theta_i \tag{1}$$
+      </div>
+      <p>
+        Because flows are invariant under a constant shift $\theta_i \to \theta_i + c$, we choose a slack/reference node $\theta_1 = 0$, leaving $N - 1$ independent angles. Eliminating $\theta_i$ yields $L - N + 1$ KVL cycle constraints directly on the line flows $f_\ell$:
+      </p>
+      <div class="math-block">
+        $$\sum_\ell C_{\ell c} x_\ell f_\ell = 0 \qquad \forall c \in \{1, \dots, L - N + 1\} \tag{2}$$
+      </div>
+      <p>
+        Combining the $N - 1$ independent KCL equations and $L - N + 1$ KVL equations gives $L$ independent linear equations for the $L$ flows $f_\ell$, solvable via sparse LU decomposition in polynomial time (dense complexity $\mathcal{O}(L^a)$, $2 < a < 3$).
+      </p>
+
+      <div class="callout info">
+        <div class="callout-title">3-Node Cycle Example</div>
+        <p>
+          Consider a 3-node triangle with equal reactances $x_\ell = x$ and nodal injections $p = (6, 0, -6)^\top$, where edge 1 runs $1 \to 2$, edge 2 runs $2 \to 3$, and edge 3 runs $3 \to 1$.
+        </p>
+        <p>
+          KCL yields $f_1 - f_3 = 6$ and $f_2 - f_1 = 0$; KVL ($C = (1, 1, 1)^\top$) yields $x(f_1 + f_2 + f_3) = 0$. Solving simultaneously gives $f_1 = 2$, $f_2 = 2$, $f_3 = -4$ (the negative sign on $f_3$ indicates flow from node 1 directly to node 3). Because the 2-edge path has double the reactance of the 1-edge path, it carries half as much power ($2$ vs. $4$).
+        </p>
+      </div>
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-5-3node-solution.png" alt="3-node cycle power flow solution" loading="lazy">
+          <figcaption>Fig. 5-3: 3-node equal-reactance cycle solution (twice the reactance on the 2-edge path carries half the flow; Source: original slides p. 39, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-5-ptdf-sensitivity.png" alt="PTDF 3rd column sensitivity example on a 4-node network" loading="lazy">
+          <figcaption>Fig. 5-4: PTDF sensitivity interpretation—unit power transfer $p_3 = +1$ to slack $p_1 = -1$ yields the 3rd column of PTDF (Source: original slides p. 48, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+        </figure>
+      </div>
+
+      <h3 id="sec-2-3">Solving via Voltage Angles &amp; PTDF</h3>
+      <p>
+        Substituting Eq. (1) into KCL with diagonal susceptance matrix $B_{\ell\ell} = 1/x_\ell$ and weighted Laplacian $L = K B K^\top$ produces a discrete Poisson equation for the $N - 1$ voltage angles $\theta_j$:
+      </p>
+      <div class="math-block">
+        $$p_i = \sum_\ell K_{i\ell} \frac{1}{x_\ell} \sum_j K_{j\ell} \theta_j = \sum_j L_{ij} \theta_j$$
+      </div>
+      <p>
+        When repeating calculations on a fixed network for many injection patterns, inverting $L$ gives the linear mapping directly in terms of the <strong>Power Transfer Distribution Factors (PTDF)</strong>:
+      </p>
+      <div class="math-block">
+        $$f_\ell = \frac{1}{x_\ell} \sum_{i,k} K_{i\ell} (L^{-1})_{ik} p_k = \sum_k \text{PTDF}_{\ell k} \, p_k$$
+      </div>
+      <p>
+        Because $L$ has a zero eigenvalue corresponding to $(1, 1, \dots, 1)^\top$ (reflecting angle gauge freedom $\theta_i \to \theta_i + c$), two standard remedies are used:
+      </p>
+      <ol>
+        <li><strong>Remove the slack node:</strong> Fix $\theta_1 = 0$, drop $p_1 = -\sum_{i=2}^N p_i$, and invert the nonsingular $(N-1) \times (N-1)$ lower-right submatrix of $L$.</li>
+        <li><strong>Moore-Penrose pseudo-inverse:</strong> Expanding $L$ in its orthonormal eigenbasis $L_{ij} = \sum_n \lambda_n e_i^n e_j^n$ and omitting $\lambda_n = 0$ gives:
+          <div class="math-block">
+            $$L_{ij}^\dagger = \sum_{n \mid \lambda_n \neq 0} \frac{1}{\lambda_n} e_i^n e_j^n, \qquad \sum_j L_{ij} L_{jk}^\dagger = \sum_{m \mid \lambda_m \neq 0} e_i^m e_k^m$$
+          </div>
+          which acts as the identity on the subspace orthogonal to $(1, 1, \dots, 1)^\top$.
+        </li>
+      </ol>
+      <p>
+        Experimentally, column $i$ of $\text{PTDF}_{\ell i}$ equals the line flows resulting from a unit transfer $p_i = +1$ to slack $p_1 = -1$. In the 4-node example with $p = (50, 50, 0, -100)^\top$, multiplying by PTDF yields $f = (50, 33.3, 66.7, 33.3)^\top$.
+      </p>
+
+      <h2 id="sec-3">3. Consequences of Limiting Power Transfers</h2>
+
+      <h3 id="sec-3-1">Line Loading Limits &amp; Redispatch</h3>
+      <p>
+        Transmission lines cannot carry infinite current: ohmic heating causes thermal sag and potential short-circuits with trees or buildings, alongside voltage and stability limits. Each line $\ell$ therefore has a thermal/transfer capacity limit $F_\ell$:
+      </p>
+      <div class="math-block">
+        $$|f_\ell| \le F_\ell$$
+      </div>
+      <p>
+        To avoid overloading lines, generator dispatch must be adjusted across nodes. Generalising Lecture 3's single-node balance to multiple nodes $i$, technologies $s$, and time steps $t$:
+      </p>
+      <div class="math-block">
+        $$p_{i,t} = \sum_s g_{i,s,t} - d_{i,t} = \sum_\ell K_{i\ell} f_{\ell,t}$$
+      </div>
+      <p>
+        Dispatchable generators satisfy $0 \le g_{i,s,t} \le G_{i,s}$, whereas variable renewables are further bounded by hourly availability $0 \le G_{i,s,t} \le 1$:
+      </p>
+      <div class="math-block">
+        $$0 \le g_{i,s,t} \le G_{i,s,t} G_{i,s} \le G_{i,s}$$
+      </div>
+      <p>
+        Whenever $g_{i,s,t} < G_{i,s,t} G_{i,s}$, renewable curtailment occurs. In Northwest and Northern ("Three-North") China, constrained UHV export corridors and limited local demand trigger upstream wind/PV curtailment and downstream thermal dispatch: National New Energy Consumption Monitoring &amp; Early Warning Center data for 2025 show provincial PV curtailment reaching <strong>16.6%</strong> in Qinghai, <strong>13.7%</strong> in Xinjiang, and <strong>35.1%</strong> in Tibet (national average wind curtailment <strong>5.7%</strong>, PV <strong>5.2%</strong>). Simulations by Lin et al. (<em>iScience</em>, 2022, DOI: <code>10.1016/j.isci.2022.103749</code>) using SWITCH-China and PLEXOS confirm that provincial-level balancing with restricted inter-provincial transmission can push curtailment above <strong>15%–35%</strong>, whereas larger balancing areas and dispersed deployment cut curtailment to single digits.
+      </p>
+
+      <div class="callout tip">
+        <div class="callout-title">pIES Benchmark Run 3: China 2-Region KCL/NTC Corridor Congestion (8,760 h Strict Mutex)</div>
+        <p>
+          To quantify how thermal corridor limits $F_\ell$ drive upstream curtailment and downstream thermal backup, we build an 8,760 h 2-region KCL/NTC model ("NW Wind Base ↔ Constrained Corridor ↔ East Load + Thermal") in <strong>pIES</strong> (HiGHS solver, strict bidirectional exclusivity <code>flow_ab * flow_ba = 0</code> via <code>on_demand_mutex</code>, <code>gap = 0.0</code>, 4.40–4.59 s per scenario, 0 h simultaneous counterflow; full metrics &amp; conventions in <a href="../pies-cases/README.md"><code>pies-cases/README.md</code></a>). Inputs: NW wind 2,500 MW (2,320 FLH, 5,800.00 GWh available), NW load 1,752.00 GWh, NW thermal 600 MW (0.36 CNY/kWh); East load 10,512.00 GWh, East thermal 2,500 MW (0.34 CNY/kWh); 4% one-way corridor loss, comparing 800 MW (congested) vs. 2,000 MW (expanded).
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric (8,760 h Full Year)</th>
+              <th class="num">Congested (800 MW)</th>
+              <th class="num">Expanded (2,000 MW)</th>
+              <th class="num">Expansion Delta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>NW wind dispatched [GWh]</td>
+              <td class="num">5,162.99</td>
+              <td class="num">5,714.69</td>
+              <td class="num">+551.70</td>
+            </tr>
+            <tr>
+              <td>NW wind curtailed / rate</td>
+              <td class="num">637.01 GWh (10.98%)</td>
+              <td class="num">85.31 GWh (1.47%)</td>
+              <td class="num">-551.70 GWh (-9.51 pp)</td>
+            </tr>
+            <tr>
+              <td>NW→EC sent / delivered / loss [GWh]</td>
+              <td class="num">3,623.00 / 3,478.08 / 144.92</td>
+              <td class="num">4,174.71 / 4,007.72 / 166.99</td>
+              <td class="num">+551.71 / +529.64 / +22.07</td>
+            </tr>
+            <tr>
+              <td>NW→EC congested hours / share (7,099 active h)</td>
+              <td class="num">2,515 h (28.71%)</td>
+              <td class="num">0 h (0.00%)</td>
+              <td class="num">-2,515 h (-28.71 pp)</td>
+            </tr>
+            <tr>
+              <td>EC→NW reverse sent / delivered / loss [GWh]</td>
+              <td class="num">220.85 / 212.02 / 8.83</td>
+              <td class="num">220.85 / 212.02 / 8.83</td>
+              <td class="num">0.00 (1,661 h, uncongested)</td>
+            </tr>
+            <tr>
+              <td>Total corridor loss [GWh]</td>
+              <td class="num">153.75</td>
+              <td class="num">175.82</td>
+              <td class="num">+22.07</td>
+            </tr>
+            <tr>
+              <td>Avg corridor utilization (1-way / 2-way) [%]</td>
+              <td class="num">51.70 / 54.85</td>
+              <td class="num">23.83 / 25.09</td>
+              <td class="num">-27.87 / -29.76 pp</td>
+            </tr>
+            <tr>
+              <td>East thermal / NW thermal [GWh]</td>
+              <td class="num">7,254.77 / 0.00</td>
+              <td class="num">6,725.13 / 0.00</td>
+              <td class="num">-529.64 / 0.00</td>
+            </tr>
+            <tr>
+              <td>Total fuel cost [100M CNY/a]</td>
+              <td class="num">24.666</td>
+              <td class="num">22.865</td>
+              <td class="num">-1.801 (fuel saving only)</td>
+            </tr>
+            <tr>
+              <td>Total $\text{CO}_2$ emissions [Mt/a]</td>
+              <td class="num">5.659</td>
+              <td class="num">5.246</td>
+              <td class="num">-0.413</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <strong>Bidirectional Energy Closure &amp; Modeling Notes:</strong> During 1,661 low-wind hours, East thermal delivered to NW at $0.34 / 0.96 = 0.3542\ \text{CNY/kWh}$ undercuts NW thermal ($0.36\ \text{CNY/kWh}$), so the optimiser legitimately reverse-feeds 220.85 GWh (212.02 GWh delivered) from East to NW, keeping NW thermal at 0.00 GWh. Both regional balances close to 0.000000 GWh:
+      </p>
+      <ul>
+        <li><strong>800 MW congested:</strong> NW $5,162.99 + 0.00 + 212.02 - 3,623.00 = 1,752.01 \approx 1,752.00\ \text{GWh}$ (0.01 rounding); East $7,254.77 + 3,478.08 - 220.85 = 10,512.00\ \text{GWh}$.</li>
+        <li><strong>2,000 MW expanded:</strong> NW $5,714.69 + 0.00 + 212.02 - 4,174.71 = 1,752.00\ \text{GWh}$; East $6,725.13 + 4,007.72 - 220.85 = 10,512.00\ \text{GWh}$. The remaining 85.31 GWh (1.47%) is pure demand-saturation curtailment with 0 congested hours; the 551.70 GWh curtailment reduction delivers $551.70 \times 0.96 = 529.63 \approx 529.64\ \text{GWh}$ to East, matching East thermal displacement.</li>
+        <li><strong>Cost scope &amp; mutex requirement:</strong> The <strong>180.1M CNY/a</strong> saving covers fuel costs only and excludes corridor expansion CAPEX. Custom lossy bidirectional corridor components must enforce <code>flow_ab[t] * flow_ba[t] = 0</code>; otherwise LP degeneracy during zero-cost curtailment hours can trigger simultaneous counterflow burning.</li>
+      </ul>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/en/es-5-run3-corridor-congestion.png" alt="pIES Run 3 NW Wind to East Load inter-regional corridor congestion comparison" loading="lazy">
+        <figcaption>Fig. 5-5: pIES Run 3 (800 MW congested vs. 2,000 MW expanded) regional energy dispatch, curtailment rate, congestion share, fuel cost, and $\text{CO}_2$ emissions (Source: pIES + HiGHS optimal solution).</figcaption>
+      </figure>
+
+      <div class="callout info">
+        <div class="callout-title">pIES Boundary Note: Why pIES Cannot Run Meshed KVL / AC Power Flow</div>
+        <p>
+          The pIES run above uses an inter-regional <strong>KCL/NTC (Net Transfer Capacity) transport model</strong>. pIES port networks automatically emit nodal power-conservation rows (KCL) per carrier bus, without built-in line reactances $x_\ell$, nodal voltage angles $\theta_i$, or a PTDF compiler. It therefore captures corridor-limited curtailment and thermal redispatch accurately, but cannot replicate meshed-grid KVL loop flows or full AC power flow.
+        </p>
+      </div>
+
+      <h3 id="sec-3-2">Inter-Regional Transmission &amp; Backup Reduction</h3>
+      <p>
+        Spatial smoothing across interconnected regions substantially reduces backup energy requirements and decarbonisation costs:
+      </p>
+      <ul>
+        <li><strong>Inter-regional UHV DC corridors:</strong> Liu, Brown et al. (<em>Applied Energy</em>, 2019, DOI: <code>10.1016/j.apenergy.2019.02.009</code>) model a 31-province Chinese power system and show that relying solely on regional AC grids (RG) without inter-regional DC links yields a 24.5% higher system cost at 67.5% $\text{CO}_2$ reduction (<strong>93.6 €/MWh</strong>) than regional grids plus unidirectional UHV DC (RGDC), and becomes infeasible beyond 67.5% as eastern load centers exhaust local renewable potential; adding inter-regional UHV DC unlocks feasible 90%–100% decarbonisation.</li>
+        <li><strong>National balancing areas:</strong> Lin et al. (<em>iScience</em>, 2022, DOI: <code>10.1016/j.isci.2022.103749</code>) find that expanding balancing areas to the national scale in China lowers total system cost by <strong>16%</strong> and cuts renewable curtailment by <strong>5%–7%</strong> compared with isolated provincial balancing.</li>
+      </ul>
+
+      <h2 id="sec-4">4. Full Power Flow Equations</h2>
+
+      <h3 id="sec-4-1">Alternating Current &amp; Sinusoidal Waves</h3>
+      <p>
+        Most electrical power is transmitted as Alternating Current (AC), where voltage and current vary sinusoidally. In the late-1880s "Battle of Currents", AC (Westinghouse/Tesla) prevailed over DC (Edison) because electromagnetic induction ($E = \frac{d\Phi}{dt}$) allows transformers to step AC voltage up easily, transmitting power $P = VI$ at lower current and drastically reducing $I^2 R$ resistive losses. The 1891 Lauffen–Frankfurt 176 km, 15 kV transmission marked the first long-distance high-voltage AC line. Today, both China and Europe operate at 50 Hz (except 16.7 Hz for German railway traction), while the US and western Japan use 60 Hz.
+      </p>
+      <p>
+        Sinusoidal voltage and current are written using angular frequency $\omega = 2\pi f$ (rad/s) and Root-Mean-Squared (RMS) magnitudes $V_{\text{rms}}$ and $I_{\text{rms}}$:
+      </p>
+      <div class="math-block">
+        $$V(t) = V_{\text{peak}} \sin(\omega t) = \sqrt{2} V_{\text{rms}} \sin(\omega t), \qquad I(t) = I_{\text{peak}} \sin(\omega t - \varphi) = \sqrt{2} I_{\text{rms}} \sin(\omega t - \varphi)$$
+      </div>
+      <p>
+        When current and voltage are in phase ($\varphi = 0$), the average power eliminates factors of 2:
+      </p>
+      <div class="math-block">
+        $$\langle P(t) \rangle = \langle V(t)I(t) \rangle = 2 V_{\text{rms}} I_{\text{rms}} \langle \sin^2(\omega t) \rangle = V_{\text{rms}} I_{\text{rms}}$$
+      </div>
+
+      <h3 id="sec-4-2">Resistive, Capacitive &amp; Inductive Loads</h3>
+      <p>
+        Using engineering phasor notation $j = \sqrt{-1}$ (to avoid confusion with current $i$) and voltage $V(t) = \sqrt{2} V_{\text{rms}} e^{j\omega t}$:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Load Type</th>
+              <th>Time-Domain Equation</th>
+              <th>RMS Relation</th>
+              <th>Phase Shift $\varphi$</th>
+              <th>Reactance / Resistance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Purely resistive (e.g., kettle)</td>
+              <td>$V(t) = R I(t)$</td>
+              <td>$I_{\text{rms}} = \dfrac{1}{R} V_{\text{rms}}$</td>
+              <td class="num">$0$ (in phase)</td>
+              <td>Resistance $R$</td>
+            </tr>
+            <tr>
+              <td>Purely capacitive (capacitor)</td>
+              <td>$I(t) = C \dfrac{dV(t)}{dt}$</td>
+              <td>$I_{\text{rms}} = \omega C V_{\text{rms}}$</td>
+              <td class="num">$-\dfrac{\pi}{2}$ (current leads)</td>
+              <td>Capacitive reactance $X_C = \dfrac{1}{\omega C}$</td>
+            </tr>
+            <tr>
+              <td>Purely inductive (motor start)</td>
+              <td>$V(t) = L \dfrac{dI(t)}{dt}$</td>
+              <td>$I_{\text{rms}} = \dfrac{1}{\omega L} V_{\text{rms}}$</td>
+              <td class="num">$+\dfrac{\pi}{2}$ (current lags)</td>
+              <td>Inductive reactance $X_L = \omega L$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        For a general series RLC load:
+      </p>
+      <div class="math-block">
+        $$V(t) = R I(t) + L \frac{dI(t)}{dt} + \frac{1}{C} \int_{-\infty}^t I(\tau)\,d\tau = \left(R + j\omega L + \frac{1}{j\omega C}\right) I(t)$$
+      </div>
+      <p>
+        defining complex impedance $Z = R + j(X_L - X_C) = R + jX$ and its inverse, admittance $Y = \frac{1}{Z} = G + jB$ (conductance $G$ and susceptance $B$), so $I(t) = Y V(t)$.
+      </p>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-5-capacitive-load.png" alt="Capacitive load waveforms and parallel-plate capacitor schematic" loading="lazy">
+        <figcaption>Fig. 5-6: Purely capacitive load—current peaks before voltage (leads by $\pi/2$) as charge accumulates on the plates (Source: original slides p. 65, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+      </figure>
+
+      <h3 id="sec-4-3">Complex Power &amp; Three Linearisation Assumptions</h3>
+      <p>
+        Model a transmission line between nodes $i$ and $j$ as a resistance $R$ in series with an inductive reactance $X$ (typical European 380 kV overhead lines have $R \approx 0.03\ \Omega/\text{km}$ and $X \approx 0.3\ \Omega/\text{km}$; Chinese 500 kV and 1,000 kV EHV/UHV lines likewise satisfy $X \gg R$). Taking positive direction as injection from bus $i$ into line $i \to j$, with RMS voltage phasors $U_i = V_i e^{j\theta_i}$ and angle difference $\delta = \theta_i - \theta_j$, the line current and complex apparent power $S_{ij} = P_{ij} + jQ_{ij} = U_i I_{ij}^*$ satisfy:
+      </p>
+      <div class="math-block">
+        $$I_{ij} = \frac{U_i - U_j}{R + jX}, \qquad S_{ij} = U_i I_{ij}^* = \frac{V_i^2 - V_i V_j e^{j\delta}}{R - jX}$$
+      </div>
+      <div class="callout info">
+        <div class="callout-title">Erratum Note: Reference Direction &amp; Conjugate Consistency</div>
+        <p>
+          Original slide 77 had a sign/conjugate mismatch in the denominator of $P_i + jQ_i$. The expression above consistently defines positive injection from bus $i$ into line $i \to j$ with the conjugated denominator $R - jX$: for $R > 0$, summing both ends yields $P_{ij} + P_{ji} = \operatorname{Re}\!\left[(U_i - U_j)I_{ij}^*\right] = R |I_{ij}|^2 \ge 0$, matching resistive Joule losses.
+        </p>
+      </div>
+      <p>
+        Three standard assumptions linearise this exact AC equation into DC power flow:
+      </p>
+      <ol>
+        <li><strong>Assumption 1 (Flat voltage profile):</strong> Assume $V_i = V_j = V$, so $S_{ij} = \dfrac{V^2(1 - e^{j\delta})}{R - jX}$ depends only on angle differences.</li>
+        <li><strong>Assumption 2 (Neglect resistance $R \ll X$):</strong> Setting $R = 0$ (ignoring resistive losses) and expanding $e^{j\delta} = \cos\delta + j\sin\delta$ gives lossless AC power flow:
+          <div class="math-block">
+            $$S_{ij} = \frac{V^2(1 - \cos\delta - j\sin\delta)}{-jX} = \frac{V^2 \sin\delta}{X} + j\frac{V^2(1 - \cos\delta)}{X}$$
+          </div>
+          i.e., $P_{ij} = \dfrac{V^2 \sin\delta}{X}$ and $Q_{ij} = \dfrac{V^2(1 - \cos\delta)}{X}$.</li>
+        <li><strong>Assumption 3 (Small angle differences):</strong> For stability, transmission grids typically maintain $|\delta| = |\theta_i - \theta_j| \le \frac{\pi}{6}$ ($30^\circ$), allowing $\sin\delta \approx \delta$ and $1 - \cos\delta \approx 0$ (so $Q_{ij} \approx 0$). Absorbing $V^2$ into the per-unit reactance $x_\ell = \frac{X}{V^2}$ yields the linear DC power flow equation:
+          <div class="math-block">
+            $$f_\ell = P_{ij} = -P_{ji} \approx \frac{V^2}{X}(\theta_i - \theta_j) = \frac{\theta_i - \theta_j}{x_\ell}$$
+          </div>
+        </li>
+      </ol>
+
+      <h3 id="sec-4-4">Three-Phase Power</h3>
+      <p>
+        Electricity is generated simultaneously in three separate circuits separated by $120^\circ$ ($\frac{2\pi}{3}$). Three phases prevailed over single- or two-phase systems for three reasons:
+      </p>
+      <ol>
+        <li><strong>Constant total power delivery:</strong> $\frac{d}{dt} P(t) = \frac{d}{dt}[P_a(t) + P_b(t) + P_c(t)] = 0$, reducing mechanical torque ripple on generators and motors.</li>
+        <li><strong>No return conductor required:</strong> Voltages and currents sum to zero, saving conductor material—both properties follow from $\sum_{k=0}^{N-1} e^{j\frac{2\pi k}{N}} = 0$ ($N > 1$).</li>
+        <li><strong>Rotating magnetic field:</strong> Unlike $N = 2$, $N = 3$ spatially shifted windings create a directional rotating magnetic field that induces rotor currents and torque in three-phase induction motors (Tesla).</li>
+      </ol>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="Lecture Navigation">
+          <a class="pager-link pager-prev" href="es-4-networks.html">
+            <span class="pager-label">Previous</span>
+            <span class="pager-title">Lecture 4: Introduction to Networks</span>
+          </a>
+          <a class="pager-link pager-next" href="es-6-storage.html">
+            <span class="pager-label">Next</span>
+            <span class="pager-title">Lecture 6: Storage and DSM</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>Original Course: Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin (Summer Semester 2025) · Copyright © Tom Brown, 2018–2024, unless otherwise attributed · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>; localized and adapted with verified Chinese empirical data and literature (Edition Date: Dec 23, 2026).</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← Back to Course Index (Energy Systems 2025)</a></span>
+            <span>Built on pies_web Design System · Local <a href="../vendor/katex/LICENSE">KaTeX 0.16.11 (MIT)</a></span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

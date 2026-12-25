@@ -16,11 +16,16 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 
 import {
+  applyCategoryMappingsToEconomics,
+  applyFinanceTemplate,
   deleteFinanceOverrides,
+  findInvalidDeviceTaxCategories,
   getEffectiveFinance,
   getFinanceOverrides,
   getProjectFinanceProfile,
+  invalidTaxReasonText,
   listFinanceProfiles,
+  listFinanceTemplates,
   mapProfileRowsToOptions,
   parseYamlOrJsonObject,
   registerFinanceProfile,
@@ -28,12 +33,19 @@ import {
   serializeFinanceYaml,
   setProjectFinanceProfile,
 } from '../features/finance'
-import type { FinanceProfileOption } from '../features/finance'
+import type {
+  FinanceProfileOption,
+  InvalidTaxCategoryIssue,
+  RegionFinanceTemplateDto,
+} from '../features/finance'
+import { getModel, upsertDevice } from '../features/modeling'
+import { getProject } from '../features/projects'
 import { PlatformSemanticsAlert, domainSemantics, usePlatformSemantics } from '../features/semantics'
 import { Alert, Badge, Button, Card, FormField, Select, Spinner, Textarea } from '../components/ui'
 import { translateError, useI18n } from '../i18n'
 import { pt } from '../i18n/pageMessages'
 import { ApiError } from '../types'
+import type { Device } from '../types'
 
 export interface FinancePageProps {
   projectId?: number
@@ -66,7 +78,8 @@ function diagnosticDetail(err: unknown): string | null {
 }
 
 export default function FinancePage(props: FinancePageProps) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
+  const zh = locale === 'zh'
   const { domains: platformSemantics, error: semanticsError } = usePlatformSemantics()
   const { id } = useParams()
   const pid = props.projectId ?? (id === undefined ? undefined : Number(id))
@@ -74,6 +87,13 @@ export default function FinancePage(props: FinancePageProps) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [options, setOptions] = useState<FinanceProfileOption[]>([])
+  const [templates, setTemplates] = useState<RegionFinanceTemplateDto[]>([])
+  const [templatesError, setTemplatesError] = useState<string | null>(null)
+  const [templatesReload, setTemplatesReload] = useState(0)
+  const [selectedTemplateId, setSelectedTemplateId] = useState('')
+  const [applyingTemplate, setApplyingTemplate] = useState(false)
+  const [projectCurrency, setProjectCurrency] = useState<string | null>(null)
+  const [projectCurrencyError, setProjectCurrencyError] = useState<string | null>(null)
   const [boundId, setBoundId] = useState<string | null>(null)
   const [boundRegion, setBoundRegion] = useState('')
   const [boundProfile, setBoundProfile] = useState<Record<string, unknown> | null>(null)
@@ -86,10 +106,42 @@ export default function FinancePage(props: FinancePageProps) {
   const [overridesAbsent, setOverridesAbsent] = useState(false)
   const [savingOverrides, setSavingOverrides] = useState(false)
   const [effectiveText, setEffectiveText] = useState<string | null>(null)
+  const [effectiveConfig, setEffectiveConfig] = useState<Record<string, unknown> | null>(null)
+  const [projectDevices, setProjectDevices] = useState<Device[]>([])
+  const [deviceScanError, setDeviceScanError] = useState<string | null>(null)
+  const [pendingPicks, setPendingPicks] = useState<Record<string, string>>({})
+  const [applyingIssueKey, setApplyingIssueKey] = useState<string | null>(null)
+  const [priceBasisChanged, setPriceBasisChanged] = useState<{ from: string; to: string } | null>(null)
   const [fieldError, setFieldError] = useState<string | null>(null)
   const [fieldDetail, setFieldDetail] = useState<string | null>(null)
   const [notice, setNotice] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
   const [planningHint, setPlanningHint] = useState(false)
+
+  function resolvePendingPick(issue: InvalidTaxCategoryIssue): string {
+    const picked = pendingPicks[issue.key]
+    if (picked && issue.candidates.some((c) => c.id === picked)) {
+      return picked
+    }
+    return issue.recommendedCategoryId
+  }
+
+  async function refreshProjectDevices(projectIdNum: number): Promise<Device[] | null> {
+    try {
+      const view = await getModel(projectIdNum)
+      const list = Array.isArray(view.model.devices) ? view.model.devices : []
+      setProjectDevices(list)
+      setDeviceScanError(null)
+      return list
+    } catch (err) {
+      setProjectDevices([])
+      setDeviceScanError(
+        err instanceof ApiError
+          ? translateError(err)
+          : (err instanceof Error ? err.message : String(err)),
+      )
+      return null
+    }
+  }
 
   async function refreshOverlays(projectIdNum: number): Promise<void> {
     try {
@@ -106,15 +158,34 @@ export default function FinancePage(props: FinancePageProps) {
         throw err
       }
     }
+    let nextEff: Record<string, unknown> | null = null
     try {
       const eff = await getEffectiveFinance(projectIdNum)
+      nextEff = eff.effective_finance_config ?? null
+      setEffectiveConfig(nextEff)
       setEffectiveText(serializeFinanceYaml(eff.effective_finance_config))
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) {
+        nextEff = null
+        setEffectiveConfig(null)
         setEffectiveText(null)
       } else {
         throw err
       }
+    }
+    const nextDevices = await refreshProjectDevices(projectIdNum)
+    if (nextDevices !== null) {
+      const nextIssues = findInvalidDeviceTaxCategories(nextDevices, nextEff, zh)
+      setPendingPicks((prev) => {
+        const next: Record<string, string> = {}
+        for (const issue of nextIssues) {
+          const picked = prev[issue.key]
+          if (picked && issue.candidates.some((c) => c.id === picked)) {
+            next[issue.key] = picked
+          }
+        }
+        return next
+      })
     }
   }
 
@@ -125,13 +196,38 @@ export default function FinancePage(props: FinancePageProps) {
     }
     const projectIdNum: number = pid
     let cancelled = false
+    setPriceBasisChanged(null)
+    setPendingPicks({})
+    setDeviceScanError(null)
     void (async () => {
       setLoading(true)
       setError(null)
+      setTemplatesError(null)
+      setProjectCurrencyError(null)
       try {
-        const listed = await listFinanceProfiles()
+        const [listed, tplResult, projResult] = await Promise.all([
+          listFinanceProfiles(),
+          listFinanceTemplates()
+            .then((value) => ({ ok: true as const, value }))
+            .catch((err) => ({ ok: false as const, err })),
+          getProject(projectIdNum)
+            .then((value) => ({ ok: true as const, value }))
+            .catch((err) => ({ ok: false as const, err })),
+        ])
         if (cancelled) return
         setOptions(mapProfileRowsToOptions(listed.items))
+        if (tplResult.ok) {
+          setTemplates(tplResult.value.templates)
+        } else {
+          setTemplates([])
+          setTemplatesError(translateError(tplResult.err as ApiError))
+        }
+        if (projResult.ok) {
+          setProjectCurrency(projResult.value.currency)
+        } else {
+          setProjectCurrency(null)
+          setProjectCurrencyError(translateError(projResult.err as ApiError))
+        }
         try {
           const bound = await getProjectFinanceProfile(projectIdNum)
           if (cancelled) return
@@ -167,15 +263,86 @@ export default function FinancePage(props: FinancePageProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pid])
 
+  useEffect(() => {
+    if (templatesReload === 0) return
+    let cancelled = false
+    void (async () => {
+      try {
+        const tplRes = await listFinanceTemplates()
+        if (cancelled) return
+        setTemplates(tplRes.templates)
+        setTemplatesError(null)
+      } catch (err) {
+        if (cancelled) return
+        setTemplatesError(translateError(err as ApiError))
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [templatesReload])
+
   if (pid === undefined) return null
   const projectIdNum: number = pid
   // Any operation which re-reads the same Overrides document must lock both
   // JSON and structured inputs until the entire save/delete/bind + GET settles.
-  const overridesLocked = savingOverrides || binding || loading
+  const overridesLocked = savingOverrides || binding || applyingTemplate || loading || applyingIssueKey !== null
+  const currencyReady = projectCurrency !== null
+  const compatibleOptions = currencyReady
+    ? options.filter((opt) => !opt.currency || opt.currency === projectCurrency)
+    : []
+  const hiddenCrossCurrencyCount = currencyReady ? options.length - compatibleOptions.length : 0
+
+  async function applyTemplateSelected(): Promise<void> {
+    if (overridesLocked || !selectedTemplateId) return
+    setApplyingTemplate(true)
+    setFieldError(null)
+    setFieldDetail(null)
+    setNotice(null)
+    try {
+      const prevBasis =
+        typeof (boundProfile?.profile as Record<string, unknown> | undefined)?.price_basis === 'string'
+          ? String((boundProfile?.profile as Record<string, unknown>).price_basis)
+          : null
+      const res = await applyFinanceTemplate(projectIdNum, selectedTemplateId)
+      const doc = res.finance_profile as Record<string, unknown>
+      const profile = doc.profile as Record<string, unknown> | undefined
+      const nextBasis = typeof profile?.price_basis === 'string' ? String(profile.price_basis) : null
+      const nextId = typeof profile?.id === 'string' ? String(profile.id) : ''
+      setBoundId(nextId || null)
+      setBoundRegion(typeof profile?.region === 'string' ? String(profile.region) : '')
+      setBoundProfile(doc)
+      setSelectedId(nextId)
+      const listed = await listFinanceProfiles()
+      setOptions(mapProfileRowsToOptions(listed.items))
+      await refreshOverlays(projectIdNum)
+      const hasDeviceEconomics = projectDevices.some((d) => Boolean(d.economics && Object.keys(d.economics).length > 0))
+      if (prevBasis && nextBasis && prevBasis !== nextBasis) {
+        setPriceBasisChanged({ from: prevBasis, to: nextBasis })
+      } else if (!prevBasis && nextBasis && hasDeviceEconomics) {
+        setPriceBasisChanged({ from: 'unknown', to: nextBasis })
+      } else {
+        setPriceBasisChanged(null)
+      }
+      setPendingPicks({})
+      setPlanningHint(true)
+      setNotice({
+        kind: 'success',
+        text: zh
+          ? `已按项目结算币种（${projectCurrency ?? ''}）实例化并绑定模板 ${selectedTemplateId}。`
+          : `Instantiated and bound template ${selectedTemplateId} for project currency ${projectCurrency ?? ''}.`,
+      })
+    } catch (err) {
+      setFieldError(translateError(err as ApiError))
+      setFieldDetail(diagnosticDetail(err))
+    } finally {
+      setApplyingTemplate(false)
+    }
+  }
 
   /** 引用/切换财税预设: 成功提示规划失效(不重建), 失败保留选择。 */
   async function bindSelected(): Promise<void> {
-    if (savingOverrides || binding || loading) return
+    if (overridesLocked) return
     if (!selectedId) {
       setFieldError(pt('ies.finance.profile_required'))
       setFieldDetail(null)
@@ -186,12 +353,27 @@ export default function FinancePage(props: FinancePageProps) {
     setFieldDetail(null)
     setNotice(null)
     try {
+      const prevBasis =
+        typeof (boundProfile?.profile as Record<string, unknown> | undefined)?.price_basis === 'string'
+          ? String((boundProfile?.profile as Record<string, unknown>).price_basis)
+          : null
       const res = await setProjectFinanceProfile(projectIdNum, selectedId)
       const doc = res.finance_profile as Record<string, unknown>
       const profile = doc.profile as Record<string, unknown> | undefined
+      const nextBasis = typeof profile?.price_basis === 'string' ? String(profile.price_basis) : null
       setBoundId(typeof profile?.id === 'string' ? (profile.id as string) : selectedId)
+      setBoundRegion(typeof profile?.region === 'string' ? String(profile.region) : '')
       setBoundProfile(doc)
       await refreshOverlays(projectIdNum)
+      const hasDeviceEconomics = projectDevices.some((d) => Boolean(d.economics && Object.keys(d.economics).length > 0))
+      if (prevBasis && nextBasis && prevBasis !== nextBasis) {
+        setPriceBasisChanged({ from: prevBasis, to: nextBasis })
+      } else if (!prevBasis && nextBasis && hasDeviceEconomics) {
+        setPriceBasisChanged({ from: 'unknown', to: nextBasis })
+      } else {
+        setPriceBasisChanged(null)
+      }
+      setPendingPicks({})
       setPlanningHint(true)
       setNotice({ kind: 'success', text: pt('ies.finance.bound_ok', { id: selectedId }) })
     } catch (err) {
@@ -232,7 +414,7 @@ export default function FinancePage(props: FinancePageProps) {
 
   /** 保存覆盖: 全文 YAML(兼容 JSON), 失败保留输入。 */
   async function saveOverridesDoc(): Promise<void> {
-    if (savingOverrides || binding || loading) return
+    if (overridesLocked) return
     const parsed = parseFinanceDoc(overridesText)
     if (parsed.error || parsed.value === null) {
       setFieldError(parsed.error ?? pt('ies.finance.invalid_json'))
@@ -285,6 +467,54 @@ export default function FinancePage(props: FinancePageProps) {
     )
   }
 
+  const pendingCategoryIssues = findInvalidDeviceTaxCategories(projectDevices, effectiveConfig, zh)
+  const recommendedIssues = pendingCategoryIssues.filter((it) => Boolean(it.recommendedCategoryId))
+
+  async function applyCategoryIssues(
+    items: ReadonlyArray<{ issue: InvalidTaxCategoryIssue; categoryId: string }>,
+    busyKey: string,
+  ): Promise<void> {
+    if (items.length === 0) return
+    setApplyingIssueKey(busyKey)
+    setFieldError(null)
+    setFieldDetail(null)
+    setNotice(null)
+    try {
+      const byDevice = new Map<string, Array<{ issue: InvalidTaxCategoryIssue; categoryId: string }>>()
+      for (const entry of items) {
+        const list = byDevice.get(entry.issue.deviceName) ?? []
+        list.push(entry)
+        byDevice.set(entry.issue.deviceName, list)
+      }
+      for (const [devName, updates] of byDevice.entries()) {
+        const dev = projectDevices.find((d) => d.name === devName)
+        if (!dev?.economics) continue
+        const nextEcon = applyCategoryMappingsToEconomics(dev.economics, updates)
+        await upsertDevice(projectIdNum, { name: devName, economics: nextEcon })
+      }
+      await refreshProjectDevices(projectIdNum)
+      setPendingPicks((prev) => {
+        const next = { ...prev }
+        for (const entry of items) {
+          delete next[entry.issue.key]
+        }
+        return next
+      })
+      setPlanningHint(true)
+      setNotice({
+        kind: 'success',
+        text: zh
+          ? `已更新 ${items.length} 项设备财税科目映射。`
+          : `Updated ${items.length} device tax category binding(s).`,
+      })
+    } catch (err) {
+      setFieldError(translateError(err as ApiError))
+      setFieldDetail(diagnosticDetail(err))
+    } finally {
+      setApplyingIssueKey(null)
+    }
+  }
+
   return (
     <div className="ies-stack ies-reading-band">
       <div className="ies-page-header" style={{ marginBottom: 0 }}>
@@ -316,14 +546,128 @@ export default function FinancePage(props: FinancePageProps) {
           {pt('ies.finance.planning_invalidated')}
         </Alert>
       ) : null}
+      {priceBasisChanged ? (
+        <Alert variant="warning" closable onClose={() => setPriceBasisChanged(null)}>
+          {zh
+            ? priceBasisChanged.from === 'unknown'
+              ? `首次绑定财税预设（${priceBasisChanged.to === 'tax_inclusive' ? '含税价' : '不含税价'}），当前画布已有设备携带经济参数。系统不会静默改写设备价格，请在「系统建模」中核对价格口径。`
+              : `含税口径已从 ${priceBasisChanged.from === 'tax_inclusive' ? '含税价' : '不含税价'} 切换为 ${priceBasisChanged.to === 'tax_inclusive' ? '含税价' : '不含税价'}。系统不会静默改写设备价格，请在「系统建模」中重新核对各设备报价与电价。`
+            : priceBasisChanged.from === 'unknown'
+              ? `Bound finance profile (${priceBasisChanged.to}) while canvas devices already carry economics. Please review price basis in System Modeling.`
+              : `Price basis changed from ${priceBasisChanged.from} to ${priceBasisChanged.to}. Existing device prices were not rewritten; please review device costs and tariffs in System Modeling.`}
+        </Alert>
+      ) : null}
+      {deviceScanError ? (
+        <Alert variant="warning" closable onClose={() => setDeviceScanError(null)}>
+          {zh
+            ? `设备模型读取失败，暂无法扫描失效财税科目（${deviceScanError}）。您仍可编辑财税配置，稍后可前往「系统建模」核对。`
+            : `Failed to load project devices to scan tax category bindings (${deviceScanError}). Finance editing remains available; review bindings in System Modeling later.`}
+        </Alert>
+      ) : null}
+      {pendingCategoryIssues.length > 0 ? (
+        <Card title={zh ? '待确认财税科目清单' : 'Pending tax category review'}>
+          <div className="ies-stack" style={{ gap: 'var(--ies-space-2)' }} data-testid="finance-pending-categories">
+            <Alert variant="warning">
+              {zh
+                ? `有 ${pendingCategoryIssues.length} 项设备费用的原财税科目在当前预设中不存在，或无法用于该费用项（详见各行原因）。请核对右侧推荐科目后点击「应用」或下方一键应用（系统不会未经确认自动修改）。`
+                : `${pendingCategoryIssues.length} device fee binding(s) still reference tax categories not valid in the active profile. Review the suggested replacements on the right and click Apply (or apply all below); nothing is overwritten automatically.`}
+            </Alert>
+            <div className="ies-table-wrap">
+              <table className="ies-metric-table" aria-label={zh ? '待确认财税科目清单' : 'Pending tax category review'}>
+                <thead>
+                  <tr>
+                    <th>{zh ? '设备' : 'Device'}</th>
+                    <th>{zh ? '费用项' : 'Fee item'}</th>
+                    <th>{zh ? '设备原科目 / 原因' : 'Device category / Reason'}</th>
+                    <th>{zh ? '替换为（当前预设）' : 'Replace with (active profile)'}</th>
+                    <th>{zh ? '操作' : 'Action'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pendingCategoryIssues.map((issue) => {
+                    const pick = resolvePendingPick(issue)
+                    return (
+                      <tr key={issue.key} data-testid={`finance-pending-row-${issue.key}`}>
+                        <td className="ies-mono">{issue.deviceName}</td>
+                        <td>{issue.feeLabel}</td>
+                        <td>
+                          <span className="ies-mono">{issue.currentCategory}</span>
+                          <div className="ies-text-secondary" style={{ fontSize: 'var(--ies-fs-xs)' }}>
+                            {invalidTaxReasonText(issue.reason, zh)}
+                          </div>
+                        </td>
+                        <td>
+                          <Select
+                            aria-label={`${issue.deviceName} ${issue.feeLabel} target category`}
+                            value={pick}
+                            disabled={applyingIssueKey !== null}
+                            onChange={(e) =>
+                              setPendingPicks((prev) => ({ ...prev, [issue.key]: e.target.value }))
+                            }
+                          >
+                            <option value="">{zh ? '请选择适用科目' : 'Select category'}</option>
+                            {issue.candidates.map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.displayName}
+                              </option>
+                            ))}
+                          </Select>
+                        </td>
+                        <td>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            loading={applyingIssueKey === issue.key}
+                            disabled={overridesLocked || !pick}
+                            onClick={() => void applyCategoryIssues([{ issue, categoryId: pick }], issue.key)}
+                          >
+                            {zh ? '应用' : 'Apply'}
+                          </Button>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {recommendedIssues.length > 0 ? (
+              <div className="ies-form-actions">
+                <Button
+                  size="sm"
+                  data-testid="finance-apply-all-recommended"
+                  loading={applyingIssueKey === '__all__'}
+                  disabled={overridesLocked}
+                  onClick={() =>
+                    void applyCategoryIssues(
+                      recommendedIssues.map((issue) => ({
+                        issue,
+                        categoryId: resolvePendingPick(issue),
+                      })),
+                      '__all__',
+                    )
+                  }
+                >
+                  {zh
+                    ? `一键应用推荐映射（${recommendedIssues.length} 项）`
+                    : `Apply recommended mappings (${recommendedIssues.length})`}
+                </Button>
+              </div>
+            ) : null}
+          </div>
+        </Card>
+      ) : null}
       <PlatformSemanticsAlert error={semanticsError} />
 
-      {/* 1. 选择地区财务模板 */}
       <Card title={pt('ies.finance.profile_section')}>
         <dl className="ies-kv">
           <dt>{pt('ies.finance.profile_current')}</dt>
           <dd className="ies-mono">{boundId ? `${boundId}${boundRegion ? ` (${boundRegion})` : ''}` : pt('ies.finance.profile_unbound')}</dd>
         </dl>
+        {projectCurrencyError ? (
+          <Alert variant="error" title={zh ? '项目结算币种读取失败，已暂停自定义预设绑定' : 'Failed to load project currency; custom profile binding is disabled'}>
+            {projectCurrencyError}
+          </Alert>
+        ) : null}
         <div className="ies-flex" style={{ marginTop: 'var(--ies-space-3)', alignItems: 'flex-end', flexWrap: 'wrap' }}>
           <FormField
             label={pt('ies.finance.profile_select')}
@@ -332,23 +676,71 @@ export default function FinancePage(props: FinancePageProps) {
           >
             <Select
               id="finance-profile-select"
-              disabled={overridesLocked}
+              disabled={overridesLocked || !currencyReady}
               value={selectedId}
               onChange={(e) => setSelectedId(e.target.value)}
               style={{ minWidth: 280 }}
             >
               <option value="">{pt('ies.finance.profile_choose')}</option>
-              {options.map((opt) => (
+              {compatibleOptions.map((opt) => (
                 <option key={opt.profileId} value={opt.profileId}>
-                  {opt.profileId}{opt.region ? ` (${opt.region})` : ''}
+                  {opt.profileId}{opt.region ? ` (${opt.region})` : ''}{opt.currency ? ` · ${opt.currency}` : ''}
                 </option>
               ))}
             </Select>
           </FormField>
-          <Button variant="secondary" onClick={() => void bindSelected()} loading={binding} disabled={overridesLocked || !selectedId}>
+          <Button variant="secondary" onClick={() => void bindSelected()} loading={binding} disabled={overridesLocked || !currencyReady || !selectedId}>
             {pt('ies.finance.profile_bind')}
           </Button>
         </div>
+        {hiddenCrossCurrencyCount > 0 ? (
+          <p className="ies-text-secondary" style={{ marginTop: '6px', fontSize: 'var(--ies-fs-xs)' }}>
+            {zh
+              ? `已隐藏 ${hiddenCrossCurrencyCount} 个与当前项目结算币种（${projectCurrency}）不同的自定义预设；如需复用地区税制请选用下方内置币种无关模板。`
+              : `Hidden ${hiddenCrossCurrencyCount} custom profile(s) with a different currency than ${projectCurrency}. Use a currency-agnostic built-in template below to reuse regional tax rules.`}
+          </p>
+        ) : null}
+        {templatesError ? (
+          <Alert variant="warning" title={zh ? '内置地区财税模板加载失败' : 'Failed to load built-in regional templates'}>
+            <div className="ies-flex" style={{ gap: 'var(--ies-space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
+              <span>{templatesError}</span>
+              <Button size="sm" variant="secondary" onClick={() => setTemplatesReload((n) => n + 1)}>
+                {t('ies.common.retry')}
+              </Button>
+            </div>
+          </Alert>
+        ) : null}
+        {templates.length > 0 ? (
+          <div className="ies-flex" style={{ marginTop: 'var(--ies-space-3)', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+            <FormField
+              label={zh ? '或选用内置地区财税模板（按项目币种实例化）' : 'Or apply a built-in regional template'}
+              htmlFor="finance-template-select"
+            >
+              <Select
+                id="finance-template-select"
+                disabled={overridesLocked}
+                value={selectedTemplateId}
+                onChange={(e) => setSelectedTemplateId(e.target.value)}
+                style={{ minWidth: 280 }}
+              >
+                <option value="">{zh ? '选择内置地区财税模板…' : 'Choose regional template…'}</option>
+                {templates.map((tpl) => (
+                  <option key={tpl.template_id} value={tpl.template_id}>
+                    {zh ? `${tpl.name_zh}（${tpl.summary_zh}）` : `${tpl.name_en} (${tpl.summary_en})`}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+            <Button
+              variant="secondary"
+              onClick={() => void applyTemplateSelected()}
+              loading={applyingTemplate}
+              disabled={overridesLocked || !selectedTemplateId}
+            >
+              {zh ? '实例化并应用' : 'Apply template'}
+            </Button>
+          </div>
+        ) : null}
         {boundProfile ? (() => {
           const cats = (boundProfile.tax_categories ?? {}) as Record<string, Record<string, unknown>>
           const pools = Object.keys((boundProfile.credit_pools ?? {}) as Record<string, unknown>)

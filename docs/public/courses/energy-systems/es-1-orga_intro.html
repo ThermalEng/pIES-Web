@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 1 讲：课程组织与能源系统导论 — Energy Systems 2025</title>
+  <meta name="description" content="TU Berlin Energy Systems 2025 第 1 讲中文讲义（中国化改编版）：课程组织、能源系统建模定位、中国双碳目标与电气化脱碳路径，以及中国 31 省高比例可再生能源互联优化导论算例。">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="es-1-orga_intro.html">
+  <link rel="alternate" hreflang="en" href="en/es-1-orga_intro.html">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>能源系统（Energy Systems）讲义</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="index.html">课程目录</a>
+        <a class="nav-link active" href="es-1-orga_intro.html">第 1 讲</a>
+        <a class="lang-switch" href="en/es-1-orga_intro.html" lang="en" hreflang="en">English</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅主题">切换主题</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="本讲目录">
+      <div class="toc-title">本讲目录</div>
+      <ul class="toc-list">
+        <li><a href="#sec-admin">1. 课程管理与安排</a></li>
+        <li><a class="toc-sub" href="#sec-team">授课团队与选课考核</a></li>
+        <li><a class="toc-sub" href="#sec-schedule">课程表与先修要求</a></li>
+        <li><a href="#sec-structure">2. 课程结构与学科交叉</a></li>
+        <li><a href="#sec-modelling">3. 什么是能源系统建模？</a></li>
+        <li><a class="toc-sub" href="#sec-trilemma">能源不可能三角</a></li>
+        <li><a class="toc-sub" href="#sec-complexity">建模难点与争议</a></li>
+        <li><a href="#sec-ghg">4. 温室气体挑战与能源转型</a></li>
+        <li><a class="toc-sub" href="#sec-paris">《巴黎协定》与「双碳」目标</a></li>
+        <li><a class="toc-sub" href="#sec-electrification">电气化与能效对比</a></li>
+        <li><a class="toc-sub" href="#sec-renewables">风光潜力、成本与中国转型进展</a></li>
+        <li><a href="#sec-invitation">5. 导论算例：中国高比例可再生能源平衡</a></li>
+        <li><a class="toc-sub" href="#sec-timescales">时空平滑与多时间尺度</a></li>
+        <li><a class="toc-sub" href="#sec-opt-model">中国 31 省电力系统线性优化模型</a></li>
+        <li><a class="toc-sub" href="#sec-results">网架拓扑对比与 2060 脱碳启示</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 01</span>
+        <span class="meta-pill">TU Berlin · SoSe 2025</span>
+        <span class="pies-carrier pies-carrier--elec">电力</span>
+        <span class="pies-carrier pies-carrier--heat">热力</span>
+        <span class="pies-carrier pies-carrier--gas">氢能/燃气</span>
+      </div>
+
+      <h1>第 1 讲：课程组织与能源系统导论</h1>
+      <p class="lead">
+        本讲介绍柏林工业大学（TU Berlin）《能源系统》（Energy Systems，2025 夏季学期）课程的组织架构、考核方式与跨学科知识体系，阐明能源系统建模（Energy System Modelling）的核心问题与「能源不可能三角」，结合中国「双碳」战略与 2024–2025 年实证统计剖析深度脱碳与电气化路径，并通过原著作者团队构建的中国 31 省电力系统线性优化算例，展示波动性可再生能源在时间与空间维度上的协同平衡规律。
+      </p>
+
+      <h2 id="sec-admin">1. 课程管理与安排</h2>
+
+      <h3 id="sec-team">授课团队与选课考核</h3>
+      <ul>
+        <li><strong>主讲教师 Prof. Dr. Tom Brown</strong>：柏林工业大学能源技术研究所「能源系统数字转型系」（Department of Digital Transformation in Energy Systems）主任，专注于满足严格温室气体减排目标的能源系统建模，研究横跨工程、经济学、信息学、数学与气象学。</li>
+        <li><strong>习题课与组织协调 Dr. Fabian Neumann</strong>：课题组首席科学家，负责习题课（Tutorials）及课程组织事务（<code>f.neumann@tu-berlin.de</code>）。</li>
+        <li><strong>课程平台</strong>：讲义 PDF、习题表及通知均发布于 TU Berlin ISIS 平台（<code>[SoSe 2025] Energy Systems</code>）。</li>
+        <li><strong>学分与考试（6 ECTS / 6 LP）</strong>：通过 MTS 系统注册（最晚考前一周）；90 分钟线下闭卷笔试（考试日期：2025 年 8 月 6 日 14:30–16:00，2025 年 9 月 26 日 15:00–16:30）；6 月份自愿参加的小组项目（6 次自主研习）可为总评成绩加 5 分。</li>
+        <li><strong>延伸课程</strong>：2025 夏季学期 3 ECTS 研讨课《能源系统建模新研究》（与波茨坦气候影响研究所 PIK Prof. Gunnar Luderer 团队合作）；2025/26 冬季学期 6 ECTS 课程《能源系统建模数据科学》（Python 全流程实战）。</li>
+      </ul>
+
+      <h3 id="sec-schedule">课程表与先修要求</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>星期</th>
+              <th>时间</th>
+              <th>地点</th>
+              <th>教学环节</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>周二（Tuesday）</td>
+              <td class="num">14:00–16:00</td>
+              <td>HFT-TA 101</td>
+              <td>理论授课（Lecture）</td>
+            </tr>
+            <tr>
+              <td>周三（Wednesday）</td>
+              <td class="num">14:00–16:00</td>
+              <td>HFT-TA 101</td>
+              <td>理论授课（Lecture）</td>
+            </tr>
+            <tr>
+              <td>周三（Wednesday）</td>
+              <td class="num">16:00–18:00</td>
+              <td>HFT-TA 131</td>
+              <td>习题与编程实践（Tutorial）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        学期起止时间为 2025 年 4 月 15 日至 7 月 16 日（首次习题课为 4 月 23 日）。部分习题需使用 <strong>Python</strong> 编程完成；数学基础要求包括<strong>线性代数、傅里叶分析（Fourier analysis）、基础微积分与基础统计学</strong>。
+      </p>
+
+      <div class="callout tip">
+        <div class="callout-title">推荐参考书目</div>
+        <ul>
+          <li>Joshua Adam Taylor, <em>Convex Optimization of Power Systems</em>, Cambridge University Press, 2018</li>
+          <li>Volker Quaschning, <em>Regenerative Energiesysteme</em>, Carl Hanser Verlag München, 2015</li>
+          <li>Leon Freris, David Infield, <em>Renewable Energy in Power Systems</em>, Wiley, 2006</li>
+          <li>Göran Andersson, <em>Elektrische Energiesysteme: Vorlesungsteil Energieübertragung</em></li>
+          <li>D. R. Biggar, M. R. Hesamzadeh, <em>The Economics of Electricity Markets</em>, Wiley, 2014</li>
+        </ul>
+      </div>
+
+      <h2 id="sec-structure">2. 课程结构与学科交叉</h2>
+      <p>
+        能源系统建模天然具有高度的跨学科特征，需要融合多领域方法论：
+      </p>
+      <ul>
+        <li><strong>工程学（Engineering）</strong>：能源系统设备与耦合环节的物理技术描述；</li>
+        <li><strong>经济学（Economics）</strong>：满足用户偏好前提下的资源与基础设施高效配置；</li>
+        <li><strong>信息学（Informatics）</strong>：大规模时空数据集处理与复杂系统交互；</li>
+        <li><strong>气象学（Meteorology）</strong>：天气与气候对负荷需求及风光出力的影响；</li>
+        <li><strong>地质学（Geology）</strong>：地下储气/储氢与地热发电；</li>
+        <li><strong>生物学、社会学与政治学</strong>：生物质–粮食–水资源关联、消费者行为偏好及政策可行性。</li>
+      </ul>
+      <p>
+        课程主线涵盖：能量计量与平衡、负荷与可再生能源时间序列分析、备用电源与弃电（Curtailment）、电网潮流建模、储能建模、优化理论、电力市场经济学、学习曲线与长期动力学、多部门脱碳（交通、供热、工业）以及前沿研究专题。在时间尺度上，本课程聚焦<strong>数小时至数十年</strong>的调度运行与规划投资尺度（而非毫秒至秒级的机电暂态与电磁暂态控制）。
+      </p>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-1-timescales.png" alt="电力与能源系统从毫秒级开关与暂态控制到数十年碳减排规划的多时间尺度分布图" loading="lazy">
+        <figcaption>图 1-1：能源与电力系统多时间尺度谱系——本课程聚焦右侧数小时至数十年的调度与规划尺度（图源：原讲义第 12 页，DOI: 10.1109/EPQU.2011.6128888）。</figcaption>
+      </figure>
+
+      <h2 id="sec-modelling">3. 什么是能源系统建模？</h2>
+      <p>
+        能源系统建模关注整个能源系统的顶层设计与运行调度，旨在回答四个核心问题：
+      </p>
+      <ol>
+        <li>我们的能源服务需求是什么？</li>
+        <li>满足这些需求需要哪些基础设施？</li>
+        <li>这些基础设施应当布局在何处？</li>
+        <li>总体投资与运行成本将是多少？</li>
+      </ol>
+      <p>
+        这些问题的答案直接关系到国家与区域每年数千亿至数万亿元级别的能源基础设施投资决策，服务于政府规划部门、能源企业与研究机构。
+      </p>
+
+      <h3 id="sec-trilemma">能源不可能三角（Energy Trilemma）</h3>
+      <p>优化总需要明确目标函数与约束条件。能源系统设计通常在三大政策目标之间寻求权衡：</p>
+      <ul>
+        <li><strong>可持续性（Sustainability）</strong>：满足温室气体减排、空气质量、生态保护等环境约束，以及能源安全、土地利用与公众接受度等社会政治约束；</li>
+        <li><strong>可靠性（Reliability）</strong>：确保在无风、无光照以及部分元件故障的情况下，依然能够随时可靠地提供能源服务；</li>
+        <li><strong>经济性（Affordability）</strong>：以合理的社会总成本交付能源。</li>
+      </ul>
+
+      <h3 id="sec-complexity">建模难点与争议</h3>
+      <p>
+        现代能源系统建模之所以极具挑战性，是因为必须同时覆盖足够广的空间范围（如跨省跨区统一电力市场）、足够细的时空分辨率、跨部门耦合（<span class="pies-carrier pies-carrier--elec">电</span>–<span class="pies-carrier pies-carrier--heat">热</span>–<span class="pies-carrier pies-carrier--gas">气/氢</span>–合成燃料）以及真实的物理定律，同时还要面对技术进步的非线性特征与社会接受度问题。
+      </p>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-1-sector-coupling-diagram.png" alt="涵盖能源供应、电网储能转换与供热交通工业终端需求的多部门耦合示意图" loading="lazy">
+        <figcaption>图 1-2：能源系统多载能耦合结构——源、网/储/转换与电/热/交通/工业终端需求之间的复杂交互（图源：原讲义第 16 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+      </figure>
+      <div class="callout warning">
+        <div class="callout-title">模型的透明度与学术争议</div>
+        <p>能源系统模型结论往往直接影响公共政策，因此并非毫无争议。例如德国经济学家 Hans-Werner Sinn 曾发表研究声称高比例可再生能源需要极高规模的储能；但后续基于开源模型（Open Model）的复核指出，该研究通过挑选特定假设将储能需求夸大了「高达两个数量级」。这一争议同样警示中国 2060 碳中和电力规划研究：只有采用透明假设与逐时开源模型，才能避免低估跨区互济与负荷灵活性、高估纯储能成本。</p>
+      </div>
+
+      <h2 id="sec-ghg">4. 温室气体挑战与能源转型</h2>
+
+      <h3 id="sec-paris">《巴黎协定》与「双碳」目标</h3>
+      <p>
+        2015 年《巴黎协定》承诺将全球平均气温较工业化前水平的升幅控制在 <code>2 °C</code> 以内，并努力限制在 <code>1.5 °C</code> 以内，以避免触发地球气候系统不可逆转的临界点（Tipping Points），包括西南极冰盖（WAIS，对应海平面上升 <code>5 m</code>）、格陵兰冰盖（<code>7 m</code>）、大西洋温盐环流（THC）、厄尔尼诺–南方涛动（ENSO）及东南极冰盖（EAIS，<code>&gt; 50 m</code>）。
+      </p>
+      <p>
+        根据 IPCC SR1.5（SPM C.1）报告，在无过冲或有限过冲的 <code>1.5 °C</code> 温控路径中，全球人为<strong>二氧化碳（$\mathrm{CO}_2$）</strong>净排放需在 <strong>2050 年前后达到净零（Net-Zero）</strong>，同时伴随甲烷等非 $\mathrm{CO}_2$ 温室气体排放的深度削减（而非所有温室气体均在 2050 年同步归零）。在此背景下，中国于 2020 年联合国大会提出<strong>「双碳」战略目标</strong>：二氧化碳排放力争于 <strong>2030 年前达到峰值</strong>，努力争取 <strong>2060 年前实现碳中和</strong>（作为国际参照，欧盟已将 2050 年气候中性目标写入《欧洲绿色协议》）。据国家统计局《2025 年国民经济和社会发展统计公报》，至 2025 年中国清洁能源消费占一次能源消费总量比重已升至 <code>30.4%</code>，煤炭消费占比降至 <code>51.4%</code>。
+      </p>
+
+      <h3 id="sec-electrification">电气化与能效对比</h3>
+      <p>
+        脱碳绝不仅仅是电力部门的问题。据国际能源署（IEA）《中国能源体系碳中和路线图》及公开研究口径，中国二氧化碳排放中，<strong>电力与供热部门占约 <code>43%–48%</code></strong>（第一大排放源，主因煤电占比高），<strong>工业部门（含钢铁、水泥、化工等工艺排放）占约 <code>33%–36%</code></strong>，<strong>交通运输部门占约 <code>8%</code></strong>，<strong>建筑部门直接排放占约 <code>5%–6%</code></strong>。可见中国在推进电力脱碳与终端电气化的同时，更需同步攻克工业高温工艺与原料脱碳（这与欧盟 EU28 道路交通占 <code>25%</code>、建筑供热占 <code>16%</code> 的排放结构存在显著差异）。
+      </p>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-1-cn-emissions-compare.png" alt="中国与欧盟 EU28 分部门二氧化碳排放比重横向柱状对比图" loading="lazy">
+        <figcaption>图 1-3：中欧分部门 $\mathrm{CO}_2$ 排放结构对比——中国电力供热与工业占比合计超 75%，欧洲交通占比突出（图源：基于 IEA 中国路线图与 EEA 数据绘制）。</figcaption>
+      </figure>
+      <p>
+        <strong>终端部门的直接电气化（Electrification）</strong>是脱碳的核心抓手：用零碳电力驱动电动汽车（EV）替代燃油车，用高效电热泵（Heat Pump）替代散煤与燃气锅炉，能够大幅消除传统热力循环的转换损失：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>应用场景</th>
+              <th>技术路线</th>
+              <th class="num">关键效率 / 能耗指标</th>
+              <th>工程说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>建筑供暖（中国北方清洁取暖场景）</td>
+              <td>绿氢锅炉（Green Hydrogen）</td>
+              <td class="num">约 5 单位绿电 → 1 单位热量</td>
+              <td>历经电解制氢、压缩输运与燃烧三重损失，一次绿电消耗极大</td>
+            </tr>
+            <tr>
+              <td>建筑供暖（中国北方清洁取暖场景）</td>
+              <td>电热泵（Heat Pump，COP 2.5–3.5）</td>
+              <td class="num">不足氢锅炉 1/5 的绿电</td>
+              <td>从环境吸热；截至 2024 年底中国北方清洁取暖率已达 83%，累计替代散煤超 4 亿吨（国家能源局/清华大学）</td>
+            </tr>
+            <tr>
+              <td>道路交通（T&amp;E 物理链路测算）</td>
+              <td>纯电动汽车（BEV）</td>
+              <td class="num">综合效率 73%</td>
+              <td>燃料生产效率 95%，逆变、充放电与驱动电机综合损失小</td>
+            </tr>
+            <tr>
+              <td>道路交通（T&amp;E 物理链路测算）</td>
+              <td>氢燃料电池汽车（FCEV）</td>
+              <td class="num">综合效率 22%</td>
+              <td>制氢（-30%）、储运（-26%）及燃料电池发电（-50%）损失显著</td>
+            </tr>
+            <tr>
+              <td>道路交通（T&amp;E 物理链路测算）</td>
+              <td>电转液合成燃料内燃机（e-fuel）</td>
+              <td class="num">综合效率 13%</td>
+              <td>制氢、空气捕碳与费托合成及内燃机热效率（-70%）叠加损失极大</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <strong>重要提示</strong>：效率不等于成本。在风光资源极度廉价的地区，极低的可再生电力成本有可能抵消合成燃料（e-fuels）的转换效率损失。此外，化石燃料燃烧带来的空气污染每年导致全球约 700 万人过早死亡，推动能源转型同样具有重大的公共健康收益。
+      </p>
+
+      <h3 id="sec-renewables">风光潜力、成本与中国转型进展</h3>
+      <p>
+        之所以将风电与光伏作为未来电力供给的核心，源于四大优势：（1）建设与运行全生命周期温室气体排放（LCA）极低；（2）全球多数地区具备良好资源禀赋；（3）全球技术可开发潜力远超当前需求（据 Perez et al., 2016 估算，太阳能在地球的年均潜力达 <code>23,000 TWy/a</code>，风能为 <code>75–130 TWy/a</code>，而 2015 年全球总能耗仅 <code>18.5 TWy/a</code>）；（4）平准化度电成本（LCOE）快速下降——BNEF 2022 上半年全球基准数据显示，跟踪式光伏（<code>40 $/MWh</code>）、固定式光伏（<code>45 $/MWh</code>）与陆上风电（<code>46 $/MWh</code>）已低于煤电（<code>74 $/MWh</code>）与气电（<code>81 $/MWh</code>）（注：LCOE 未计入出力波动性与系统消纳成本）。
+      </p>
+      <p>
+        与储量有限、随开采难度上升而成本走高的化石能源不同，风光属于制造业驱动的可再生技术，遵循「干中学」（Learning-by-doing）经验曲线。Way et al. (2021) 指出能源转型的<strong>四项核心模块化技术</strong>均具备单机规模小、可大规模制造与快速部署的特征：<strong>低成本风光发电、电池储能、电解水制氢（高耗能工业/航运/航空与长时储能的兜底方案 Backstop）以及热泵</strong>。
+      </p>
+      <p>
+        在现实转型进程中，中国在电力与交通两大领域均实现了跨越式发展：
+      </p>
+      <ul>
+        <li><strong>电力侧</strong>：2024 年底中国风电（<code>520.68 GW</code>）、太阳能（<code>886.66 GW</code>）及生物质新能源总装机达 <code>1,450 GW</code>，历史性首次超越火电；截至 <strong>2025 年末</strong>，全国并网风光装机合计跃升至 <strong><code>1,841.74 GW</code></strong>（太阳能 <code>1,201.73 GW</code>、风电 <code>640.01 GW</code>，占全国总装机 <code>47.33%</code>），清洁能源发电量达 <code>4,248.10 TWh</code>（占全国发电量 <code>40.17%</code>）（国家统计局《2025 年统计公报》）。（作为国际参照，德国能源转型 Energiewende 同期可再生能源发电占比达 <code>58%</code>。）</li>
+        <li><strong>交通侧</strong>：按中国汽车工业协会统一口径（新能源汽车新车销量占汽车新车总销量），2024 年中国新能源汽车销量达 <code>1,286.6 万辆</code>、占比达 <strong><code>40.9%</code></strong>（工信部发布）；<strong>2025 年销量进一步增至 <code>1,649 万辆</code>、全年占比达 <code>47.9%</code></strong>（其中 2025 年 12 月单月达 <code>52.3%</code>）。</li>
+      </ul>
+
+      <h2 id="sec-invitation">5. 导论算例：中国高比例可再生能源平衡</h2>
+
+      <h3 id="sec-timescales">时空平滑与多时间尺度</h3>
+      <p>
+        单一风电场在两周内的出力剧烈波动、频繁跌至接近零，而电力负荷曲线则规律得多。将空间尺度从单一风场扩展至省级电网，再进一步整合至<strong>覆盖华北–西北–华东–华南的全国跨区互联</strong>（中国东西跨度约 <code>5,200 km</code>、南北跨度约 <code>5,500 km</code>，横跨多个天气系统，且具备「三北」陆风、西南大型水库群与东部海上风电的多源互补），即可在空间维度大幅平抑风电波动。
+      </p>
+      <p>不同时间尺度的供需波动对应不同的灵活性调节手段：</p>
+      <ul>
+        <li><strong>日内尺度（Daily）</strong>：由光伏午间高峰与日内负荷峰谷驱动，可通过短时储能（磷酸铁锂电池、抽水蓄能、小型储热）、需求侧管理（电动汽车有序充电、工业错峰负荷）以及跨经度东西向输电走廊来平衡；</li>
+        <li><strong>周际尺度（Weekly / Synoptic）</strong>：由大尺度天气系统（罗斯比波）驱动，可通过中期储能（化学储能如氢/甲烷、蓄热、大型水库水电）与跨区特高压电网平衡；</li>
+        <li><strong>季节尺度（Seasonal）</strong>：由冬夏风光资源、西南丰枯水期与冬夏温控负荷差异驱动，需依赖地下储氢/储气、跨季储热、大型调节水库以及跨纬度南北向输电走廊。</li>
+      </ul>
+
+      <h3 id="sec-opt-model">中国 31 省电力系统线性优化模型</h3>
+      <p>
+        为了在定量层面理解发电、储能与输电的强耦合关系，本讲采用与课程原著作者 Prof. Tom Brown 及 David P. Schlachtberger 团队同源的 31 省中国电力系统模型（<strong>Liu, Brown, Andresen, Schlachtberger &amp; Greiner, <em>Applied Energy</em>, 2019, DOI: <code>10.1016/j.apenergy.2019.02.009</code></strong>）。该研究基于全国 31 个省级节点、38 年逐时气象数据（1979–2016）与 41 座主力水电站（覆盖全国 80% 以上水电）的写实水库模型，在新建（Greenfield）多时段线性规划框架下联合优化电源装机、储能容量与跨省输电，目标是在满足各省逐时负荷、地理开发潜力、电网约束与 $\mathrm{CO}_2$ 减排目标的前提下，最小化年化系统总成本：
+      </p>
+      <div class="math-block">
+        $$\min \left( \text{年化系统总成本} \right) = \sum_{n} \text{年化固定投资成本}_n + \sum_{n,t} \text{边际运行成本}_{n,t}$$
+      </div>
+      <p>研究对比了三种不同层级的全国网架拓扑方案：<strong>传统区域电网（RG，无跨区直流互联）</strong>、<strong>区域交流网 + 单向特高压直流（RGDC）</strong>以及<strong>全国特高压交流互联（FCG）</strong>：</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>网架拓扑方案（Liu, Brown et al. 2019 实证基准）</th>
+              <th class="num">可达最高减排率</th>
+              <th class="num">67.5% 减排平均成本</th>
+              <th class="num">90% 减排输电分项成本</th>
+              <th>核心系统特征</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>传统区域电网（RG）</td>
+              <td class="num">67.5%（上限）</td>
+              <td class="num">93.6 EUR/MWh</td>
+              <td class="num">无可行解</td>
+              <td>东中部高负荷区土地潜力耗尽，成本较 RGDC 高 24.5%、较 FCG 高 19.0%</td>
+            </tr>
+            <tr>
+              <td>区域网 + 单向特高压直流（RGDC）</td>
+              <td class="num">90%–100%</td>
+              <td class="num">最低（基准）</td>
+              <td class="num">4.5 EUR/MWh</td>
+              <td>最优跨区输电体积 2,231 TW·km（约欧洲最优值的 10 倍），综合经济性最优</td>
+            </tr>
+            <tr>
+              <td>全国特高压交流互联（FCG）</td>
+              <td class="num">90%–100%</td>
+              <td class="num">次低</td>
+              <td class="num">10.5 EUR/MWh</td>
+              <td>发电与储能分项成本与 RGDC 相差不到 10%，但全网交流输电投资显著更高</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>pIES 实跑示范：中国 4 大区域 NTC 95% 减碳容量扩展与跨区输电灵敏度扫描</h4>
+      <p>
+        为让读者直观复现上述「跨区输电 vs 储能」的系统权衡，我们在本地开源能源系统规划工作台 <strong>pIES</strong>（<code>iesplan 1.11.0</code> + <code>ies.generator.highs_milp@1.3.1</code> + <code>ies.solver.highs@1.16.1</code>）中构建了中国 4 大电网分区（西北 <code>nw</code>、华北 <code>nc</code>、华东 <code>ec</code>、南方 <code>sc</code>）及 4 条双向跨区特高压联络线（<code>nw-nc 1,200 km</code>、<code>nw-ec 2,000 km</code>、<code>nc-ec 1,100 km</code>、<code>ec-sc 1,300 km</code>）的简化 NTC 绿地联合优化算例：
+      </p>
+      <ul>
+        <li><strong>测试口径与本土参数</strong>：采用 <strong>4 个季节代表周（<code>672 h</code>，1/4/7/10 月各 <code>168 h</code>，每步权重 $w_t = 8760 / 672 = 13.0357$ 折算全年 <code>8,760 h/a</code>）</strong>与 <strong><code>1:1,000,000</code> 齐次线性缩放</strong>（标称负荷折合全国 <code>10.20 PWh/a</code>，<code>1 kW</code> 等效全国 <code>1 GW</code>）；使用 2025–2030 中国年化造价（$r = 7\%$：风电 <code>432.16 元/kW/a</code>、光伏 <code>302.43 元/kW/a</code>、气电 <code>422.35 元/kW/a</code>、锂电 <code>121.68 元/kWh/a</code>、氢功率/储罐 <code>743.55 元/kW/a</code> 与 <code>4.08 元/kWh/a</code>、特高压线路 <code>0.225 元/(kW·km·a)</code>）；通过原生 <code>system_equations</code> 施加 <strong>95% 减碳硬约束</strong>——以假设纯煤电基准 <code>10,000 TWh × 0.78 tCO<sub>2</sub>/MWh = 7,800 MtCO<sub>2</sub>/a</code> 为参照，折算 95% 减排上限为 <code>390 MtCO<sub>2</sub>/a</code>（即 <code>672 h</code> 权重折算后满足 $\sum_t w_t g_t \varepsilon \le 390\ \text{MtCO}_2/\text{a}$，代码中等价施加 <code>cum_co2[671] &lt;= 29.9178 tCO<sub>2</sub></code>）——以及跨区输电总量上限 $\text{CAP}_{\text{trans}}$。全部 4 档情景均在 <code>8.5–54.6 s</code> 内求得精确最优解（<code>solved</code>，<code>gap = 0.0</code>），完整结果与口径清单见 <a href="pies-cases/README.md"><code>pies-cases/README.md</code></a>（<code>672 h</code> 代表周模型中 <code>E_init=50% → E[671]=0</code> 的边界储能净释放占总需求 <code>0.39%–1.11%</code>）：</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>pIES 实跑情景（中国 4 区域 NTC，672 h）</th>
+              <th class="num">跨区输电 [TW·km]</th>
+              <th class="num">系统 LCOE [元/MWh]</th>
+              <th class="num">风 / 光 / 气装机 [GW<sub>eq</sub>]</th>
+              <th class="num">锂电 / 氢储量 [GWh<sub>eq</sub>]</th>
+              <th class="num">风光弃电率 [%]</th>
+              <th class="num">年碳排 [MtCO<sub>2,eq</sub>]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>区域孤岛（<code>CAP_trans = 0</code>）</td>
+              <td class="num">0.0</td>
+              <td class="num"><strong>389.14</strong>（+31.9%）</td>
+              <td class="num">3,440.2 / 3,147.4 / 597.4</td>
+              <td class="num">4,123.0 / 23,178.7</td>
+              <td class="num">13.72</td>
+              <td class="num">390.00（紧约束）</td>
+            </tr>
+            <tr>
+              <td>受限互联（<code>500 TW·km</code>）</td>
+              <td class="num">500.0</td>
+              <td class="num">312.82（+6.0%）</td>
+              <td class="num">3,759.1 / 1,418.0 / 483.8</td>
+              <td class="num">1,372.7 / 8,264.4</td>
+              <td class="num">6.22</td>
+              <td class="num">390.00（紧约束）</td>
+            </tr>
+            <tr>
+              <td>中等互联（<code>1,200 TW·km</code>）</td>
+              <td class="num">1,200.0</td>
+              <td class="num">295.17（+0.02%）</td>
+              <td class="num">4,244.9 / 616.2 / 225.0</td>
+              <td class="num">1,263.8 / 10,435.7</td>
+              <td class="num">5.10</td>
+              <td class="num">207.05</td>
+            </tr>
+            <tr>
+              <td><strong>自由最优互联（无上限）</strong></td>
+              <td class="num"><strong>1,247.0</strong></td>
+              <td class="num"><strong>295.12</strong>（基准）</td>
+              <td class="num">4,229.3 / 586.3 / 235.7</td>
+              <td class="num">1,239.8 / 10,112.8</td>
+              <td class="num">4.98</td>
+              <td class="num">211.95（-97.3%）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        pIES 实算结果清晰印证了导论核心结论：区域孤岛（<code>0 TW·km</code>）的系统度电成本高达 <strong><code>389.14 元/MWh</code></strong>，而放开跨区互联至自由最优（<code>1,247.0 TW·km</code>，以华北–华东 <code>599.5 GW<sub>eq</sub></code> 与华东–南方 <code>276.1 GW<sub>eq</sub></code> 为主干）后降至 <strong><code>295.12 元/MWh</code></strong>（<strong>孤岛成本溢价 <code>+31.9%</code></strong>），电池储能容量骤降约 <code>70%</code>、氢储量降约 <code>56%</code>、风光弃电率由 <code>13.72%</code> 降至 <code>4.98%</code>。
+      </p>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-1-cn-run4-ntc.png" alt="pIES Run 4 中国四区域 NTC 95% 减排容量扩展在不同跨区输电上限下的系统 LCOE、储能容量与弃电率对比图" loading="lazy">
+        <figcaption>图 1-4：pIES 实跑结果（Run 4）——中国四区域 NTC 95% 减排下跨区输电对系统 LCOE、储能需求与弃电率的替代效应（图源：基于 <code>run4_china_4region_ntc.json</code> 实跑结果绘制）。</figcaption>
+      </figure>
+
+      <div class="callout info">
+        <div class="callout-title">pIES 能力边界说明：KCL/NTC 运输模型与环网相角直流潮流（DC-OPF）的区分</div>
+        <p>需要区分两类网络建模口径：Liu, Brown et al. (2019) 对中国 31 省跨省互联的建模本身亦采用可控输电通道的运输模型（KCL 功率守恒 + 通道容量上限），与本讲 pIES 实跑采用的 4 区域 KCL/NTC 口径一脉相承；而涉及交流环网的相角直流潮流（DC-OPF，参见 <a href="es-5-power_flow.html#sec-2-2">第 5 讲环网 KVL 方程</a> 与欧洲 PyPSA-Eur 交流环网模型）还需计入线路电抗 $x_\ell$、节点电压相角 $\theta_i$、基尔霍夫电压定律（KVL）或 PTDF 矩阵。pIES 面向园区及多能流综合能源系统设计，其端口网络（<code>build_port_network</code>）自动生成同载能体节点 KCL 守恒约束，当前内核<strong>不含线路电抗/KVL/PTDF 直流潮流编译器</strong>；同时，全套 <code>8,760 h</code> 大规模绿地联合扩容在纯内点法下计算耗时显著。因此，本讲既保留 31 省长序列实证文献（Liu, Brown et al. 2019；Wang et al. 2023），又提供 pIES 4 区域 NTC <code>672 h</code> 四季节代表周实跑示范，在数秒至数十秒内定量复现「输电–储能–弃电–成本」的核心经济权衡。</p>
+      </div>
+
+      <h3 id="sec-results">网架拓扑对比与 2060 脱碳启示</h3>
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">无跨区直流（RG）成本惩罚</div>
+          <div class="pies-kpi-value">+24.5%</div>
+          <div class="pies-kpi-sub">67.5% 减排时达 93.6 EUR/MWh，且无法突破 67.5% 上限</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">西部五省区供电占比</div>
+          <div class="pies-kpi-value">51.1%</div>
+          <div class="pies-kpi-sub">90% 减排下蒙青新甘藏供应全国半数负荷并承载 72% 储能</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">2060 联合优化减排成本</div>
+          <div class="pies-kpi-value">6 USD/tCO<sub>2</sub></div>
+          <div class="pies-kpi-sub">Wang et al. (Nature 2023) 较常规路径 97 USD/tCO<sub>2</sub> 大幅下降</div>
+        </div>
+      </div>
+
+      <ul>
+        <li><strong>「西电东送」空间格局</strong>：在 90% 深度减排情景下，内蒙古、青海、新疆、甘肃、西藏五省区平均供应全国 <code>51.1%</code> 的用电负荷，并承载约 <code>72%</code> 的全国储能设施；东北与西北分别外送相当于本地平均负荷 <code>116%</code> 与 <code>186%</code> 的电量，而华中与华东分别有 <code>70.7%</code> 与 <code>52.2%</code> 的用电依赖跨区输入。</li>
+        <li><strong>储能阈值与空间–时间权衡</strong>：当碳减排率超过 <code>70%</code> 后，水库水电、电池与氢储能成为控制成本的必需项，可将新能源弃电率削减约 <code>2/3</code> 并使最优光伏占比翻倍。若将 RGDC 跨区输电体积从最优值（<code>2,231 TWkm</code>）缩减 <code>25%</code>，系统总成本呈平缓上升，缺口主要由东部沿海海上风电（成本贡献由 <code>12.8</code> 增至 <code>15.4 EUR/MWh</code>）和氢储能（装机激增 <code>42.6%</code>）替代。</li>
+        <li><strong>2060 全厂级协同优化补充</strong>：<strong>Wang et al. (<em>Nature</em>, 2023, DOI: <code>10.1038/s41586-023-06180-8</code>)</strong> 进一步面向中国 2060 碳中和，联合优化全国 <code>3,844 座</code>新建大型风光电站布局、特高压输电、储能与负荷灵活性后表明，2060 年中国风光发电量可从常规路径的 <code>9 PWh/a</code> 提升至 <code>15 PWh/a</code>，平均碳减排成本从 <code>97 USD/tCO<sub>2</sub></code> 降至 <code>6 USD/tCO<sub>2</sub></code>。</li>
+      </ul>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="讲义翻页导航">
+          <a class="pager-link pager-prev" href="index.html">
+            <span class="pager-label">返回目录</span>
+            <span class="pager-title">课程总览（Index）</span>
+          </a>
+          <a class="pager-link pager-next" href="es-2-energy_balances.html">
+            <span class="pager-label">下一讲</span>
+            <span class="pager-title">第 2 讲：能量平衡与能源统计</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>原著信息：Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin（2025 夏季学期） · Copyright © Tom Brown, 2018–2024（另有署名标注的第三方材料除外） · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>；本中文网页版已做本地化翻译与改编（修订日期：2026 年 12 月 23 日），将通用欧洲案例替换为中国实证数据与文献。</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← 返回课程目录（Energy Systems 2025）</a></span>
+            <span>基于 pies_web 视觉规范构建</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? '浅色模式' : '深色模式';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

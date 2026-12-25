@@ -575,6 +575,118 @@
   height: 24px;
 }
 
+/* One-click language toggle switch (matches VitePress VPSwitchAppearance) */
+.VPNavBarTranslations,
+.VPNavBarExtra .group.translations,
+.VPNavScreenTranslations {
+  display: none !important;
+}
+
+.pies-locale-bar {
+  display: none;
+  align-items: center;
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 1px solid var(--vp-c-divider);
+  height: 24px;
+}
+
+@media (min-width: 768px) {
+  .pies-locale-bar {
+    display: flex;
+  }
+}
+
+.pies-locale-switch {
+  position: relative;
+  border-radius: 11px;
+  display: block;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+  border: 1px solid var(--vp-input-border-color);
+  background-color: var(--vp-input-switch-bg-color);
+  cursor: pointer;
+  transition: border-color 0.25s;
+}
+
+.pies-locale-switch:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+.pies-locale-switch__check {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--vp-c-neutral-inverse);
+  box-shadow: var(--vp-shadow-1);
+  transition: transform 0.25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.pies-locale-switch.is-en .pies-locale-switch__check {
+  transform: translateX(18px);
+}
+
+.pies-locale-switch__text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vp-c-text-2);
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+  transition: opacity 0.25s;
+}
+
+.dark .pies-locale-switch__text {
+  color: var(--vp-c-text-1);
+}
+
+.pies-locale-switch__text--zh {
+  font-size: 10px;
+  opacity: 1;
+}
+
+.pies-locale-switch__text--en {
+  font-size: 9px;
+  letter-spacing: -0.03em;
+  opacity: 0;
+}
+
+.pies-locale-switch.is-en .pies-locale-switch__text--zh {
+  opacity: 0;
+}
+
+.pies-locale-switch.is-en .pies-locale-switch__text--en {
+  opacity: 1;
+}
+
+.pies-locale-screen {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 8px;
+  padding: 12px 14px 12px 16px;
+  margin-top: 12px;
+  background-color: var(--vp-c-bg-soft);
+}
+
+.pies-locale-screen__label {
+  line-height: 24px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vp-c-text-2);
+}
+
 /* Left documentation sidebar: sleek auto-hiding scrollbar */
 .VPSidebar::-webkit-scrollbar {
   width: 5px;

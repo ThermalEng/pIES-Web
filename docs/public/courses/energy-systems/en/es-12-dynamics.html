@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lecture 12: Long-Term Dynamics — Energy Systems</title>
+  <meta name="description" content="TU Berlin Energy Systems Lecture 12 (China-localized English edition): present value &amp; discounting, 20-year pIES 100 kWp China rooftop PV financial evaluation, LCOE &amp; annuity factors, multi-horizon investment, learning curves, and path dependency.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="../es-12-dynamics.html">
+  <link rel="alternate" hreflang="en" href="es-12-dynamics.html">
+  <script defer src="../vendor/katex/katex.min.js"></script>
+  <script defer src="../vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>Energy Systems Lecture Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a class="nav-link" href="index.html">Course Index</a>
+        <a class="nav-link" href="pies-cases-guide.html">pIES Cases &amp; Comparison</a>
+        <a class="nav-link" href="es-11-renewables.html">Prev</a>
+        <a class="nav-link" href="es-13-sector_coupling.html">Next</a>
+        <a class="lang-switch" href="../es-12-dynamics.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">Dark Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Lecture Contents">
+      <div class="toc-title">Contents</div>
+      <ul class="toc-list">
+        <li><a href="#sec-pv">1. Present Value and Discounting</a></li>
+        <li><a href="#sec-invest">2. Investment Calculations (NPV &amp; IRR)</a></li>
+        <li><a class="toc-sub" href="#sub-npv-formula">NPV &amp; Present Value Factor Derivation</a></li>
+        <li><a class="toc-sub" href="#sub-pv-example">China 100 kWp Rooftop PV (20-Year pIES Run)</a></li>
+        <li><a href="#sec-lcoe">3. Levelised Cost of Electricity (LCOE) &amp; Annuity</a></li>
+        <li><a class="toc-sub" href="#sub-annuity">Annuity Factor and WACC</a></li>
+        <li><a class="toc-sub" href="#sub-tech-params">China 2024–2025 Generation Parameters</a></li>
+        <li><a href="#sec-multi-motivation">4. Multi-Horizon Investment: Motivation</a></li>
+        <li><a href="#sec-multi-formulation">5. Multi-Horizon Formulation &amp; Learning Curves</a></li>
+        <li><a class="toc-sub" href="#sub-learning">Learning Curves (Swanson's Law &amp; China Evidence)</a></li>
+        <li><a href="#sec-multi-example">6. Simplified Example &amp; Path Dependency</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 12</span>
+        <span class="meta-pill">es-12-dynamics.pdf</span>
+        <span class="meta-pill">TU Berlin · Summer Semester 2025 (China-Localized Edition)</span>
+        <span class="pies-carrier pies-carrier--elec">Electricity</span>
+      </div>
+
+      <h1>Long-Term Dynamics</h1>
+      <p class="lead">
+        Energy system transitions span multiple decades, involving inter-temporal discounting, asset lifetimes, cumulative carbon budgets, and manufacturing learning-by-doing. This lecture covers present value and Net Present Value (NPV) evaluation, illustrates LCOE and annuity factors with a 20-year (175,320 h) pIES run of a 100 kWp Chinese commercial rooftop PV system alongside 2024–2025 Chinese generator cost benchmarks, formulates multi-horizon capacity expansion toward China's 2030 peak / 2060 neutrality goals, and demonstrates path dependency under learning curves.
+      </p>
+
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">100 kWp PV IRR (pIES)</div>
+          <div class="pies-kpi-value">10.12% / 16.73%</div>
+          <div class="pies-kpi-sub">FIT 0.35 / Self-Use 0.50 CNY/kWh</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">PV LCOE (r=5%)</div>
+          <div class="pies-kpi-value">249.09 CNY/MWh</div>
+          <div class="pies-kpi-sub">20-yr 175,320 h pIES Run 1</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Swanson Learning Rate</div>
+          <div class="pies-kpi-value">20%</div>
+          <div class="pies-kpi-sub">China modules at 0.69–0.76 CNY/W</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">2 h LFP BESS Avg Price</div>
+          <div class="pies-kpi-value">0.54 – 0.63 CNY/Wh</div>
+          <div class="pies-kpi-sub">&gt;40% YoY decline in 2024–2025</div>
+        </div>
+      </div>
+
+      <h2 id="sec-pv">1. Present Value and Discounting</h2>
+      <p>
+        The value of money depends on time: 1,000 CNY today is worth more than 1,000 CNY in 3 years because at an interest rate $r = 5\%$, 1,000 CNY invested today grows to $1,000 \cdot (1 + 0.05)^3 = 1,158\text{ CNY}$ in 3 years and $1,276\text{ CNY}$ in 5 years. To compare cash flows across years, we discount future income or outgoings in year $t$ back to today's <strong>Present Value</strong> using the <strong>discount factor</strong>:
+      </p>
+      <div class="math-block">
+        $$\text{Discount factor} = \frac{1}{(1 + r)^t}$$
+      </div>
+      <p>As long as $r > 0$, money in the future is worth less than money today.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">Nominal Income (CNY)</th>
+              <th class="num">Year $t$</th>
+              <th class="num">Present Value at $r = 5\%$ (CNY)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num">1,000</td>
+              <td class="num">3</td>
+              <td class="num">$1,000 / (1+0.05)^3 = 863$</td>
+            </tr>
+            <tr>
+              <td class="num">1,000</td>
+              <td class="num">0</td>
+              <td class="num">$1,000 / (1+0.05)^0 = 1,000$</td>
+            </tr>
+            <tr>
+              <td class="num">1,300</td>
+              <td class="num">5</td>
+              <td class="num">$1,300 / (1+0.05)^5 = 1,019$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="sec-invest">2. Investment Calculations (NPV &amp; IRR)</h2>
+
+      <h3 id="sub-npv-formula">NPV &amp; Present Value Factor Derivation</h3>
+      <p>
+        Dynamic investment calculation sums the present values of capital costs $I_t$, consumption costs $V_t = o_t Q_t$, operating costs $B_t$, and income $U_t = \lambda_t Q_t$ over operational lifetime $T$ to obtain the <strong>Net Present Value (NPV)</strong>:
+      </p>
+      <div class="math-block">
+        $$\mathrm{NPV} = \sum_{t=0}^{T} \frac{-I_t - V_t - B_t + U_t}{(1 + r)^t}$$
+      </div>
+      <p>If $\mathrm{NPV} > 0$, the investment is worthwhile compared to investing elsewhere at rate $r$; between alternatives, higher NPV is preferred.</p>
+      <p>
+        When investment $I_0$ occurs only at $t=0$ and annual net cash flows $(U - V - B)$ are constant, $\mathrm{NPV} = -I_0 + (U - V - B)\,\mathrm{PVF}(r, T)$, where the <strong>Present Value Factor (PVF)</strong> simplifies via geometric series to:
+      </p>
+      <div class="math-block">
+        $$\mathrm{PVF}(r, T) = \sum_{t=1}^{T} \frac{1}{(1 + r)^t} = \frac{1}{r} \left( 1 - \frac{1}{(1 + r)^T} \right)$$
+      </div>
+
+      <h3 id="sub-pv-example">China 100 kWp Rooftop PV (20-Year pIES Run)</h3>
+      <p>
+        Consider a <strong>100 kWp</strong> commercial rooftop PV plant in China evaluated via the authentic pIES pipeline (<code>iesplan 1.11.0</code> + built-in <code>ies.device.pv</code> + <code>ies.evaluator.finance@1.2.0</code>) over <strong>20 calendar years (2025–2044, 175,320 h including 5 leap days)</strong>: overnight CAPEX is <strong>3,200 CNY/kWp</strong> ($I_0 = 320,000\text{ CNY}$, CPIA 2024), built-in FOM is <strong>45 CNY/kWp/a</strong> ($B = 4,500\text{ CNY/a}$), and the hourly profile is calibrated to <strong>1,211.00 h/a</strong> (121.1 MWh/a in non-leap years; 20-year total <strong>2,423.025 MWh</strong>). All 4 scenarios solved to exact optimality (<code>gap = 0.0</code>) in 5.65–5.87 s:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>pIES Scenario (Run 1)</th>
+              <th class="num">Tariff (CNY/kWh)</th>
+              <th class="num">Discount Rate $r$</th>
+              <th class="num">20y Gen (MWh)</th>
+              <th class="num">NPV (CNY)</th>
+              <th class="num">IRR (%)</th>
+              <th class="num">Static / Dynamic Payback (yr)</th>
+              <th class="num">LCOE (CNY/MWh)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Full FIT Baseline ($r = 5\%$)</td>
+              <td class="num">0.35</td>
+              <td class="num">5%</td>
+              <td class="num">2,423.025</td>
+              <td class="num"><strong>+152,348.41</strong></td>
+              <td class="num">10.12%</td>
+              <td class="num">8.44 / 11.25</td>
+              <td class="num"><strong>249.09</strong></td>
+            </tr>
+            <tr>
+              <td>Full FIT High Discount ($r = 8\%$)</td>
+              <td class="num">0.35</td>
+              <td class="num">8%</td>
+              <td class="num">2,423.025</td>
+              <td class="num">+52,128.20</td>
+              <td class="num">10.12%</td>
+              <td class="num">8.44 / 14.63</td>
+              <td class="num">306.17</td>
+            </tr>
+            <tr>
+              <td>Full FIT Threshold ($r = 10\%$)</td>
+              <td class="num">0.35</td>
+              <td class="num">10%</td>
+              <td class="num">2,423.025</td>
+              <td class="num">+2,679.33</td>
+              <td class="num">10.12%</td>
+              <td class="num">8.44 / 19.53</td>
+              <td class="num">347.40</td>
+            </tr>
+            <tr>
+              <td>Commercial Self-Use ($r = 5\%$)</td>
+              <td class="num">0.50</td>
+              <td class="num">5%</td>
+              <td class="num">2,423.025</td>
+              <td class="num"><strong>+378,817.71</strong></td>
+              <td class="num"><strong>16.73%</strong></td>
+              <td class="num"><strong>5.71 / 6.89</strong></td>
+              <td class="num">249.09</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/en/es-12-run1-pv-finance.png" alt="pIES Run 1 China 100 kWp rooftop PV 20-year financial sensitivity" loading="lazy">
+        <figcaption>Figure 12-2: 20-year (175,320 h) pre-tax financial sensitivity for a 100 kWp commercial rooftop PV plant in China (Left: NPV; Right: LCOE and dynamic payback; Source: plotted from pIES <code>run1_pv_100kw.json</code>).</figcaption>
+      </figure>
+      <p>
+        <strong>Cash-Flow &amp; Leap-Year Reconciliation</strong> (see <a href="../pies-cases/README.md">Results &amp; Methodology Manifest</a>): 2025–2044 contains 5 leap years (2028/2032/2036/2040/2044); non-leap generation is 121,100.0 kWh and leap-year generation is 121,224–121,377 kWh. Pre-tax net cash flow in non-leap years is $+37,885\text{ CNY/a}$ (0.35 CNY) or $+56,050\text{ CNY/a}$ (0.50 CNY), yielding manual non-leap static paybacks of 8.447 yr and 5.709 yr vs. pIES leap-adjusted <strong>8.442 yr</strong> and <strong>5.707 yr</strong>.
+      </p>
+      <div class="callout warning">
+        <div class="callout-title">Warning: Discounting Over Long Time Periods</div>
+        <p>
+          Over 20–40+ years, positive discount rates heavily suppress both long-term benefits (e.g., 60-year nuclear lifetimes or efficiency retrofits) and long-term costs (e.g., decommissioning, waste disposal, climate damages), making the choice of discount rate a controversial policy issue.
+        </p>
+      </div>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-12-discount-factor.png" alt="Discount factor decay over 40 years for r = 0%, 5%, 10%, 15%" loading="lazy">
+        <figcaption>Figure 12-1: Discount factor decay over 40 years under different discount rates ($r = 0\%, 5\%, 10\%, 15\%$; Source: original lecture slide 14, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+      </figure>
+
+      <h2 id="sec-lcoe">3. Levelised Cost of Electricity (LCOE) &amp; Annuity</h2>
+
+      <h3 id="sub-annuity">Annuity Factor and WACC</h3>
+      <p>
+        Solving $\mathrm{NPV} = 0$ for the break-even tariff $\lambda$ gives the <strong>Levelised Cost of Electricity (LCOE)</strong>, also called Long-Run Marginal Cost (LRMC):
+      </p>
+      <div class="math-block">
+        $$\lambda = \frac{1}{Q} \left( \frac{I_0}{\mathrm{PVF}(r, T)} + B \right) + o = \mathrm{LCOE}$$
+      </div>
+      <p>In the Chinese 100 kWp rooftop PV example ($r = 5\%$, 175,320 h), $\mathrm{LCOE} = 249.09\text{ CNY/MWh}$.</p>
+      <p>
+        The annualised investment cost $a = I_0 / \mathrm{PVF}(r, T)$ uses the <strong>annuity factor</strong> $a(r, T) = \frac{r}{1 - (1 + r)^{-T}}$. In practice, investors combine equity and debt into the Weighted Average Cost of Capital (<strong>WACC</strong>).
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Lifetime $T$ (a)</th>
+              <th class="num">Discount Rate $r$ (%)</th>
+              <th class="num">Annuity Factor $a(r, T)$ (p.u.)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>20</td><td class="num">0</td><td class="num">0.050</td></tr>
+            <tr><td>20</td><td class="num">5</td><td class="num">0.080</td></tr>
+            <tr><td>20</td><td class="num">10</td><td class="num">0.117</td></tr>
+            <tr><td>20</td><td class="num">20</td><td class="num">0.205</td></tr>
+            <tr><td>40</td><td class="num">0</td><td class="num">0.025</td></tr>
+            <tr><td>40</td><td class="num">5</td><td class="num">0.058</td></tr>
+            <tr><td>40</td><td class="num">10</td><td class="num">0.102</td></tr>
+            <tr><td>40</td><td class="num">20</td><td class="num">0.200</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sub-tech-params">China 2024–2025 Generation Parameters</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>China Power Technology (2024–2025)</th>
+              <th class="num">Lifetime (a)</th>
+              <th class="num">Overnight Cost (CNY/kW)</th>
+              <th class="num">Efficiency $\eta$ (%)</th>
+              <th class="num">Utilisation (h)</th>
+              <th>Key Characteristics</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ultra-Supercritical Coal (USC)</td>
+              <td class="num">30–40</td>
+              <td class="num">3,200–4,000</td>
+              <td class="num">45–50</td>
+              <td class="num">4,628</td>
+              <td>270–295 gce/kWh; 100/165 CNY/kW·a capacity tariff</td>
+            </tr>
+            <tr>
+              <td>Gas CCGT (F/H-Class)</td>
+              <td class="num">30</td>
+              <td class="num">3,500–5,000</td>
+              <td class="num">55–62</td>
+              <td class="num">2,363</td>
+              <td>Flexible peaking, high fuel cost</td>
+            </tr>
+            <tr>
+              <td>Gen-III Nuclear (Hualong One)</td>
+              <td class="num">60</td>
+              <td class="num">15,000–16,000</td>
+              <td class="num">35–37</td>
+              <td class="num">7,683–7,806</td>
+              <td>1/4–1/6 of EU/US FOAK cost; zero-carbon baseload</td>
+            </tr>
+            <tr>
+              <td>Onshore Wind</td>
+              <td class="num">20–25</td>
+              <td class="num">3,800–4,100</td>
+              <td class="num">—</td>
+              <td class="num">2,127</td>
+              <td>Zero fuel cost; mega-bases &lt;4,000 CNY/kW</td>
+            </tr>
+            <tr>
+              <td>Offshore Wind</td>
+              <td class="num">25</td>
+              <td class="num">~9,500</td>
+              <td class="num">—</td>
+              <td class="num">3,000–3,800</td>
+              <td>Near eastern coastal load centres</td>
+            </tr>
+            <tr>
+              <td>Utility Solar PV</td>
+              <td class="num">25</td>
+              <td class="num">2,770–3,450</td>
+              <td class="num">—</td>
+              <td class="num">1,211</td>
+              <td>Modules at 0.69–0.76 CNY/W; N-type TOPCon</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>For dispatchable generators, LCOE decreases with capacity factor:</p>
+      <div class="math-block">
+        $$\mathrm{LCOE} = \text{Marg. Cost} + \frac{\text{Yearly Fixed Costs}}{\text{Yearly Production}}$$
+      </div>
+      <p>creating crossing points between technologies (altered by carbon pricing). Remember that <strong>LCOE ignores time and place of generation</strong>.</p>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-12-lcoe-cf.png" alt="LCOE versus capacity factor for coal, OCGT, CCGT, and nuclear" loading="lazy">
+        <figcaption>Figure 12-3: LCOE of dispatchable generators as a function of capacity factor, showing economic crossing points (Source: original lecture slide 22, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+      </figure>
+
+      <h2 id="sec-multi-motivation">4. Multi-Horizon Investment: Motivation</h2>
+      <p>
+        Beyond short-run dispatch efficiency and single-year long-run equilibrium, <strong>dynamic multi-horizon investment</strong> optimises new builds and retirements across decades—such as China's 2030 carbon peak to 2060 carbon neutrality pathway—to capture demand growth, mineral constraints, climate targets, technology learning, and behavioural shifts.
+      </p>
+
+      <h2 id="sec-multi-formulation">5. Multi-Horizon Formulation &amp; Learning Curves</h2>
+      <p>
+        Across years $a = 1, \dots, A$, let $Q_{s,a}$ be new capacity built and commissioned in year $a$ (with lifetime $L_s$). Under consistent same-year commissioning and payment timing, available capacity in year $a$ is:
+      </p>
+      <div class="math-block">
+        $$G_{s,a} = \sum_{k=0}^{L_s - 1} Q_{s,a-k} = \sum_{b \mid b \le a < b + L_s} Q_{s,b}$$
+      </div>
+      <p>and discounted total system costs are minimised:</p>
+      <div class="math-block">
+        $$\min_{\{g_{s,t,a}, Q_{s,a}, G_{s,a}\}} \sum_{a=1}^{A} \frac{1}{(1 + r)^a} \left\{ \sum_{s,t} o_{s,a} g_{s,t,a} + \sum_{s, b \mid b \le a < b + L_s} c_{s,b} Q_{s,b} \right\}$$
+      </div>
+      <div class="callout info">
+        <div class="callout-title">Erratum Note &amp; 3-Year Boundary Check (Correcting Original PDF p. 44 Index Mismatch)</div>
+        <p>
+          Original slide 33 (PDF p. 44) wrote $G_{s,a} = \sum_{b=1}^{L_s} Q_{s,a-b}$, creating a 1-year offset against the objective's $b \le a < b + L_s$. With $G_{s,a} = \sum_{k=0}^{L_s - 1} Q_{s,a-k}$, consider building 1 MW with $L_s = 2\text{ yr}$ in year 1 (and 0 otherwise): it is both paid for and available to generate in years 1 and 2, and retires in year 3.
+        </p>
+      </div>
+
+      <h3 id="sub-learning">Learning Curves (Swanson's Law &amp; China Evidence)</h3>
+      <p>
+        In a one-factor learning-by-doing model, capital cost declines with cumulative deployed capacity $c_{s,a} = c_{s,0} \left( \frac{\sum_{b=0}^{a} Q_{s,b}}{Q_{s,0}} \right)^{-\gamma_s}$, with learning rate $\mathrm{LR}_s = 1 - 2^{-\gamma_s}$. For solar PV, $\gamma = 0.33$ gives a 20% cost reduction per doubling (<strong>Swanson's Law</strong>). China's dominant PV and lithium-battery manufacturing scale provides the world's largest empirical validation: by 2024–2025, PV module prices fell to <strong>0.69–0.76 CNY/W</strong> and 2 h LFP battery systems fell >40% YoY to <strong>0.54–0.63 CNY/Wh</strong>.
+      </p>
+
+      <h2 id="sec-multi-example">6. Simplified Example &amp; Path Dependency</h2>
+      <p>
+        In the 2021–2070 (50-year, $d = 100\text{ GW}$, $r = 5\%$) conceptual example comparing Coal (LCOE 50 €/MWh), Nuclear (75 €/MWh), and Concentrating Solar Power (CSP, initial LCOE 150 €/MWh; also demonstrated commercially in Qinghai and Gansu), adding a 20% CO₂ budget raises discounted total cost from 840 bn€ to 1,147 bn€ without learning; activating a 20% learning rate ($\gamma = 0.33$, floor 20 €/MWh) for CSP lowers total cost to <strong>1,032 bn€</strong> as CSP overtakes incumbents by 2034.
+      </p>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-12-csp-learning-dispatch.png" alt="2020-2070 dispatch evolution under 20% CO2 budget and CSP learning curve" loading="lazy">
+        <figcaption>Figure 12-4: 2020–2070 generation dispatch under a 20% CO₂ budget and 20% CSP learning rate (Source: original lecture slide 45, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+      </figure>
+      <div class="callout tip">
+        <div class="callout-title">Path Dependency and Policy Implications</div>
+        <p>
+          Non-linear learning-by-doing creates strong <strong>path dependency</strong>: subsidising initially uncompetitive clean technologies early can push them down the learning curve and yield a lower-cost green future than fossil-based pathways.
+        </p>
+      </div>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="Lecture Pagination">
+          <a class="pager-link pager-prev" href="es-11-renewables.html">
+            <span class="pager-label">Previous</span>
+            <span class="pager-title">Lecture 11: Cost Recovery &amp; Renewables</span>
+          </a>
+          <a class="pager-link pager-next" href="es-13-sector_coupling.html">
+            <span class="pager-label">Next</span>
+            <span class="pager-title">Lecture 13: Sector Coupling</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>Original Course: Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin (Summer Semester 2025) · Copyright © Tom Brown, 2018–2025, unless otherwise attributed · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>; localized and adapted with verified Chinese empirical data and literature (Edition Date: Dec 23, 2026).</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← Back to Course Index (Energy Systems 2025)</a></span>
+            <span>Built on pies_web Design System · Local <a href="../vendor/katex/LICENSE">KaTeX 0.16.11 (MIT)</a></span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

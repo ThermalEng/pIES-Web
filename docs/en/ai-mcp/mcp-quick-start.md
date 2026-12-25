@@ -7,7 +7,7 @@ description: Connect external AI clients to pIES's stateless Streamable HTTP MCP
 
 ::: info Guide Scope, Verified Baseline &amp; Official Skill Download
 - **Audience**: Energy and consulting engineers using **direct AI connections** with Claude Desktop, Cursor, or Antigravity to normalize spreadsheets, assemble drafts, resolve diagnostics, and summarize **Sealed Evidence**.
-- **Verified Baseline (`pIES v2.0.0`)**: Tool inventory, progressive-disclosure flow, and evaluator binding examples are verified against **`pIES v2.0.0`**. Both starter packages ship canonical `category` metadata for out-of-the-box `ies.evaluator.carbon_reliability@1.1.0` binding (`campus-pv-gas.zip`: `Gap = 0.0%`, `-41,888.89 CNY`, `21.11 tCO2` / `100.0%` renewable share; `campus-heat-pump.zip`: `Gap = 0.0%`, `501,160.69 CNY`, `292.61 tCO2` / `100.0%` supply reliability).
+- **Verified Baseline (`pIES v2.0.0`)**: Tool inventory, progressive-disclosure flow, and evaluator binding examples are verified against **`pIES v2.0.0`**. Both starter packages ship canonical `category` metadata for out-of-the-box `ies.evaluator.carbon_reliability@1.3.0` binding (baseline measurements — `campus-pv-gas.zip`: `Gap = 0.0%`, `-41,888.89 CNY`, `21.11 tCO2` / `100.0%` renewable share; `campus-heat-pump.zip`: `Gap = 0.0%`, `501,160.69 CNY`, `292.61 tCO2` / `100.0%` supply reliability).
 - **Official Workflow Skill (Optional)**: [**`pies-mcp-workflow.zip`**](/downloads/pies-mcp-workflow.zip) (contains workflow checklists and Excel cleanup guidelines only—authoritative schemas always load live from `/api/mcp`).
 :::
 
@@ -164,7 +164,7 @@ pIES MCP uses **summary-first, expand-on-demand** reads so AI assistants stay fa
 > "Without altering my frozen baseline project, prepare candidate variants for PV upper bounds of `400 kWp`, `600 kWp`, and `800 kWp`, ask for my confirmation before calling `submit_task`, and compare after-tax incremental NPV, IRR, and payback via `get_task_result` to draft an executive summary strictly from sealed evidence."
 
 > **Example 3 (Carbon Evaluator Port Binding &amp; Copy-on-Pick Preset)**:
-> "Call `list_available_plugins(kind='evaluator')` to inspect `ies.evaluator.carbon_reliability@1.1.0` (or `ies.evaluator.sample_carbon@1.1.0`), check its declared `indicators` and `factor_presets`, and expand `parameters_schema` via `plugin_ref`. Then inspect the project's grid import ports, renewable generators, and electric loads via `get_project`, Copy-on-Pick the `0.5703 kgCO2/kWh` grid factor preset into `evaluators[].parameters`, save the calculation config, and run `validate_project`. Wait for my go-ahead before submitting, then summarize the bilingual carbon and reliability report via `get_task_result`."
+> "Call `list_available_plugins(kind='evaluator')` to inspect `ies.evaluator.carbon_reliability@1.3.0` (or `ies.evaluator.sample_carbon@1.3.0`), check its declared `indicators` and `factor_presets`, and expand `parameters_schema` via `plugin_ref`. Then inspect the project's grid import ports, renewable generators, and electric loads via `get_project`, Copy-on-Pick the `0.5703 kgCO2/kWh` grid factor preset into `evaluators[].parameters`, save the calculation config, and run `validate_project`. Wait for my go-ahead before submitting, then summarize the bilingual carbon and reliability report via `get_task_result`."
 
 ---
 

@@ -69,39 +69,54 @@ All metrics below come from real pIES solver runs (documented with reproducible 
 3. **5-Year Commercial Office PV + Battery From-Scratch Tutorial** (`/en/getting-started/build-from-scratch` & `/zh/getting-started/build-from-scratch`):
    - Horizon: 5 years, `43,824` continuous `1h` steps, with 2-hour battery C-rate constraint.
    - Sizing & operational impact: **600 kWp PV + 400 kWh Battery**, calendar-month maximum demand reduced by **107.85 kW**, first-year grid electricity import reduced by **33.92%**, complete after-tax cash flow and terminal salvage schedule.
+4. **5 Energy Systems Classic Cases & PyPSA 3-Way Benchmark** (`/en/tutorials/energy-systems-cases` & `/zh/tutorials/energy-systems-cases`):
+   - Historical `iesplan 1.11.0` capture baseline: 24 solved scenario records (`23` at `relative_gap = 0.0`, `1` 10-year 87,648-step MILP storage run at HiGHS `relative_gap = 0.00514%`) comparing China parameters, original PyPSA/European parameters (1:1 USD proxy for EUR), and TU Berlin *Energy Systems* lecture references across 20-year rooftop PV finance, standalone storage spot arbitrage, 2-region bidirectional mutex corridor congestion, 4-region 95% CO₂-cap greenfield expansion, and 8,760 h industrial park power-heat coupling (with 12 WebP UI screenshots and an on-demand Run 5 walkthrough video). Under `v2.0.0+`, equivalent data/plugins use unified `ies.device-data@1.0.0` (`data_full`), `highs_milp@1.4.1`, `highs@1.16.2`, `finance@1.3.1`, and `carbon_reliability@1.3.0`.
+   - Paired with the full 14-lecture bilingual *Energy Systems* open courseware hosted at `/courses/energy-systems/index.html` (ZH) and `/courses/energy-systems/en/index.html` (EN) with offline KaTeX, 67 teaching figures, and sanitized JSON result manifests under `/courses/energy-systems/pies-cases/`.
 
 ---
 
-## 5. Preinstalled Official Suite & Community Ecosystem (28 Official `v2.0.0` Artifacts)
+## 5. Preinstalled Official Suite & Community Ecosystem (30 Official `v2.0.0` Artifacts)
 
-- **11 Preinstalled Generic Device Prototypes** (deep Copy-on-Drop onto canvas):
-  Photovoltaic (PV), Capacity-normalized Electric Output, Battery Storage, Heat Pump, Gas Boiler, Electric Chiller, Grid Connection, Transport Pipeline, Electric Load, Heat Load, Cooling Load.
-- **8 Preinstalled Official Core Plugins**:
-  5 Data Generators (sample load synthesis, TOU tariff builder, repeat/growth extrapolation, seasonal joint synthesis, cross-resolution resampling), 1 Full-Horizon MILP Matrix Generator, 1 Open-Source HiGHS Solver, 1 Full Tax-Finance Evaluator.
+- **11 Preinstalled Generic Device Prototypes (`r4`, `regional_economics`, Copy-on-Drop, no embedded `data/*.csv`)**:
+  Photovoltaic (PV), Power Curve, Battery Storage, Heat Pump, Gas Boiler, Electric Chiller, Grid Connection, Transport Pipeline, Electric Load, Heat Load, Cooling Load.
+- **10 Preinstalled Official Core Plugins**:
+  - 7 Data Generators (expand `data_raw` / schedules / formulas into `data_full` unified `ies.device-data@1.0.0`): `ies.data_generator.sample_load@2.0.0`, `ies.data_generator.tou_tariff@3.0.0` (custom 30-min periods, negative prices), `ies.data_generator.monthly_tou@2.0.0` (12-month typical-day TOU expander), `ies.data_generator.naive@2.0.0` (cycle repeat with optional periodic growth), `ies.data_generator.seasonal_joint@2.0.0`, `ies.data_generator.resample@2.0.0`, `ies.data_generator.formula@1.0.0` (equal-length multi-column formula synthesis).
+  - 1 Full-Horizon MILP Matrix Generator: `ies.generator.highs_milp@1.4.1`.
+  - 1 Open-Source HiGHS Solver: `ies.solver.highs@1.16.2`.
+  - 1 Full Tax-Finance Evaluator: `ies.evaluator.finance@1.3.1`.
 - **9 Additional Official Reference Artifacts in `pIES-Market`** (`https://market.pies.maopao.fun/`):
-  - 5 Reference Devices: Absorption Chiller, Gas CHP Unit, Sample Solar PV Device, Thermal Energy Storage Tank, Wind Turbine.
-  - 4 Reference Plugins: Python HiGHS Reference Solver, Economic Dispatch Reference, Carbon & Reliability Evaluator (`@1.1.0`), Sample Carbon Evaluator (`@1.1.0`).
-- **Schema-Driven Evaluator Parameter Bindings & Bilingual Reports**: In **Calc Config**, evaluators and binding-enabled algorithms preview declared output indicators before solving, support Copy-on-Pick parameter and reference factor presets, and bind canvas devices/ports alongside constant or dynamic dataset columns (`data_repeat`, `data_full`, `price_series`, excluding `data_raw`) with automatic dimensional validation (`port aggregate × factor unit = target dimension`), preflight binding checks (`VALID-CONFIG-002`), dataset deletion protection (`409 DATA-DAG-002`), and automatic ID remapping on clone/export. Non-financial evaluators automatically mount dedicated locale-adaptive Chinese/English report tabs (`?tab=eval:<evaluator>`) and localized Excel worksheets.
-- **Zero-SDK Customization**: Author custom device prototypes (`.device.yaml`), regional `FinanceProfile` tax presets, data generators, evaluators, or solvers using open public contracts with isolated container execution (`--network=none` self-tests).
+  - 5 Reference Devices (`r4`, `regional_economics`): Absorption Chiller, Gas CHP Unit, Sample Solar PV Device, Thermal Energy Storage Tank, Wind Turbine.
+  - 4 Reference Plugins: `ies.solver.highspy_ref@1.1.0`, `ies.algorithm.economic_dispatch@1.1.1`, `ies.evaluator.carbon_reliability@1.3.0`, `ies.evaluator.sample_carbon@1.3.0`.
+- **Unified Data & Retired `v2.0.0` Modes**: Time-series inputs are standardized on `ies.device-data@1.0.0` (carrying both device profiles and time-varying price columns) with `constant`, `data_full`, and upstream staging `data_raw` modes. Legacy `data_repeat`, `ies.price-series`, and `monthly_daily` are retired in `v2.0.0`; device prototypes use `regional_economics` and `constant` defaults only (no embedded `data/*.csv`).
+- **Schema-Driven Evaluator Parameter Bindings & Bilingual Reports**: In **Calc Config**, evaluators and binding-enabled algorithms preview declared output indicators before solving, support Copy-on-Pick parameter and reference factor presets, and bind canvas devices/ports alongside constant or dynamic `data_full` dataset columns (unified `ies.device-data@1.0.0`, excluding `data_raw`) with automatic dimensional validation (`port aggregate × factor unit = target dimension`), preflight binding checks (`VALID-CONFIG-002`), dataset deletion protection (`409 DATA-DAG-002`), and automatic ID remapping on clone/export. Non-financial evaluators automatically mount dedicated locale-adaptive Chinese/English report tabs (`?tab=eval:<evaluator>`) and localized Excel worksheets.
+- **Zero-SDK Customization**: Author custom device prototypes (`.device.yaml` / `.device.zip` using `regional_economics` and `constant` defaults, no embedded `data/*.csv`), regional `FinanceProfile` tax presets, data generators, evaluators, or solvers using open public contracts with isolated container execution (`--network=none` self-tests).
 
 ---
 
 ## 6. One-Command Local Deployment (`v2.0.0`) & `pies-ops` CLI
 
-Prerequisite: **Docker & Docker Compose v2** running locally (no host Python, Node.js, or external solver required). One-command installers default to the official **`v2.0.0`** release tag (override via `--branch master` / `--tag <ver>` or `-Branch master` / `-Tag <ver>`).
+Built-in guided setup: one-command installers automatically detect **Docker & Docker Compose v2** and offer interactive confirmation to install/launch Docker when missing or stopped (no extra prompts when Docker is already running; no host Git, Python, Node.js, or external solver required). By default, one-command installers pull **prebuilt multi-arch Docker images** (`linux/amd64` / `linux/arm64`) at `:latest` and auto-pin `PIES_VERSION` in `.env` from embedded `fun.maopao.pies.release-tag` metadata (typically ready in **30–60 seconds**; pass `--source` / `-Source` for local source compilation, which takes ~2–5 minutes).
 
-- **Linux / macOS (International / GitHub)**:
+- **Linux / macOS (International, GHCR + Docker Hub fallback)**:
   `curl -fsSL https://pies.maopao.fun/scripts/install.sh | bash`
-- **Linux / macOS (China Mainland mirror)**:
+- **Linux / macOS (China Mainland, Tencent TCR + Alibaba ACR fallback)**:
   `curl -fsSL https://pies.maopao.fun/scripts/install.sh | PIES_MIRROR=cn bash`
-- **Windows PowerShell (International / GitHub)**:
+- **Windows PowerShell (International, GHCR + Docker Hub fallback)**:
   `(irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex`
-- **Windows PowerShell (China Mainland mirror)**:
+- **Windows PowerShell (China Mainland, Tencent TCR + Alibaba ACR fallback)**:
   `$env:PIES_MIRROR="cn"; (irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex`
 
-Default port is `8080` (override with `--port 8081` or `-Port 8081`). Cold install builds images and offline-tests official plugins in ~2–5 minutes; subsequent restarts take seconds.
+Default port is `8080` (override with `PIES_PORT=8081` or `--port 8081` / `-Port 8081`). Subsequent restarts take seconds.
 
-Single-node backup, verification, restore, upgrade, and rollback run through **`scripts/pies-ops.sh`** (Linux/macOS) or **`scripts/pies-ops.ps1`** (Windows), creating cross-platform **`ies.ops-backup@1.0.0`** archives (PostgreSQL dump, managed `/data/objects`, `.env`/deploy config, `.sha256`), single-transaction DB restores, and `pies-rollback-*` app + ready plugin image rollback tags. Startup in `v2.0.0` also runs incremental official suite convergence, observable alongside migration state on read-only `GET /api/admin/health`.
+In prebuilt image mode, administrators can trigger one-click upgrades inside the browser under **Settings → System Version & Updates** (with pre-pull, pause-write backup, `/api/readyz` verification, and automatic rollback via a detached `pies-updater` container). Single-node CLI backup, verification, restore, upgrade, and rollback run through **`scripts/pies-ops.sh`** (Linux/macOS) or **`scripts/pies-ops.ps1`** (Windows), creating cross-platform **`ies.ops-backup@1.0.0`** archives (PostgreSQL dump, managed `/data/objects`, `.env`/deploy config, `.sha256`), single-transaction DB restores, and `pies-rollback-*` app + ready plugin image rollback tags. Startup in `v2.0.0` also runs incremental official suite convergence, observable alongside migration state on read-only `GET /api/admin/health`.
+
+- **Upgrade to a release tag or `latest`** (Git-free in image mode: pre-pulls images online, checks `min-upgrade-from`, pauses writes & backs up, tags rollback images, pins `PIES_VERSION`, and verifies `/api/readyz`):
+  - Linux / macOS: `bash scripts/pies-ops.sh upgrade --tag <new-version-tag|latest> --auto-rollback` (source-build mode only: `--branch master --auto-rollback`)
+  - Windows PowerShell: `powershell -ExecutionPolicy Bypass -File .\scripts\pies-ops.ps1 upgrade -Tag <new-version-tag|latest> -AutoRollback` (source-build mode only: `-Branch master -AutoRollback`)
+- **Manual rollback to pre-upgrade version**:
+  - Linux / macOS: `bash scripts/pies-ops.sh rollback` (add `--yes` to skip prompt)
+  - Windows PowerShell: `powershell -ExecutionPolicy Bypass -File .\scripts\pies-ops.ps1 rollback` (add `-Yes` to skip prompt)
+- **Source-build upgrades (`--source` / `-Source`)**: In-app auto-upgrade is disabled; use `pies-ops upgrade --branch master --auto-rollback` in a `.git` repository, or for archive-extracted source copies without `.git`, back up with `pies-ops backup` first, replace the code directory (keeping `./data` and `.env`), and run `docker compose up -d --build`.
 
 ---
 

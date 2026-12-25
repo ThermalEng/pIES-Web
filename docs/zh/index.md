@@ -121,12 +121,12 @@ features:
 
 pIES 开箱即具备完整的建模、求解与评价能力，并依托开放社区持续扩展：
 
-- **开箱生态与扩展中心**：已内置 **11 款通用设备原型**与 **8 款核心插件**，「扩展中心」同步提供 **9 款官方扩展制品**（[pIES-Market 社区市场](https://market.pies.maopao.fun/)，源码与投稿治理位于 [ThermalEng/pIES-Market](https://github.com/ThermalEng/pIES-Market)），并持续开放各地区分时电价、地方财税预设与行业设备模型的一键共享。
+- **开箱生态与扩展中心**：已内置 **11 款通用设备原型**与 **10 款核心插件**，「扩展中心」同步提供 **9 款官方扩展制品**（[pIES-Market 社区市场](https://market.pies.maopao.fun/)，源码与投稿治理位于 [ThermalEng/pIES-Market](https://github.com/ThermalEng/pIES-Market)），并持续开放各地区分时电价、地方财税预设与行业设备模型的一键共享。
 - **全链路自由自定义**：无需改动主程序源码，也不依赖私有 SDK，可按公开契约自定义**设备模型**、**地区财会/税制参数**、**数据序列生成器**、**多维评价器**，乃至替换为自己的**优化求解器**。详见 [设备模型及插件入门](/zh/developer/models-and-plugins)。
 
 ## 一键本地安装（Windows / Linux / macOS）
 
-唯一前提是本地已安装并启动 **Docker 与 Docker Compose v2**，且首次安装需联网构建基础镜像与插件。无需在宿主机安装 Python、Node.js 或任何数学求解器。
+**开箱即用**：一键安装脚本已内置 **Docker（自带 Compose v2）** 安装引导——若本机尚未安装，运行脚本后按提示确认即可自动安装；已装好环境则直接开始部署。默认拉取预构建多架构镜像，无需在宿主机安装 Git、Python、Node.js 或任何数学求解器，约 **30–60 秒** 启动就绪。
 
 ::: info 还没安装 Docker？按系统查看安装教程
 - **Windows**：[Docker Desktop 官方安装教程](https://docs.docker.com/desktop/setup/install/windows-install/)
@@ -135,7 +135,7 @@ pIES 开箱即具备完整的建模、求解与评价能力，并依托开放社
 - **中文图文指南**：[《Docker — 从入门到实践》全平台安装教程](https://yeasy.gitbook.io/docker_practice/install)
 :::
 
-请按所在网络环境选择以下安装命令（首次安装过程中可交互选择 **稳定版（最新正式 Release，推荐）** 或 **最新版（`master` 最新源码）**，也可通过 `PIES_CHANNEL=stable|latest` 直接指定；国内外安装均接入同一官方社区市场 `market.pies.maopao.fun`）：
+请按所在网络环境选择以下安装命令（国内外安装均接入同一官方社区市场 `market.pies.maopao.fun`；升级、回滚与源码构建详见 [安装部署指南](/zh/getting-started/installation)）：
 
 **Windows（PowerShell）**
 

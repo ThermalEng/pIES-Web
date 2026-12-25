@@ -26,16 +26,15 @@ import type {
   ProjectMutationResponseDto,
   ProjectViewResponseDto,
 } from './contracts'
-import { roleOf } from './contracts'
 
-/** 列表信封 {projects} → 项目模型(行内 my_role 提升为 role)。 */
+/** 列表信封 {projects} → 项目模型。 */
 export function projectListFromServer(body: ProjectListResponseDto, params?: ProjectListParams): Project[] {
   void params
-  return body.projects.map((p) => projectFromDto(p, p.my_role))
+  return body.projects.map((p) => projectFromDto(p))
 }
 
 /** 项目主体 DTO → 前端 Project(草稿缺席时无 draft 键, 不猜测)。 */
-export function projectFromDto(p: ProjectDto, myRole: unknown): Project {
+export function projectFromDto(p: ProjectDto): Project {
   return {
     id: p.id,
     name: p.name,
@@ -43,6 +42,7 @@ export function projectFromDto(p: ProjectDto, myRole: unknown): Project {
     status: p.status,
     owner_id: p.owner_id,
     currency: p.currency,
+    region: p.region ?? null,
     project_baseline: p.project_baseline,
     schema_version: p.schema_version,
     current_draft_id: p.current_draft_id,
@@ -50,13 +50,12 @@ export function projectFromDto(p: ProjectDto, myRole: unknown): Project {
     created_at: p.created_at,
     updated_at: p.updated_at,
     created_by: p.created_by,
-    role: roleOf(myRole),
   }
 }
 
-/** 项目视图 {project, draft, my_role} → 前端 Project(含草稿摘要)。 */
+/** 项目视图 {project, draft} → 前端 Project(含草稿摘要)。 */
 export function projectFromView(body: ProjectViewResponseDto): Project {
-  const out = projectFromDto(body.project, body.my_role)
+  const out = projectFromDto(body.project)
   out.draft = draftFromView(body.draft)
   return out
 }
@@ -68,9 +67,7 @@ export function collectDraftDatasetUsage(
   devices: readonly DraftContentDeviceDto[] | null | undefined,
 ): DraftDatasetUsage {
   const byVersionId: Record<number, DatasetUsageRef[]> = {}
-  const byPriceOid: Record<string, DatasetUsageRef[]> = {}
   const seenVersionKeys = new Set<string>()
-  const seenPriceKeys = new Set<string>()
 
   for (const device of devices ?? []) {
     const devName = device?.name
@@ -103,25 +100,29 @@ export function collectDraftDatasetUsage(
       for (const [port, tariff] of Object.entries(tariffs)) {
         const pricing = tariff?.pricing
         if (!pricing || typeof pricing !== 'object') continue
-        const refs: string[] = []
-        if (pricing.kind === 'time_series' && typeof pricing.ref === 'string' && pricing.ref) {
-          refs.push(pricing.ref)
-        } else if (pricing.kind === 'monthly_daily' && pricing.months && typeof pricing.months === 'object') {
-          for (const entry of Object.values(pricing.months)) {
-            if (entry && typeof entry.ref === 'string' && entry.ref) refs.push(entry.ref)
-          }
-        }
-        for (const oid of refs) {
-          const dedupeKey = `${oid}:${devName}.${port}`
-          if (!seenPriceKeys.has(dedupeKey)) {
-            seenPriceKeys.add(dedupeKey)
-            ;(byPriceOid[oid] ??= []).push({ device: devName, target: port, kind: 'price' })
+        if (pricing.kind === 'time_series') {
+          const vid = pricing.dataset_version_id
+          if (typeof vid === 'number' && Number.isInteger(vid) && vid >= 1) {
+            const column =
+              typeof pricing.column === 'string' && pricing.column.trim()
+                ? pricing.column.trim()
+                : undefined
+            const dedupeKey = `${vid}:${devName}.${port}:${column ?? ''}:price`
+            if (!seenVersionKeys.has(dedupeKey)) {
+              seenVersionKeys.add(dedupeKey)
+              ;(byVersionId[vid] ??= []).push({
+                device: devName,
+                target: port,
+                kind: 'price',
+                ...(column ? { column } : {}),
+              })
+            }
           }
         }
       }
     }
   }
-  return { byVersionId, byPriceOid }
+  return { byVersionId }
 }
 
 /** 视图草稿 → 前端 ProjectDraft。 */
@@ -136,7 +137,6 @@ export function draftFromView(draft: DraftViewDto): ProjectDraft {
     is_current: draft.is_current,
     updated_by: draft.updated_by,
     updated_at: draft.updated_at,
-    created_at: draft.created_at,
     dataset_usage: datasetUsage,
     task_working_inputs: working,
     system_equations: draft.content.system_equations,
@@ -154,6 +154,8 @@ export function createRequestFromInput(input: ProjectCreateInput): ProjectCreate
     baseline_start_year: input.baseline_start_year,
     baseline_operation_years: input.baseline_operation_years,
     baseline_scenario_mode: input.baseline_scenario_mode,
+    ...(input.region ? { region: input.region } : {}),
+    ...(input.finance_template_id ? { finance_template_id: input.finance_template_id } : {}),
   }
 }
 
@@ -182,7 +184,7 @@ export function resolveCloneSubmitInput(
   return { name: trimmed }
 }
 
-/** 创建/克隆/归档响应 {project, my_role} → 前端 Project。 */
+/** 创建/克隆/归档响应 {project} → 前端 Project。 */
 export function projectFromMutation(res: ProjectMutationResponseDto): Project {
-  return projectFromDto(res.project, res.my_role)
+  return projectFromDto(res.project)
 }

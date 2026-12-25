@@ -13,13 +13,14 @@ This glossary ensures strict Chinese–English terminology parity across the pIE
 | :--- | :--- | :--- |
 | 4-Field Project Baseline | 四字段项目基线 | Four immutable timing and scenario settings locked at project creation: time resolution (`15min`/`30min`/`1h`), start year, operation years, and scenario mode. |
 | Energy Carrier | 能源载体 | Physical energy medium flowing between devices, consistently color-coded across canvas and diagrams: <span class="pies-carrier pies-carrier--elec">Electricity</span> <span class="pies-carrier pies-carrier--heat">Heat</span> <span class="pies-carrier pies-carrier--cool">Cooling</span> <span class="pies-carrier pies-carrier--gas">Gas</span>. |
-| Self-Contained Device Prototype | 自包含设备原型 | A library template bundling parameters, ports, equations, optional default economics, and optional seed CSVs; dropping it onto the canvas creates an independent deep copy (Copy-on-Drop). |
+| Self-Contained Device Prototype | 自包含设备原型 | A library template bundling parameters, ports, equations, and optional `regional_economics` defaults (all 16 official devices are at `r4` with embedded `data/*.csv` retired); dropping it onto the canvas creates an independent deep copy (Copy-on-Drop). |
 | Existing / New Asset (`asset_origin`) | 存量设备 / 新增设备 | Strict economic dichotomy: `existing` assets (including grid/fuel boundaries) carry energy tariffs and demand charges only; `new` assets carry construction CAPEX and maintenance only. |
 | Device-Bound Economics | 设备内聚经济 | Declaring energy tariffs, demand charges, CAPEX, and O&M directly inside each device node's **Economics** tab so topology and cost sheets stay synchronized. |
+| Regional Device Economics (`regional_economics`) | 地区默认设备经济 | Replaces the retired monolithic `economics` block in `v2.0.0` (`r4` device prototypes), grouping copyable default CAPEX, O&amp;M, or tariff entries by region and currency. |
 | Regional Tax Profile (`FinanceProfile`) | 地区财税预设 | Reusable regional tax template defining VAT categories, credit pools, surtaxes, and corporate income tax rules—free of project-specific equipment prices. |
 | Project Overrides (`FinanceOverrides`) | 项目覆盖 | Sparse project-level overrides layered on top of a Regional Tax Profile to customize tax rates, custom cash flows, or project-level depreciable assets. |
-| Data Generator DAG | 数据生成器 DAG | A directed acyclic graph of data-generator plugins that materializes reproducible, immutable dataset versions in deterministic topological order. |
-| Canonical Step CSV | 标准步长 CSV | Timezone-free load or price CSV indexed by contiguous `step = 0, 1, 2, ...` (`ies.device-data` / `ies.price-series`), supporting multi-column reuse across devices. |
+| Data Generator DAG | 数据生成器 DAG | A directed acyclic graph of data-generator plugins (e.g., `monthly_tou@2.0.0`, `naive@2.0.0`) that expands `data_raw` tables or schedules into reproducible, immutable `data_full` dataset versions in topological order. |
+| Canonical Step CSV | 标准步长 CSV | Timezone-free CSV indexed by contiguous `step = 0, 1, 2, ...` under unified `ies.device-data@1.0.0` (carrying both device profiles and time-varying price columns; legacy `ies.price-series`, `data_repeat`, and `monthly_daily` are retired in `v2.0.0`), supporting multi-column reuse across devices. |
 | Difference Comparison Evaluation | 差额对比评价 | With-project vs. without-project comparison where candidate and frozen baseline are each taxed under their own rules before computing after-tax net cash flow difference `CF_c - CF_b`. |
 | Sealed Evidence | 封存证据 | Immutable, read-only package of solver outputs, financial cash flows, hourly dispatch series, and frozen input snapshots—the single source of truth for Excel and AI reports. |
 | Zero-SDK Plugin | 零 SDK 插件 | Standalone CLI computation plugin built purely against public JSON/CSV file contracts with zero pIES SDK dependency, executed inside ephemeral network-isolated containers. |
@@ -45,7 +46,7 @@ This glossary ensures strict Chinese–English terminology parity across the pIE
 | Validation / Tasks | 校验 / 任务中心 | Project workbench · Execution |
 | Results / Versions / Exports | 结果分析 / 版本历史 / 导出 | Project workbench · Outputs |
 | Physical & Data / Economics / Advanced: Ports & Equations | 物理参数 / 经济参数 / 高级：端口与方程 | System Modeling · Right inspector tabs |
-| Insert Data Generator / Regenerate All | 插入数据生成器 / 重新生成全部 | Data page |
+| Generate data series / Regenerate All | 生成数据序列 / 重新生成全部 | Data page |
 | Overview / Financials & Cash Flows / Process & Tax / Engineering & Curves | 总览 / 财务与现金流 / 过程与税务 / 工程与曲线 | Results page tabs |
 | Apply scheme / Export Excel | 应用方案 / 导出 Excel | Results page actions |
 | Allow compute task submission & scheme selection | 允许提交计算任务与选定结果方案 | Settings · MCP credential issuance toggle |

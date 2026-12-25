@@ -1,0 +1,81 @@
+{
+  "run": "Run 5 (PyPSA/EU params, es-13 p.35-40): European Building Power-Heat Coupling (PV + ASHP + TES vs Gas Boiler, 8,760 h)",
+  "currency_note": "Executed with USD as strict 1:1 numerical proxy for EUR.",
+  "baseline_5a": {
+    "math_status": "solved",
+    "timings_s": {
+      "generator": 1.161,
+      "solver": 0.347,
+      "result_adapter": 0.781,
+      "finance_evaluator": 0.265,
+      "total": 2.832
+    },
+    "capacities": {
+      "boiler_cap": 1500.0
+    },
+    "raw_capex_k_eur": 262.5,
+    "annualized_capex_k_eur": 24.78,
+    "year1_net_opex_k_eur": 1349.06,
+    "annualized_total_cost_k_eur": 1373.84,
+    "npv_20y_r7_k_eur": -14554.51,
+    "year1_grid_import_mwh": 4200.0,
+    "year1_gas_m3": 356625.4,
+    "year1_boiler_heat_mwh": 3200.0,
+    "annual_co2_tonnes": 1770.38,
+    "relative_gap": 0.0
+  },
+  "coupled_5b": {
+    "math_status": "solved",
+    "timings_s": {
+      "generator": 4.273,
+      "solver": 30.167,
+      "result_adapter": 1.146,
+      "finance_evaluator": 0.217,
+      "total": 36.148
+    },
+    "capacities": {
+      "boiler_cap": 1145.66,
+      "hp_cap": 63.85,
+      "pv_cap": 1500.0,
+      "tes_cap": 239.12,
+      "tes_pow": 98.79
+    },
+    "raw_capex_k_eur": 1173.1,
+    "annualized_capex_k_eur": 110.73,
+    "year1_net_opex_k_eur": 998.43,
+    "annualized_total_cost_k_eur": 1109.16,
+    "npv_20y_r7_k_eur": -11750.45,
+    "year1_grid_import_mwh": 2909.49,
+    "year1_gas_m3": 315787.6,
+    "year1_boiler_heat_mwh": 2833.56,
+    "annual_co2_tonnes": 1365.26,
+    "year1_pv_gen_mwh": 1500.0,
+    "year1_grid_export_mwh": 85.64,
+    "year1_hp_heat_mwh": 371.55,
+    "year1_hp_elec_mwh": 123.85,
+    "year1_tes_charge_mwh": 17.38,
+    "year1_tes_discharge_mwh": 12.27,
+    "relative_gap": 0.0
+  },
+  "comparison": {
+    "incremental_capex_k_eur": 910.6,
+    "year1_opex_saving_k_eur": 350.63,
+    "annualized_total_cost_saving_k_eur": 264.68,
+    "incremental_npv_20y_r7_k_eur": 2804.06,
+    "incremental_static_payback_years": 2.6,
+    "annual_co2_reduction_tonnes": 405.12,
+    "annual_co2_reduction_pct": 22.88
+  },
+  "headline": {
+    "coupled_caps": {
+      "boiler_cap": 1145.66,
+      "hp_cap": 63.85,
+      "pv_cap": 1500.0,
+      "tes_cap": 239.12,
+      "tes_pow": 98.79
+    },
+    "inc_npv_k_eur": 2804.06,
+    "inc_payback_yr": 2.6,
+    "co2_reduction_pct": 22.9
+  }
+}

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 9 讲：复杂电力市场与阻塞管理 — 能源系统（Energy Systems）</title>
+  <meta name="description" content="能源系统第 9 讲：线性成本与无弹性需求出清、福利最大化与成本最小化等价性、多节点网络与节点边际电价（LMP）、阻塞租金、三节点 PTDF 与中国省级负电价实证、欧洲竞价区与阻塞管理对比，以及中国独立储能多时段优化。">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="es-9-complex_markets.html">
+  <link rel="alternate" hreflang="en" href="en/es-9-complex_markets.html">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>能源系统（Energy Systems）讲义</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="index.html">课程目录</a>
+        <a class="nav-link active" href="es-9-complex_markets.html">第 9 讲</a>
+        <a class="lang-switch" href="en/es-9-complex_markets.html" lang="en" hreflang="en">English</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅主题">切换主题</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="本讲目录">
+      <div class="toc-title">本讲目录</div>
+      <ul class="toc-list">
+        <li><a href="#sec-rev">1. 最优化与福利最大化回顾</a></li>
+        <li><a class="toc-sub" href="#sec-minmax-signs">最小化与最大化中的乘子符号</a></li>
+        <li><a href="#sec-linear-node">2. 单节点线性成本与效用优化</a></li>
+        <li><a class="toc-sub" href="#sec-inelastic">完全无弹性需求与 KKT 推导</a></li>
+        <li><a class="toc-sub" href="#sec-cost-min">从福利最大化到成本最小化</a></li>
+        <li><a href="#sec-network">3. 多节点网络优化与节点电价</a></li>
+        <li><a class="toc-sub" href="#sec-two-node-lin">两节点线性算例与阻塞租金</a></li>
+        <li><a class="toc-sub" href="#sec-two-node-quad">两节点二次成本算例对比</a></li>
+        <li><a href="#sec-three-node">4. 进阶：三节点系统与 PTDF</a></li>
+        <li><a class="toc-sub" href="#sec-redispatch-3">经济调度、再调度与节点电价</a></li>
+        <li><a class="toc-sub" href="#sec-neg-lmp">负节点边际电价机制</a></li>
+        <li><a href="#sec-europe">5. 欧洲电力市场与阻塞管理</a></li>
+        <li><a class="toc-sub" href="#sec-bz-solutions">再调度、划分竞价区、LMP 与 FBMC</a></li>
+        <li><a href="#sec-storage">6. 储能多时段优化与市场报价</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 09</span>
+        <span class="meta-pill">Energy Systems 2025</span>
+        <span class="pies-carrier pies-carrier--elec">节点电价 · 阻塞管理 · 储能</span>
+      </div>
+
+      <h1>复杂电力市场与阻塞管理（Complex Markets）</h1>
+      <p class="lead">
+        本讲将单节点市场模型推广至包含输电网络约束与多时段储能耦合的复杂电力系统：剖析极大化与极小化问题中 KKT 乘子符号的转换，推导多节点网络中的节点边际电价（LMP）与阻塞租金（Congestion Rent），通过三节点 PTDF 算例揭示基尔霍夫电压定律引发的反直觉潮流与负节点电价，讨论欧洲统一竞价区面临的环流与再调度困境，并揭示储能影子价格与市场充放电报价的内在联系。
+      </p>
+
+      <h2 id="sec-rev">1. 最优化与福利最大化回顾</h2>
+
+      <h3 id="sec-minmax-signs">最小化与最大化中的乘子符号</h3>
+      <p>回顾第 8 讲的 KKT 条件（针对最大化问题 $\max_x f(x)$，约束 $g_i(x)=c_i \leftrightarrow \lambda_i$ 及 $h_j(x) \le d_j \leftrightarrow \mu_j$）。在最大化问题（如社会福利最大化）中，由于放宽约束 $d_j$ 只会扩大可行域（若 $X \subseteq X'$，则 $\max_{x \in X} f(x) \le \max_{x \in X'} f(x)$），因此对偶可行性要求 $\mu_j^* \ge 0$。</p>
+      <p>然而，当问题转为<strong>最小化问题</strong>（如发电成本最小化）时，利用等价关系：</p>
+      <div class="math-block">$$
+      \min_{x \in X} f(x) = -\max_{x \in X} \bigl[-f(x)\bigr]
+      $$</div>
+      <p>我们可以沿用原拉格朗日函数定义与绝大多数 KKT 条件：</p>
+      <div class="math-block">$$
+      L(x,\lambda,\mu) = f(x) - \sum_i \lambda_i\bigl[g_i(x)-c_i\bigr] - \sum_j \mu_j\bigl[h_j(x)-d_j\bigr]
+      $$</div>
+      <p>但乘子符号发生反转：由于可行域扩大只会使最小值更小（$\min_{x \in X} f(x) \ge \min_{x \in X'} f(x)$），此时不等式约束乘子满足 $\mu_j^* \le 0$，且等式乘子 $\lambda_i^*$ 亦随之变号。</p>
+
+      <p>同时回顾福利最大化与分散决策的核心结果：对 $\max \sum_b U_b(d_b) - \sum_s C_s(g_s)$ 施以供需平衡 $\sum_b d_b - \sum_s g_s = 0 \leftrightarrow \lambda$，在最优解处必有 $U_b'(d_b^*) = \lambda^*$ 与 $C_s'(g_s^*) = \lambda^*$。</p>
+
+      <h2 id="sec-linear-node">2. 单节点线性成本与效用优化</h2>
+      <p>下面简化为线性模型：所有发电机成本函数为线性 $C_s(g_s) = o_s g_s$，出力受限于 $0 \le g_s \le G_s$，其边际成本为常数 $C_s'(g_s) = o_s$（容量 $G_s$ 与边际成本 $o_s$ 共同构成一条<strong>供给报价</strong>）；所有用户效用函数亦为线性 $U_b(d_b) = v_b d_b$，用电受限于 $0 \le d_b \le D_b$，边际效用为常数 $U_b'(d_b) = v_b$（构成一条<strong>需求报价</strong>）。</p>
+
+      <p><strong>线性供需算例（Kirschen &amp; Strbac 第 56–58 页）</strong>：2016 年 4 月 20 日 09:00–10:00 时段的发电商供给报价与用户需求报价如下：</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>发电公司</th>
+              <th class="num">报价容量 [MW]</th>
+              <th class="num">边际成本 [USD/MWh]</th>
+              <th>用电公司</th>
+              <th class="num">报价容量 [MW]</th>
+              <th class="num">边际效用 [USD/MWh]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Red</td><td class="num">200</td><td class="num">12</td><td>Orange</td><td class="num">200</td><td class="num">25</td></tr>
+            <tr><td>Blue</td><td class="num">100</td><td class="num">13</td><td>Yellow</td><td class="num">100</td><td class="num">23</td></tr>
+            <tr><td>Red</td><td class="num">50</td><td class="num">15</td><td>Purple</td><td class="num">150</td><td class="num">22</td></tr>
+            <tr><td>Green</td><td class="num">150</td><td class="num">16</td><td>Yellow</td><td class="num">50</td><td class="num">13</td></tr>
+            <tr><td>Green</td><td class="num">50</td><td class="num">17</td><td>Purple</td><td class="num">50</td><td class="num">11</td></tr>
+            <tr><td>Blue</td><td class="num">50</td><td class="num">18</td><td>Orange</td><td class="num">50</td><td class="num">10</td></tr>
+            <tr><td>Red</td><td class="num">150</td><td class="num">20</td><td>—</td><td class="num">—</td><td class="num">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>将供给报价按边际成本从低到高排序、需求报价按边际效用从高到低排序并累加，两条阶梯曲线在成交电量 450 MW、系统边际电价 $\lambda^* = 16\ \text{USD/MWh}$ 处相交。各公司中标电量与收支清算如下：</p>
+
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-9-supply-demand-steps.png" alt="线性报价阶梯形供给曲线与需求曲线在450兆瓦处出清示意图" loading="lazy">
+        <figcaption>图 9-1：多发电商与多用户线性阶梯报价曲线出清（成交 450 MW，$\lambda^* = 16\ \text{USD/MWh}$；图源：原讲义第 10 页，Kirschen &amp; Strbac）。</figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>公司</th>
+              <th class="num">发电量 [MWh]</th>
+              <th class="num">用电量 [MWh]</th>
+              <th class="num">市场收入 [USD]</th>
+              <th class="num">购电支出 [USD]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Red</td><td class="num">250</td><td class="num">—</td><td class="num">4,000</td><td class="num">—</td></tr>
+            <tr><td>Blue</td><td class="num">100</td><td class="num">—</td><td class="num">1,600</td><td class="num">—</td></tr>
+            <tr><td>Green</td><td class="num">100</td><td class="num">—</td><td class="num">1,600</td><td class="num">—</td></tr>
+            <tr><td>Orange</td><td class="num">—</td><td class="num">200</td><td class="num">—</td><td class="num">3,200</td></tr>
+            <tr><td>Yellow</td><td class="num">—</td><td class="num">100</td><td class="num">—</td><td class="num">1,600</td></tr>
+            <tr><td>Purple</td><td class="num">—</td><td class="num">150</td><td class="num">—</td><td class="num">2,400</td></tr>
+            <tr><td><strong>合计</strong></td><td class="num"><strong>450</strong></td><td class="num"><strong>450</strong></td><td class="num"><strong>7,200</strong></td><td class="num"><strong>7,200</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sec-inelastic">完全无弹性需求与 KKT 推导</h3>
+      <p>为深入分析 KKT 方程，进一步假设存在单一需求报价 $D$，在极高的边际效用 $v \gg o_s\ (\forall s)$ 之前对电价完全无弹性（Perfectly Inelastic），即 $U(d) = vd\ (d \le D)$。这里 $v$ 常被称为<strong>失负荷价值（Value of Lost Load, VOLL）</strong>。福利最大化问题写为：</p>
+      <div class="math-block">$$
+      \max_{d, \{g_s\}} \left[vd - \sum_s o_s g_s\right]
+      $$</div>
+      <p>约束条件为：</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      d - \sum_s g_s &= 0 \quad\leftrightarrow\quad \lambda \\
+      d &\le D \quad\leftrightarrow\quad \mu \\
+      g_s &\le G_s \quad\leftrightarrow\quad \bar{\mu}_s \\
+      -g_s &\le 0 \quad\leftrightarrow\quad \underline{\mu}_s
+      \end{aligned}
+      $$</div>
+
+      <p><strong>情形一：单一类型机组（边际成本 $o$，总容量 $G$）</strong></p>
+      <ul>
+        <li><strong>当 $D < G$ 时</strong>：由于 $v \gg o$，最优解为 $g^* = d^* = D$。因 $0 < g^* < G$，由互补松弛性得 $\underline{\mu}^* = \bar{\mu}^* = 0$。由平稳性 $\frac{\partial L}{\partial g} = -o + \lambda^* - \bar{\mu}^* + \underline{\mu}^* = 0$ 得 $\lambda^* = o$（由发电商定价，发电商无短期利润，消费者享有大额盈余）。对负荷平稳性 $\frac{\partial L}{\partial d} = v - \lambda^* - \mu^* = 0$，因 $d^* = D$ 紧束，得 $\mu^* = v - \lambda^*$，代表需求增加的边际效益。</li>
+        <li><strong>当 $D > G$ 时</strong>：机组满发，$g^* = d^* = G$。此时 $\underline{\mu}^* = 0$，且负荷未达上限 $d^* < D \implies \mu^* = 0$。由 $\frac{\partial L}{\partial d} = v - \lambda^* - \mu^* = 0$ 得 $\lambda^* = v$（由需求侧定价，消费者盈余为零），再由 $\frac{\partial L}{\partial g} = -o + \lambda^* - \bar{\mu}^* = 0$ 得 $\bar{\mu}^* = v - o$，即发电商的<strong>边际内租金（Inframarginal Rent）</strong>或对固定成本的边际贡献。</li>
+      </ul>
+
+      <p><strong>情形二：多台严格排序机组（$o_1 < o_2 < \dots < o_S$）</strong></p>
+      <p>当总装机足够满足需求（$D < \sum_s G_s$）时，必定优先调度最便宜的机组。设供给曲线与需求 $D$ 相交于第 $m$ 台边际机组，即 $\sum_{s=1}^{m-1} G_s < D < \sum_{s=1}^m G_s$：</p>
+      <ul>
+        <li>对 $s \le m-1$：机组满发 $g_s^* = G_s$，下限未紧束 $\underline{\mu}_s^* = 0$，上限乘子为边际内租金 $\bar{\mu}_s^* = \lambda^* - o_s$。</li>
+        <li>对边际机组 $s = m$：$g_m^* = D - \sum_{s=1}^{m-1} G_s$，因 $0 < g_m^* < G_m$，故 $\underline{\mu}_m^* = \bar{\mu}_m^* = 0$，从而市场电价 $\lambda^* = o_m$。</li>
+      </ul>
+      <p>例如两台机组 $G_1 = 300\ \text{MW}$，$G_2 = 400\ \text{MW}$，$o_1 = 10\ \text{€/MWh}$，$o_2 = 30\ \text{€/MWh}$，负荷 $D = 500\ \text{MW}$。则 $m = 2$，$g_1^* = 300\ \text{MW}$，$g_2^* = 200\ \text{MW}$，$\lambda^* = o_2 = 30\ \text{€/MWh}$，$\bar{\mu}_1^* = o_2 - o_1 = 20\ \text{€/MWh}$。</p>
+
+      <h3 id="sec-cost-min">从福利最大化到成本最小化</h3>
+      <p>若将需求固定为刚性常量 $D$，并引入一台代表<strong>切负荷（Load Shedding）</strong>的虚拟发电机 $g_d = D - \sum_s g_s$（边际成本为 $v$，容量无限），代入 $d = D - g_d$ 并舍去常数项 $vD$，即可利用 $\max [-f(x)] = -\min f(x)$ 将福利最大化等价转化为<strong>总发电成本最小化</strong>（用 $d$ 简记固定负荷 $D$）：</p>
+      <div class="math-block">$$
+      \min_{\{g_s\}} \sum_s o_s g_s
+      $$</div>
+      <p>受限于：</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      \sum_s g_s - d &= 0 \quad\leftrightarrow\quad \lambda \\
+      g_s &\le G_s \quad\leftrightarrow\quad \bar{\mu}_s \\
+      -g_s &\le 0 \quad\leftrightarrow\quad \underline{\mu}_s
+      \end{aligned}
+      $$</div>
+      <p>注意：从最大化转为最小化时 KKT 乘子会变号，因此讲义同时将平衡约束由 $d - \sum g_s = 0$ 反号写为 $\sum g_s - d = 0$，以保持边际电价 $\lambda$ 仍为正值。</p>
+
+      <h2 id="sec-network">3. 多节点网络优化与节点电价</h2>
+      <p>现在将模型推广到包含多个节点 $i$ 和输电线路 $\ell$（潮流为 $f_\ell$，关联矩阵元素 $K_{i\ell}$）的电网。在每个节点 $i$ 上，固定负荷 $d_i$ 需由本地发电或网络潮流共同满足；引入线性化直流潮流下的基尔霍夫电压定律（KVL）环路约束与线路热极限约束，得到网络约束下的线性成本最小化问题：</p>
+      <div class="math-block">$$
+      \min_{\{g_{i,s}\}, \{f_\ell\}} \sum_{i,s} o_{i,s} g_{i,s}
+      $$</div>
+      <p>约束条件为：</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      \sum_s g_{i,s} - d_i &= \sum_\ell K_{i\ell} f_\ell \quad\leftrightarrow\quad \lambda_i \qquad (\text{节点功率平衡}) \\
+      g_{i,s} &\le G_{i,s} \quad\leftrightarrow\quad \bar{\mu}_{i,s}, \qquad -g_{i,s} \le 0 \quad\leftrightarrow\quad \underline{\mu}_{i,s} \\
+      \sum_{\ell} C_{\ell c} x_\ell f_\ell &= 0 \quad\leftrightarrow\quad \lambda_c \qquad (\text{KVL 环路约束}) \\
+      f_\ell &\le F_\ell \quad\leftrightarrow\quad \bar{\mu}_\ell, \qquad -f_\ell \le F_\ell \quad\leftrightarrow\quad \underline{\mu}_\ell
+      \end{aligned}
+      $$</div>
+      <p>此时每个节点 $i$ 均拥有各自的节点市场电价 $\lambda_i$。</p>
+
+      <h3 id="sec-two-node-lin">两节点线性算例与阻塞租金</h3>
+      <p>考虑由单回线路 $|f| \le F$ 连接的两个节点：节点 1 有负荷 $d_1 = 100\ \text{MW}$、机组 $G_1 = 300\ \text{MW}$、$o_1 = 10\ \text{€/MWh}$；节点 2 有负荷 $d_2 = 100\ \text{MW}$、机组 $G_2 = 300\ \text{MW}$、$o_2 = 20\ \text{€/MWh}$。节点平衡为 $g_1 - d_1 = f \leftrightarrow \lambda_1$，$g_2 - d_2 = -f \leftrightarrow \lambda_2$。</p>
+      <ul>
+        <li><strong>$F = 0$（孤岛运行）</strong>：$f^* = 0$，$g_1^* = 100\ \text{MW}$，$g_2^* = 100\ \text{MW}$，两节点各自定价：$\lambda_1^* = 10\ \text{€/MWh}$，$\lambda_2^* = 20\ \text{€/MWh}$。</li>
+        <li><strong>$F = 50\ \text{MW}$（线路阻塞）</strong>：廉价的节点 1 满额向节点 2 输电 $f^* = 50\ \text{MW}$，故 $g_1^* = 150\ \text{MW}$，$g_2^* = 50\ \text{MW}$，电价仍为 $\lambda_1^* = 10\ \text{€/MWh}$，$\lambda_2^* = 20\ \text{€/MWh}$。由潮流平稳性 $\frac{\partial L}{\partial f} = \lambda_1^* - \lambda_2^* - \bar{\mu}^* + \underline{\mu}^* = 0$，得 $\bar{\mu}^* = \lambda_1^* - \lambda_2^* = -10\ \text{€/MWh}$，表示输电容量 $F$ 每扩建 1 MW 可使系统总成本降低 10 €/h。</li>
+        <li><strong>$F = \infty$（无约束铜板模型）</strong>：$f^* = 100\ \text{MW}$，$g_1^* = 200\ \text{MW}$，$g_2^* = 0$。因线路无约束 $\bar{\mu}^* = \underline{\mu}^* = 0$，由 $\frac{\partial L}{\partial f} = 0$ 得价格均等化：$\lambda_1^* = \lambda_2^* = 10\ \text{€/MWh}$。</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>情景</th>
+              <th class="num">$\lambda_1^*$ [€/MWh]</th>
+              <th class="num">$\lambda_2^*$ [€/MWh]</th>
+              <th class="num">用户总支出 [€/h]</th>
+              <th class="num">发电商总收入 [€/h]</th>
+              <th class="num">潮流 $f^*$ [MW]</th>
+              <th class="num">阻塞租金 [€/h]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>$F = 0$</td><td class="num">10</td><td class="num">20</td><td class="num">3,000</td><td class="num">3,000</td><td class="num">0</td><td class="num">0</td></tr>
+            <tr><td>$F = 50\ \text{MW}$</td><td class="num">10</td><td class="num">20</td><td class="num">3,000</td><td class="num">2,500</td><td class="num">50</td><td class="num">500</td></tr>
+            <tr><td>$F = \infty$</td><td class="num">10</td><td class="num">10</td><td class="num">2,000</td><td class="num">2,000</td><td class="num">100</td><td class="num">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>在 $F = 50\ \text{MW}$ 时，用户总支出为 3,000 €/h 而发电商总收入仅为 2,500 €/h，差额 500 €/h 归电网运营商所有——这就是<strong>阻塞租金（Congestion Rent，或称商品交易盈余 Merchandising Surplus）</strong>。一般地，将各节点平衡方程乘以各自电价 $\lambda_i^*$ 并求和，可得：</p>
+      <div class="math-block">$$
+      \sum_i \lambda_i^* d_i - \sum_i \lambda_i^* \sum_s g_{i,s}^* = -\sum_i \lambda_i^* \sum_\ell K_{i\ell} f_\ell^* = \sum_\ell f_\ell^* \bigl(\lambda_{\text{end}}^* - \lambda_{\text{start}}^*\bigr)
+      $$</div>
+      <p>每条线路的阻塞租金等于节点价差与潮流的乘积 $\Delta\lambda \times f$，本质上是电网运营商通过跨区「低买高卖」套利所获收益；仅当潮流为零或价差为零时阻塞租金为零。</p>
+
+      <h3 id="sec-two-node-quad">两节点二次成本算例对比</h3>
+      <p>若两节点边际成本为线性递增函数 $C_1'(g_1) = 10 + 0.01\,g_1$（$d_1 = 500\ \text{MW}$）与 $C_2'(g_2) = 13 + 0.02\,g_2$（$d_2 = 1,500\ \text{MW}$），在 $F=0$、$F=\infty$ 与 $F=400\ \text{MW}$ 三种情景下的均衡结果对比如下：</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>指标</th>
+              <th class="num">分离市场 ($F=0$)</th>
+              <th class="num">单一市场 ($F=\infty$)</th>
+              <th class="num">受限市场 ($F=400$)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>$g_1^*$ [MW] / $\lambda_1^*$ [€/MWh]</td><td class="num">500 / 15.00</td><td class="num">1,433 / 24.33</td><td class="num">900 / 19.00</td></tr>
+            <tr><td>$g_2^*$ [MW] / $\lambda_2^*$ [€/MWh]</td><td class="num">1,500 / 43.00</td><td class="num">567 / 24.33</td><td class="num">1,100 / 35.00</td></tr>
+            <tr><td>潮流 $f^*$ [MW] / $\bar{\mu}^*$ [€/MWh]</td><td class="num">0 / -28</td><td class="num">933 / 0</td><td class="num">400 / -16</td></tr>
+            <tr><td>发电商总收入 $\sum \lambda_s g_s$ [€/h]</td><td class="num">72,000</td><td class="num">48,660</td><td class="num">55,600</td></tr>
+            <tr><td>用户总支出 $\sum \lambda_s d_s$ [€/h]</td><td class="num">72,000</td><td class="num">48,660</td><td class="num">62,000</td></tr>
+            <tr><td>阻塞租金 [€/h]</td><td class="num">0</td><td class="num">0</td><td class="num">6,400</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="sec-three-node">4. 进阶：三节点系统与 PTDF</h2>
+      <p>在多节点环网算例中，采用<strong>功率转移分布因子（Power Transfer Distribution Factors, PTDF）</strong>表述线性化最优潮流更为便捷：用 $f_\ell = \sum_k \text{PTDF}_{\ell k} p_k$（其中 $p_k = \sum_s g_{k,s} - d_k$ 为节点净注入功率）替代节点平衡与 KVL 环路约束，仅保留全网总功率守恒约束 $\sum_i p_i = 0$ 及线路热极限 $|f_\ell| \le F_\ell$。</p>
+
+      <h3 id="sec-redispatch-3">经济调度、再调度与节点电价</h3>
+      <p>考察 Kirschen &amp; Strbac 的三节点系统（总负荷 $\sum_i d_i = 410\ \text{MW}$，其中 $d_1=50\ \text{MW}$，$d_2=60\ \text{MW}$，$d_3=300\ \text{MW}$）：</p>
+      <ul>
+        <li><strong>机组参数</strong>：节点 1 拥有 A（140 MW，7.5 €/MWh）和 B（285 MW，6 €/MWh）；节点 2 有 C（90 MW，14 €/MWh）；节点 3 有 D（85 MW，10 €/MWh）。</li>
+        <li><strong>线路参数</strong>：$1 \to 2$（电抗 0.2 p.u.，容量 126 MW）；$1 \to 3$（0.2 p.u.，250 MW）；$2 \to 3$（0.1 p.u.，130 MW）。</li>
+      </ul>
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-9-3node-topology.png" alt="三节点环网接线拓扑与负荷发电机组分布图" loading="lazy">
+          <figcaption>图 9-2：三节点环网系统接线与负荷分布（总负荷 410 MW；图源：原讲义第 44 页，Kirschen &amp; Strbac）。</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-9-ptdf-feasible-space.png" alt="PTDF约束下的二维有功注入可行域与无约束经济调度越限点" loading="lazy">
+          <figcaption>图 9-3：PTDF 潮流约束下的注入可行域（红色多边形）与无网架约束经济调度越限点（黑点）（图源：原讲义第 46 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+        </figure>
+      </div>
+
+      <p>以节点 3 为平衡节点，PTDF 矩阵及潮流表达式为：</p>
+      <div class="math-block">$$
+      \text{PTDF} = \begin{pmatrix} 2/5 & -1/5 & 0 \\ 3/5 & 1/5 & 0 \\ 2/5 & 4/5 & 0 \end{pmatrix}, \qquad
+      \begin{aligned}
+      f_{1\to 2} &= \tfrac{1}{5}(2p_1 - p_2) \\
+      f_{1\to 3} &= \tfrac{1}{5}(3p_1 + p_2) \\
+      f_{2\to 3} &= \tfrac{2}{5}(p_1 + 2p_2)
+      \end{aligned}
+      $$</div>
+      <p><strong>1. 无网架约束的经济调度（Economic Dispatch）</strong>：按最低成本调度 $g_B = 285\ \text{MW}$、$g_A = 125\ \text{MW}$，$g_C = g_D = 0$，全网统一电价 $\lambda = o_A = 7.5\ \text{€/MWh}$。此时 $p_1 = 360\ \text{MW}$，$p_2 = -60\ \text{MW}$，算得 $f_{1\to 2} = 156\ \text{MW} > 126\ \text{MW}$，线路 $1 \to 2$ 严重越限。</p>
+      <p><strong>2. 经济再调度（Economic Redispatch）</strong>：将 $x\ \text{MW}$ 发电量从节点 1 的 A 转移至节点 3 的 D（即 $p_1 = 360 - x$），令 $f_{1\to 2} = 156 - \frac{2}{5}x = 126$，解得 $x = 75\ \text{MW}$（$g_A = 50\ \text{MW}$，$g_D = 75\ \text{MW}$），再调度成本为 $75 \times (10 - 7.5) = 187.5\ \text{€/h}$。</p>
+      <p><strong>3. 节点边际电价（Nodal Marginal Prices）</strong>：衡量各节点增加 1 MW 负荷的最小系统成本增量：</p>
+      <ul>
+        <li>节点 1 由本地机组 A 供应，$\lambda_1 = o_A = 7.5\ \text{€/MWh}$；</li>
+        <li>节点 3 因 $1 \to 2$ 阻塞无法从节点 1 增购廉价电力，须由本地机组 D 供应，$\lambda_3 = o_D = 10\ \text{€/MWh}$；</li>
+        <li>节点 2 若增加负荷 $\varepsilon$（$p_2 \to p_2 - \varepsilon$），为维持紧约束 $f_{1\to 2} = \frac{1}{5}(2p_1 - p_2) = 126$，必须下调 $p_1 \to p_1 - \frac{1}{2}\varepsilon$，同时由节点 3 增发 $p_3 \to p_3 + \frac{3}{2}\varepsilon$，因此：
+          <div class="math-block">$$
+          \lambda_2 = 1.5\,o_D - 0.5\,o_A = 1.5 \times 10 - 0.5 \times 7.5 = 11.25\ \text{€/MWh}
+          $$</div>
+          注意 $\lambda_2$ 是一个组合价格，并不等于任何单一机组的边际成本！</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>线路</th>
+              <th class="num">潮流 [MW]</th>
+              <th class="num">送端电价 [€/MWh]</th>
+              <th class="num">受端电价 [€/MWh]</th>
+              <th class="num">阻塞租金 [€/h]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>$1 \to 2$</td><td class="num">126</td><td class="num">7.50</td><td class="num">11.25</td><td class="num">472.5</td></tr>
+            <tr><td>$1 \to 3$</td><td class="num">159</td><td class="num">7.50</td><td class="num">10.00</td><td class="num">397.5</td></tr>
+            <tr><td>$2 \to 3$</td><td class="num">66</td><td class="num">11.25</td><td class="num">10.00</td><td class="num">-82.5</td></tr>
+            <tr><td><strong>总计</strong></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num"><strong>787.5</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>注意两个反直觉现象：第一，由于基尔霍夫电压定律（KVL），线路 $2 \to 3$ 出现了从高价节点 2 流向低价节点 3 的「逆价差潮流」，导致该线路阻塞租金为负；第二，线路 $1 \to 3$ 本身并未满载，但只要网络中某处存在阻塞（如 $1 \to 2$），未阻塞线路同样会产生阻塞租金。（注：原讲义第 51 页表格第一行写为 427.5，按 $126 \times (11.25 - 7.5) = 472.5$，合计 $472.5 + 397.5 - 82.5 = 787.5\ \text{€/h}$，与第 50 页系统总用户支出 $4,050 - 3,262.5 = 787.5\ \text{€/h}$ 严格吻合。）</p>
+
+      <h3 id="sec-neg-lmp">负节点边际电价机制</h3>
+      <p>若将上例中线路 $2 \to 3$ 容量收紧至 $F_{2\to 3} = 65\ \text{MW}$（使 $2 \to 3$ 成为紧约束而 $1 \to 2$ 未满载），则节点 2 的电价变为 $\lambda_2 = 2\,o_A - o_D = 5\ \text{€/MWh}$，低于全网所有机组的边际成本！进一步地，在极端网架阻塞下甚至可能出现<strong>负节点电价</strong>：例如在 Harris 的经典算例中，若节点 E 增加 10 MW 负荷恰好能缓解某条关键联络线阻塞，使边际成本 30 €/MWh 的廉价机组 B 得以替代边际成本 60 €/MWh 的昂贵机组 A，系统总成本反而净减少 300 €/h，此时节点 E 的边际电价为 $\lambda_E = -30\ \text{€/MWh}$。</p>
+      <p><strong>中国省级现货市场真实 LMP 与负电价实证</strong>：中国山东、广东、山西、甘肃等电力现货市场在发电侧实际运行<strong>节点边际电价（LMP）</strong>机制。当局部风光大发且输电断面阻塞时，节点 LMP 真实跌破零值——例如山东 2023 年日前市场负电价达 845 h、实时市场达 899 h，2024 年日前与实时负电价时长占比进一步升至 10.93% 与 14.21%（详见 Tang, Guo, Kirschen &amp; Kang, <em>Advances in Applied Energy</em>, 2025, 17, 100209, DOI: <code>10.1016/j.adapen.2025.100209</code>）。工程分析中需区分两类负电价成因：（a）环网阻塞叠加 KVL 产生的纯阻塞负 LMP；（b）供热机组必开（Must-run）或新能源场外绿证/合约补贴引发的负报价出清。</p>
+
+      <div class="callout info">
+        <div class="callout-title">pIES 能力边界说明：为何不能由 pIES 内生出清 LMP 与阻塞负电价</div>
+        <p>在综合能源系统规划工具 <strong>pIES</strong>（v1.11.0）中，本节所述「内生出清节点边际电价（LMP）与环网阻塞负电价」属于当前内核不支持的范畴，原因有三：</p>
+        <ol>
+          <li><strong>求解管线未导出对偶影子价格</strong>：<code>ies.solver.highs</code> 与结果适配器（<code>ResultAdapter</code>）目前仅导出原问题决策变量（<code>col_value</code>），不导出母线能量平衡约束的对偶乘子（<code>row_dual</code>），因此无法直接输出各节点各时段的影子电价 $\lambda_{i,t}$。</li>
+          <li><strong>MILP 整数变量与预求解化简</strong>：pIES 建模含充放电互斥（$x \cdot y = 0$）及可选投建 0–1 整数变量（MILP），且模型在导出前经 presolve 化简，在未固定整数解并重构纯 LP 对偶前不存在标准 LP 影子价格。</li>
+          <li><strong>端口网络仅含 KCL 不含 KVL/PTDF 环流</strong>：pIES 端口网络仅构建节点功率守恒（KCL），不含线路电抗与基尔霍夫电压定律（KVL）环路约束；在各机组边际成本均为正的纯 KCL 传输模型中，数学上不可能产生纯阻塞驱动的负节点电价。</li>
+        </ol>
+        <p>因此，pIES 在市场建模中定位于<strong>价格接受者（Price-Taker）</strong>优化：无法内生出清市场电价，但完全支持将外部真实现货电价序列（含负电价时段）作为外生电价输入，优化储能或园区的多时段套利与投资决策（见第 6 节 pIES 实跑示范）。</p>
+      </div>
+
+      <h2 id="sec-europe">5. 欧洲电力市场与阻塞管理</h2>
+      <p>目前欧洲大陆（如德国–卢森堡联合竞价区；奥地利已于 2018 年 10 月从德国区拆分）采用<strong>大面积统一竞价区（Bidding Zones）</strong>模式：市场出清仅能看到国家/竞价区边界处的输电容量约束（且多数边界仅考虑 KCL），而完全忽略竞价区内部的电网阻塞。</p>
+      <p>由于德国风电集中于北部而负荷中心位于南部，这种市场设计引发了严重问题：一方面导致德国中部南北通道严重过载；另一方面，在线性无损近似下，潮流由网络拓扑、各支路电抗与节点注入共同决定，可能沿多条并联路径共同分担，从而产生绕行邻国的非计划<strong>环流（Loop Flows）</strong>，阻塞丹麦等邻国的正常跨境电力贸易。</p>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-9-eu-bidding-zones.png" alt="欧洲电力市场现有竞价区划分地图" loading="lazy">
+          <figcaption>图 9-4：欧洲电力市场竞价区（Bidding Zones）划分示意图（图源：原讲义第 55 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-9-de-congestion-loops.png" alt="德国电网南北通道过载与邻国环流分布图" loading="lazy">
+          <figcaption>图 9-5：德国电网中部南北输电通道过载与跨境环流效应（图源：原讲义第 57 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+        </figure>
+      </div>
+
+      <h3 id="sec-bz-solutions">再调度、划分竞价区、LMP 与 FBMC</h3>
+      <p>针对内部阻塞，工程与市场设计上主要有以下几种应对路径：</p>
+      <ul>
+        <li><strong>方案 1：出清后物理再调度（Redispatch）</strong>：电网运营商在日前市场按「无内部阻塞」出清后，强制北部风电弃风限电（Einspeisemanagement）并命令南部火电增发。2017 年德国再调度与弃风补偿费用高达 14 亿欧元（8 亿欧元再调度费用 + 6 亿欧元可再生能源补偿费用，原文 0.8 + 0.6 = 1.4 billion EUR），浪费了 5.5 TWh 零碳电量，有时还需跨国多边补救措施（MRA）。更严重的是，统一电价无法提供在南部建厂或在北部建设储能/电转气（P2X）的价格信号。近年来欧洲与德国的再调度规模仍呈上升趋势。</li>
+        <li><strong>方案 2：划小竞价区（Smaller Bidding Zones）</strong>：如北欧（斯堪的纳维亚）与意大利将国土划分为多个竞价区，通过隐式拍卖直接反映区界阻塞（意大利对小用户采取统一零售电价以兼顾公平）。研究（Fraunholz &amp; Hladik, 2018）表明，若将德国拆分为南北两区，初期均价差可达 12 €/MWh，随着电网扩建价格逐步收敛，且在 2025 年与 2035 年可分别降低 39% 与 58% 的再调度成本，但政治阻力极大。</li>
+        <li><strong>方案 3：节点边际电价（Nodal Pricing / LMP）</strong>：美国等市场采用的终极方案，彻底暴露全部输电线路阻塞。欧洲传统观点认为其过于复杂且易诱发局部市场力，但这一论断正受到学界广泛质疑。</li>
+        <li><strong>方案 1.5：基于潮流的市场耦合（Flow-Based Market Coupling, FBMC）</strong>：在区域市场框架下利用 PTDF 矩阵精确刻画关键线路约束，而非传统可用传输容量（ATC/NTC）的「矩形装箱」近似。FBMC 于 2015 年 5 月至 2022 年 6 月在德、法、荷、比、卢实施，并自 2022 年 6 月起扩展至欧洲大陆北部「Core」核心区各国。</li>
+      </ul>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-9-nordic-bidding-zones.png" alt="北欧斯堪的纳维亚地区精细化竞价区划分图" loading="lazy">
+          <figcaption>图 9-6：北欧多竞价区（NO1–NO5、SE1–SE4、DK1–DK2 等）划分示例（图源：原讲义第 61 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-9-fbmc-domain.png" alt="ATC矩形近似域与基于潮流的市场耦合FBMC多边形可行域对比" loading="lazy">
+          <figcaption>图 9-7：区域市场模型与传统 ATC 矩形约束域 vs FBMC 多边形潮流可行域对比（图源：原讲义第 64 页，Van den Bergh, Boury, Delarue）。</figcaption>
+        </figure>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">中国市场设计对比（节点定价 vs 欧洲分区定价）</div>
+        <p>中国本轮电力现货市场建设（如广东、山东、山西、甘肃等省）直接借鉴美国 PJM/ERCOT 经验，在省内发电侧采用<strong>节点边际电价（LMP）</strong>（用户侧按统一加权价结算），在现货出清阶段即将省内输电断面安全约束经济调度（SCED）纳入优化，从而在机制上规避了欧洲大竞价区「先出清、后巨额物理再调度」的痛点；而在跨省跨区层面，则依托省间现货市场与特高压通道输电限额进行区域耦合。</p>
+      </div>
+
+      <h2 id="sec-storage">6. 储能多时段优化与市场报价</h2>
+      <p>正如网络优化将单节点推广至多节点空间耦合，储能优化则将单时段推广至多时段（Multi-Period）时间耦合。设常规机组为 $s$，储能为 $r$，最小化全周期总运行成本：</p>
+      <div class="math-block">$$
+      \min_{\{g_{i,s,t}\}, \{g_{i,r,t,\text{charge}}\}, \{g_{i,r,t,\text{discharge}}\}, \{f_{\ell,t}\}} \left[\sum_{i,s,t} o_{i,s} g_{i,s,t} + \sum_{i,r,t} o_{i,r,\text{charge}} g_{i,r,t,\text{charge}} + \sum_{i,r,t} o_{i,r,\text{discharge}} g_{i,r,t,\text{discharge}}\right]
+      $$</div>
+      <p>各节点各时段功率平衡（对应时空电价 $\lambda_{i,t}$）与储能荷电状态（State of Charge, $e_{i,r,t}$）演化约束为：</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      \sum_s g_{i,s,t} + \sum_r \bigl(g_{i,r,t,\text{discharge}} - g_{i,r,t,\text{charge}}\bigr) - d_{i,t} &= \sum_\ell K_{i\ell} f_{\ell,t} \quad\leftrightarrow\quad \lambda_{i,t} \\
+      e_{i,r,t} = \eta_0 e_{i,r,t-1} + \eta_1 g_{i,r,t,\text{charge}} &- \eta_2^{-1} g_{i,r,t,\text{discharge}} \quad\leftrightarrow\quad \tilde{\lambda}_{i,r,t}
+      \end{aligned}
+      $$</div>
+      <p>同时满足功率上下限 $0 \le g_{i,r,t,\text{charge}} \le G_{i,r,\text{charge}}$、$0 \le g_{i,r,t,\text{discharge}} \le G_{i,r,\text{discharge}}$ 及能量容量上限 $0 \le e_{i,r,t} \le E_{i,r}$。对任意时段 $t$ 亦需满足 KVL 环路约束与线路热极限 $|f_{\ell,t}| \le F_\ell$。</p>
+
+      <p><strong>储能套利与影子价值（中国独立储能现货实证）</strong>：储能的本质是跨时间维度的「低买高卖」套利（对应电网在空间维度的套利）——在可再生能源大发的低价时段充电，在高负荷缺电的高价时段放电。在中国山东、甘肃、山西等现货市场正式运行省份，独立电化学储能电站通过「午间光伏大发零电价/负电价时段充电（在山东负电价时段甚至获得充电反向收益）、傍晚晚高峰高电价时段放电」实现跨时段能量套利，并叠加容量租赁或调频辅助服务收益回收初始投资。国家能源局统计显示，截至 2025 年底，中国新型储能累计装机已达 136 GW / 351 GWh（平均储能时长 2.58 h），装机规模已超越抽水蓄能。</p>
+
+      <div class="callout tip">
+        <div class="callout-title">pIES 实跑示范：10 MW / 20 MWh 独立锂电储能参与山东特征现货电价套利（10 年全周期）</div>
+        <p>与第 4 节「不可内生出清 LMP」形成鲜明对照，当将锚定山东 2023–2024 年现货实证统计（Tang et al. 2025）的<strong>标定合成 8,760 h 特征现货电价序列</strong>（确定性生成 <code>seed=501</code>，地板 -0.08 元/kWh，封顶 1.30 元/kWh，实测范围 -0.08 至 0.9964 元/kWh，均价 0.3418 元/kWh；含 871 h 负电价，占比 9.94%；午间均价 0.0008 元/kWh，晚峰均价 0.6984 元/kWh）作为<strong>外生电价输入</strong>接入 <strong>pIES</strong>（<code>iesplan 1.11.0</code> + <code>ies.solver.highs@1.16.1</code> + <code>ies.evaluator.finance@1.2.0</code>），可精确求解 10 MW / 20 MWh 磷酸铁锂储能（EPC 投资 1,800 万元、年运维 36 万元、折现率 6%，内置 <code>ies.device.battery</code> 模型充放电效率各 94%，即模型往返效率 $0.94 \times 0.94 = 88.360\%$）10 年全周期（87,648 h）最优充放电调度与财务评价（求解耗时 162.4 s，相对间隙 $5.14 \times 10^{-5}$；结果与口径清单见 <a href="pies-cases/README.md"><code>pies-cases/README.md</code></a>）：</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>指标类别</th>
+                <th>核心实跑指标</th>
+                <th class="num">pIES 最优实跑结果</th>
+                <th>口径说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>首年能量调度</td><td>年充电量 / 年放电量</td><td class="num">14,244.19 / 12,593.68 MWh</td><td>首年放/充比 88.413%（因内置电池初始 SOC 50% = 10.0 MWh 降至期末下限 10% = 2.0 MWh，净释放 8.0 MWh 折交流侧 +7.52 MWh）；<strong>第 2–10 年首尾 SOC 均为 2.0 MWh，放/充比严格等于模型往返效率 88.360%</strong>（10 年累计 88.365%）</td></tr>
+              <tr><td>循环强度</td><td>标称 20 MWh 等效满充循环（交流侧放电折算）</td><td class="num">629.7 次/年</td><td>按可用 SOC 窗口 16 MWh 折算为 787.1 次/年</td></tr>
+              <tr><td>负电价捕获</td><td>负电价充电量（占比）</td><td class="num">4,882.17 MWh（34.27%）</td><td>充电获反向电费收益 32.42 万元/年</td></tr>
+              <tr><td>价差套利</td><td>平均充 / 放电价（实得价差）</td><td class="num">0.1115 / 0.5383（0.4268）元/kWh</td><td>放电收入 677.98 万元，净充电成本 158.87 万元</td></tr>
+              <tr><td>年度收益</td><td>年套利毛利 / 扣运维净现金流</td><td class="num">519.11 / 483.11 万元/年</td><td>年运维 36.00 万元/年</td></tr>
+              <tr><td>全周期财务（10 年，$r=6\%$）</td><td>净现值 NPV / 内部收益率 IRR</td><td class="num">+1,756.18 万元 / 23.62%</td><td>静态 / 动态回收期 3.73 / 4.35 年</td></tr>
+              <tr><td>平准化储能成本</td><td>LCOS（本体 / 全口径含净充电）</td><td class="num">222.78 / 348.93 元/MWh</td><td>价格接受者、完全预见、未计循环衰减罚费口径</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-9-pies-run2-bess.png" alt="山东特征现货电价下10MW/20MWh储能实得价差与首年套利收支分解柱状图" loading="lazy">
+        <figcaption>图 9-8：pIES Run 2 实跑——10 MW / 20 MWh 磷酸铁锂储能参与山东特征现货电价（含 871 h 负电价）的实得价差与首年现金流分解。（数据来源：pIES 实跑输出 <code>run2_sd_storage.json</code>）</figcaption>
+      </figure>
+
+      <p>对放电变量 $g_{t,\text{discharge}}$ 与充电变量 $g_{t,\text{charge}}$（略去指标 $i,r$），沿用本讲统一最小化拉格朗日约定（$\mathcal{L} = f - \sum \lambda g - \sum \mu h$，其中不等式写为标准形式 $h_{\text{upper}} = g - G \le 0 \leftrightarrow \bar{\mu} \le 0$ 与 $h_{\text{lower}} = -g \le 0 \leftrightarrow \underline{\mu} \le 0$，并假设充放电边际运行成本为 0），求 KKT 平稳性条件得：</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      \frac{\partial \mathcal{L}}{\partial g_{t,\text{discharge}}} &= \eta_2^{-1}\tilde{\lambda}_t^* - \lambda_t^* - \bar{\mu}_{t,\text{discharge}}^* + \underline{\mu}_{t,\text{discharge}}^* = 0 \\
+      \frac{\partial \mathcal{L}}{\partial g_{t,\text{charge}}} &= -\eta_1\tilde{\lambda}_t^* + \lambda_t^* - \bar{\mu}_{t,\text{charge}}^* + \underline{\mu}_{t,\text{charge}}^* = 0
+      \end{aligned}
+      $$</div>
+      <p>代数符号核验：当市场电价高于放电等效边际成本（$\lambda_t^* > \eta_2^{-1}\tilde{\lambda}_t^*$）时，储能满功率放电（$\underline{\mu}_{t,\text{discharge}}^* = 0$），代入第一式得 $\bar{\mu}_{t,\text{discharge}}^* = \eta_2^{-1}\tilde{\lambda}_t^* - \lambda_t^* < 0$，满足最小化对偶可行性 $\bar{\mu} \le 0$ 且平稳性严格归零；同理，当市场电价低于充电愿付上限（$\lambda_t^* < \eta_1\tilde{\lambda}_t^*$）时，储能满功率充电（$\underline{\mu}_{t,\text{charge}}^* = 0$），代入第二式得 $\bar{\mu}_{t,\text{charge}}^* = \lambda_t^* - \eta_1\tilde{\lambda}_t^* < 0$。</p>
+      <p>这两式揭示了深刻的经济学等价性：</p>
+      <ul>
+        <li><strong>放电等价于常规发电机</strong>：放电行为与边际成本为 $o_s = \eta_2^{-1}\tilde{\lambda}_t^*$ 的常规机组完全同构，其中储能介质的影子价格 $\tilde{\lambda}_t^*$（又称贝尔曼价值 Bellman Value 或边际储能价值）扮演了「燃料成本」的角色。</li>
+        <li><strong>充电等价于弹性负荷</strong>：充电行为与最高愿付电价为 $\eta_1\tilde{\lambda}_t^*$ 的弹性用电负荷完全同构——因为每向储能注入 1 MWh 内部能量需从电网购买 $1/\eta_1\ \text{MWh}$ 电能，只要电价不高于 $\eta_1\tilde{\lambda}_t^*$，充电即有利可图。对氢储能而言，$\tilde{\lambda}_t^*$ 即为氢气价格；对水电站水库而言，$\tilde{\lambda}_t^*$ 则代表「水的机会成本」（即留待未来高电价时段发电所能创造的价值）。</li>
+      </ul>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="讲次导航">
+          <a class="pager-link pager-prev" href="es-8-electricity_markets.html">
+            <span class="pager-label">← 上一讲</span>
+            <span class="pager-title">第 8 讲：电力市场基础</span>
+          </a>
+          <a class="pager-link pager-next" href="es-10-investment.html">
+            <span class="pager-label">下一讲 →</span>
+            <span class="pager-title">第 10 讲：能源系统容量投资优化</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>原著信息：Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin（2025 夏季学期） · Copyright © Tom Brown, 2018–2025（另有署名标注的第三方材料除外） · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>；本中文网页版已做本地化翻译与改编（修订日期：2026 年 12 月 23 日），将通用欧洲案例替换为中国实证数据与文献。</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← 返回课程目录（Energy Systems 2025）</a></span>
+            <span>基于 pies_web 视觉规范构建</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? '浅色模式' : '深色模式';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -121,12 +121,12 @@ Beyond the 10-year showcase, we publish an anonymized **25-year `438,288`-step (
 
 pIES delivers a complete modeling, optimization, and financial evaluation suite out of the box and grows with an open engineering community:
 
-- **Shipped Official Suite &amp; Extensions**: Built-in with **11 generic device prototypes** and **8 core plugins**, while **Extensions** connects directly to **9 additional official artifacts** in [pIES-Market](https://market.pies.maopao.fun/) (governed at [ThermalEng/pIES-Market](https://github.com/ThermalEng/pIES-Market))—continuously expanding with shared regional / utility TOU tariffs, local financial/tax presets, and industry equipment models.
+- **Shipped Official Suite &amp; Extensions**: Built-in with **11 generic device prototypes** and **10 core plugins**, while **Extensions** connects directly to **9 additional official artifacts** in [pIES-Market](https://market.pies.maopao.fun/) (governed at [ThermalEng/pIES-Market](https://github.com/ThermalEng/pIES-Market))—continuously expanding with shared regional / utility TOU tariffs, local financial/tax presets, and industry equipment models.
 - **Region-Agnostic &amp; Fully Customizable**: Tariffs, tax regimes, and device physics are all contract-driven rather than hard-coded to any single market. Without touching core code or using any private SDK, author and share your own **device models**, **regional `FinanceProfile` tax presets**, **data generators**, **evaluators**, or even swap in custom **optimization solvers**. See [Device Models &amp; Plugins Quick Start](/en/developer/models-and-plugins).
 
 ## One-Command Local Install (Windows / Linux / macOS)
 
-The only host prerequisite is **Docker and Docker Compose v2** running locally, plus internet access during initial setup to build base images and plugins. No Python, Node.js, or external solver installation is needed on your host machine.
+**Ready out of the box**: The one-click installer includes built-in guided **Docker (with Compose v2)** setup—if Docker is not yet installed, confirm the prompt to install it automatically; if it is already running, deployment starts immediately. By default, pIES pulls prebuilt multi-arch images with no Git, Python, Node.js, or external solver needed on the host, typically ready in **30–60 seconds**.
 
 ::: info Need to Install Docker First?
 - **Windows**: [Install Docker Desktop on Windows](https://docs.docker.com/desktop/setup/install/windows-install/)
@@ -135,16 +135,16 @@ The only host prerequisite is **Docker and Docker Compose v2** running locally, 
 - **All Platforms Overview**: [Get Docker (Official Guide)](https://docs.docker.com/get-started/get-docker/)
 :::
 
-Choose the command matching your network below (during fresh installation, the script prompts you to choose **Stable (latest official Release, recommended)** or **Latest (`master` branch source)**, or pass `PIES_CHANNEL=stable|latest` directly; both connect to the same official community market at `market.pies.maopao.fun`):
+Choose the command matching your network below (both connect to the same official community market at `market.pies.maopao.fun`; see [Installation &amp; Deployment Guide](/en/getting-started/installation) for upgrades, rollbacks, and source builds):
 
 **Windows (PowerShell)**
 
 ::: code-group
-```powershell [International (GitHub)]
+```powershell [International (GHCR + Docker Hub fallback)]
 (irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
 ```
 
-```powershell [China Mainland (Gitee & CN Mirrors)]
+```powershell [China Mainland (Tencent TCR + Alibaba ACR fallback)]
 $env:PIES_MIRROR="cn"; (irm https://pies.maopao.fun/scripts/install.ps1).TrimStart([char]0xFEFF) | iex
 ```
 :::
@@ -152,11 +152,11 @@ $env:PIES_MIRROR="cn"; (irm https://pies.maopao.fun/scripts/install.ps1).TrimSta
 **Linux / macOS (Terminal)**
 
 ::: code-group
-```bash [International (GitHub)]
+```bash [International (GHCR + Docker Hub fallback)]
 curl -fsSL https://pies.maopao.fun/scripts/install.sh | bash
 ```
 
-```bash [China Mainland (Gitee & CN Mirrors)]
+```bash [China Mainland (Tencent TCR + Alibaba ACR fallback)]
 curl -fsSL https://pies.maopao.fun/scripts/install.sh | PIES_MIRROR=cn bash
 ```
 :::

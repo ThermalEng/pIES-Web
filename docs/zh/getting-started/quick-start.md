@@ -7,7 +7,7 @@ description: 5 分钟完成首次计算：下载 campus-pv-gas.zip 示范项目�
 
 ::: info 入门目标、实测基线与预计耗时
 - **目标**：在 **5 分钟** 内跑通 pIES 从「下载示范包 → 导入与模型核对 → 前置校验 → 规划优化求解 → 解读封存结果 → 导出 Excel 报告」的完整工程闭环（其中求解与财务评价耗时约 **5.2 秒**）。
-- **验证基线（`pIES v2.0.0`）**：示范包 [**`campus-pv-gas.zip`**](/downloads/campus-pv-gas.zip) 已在 **`pIES v2.0.0`** 实测核验（`Gap = 0.0%`、目标值 `-41,888.89 CNY`）；包内设备均已预置规范 `category` 元数据，叠加 `ies.evaluator.carbon_reliability@1.1.0` 时可开箱即用输出 `21.11 tCO2` / `100.0%` 可再生能源占比。
+- **验证基线（`pIES v2.0.0`）**：示范包 [**`campus-pv-gas.zip`**](/downloads/campus-pv-gas.zip) 已在 **`pIES v2.0.0`** 实测核验（`Gap = 0.0%`、目标值 `-41,888.89 CNY`）；包内设备均已预置规范 `category` 元数据，叠加 `ies.evaluator.carbon_reliability@1.3.0` 时可开箱即用输出 `21.11 tCO2` / `100.0%` 可再生能源占比。
 - **前置条件**：本地或内网已启动 pIES 实例（默认地址 `http://localhost:8080`），并以工程师或项目所有者账号登录；示范包内置常值气象与热负荷，无需额外准备 CSV。
 :::
 

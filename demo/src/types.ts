@@ -127,9 +127,9 @@ export interface PublicAuthSettings {
 
 export type ProjectStatus = 'active' | 'archived' | 'deleted'
 
-export type Currency = 'CNY' | 'USD'
+import type { SupportedCurrency } from './shared/units'
 
-export type ProjectRole = 'owner'
+export type Currency = SupportedCurrency
 
 export interface Project {
   id: EntityId
@@ -138,6 +138,7 @@ export interface Project {
   status: ProjectStatus
   owner_id: EntityId
   currency: Currency
+  region?: string | null
   project_baseline: { resolution: string; start_year: number; operation_years: number; scenario_mode: string }
   schema_version: number
   current_draft_id: EntityId | null
@@ -147,8 +148,6 @@ export interface Project {
   created_by: EntityId
   /** 草稿摘要(GET /projects/{id} 响应含 draft;缺省缺省时无)。 */
   draft?: ProjectDraft
-  /** 当前登录用户在本项目的角色(列表接口冗余返回)。 */
-  role?: ProjectRole
 }
 
 export type BaselineResolution = '15min' | '30min' | '1h'
@@ -157,6 +156,10 @@ export interface ProjectCreateInput {
   name: string
   description?: string
   currency: Currency
+  /** 项目所在地区（可选；关联默认推荐币种与财税模板，与 profile.region 独立）。 */
+  region?: string | null
+  /** 选用内置币种无关地区财税模板 ID（可选；省略时按 region 自动选用默认模板）。 */
+  finance_template_id?: string | null
   /** 项目计算基线(创建必填, 创建后不可修改): 统一计算分辨率. */
   baseline_resolution: BaselineResolution
   /** 运行起始年(公历整数年, 创建必填; 闰年逐年按公历推导). */
@@ -180,10 +183,8 @@ export interface DatasetUsageRef {
 }
 
 export interface DraftDatasetUsage {
-  /** 按数据集版本 ID 索引的设备预定义接口引用列表（支持一对多复用）。 */
+  /** 按数据集版本 ID 索引的设备预定义接口与能源计价引用列表（支持一对多复用）。 */
   byVersionId: Record<number, DatasetUsageRef[]>
-  /** 按价格序列对象 ID 索引的设备端口计价引用列表（支持一对多复用）。 */
-  byPriceOid: Record<string, DatasetUsageRef[]>
 }
 
 export interface ProjectDraft {
@@ -194,7 +195,6 @@ export interface ProjectDraft {
   is_current: boolean
   updated_by: EntityId
   updated_at: ISO8601
-  created_at: ISO8601
   /** 当前草稿模型设备实际引用的数据集版本与价格序列索引（唯一事实源）。 */
   dataset_usage: DraftDatasetUsage
   /**
@@ -275,10 +275,76 @@ export interface ImportProposal {
   created_at: ISO8601 | null
 }
 
-/** 确认导入结果(与后端 {project, my_role} 对应)。 */
+export type PluginCompatibilityStatus = 'compatible' | 'upgradeable' | 'incompatible'
+
+export interface PluginInstanceCompatibilityItem {
+  instance_key: string
+  scope: 'calc_config' | 'data_generator'
+  slot: string | null
+  dataset_id: number | null
+  dataset_name: string | null
+  kind: string
+  stable_id: string
+  is_official: boolean
+  instance_version: string
+  installed_version: string | null
+  status: PluginCompatibilityStatus
+  upgrade_mode: 'auto_compatible' | 'plugin_script' | null
+  reason_code: string | null
+  message: string
+  via_deprecated_wrapper?: boolean
+}
+
+export interface ProjectPluginCompatibilityReport {
+  project_id: number
+  compatible: boolean
+  upgradeable_count: number
+  incompatible_count: number
+  items: PluginInstanceCompatibilityItem[]
+}
+
+export interface PluginInstanceUpgradeFailure {
+  instance_key: string
+  stable_id: string
+  from_version: string
+  to_version: string | null
+  reason_code: string | null
+  message: string
+}
+
+export interface PluginInstanceUpgradedItem {
+  instance_key: string
+  scope: 'calc_config' | 'data_generator'
+  slot: string | null
+  dataset_id: number | null
+  dataset_name: string | null
+  kind: string
+  stable_id: string
+  is_official: boolean
+  from_version: string
+  to_version: string
+  upgrade_mode: string | null
+}
+
+export interface ProjectPluginCompatibilityUpgradeResult {
+  project_id: number
+  upgraded: PluginInstanceUpgradedItem[]
+  failed: PluginInstanceUpgradeFailure[]
+  calculation_config_revision: number | null
+  report: ProjectPluginCompatibilityReport
+}
+
+export interface ImportPluginCompatibilitySummary {
+  auto_upgraded: PluginInstanceUpgradedItem[]
+  failed_official: PluginInstanceUpgradeFailure[]
+  pending_items: PluginInstanceCompatibilityItem[]
+  report: ProjectPluginCompatibilityReport
+}
+
+/** 确认导入结果(与后端 {project, plugin_compatibility?} 对应)。 */
 export interface ImportConfirmResult {
   project: Project
-  myRole: string | null
+  pluginCompatibility?: ImportPluginCompatibilitySummary | null
 }
 
 /** 恢复历史版本结果(与后端 restore 响应 {version, draft} 对应)。 */
@@ -325,7 +391,7 @@ export interface MonetaryAmountAtom {
   unit: string
 }
 
-/** 1.8.0 价格序列元数据(与 ies.price-series@1.0.0 入库事实对齐)。 */
+/** 价格序列元数据(与 ies.device-data@1.0.0 价格列事实对齐)。 */
 export interface PriceSeriesMeta {
   resolution: string
   point_count: number
@@ -338,11 +404,16 @@ export interface MonthlyTierEntry {
   price: MonetaryAmountAtom
 }
 
-/** 1.8.0 存量设备端口能源计价方式(常量 / 时序 / 分月典型日 / 月度阶梯)。 */
+/** 1.8.0 存量设备端口能源计价方式(常量 / 时序 / 月度阶梯)。 */
 export type EnergyTariffPricing =
   | { kind: 'constant'; value: MonetaryAmountAtom }
-  | { kind: 'time_series'; mode: 'data_repeat' | 'data_full'; ref: string; series_meta: PriceSeriesMeta }
-  | { kind: 'monthly_daily'; months: Record<string, { ref: string; series_meta: PriceSeriesMeta }> }
+  | {
+      kind: 'time_series'
+      mode: 'data_full'
+      dataset_version_id: number | null
+      column?: string
+      series_meta?: PriceSeriesMeta
+    }
   | { kind: 'monthly_tiered'; tiers: MonthlyTierEntry[] }
 
 /** 1.8.0 存量设备端口可选最大容量费(按自然月峰值功率计费；tax_category 可省略以继承端口科目)。 */
@@ -426,10 +497,14 @@ export interface DeviceValidRange {
   maximum: number | null
 }
 
-/** 1.9.0 自包含设备属性定义。 */
+/** 可选设备属性角色分类（规模/容量、可调技术参数、物理常数）。 */
+export type DevicePropertyRole = 'sizing' | 'technical' | 'constant'
+
+/** 1.9.0 自包含设备属性定义（value 允许 null 表示未设置）。 */
 export interface DevicePropertySpec {
-  value: unknown
+  value: number | boolean | string | null
   unit?: string | null
+  role?: DevicePropertyRole
   valid_range?: DeviceValidRange | null
   engineering_semantics?: EngineeringSemantics
 }
@@ -449,11 +524,12 @@ export interface DeviceEquationsSpec {
   relations?: unknown[]
 }
 
-/** 1.10.0 预定义接口实例来源绑定（多列共享数据集按 column 精确绑定；不再支持 data_predict）。 */
+/** 1.10.0 预定义接口实例来源绑定（多列共享数据集按 column 精确绑定；支持 constant / monthly / data_full）。 */
 export type PredefinedInterfaceBinding =
   | { mode: 'constant'; value: number }
+  | { mode: 'monthly'; values: number[] }
   | {
-      mode: 'data_repeat' | 'data_full'
+      mode: 'data_full'
       dataset_version_id: number
       column?: string
     }
@@ -556,11 +632,11 @@ export type InterfaceDirection = 'in' | 'out' | 'bidirectional' | 'predefined' |
 // 数据集(U05 数据集写入单元)
 // ---------------------------------------------------------------------------
 
-export type DatasetStatus = 'draft' | 'published' | 'deprecated'
+export type DatasetStatus = 'draft' | 'deprecated'
 
 export type DatasetGenerationStatus = 'source' | 'not_generated' | 'stale' | 'up_to_date'
 
-export type DatasetSourceMode = 'data_raw' | 'data_repeat' | 'data_full'
+export type DatasetSourceMode = 'data_raw' | 'data_full'
 
 export interface GeneratorDeclaredColumn {
   name: string
@@ -568,7 +644,7 @@ export interface GeneratorDeclaredColumn {
 }
 
 export interface GeneratorDeclaredOutput {
-  schema: 'ies.device-data' | 'ies.price-series' | string
+  schema: 'ies.device-data' | string
   resolution?: string | null
   source_mode: DatasetSourceMode | string
   columns: GeneratorDeclaredColumn[]
@@ -618,9 +694,6 @@ export interface DatasetField {
 export interface QualityReport {
   missing_rate: number | null
   outlier_rate: number | null
-  interpolation_notes: string[] | null
-  /** 价格序列对象 id（仅 ies.price-series 版本有；设备能源计价 ref 即填该值）。 */
-  price_object_id: string | null
   row_count?: number | null
   unit?: string | null
   source_mode?: DatasetSourceMode | string | null
@@ -631,9 +704,7 @@ export interface DatasetVersion {
   id: EntityId
   dataset_id: EntityId
   version_no: number
-  timeline: Timeline
   resolution: string
-  fixed_utc_offset_minutes: number
   /** 字段定义(名称 -> 字段)。 */
   fields: Record<string, DatasetField>
   /** 字段单位表(与 fields 一一对应)。 */
@@ -650,7 +721,6 @@ export interface DatasetUploadInput {
   project_id?: EntityId
   name: string
   description?: string
-  timeline?: Timeline
   file: File
 }
 
@@ -776,11 +846,11 @@ export interface TaskCreateInput {
   type: TaskType
   /** 计算类任务必填: 本项目已保存 CalculationConfig 的 revision(冻结进快照)。 */
   config_revision?: number
-  /** 计算类任务必填: 评价确认(E=K+N/折现率 0..1 比例/付款比例, 均无默认值; 维护费已内聚到新建设备 economics.maintenance[])。 */
+  /** 计算类任务必填: 评价确认(E=K+N/折现率 0..1 比例/付款比例; operation_years 可省略并由项目基线推导; 维护费已内聚到新建设备 economics.maintenance[])。 */
   evaluation?: {
     evaluation_years: number
     construction_period: number
-    operation_years: number
+    operation_years?: number
     discount_rate: number
     construction_payments: EvaluationConstructionPayment[]
     comparison?: EvaluationComparison
@@ -807,16 +877,12 @@ export interface TaskLease {
   acquired_at: ISO8601
 }
 
-/** Deployment facts, not a per-task reservation or a memory forecast. */
+/** Deployment facts from stage container attrs, not a per-task reservation or a memory forecast. */
 export interface WorkerResourceUsage {
-  source: 'cgroup_v2'
-  scope: 'worker_cgroup'
-  memory_limit: { status: 'limited' | 'unlimited' | 'unknown'; bytes: number | null }
-  swap_limit: { status: 'limited' | 'unlimited' | 'unknown'; bytes: number | null }
-  memory_current_bytes: number | null
-  memory_peak_bytes: number | null
-  swap_current_bytes: number | null
-  oom_kill_count: number | null
+  source: string
+  memory_limit_bytes?: number | null
+  cpu_limit_cores?: number | null
+  oom_killed?: boolean | null
 }
 
 export interface TaskProgress {
@@ -853,7 +919,6 @@ export interface TaskDetail extends Task {
   attempts: TaskAttempt[]
   current_lease: TaskLease | null
   progress: TaskProgress | null
-  outcome_note: string | null
   diagnostics: Diagnostic[]
   evidence: EvidencePackageSummary[]
   calc_snapshot: CalcSnapshotSummary | null
@@ -1025,7 +1090,6 @@ export interface FinancialTaxCashIncomeRow {
   loss_generated: string
   loss_expired: string
   assessed: string
-  tax: string
 }
 
 export interface FinancialTaxCashDepreciation {
@@ -1298,8 +1362,6 @@ export interface PlanningSolution {
 export interface ValidationResult {
   valid: boolean
   diagnostics: Diagnostic[]
-  /** 基准方案可运行性确认状态(阻断级问题需显式确认)。 */
-  baseline_confirmed?: boolean
 }
 
 // ---------------------------------------------------------------------------
@@ -1313,15 +1375,12 @@ export interface ExcelExportInput {
   task_id: EntityId
   /** 当前所选任务的证据包，不回退到其他任务。 */
   evidence_package_id: EntityId
-  include_hourly?: boolean
-  include_diagnostics?: boolean
   /** 报告语言(与后端 ExcelExportRequest.lang 一致, 缺省 zh)。 */
   lang?: 'zh' | 'en'
 }
 
 export interface PackageExportInput {
   project_id: EntityId
-  include_versions?: boolean
 }
 
 // ---------------------------------------------------------------------------

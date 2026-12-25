@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lecture 4: Networks Introduction — Energy Systems 2025</title>
+  <meta name="description" content="TU Berlin Energy Systems 2025 Lecture 4 (China-localized English edition): spatial smoothing and Pearson correlation length in China, large balancing-area benefits, China's UHV grid, West-to-East mismatch, and European loop flows vs. UHVDC.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="../es-4-networks.html">
+  <link rel="alternate" hreflang="en" href="es-4-networks.html">
+  <script defer src="../vendor/katex/katex.min.js"></script>
+  <script defer src="../vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>Energy Systems Lecture Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a class="nav-link" href="index.html">Course Index</a>
+        <a class="nav-link" href="pies-cases-guide.html">pIES Cases &amp; Comparison</a>
+        <a class="lang-switch" href="../es-4-networks.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">Dark Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Lecture Contents">
+      <div class="toc-title">Contents</div>
+      <ul class="toc-list">
+        <li><a href="#sec-spatial">1. Spatial Smoothing &amp; Large Balancing Areas</a></li>
+        <li><a class="toc-sub" href="#sec-corr">Pearson Correlation &amp; Wind Decorrelation in China</a></li>
+        <li><a class="toc-sub" href="#sec-cn-balancing">China Large-Balancing-Area Benefits</a></li>
+        <li><a href="#sec-networks">2. Electricity Networks</a></li>
+        <li><a class="toc-sub" href="#sec-hv">High-Voltage Transmission &amp; China's UHV Grid</a></li>
+        <li><a class="toc-sub" href="#sec-bottlenecks">Spatial Mismatch, Bottlenecks &amp; Loop Flows</a></li>
+        <li><a class="toc-sub" href="#sec-topology">Radial vs. Meshed Networks</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 04</span>
+        <span class="meta-pill">TU Berlin · SoSe 2025</span>
+        <span class="pies-carrier pies-carrier--elec">Electricity</span>
+      </div>
+
+      <h1>Lecture 4: Networks Introduction</h1>
+      <p class="lead">
+        Interconnecting grids across large geographic areas is a primary way to smooth renewable variability. This lecture introduces the Pearson correlation coefficient and exponential decay of wind correlation with distance, presents empirical Chinese wind decorrelation and balancing-area cost reductions, reviews China's UHV AC/DC transmission system and West-to-East resource mismatch, and contrasts European AC loop flows with radial vs. meshed network topologies.
+      </p>
+
+      <h2 id="sec-spatial">1. Spatial Smoothing &amp; Large Balancing Areas</h2>
+
+      <h3 id="sec-corr">Pearson Correlation &amp; Wind Decorrelation in China</h3>
+      <p>
+        Comparing duration curves from a single wind plant to a province/country to a continent shows fewer zero-feed-in hours, lower standard deviation, and suppressed <code>2–3 week</code> synoptic fluctuations. Spatial smoothing works because wind speeds decorrelate with distance, measured by the <strong>Pearson correlation coefficient</strong> $\rho_{X,Y} \in [-1, 1]$:
+      </p>
+      <div class="math-block">
+        $$\rho_{X,Y} = \frac{\operatorname{cov}(X, Y)}{\sigma_X \cdot \sigma_Y} = \frac{\mathbb{E}\left[(X - \mu_X)(Y - \mu_Y)\right]}{\sigma_X \cdot \sigma_Y}$$
+      </div>
+      <p>If $Y = kX$, $\rho_{X,Y} = \operatorname{sign}(k)$. Empirically, correlation decays exponentially with distance $x$ as $\rho \sim e^{-x/L}$, where correlation length $L$ is set by Rossby-wave wavelengths and terrain.</p>
+      <p>
+        <strong>China Wind Spatial Decorrelation (Ren, Wan, Liu &amp; Yu, <em>Energy</em>, 2020, DOI: <code>10.1016/j.energy.2019.116514</code>)</strong>: Spanning ~<code>5,200 km</code> east–west and ~<code>5,500 km</code> north–south (larger than continental Europe's <code>3,100 × 3,500 km</code>) with complex terrain, <strong>wind power spatial correlation in China decays faster with distance than in Europe or North America</strong>—offering huge "wind backs up wind" smoothing potential.
+      </p>
+
+      <h3 id="sec-cn-balancing">China Large-Balancing-Area Benefits</h3>
+      <p>
+        With residual load $m_t = d_t - W w_t - S s_t$, backup power $b_t$, and curtailment $c_t$, instantaneous power balance requires:
+      </p>
+      <div class="math-block">
+        $$p_t = b_t - m_t - c_t = W w_t + S s_t + b_t - d_t - c_t = 0$$
+      </div>
+      <p>
+        <strong>Lin, Abhyankar, He, Liu &amp; Yin (<em>iScience</em>, 2022, DOI: <code>10.1016/j.isci.2022.103749</code>)</strong> couple SWITCH-China and PLEXOS to quantify expanding balancing areas in China:
+      </p>
+
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Provincial → Regional Balancing</div>
+          <div class="pies-kpi-value">-5%–7% Curtailment</div>
+          <div class="pies-kpi-sub">Inter-provincial sharing directly cuts VRE spillage</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Provincial → National Balancing</div>
+          <div class="pies-kpi-value">-16% Total Cost</div>
+          <div class="pies-kpi-sub">Average wholesale supply cost falls by ~6.1%</div>
+        </div>
+      </div>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/en/es-4-cn-balancing-benefits.png" alt="Bar chart showing benefits of larger balancing areas and West-to-East load share in China" loading="lazy">
+        <figcaption>Figure 4-1: Benefits of larger balancing areas and West-to-East power flow in China (Sources: Lin et al., 2022; Liu, Brown et al., 2019).</figcaption>
+      </figure>
+
+      <p>
+        In reality, power cannot move without network limits: each node $i$ has its own imbalance $p_{i,t}$ with $\sum_i p_{i,t} = 0$ (neglecting losses), making transmission grids essential.
+      </p>
+
+      <h2 id="sec-networks">2. Electricity Networks</h2>
+
+      <h3 id="sec-hv">High-Voltage Transmission &amp; China's UHV Grid</h3>
+      <p>
+        Because resistive losses scale as $I^2 R$ while transmitted power scales as $P = VI$, raising voltage $V$ reduces current $I$ and enables low-loss long-distance transmission before stepping down for distribution.
+      </p>
+      <ul>
+        <li><strong>China's Voltage Hierarchy</strong>: <code>50 Hz</code> nominal frequency; provincial backbones operate at <code>220 kV / 500 kV</code> (<code>330 kV / 750 kV</code> in Northwest China), interconnected by <strong><code>1,000 kV</code> UHV AC</strong> and <strong><code>±800 kV / ±1,100 kV</code> UHV DC</strong> trunk lines.</li>
+        <li><strong>Scale (NEA / CEC)</strong>: By <strong>end-2025</strong>, China operated <strong><code>46</code> UHV projects</strong> with ~<strong><code>370 GW</code></strong> of cross-provincial/inter-regional transfer capacity; in 2024, inter-regional transfers reached <code>924.2 TWh</code> (<code>+8.8%</code>) and cross-provincial transfers <code>1,995.1 TWh</code> (<code>+7.0%</code>). (For reference, ENTSO-E in continental Europe also operates at <code>50 Hz</code> up to <code>380 kV</code> AC.)</li>
+      </ul>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-4-hv-transmission.png" alt="Diagram of step-up generation, high-voltage transmission lines, and step-down distribution to customers" loading="lazy">
+        <figcaption>Figure 4-2: High-voltage electricity transport from generators to end consumers (Source: original slide 22, Wikipedia).</figcaption>
+      </figure>
+
+      <h3 id="sec-bottlenecks">Spatial Mismatch, Bottlenecks &amp; Loop Flows</h3>
+      <ul>
+        <li><strong>China's West-to-East / North-to-South Mismatch</strong>: Over <code>80%</code> of China's onshore wind, solar, and coal resources lie in the "Three Norths" and Southwest, while over <code>70%</code> of electricity demand is in eastern and central coastal provinces. In <strong>Liu, Brown et al. (<em>Applied Energy</em>, 2019)</strong> at 90% CO<sub>2</sub> reduction, five western provinces supply <code>51.1%</code> of national load, requiring <strong><code>2,231 TW·km</code></strong> of inter-regional grid (~<code>10×</code> Europe's optimum).</li>
+        <li><strong>European Bidding Zones &amp; Loop Flows</strong>: In European market zones, "scheduled flows" often diverge from "physical flows"—in a linear lossless approximation, physical flows are jointly determined by network topology, branch reactances, and nodal injections, sharing across parallel paths inversely to reactance. Thus northern German wind flowing south detours through Poland and the Czech Republic, overloading neighbours and blocking trade with Denmark.</li>
+      </ul>
+      <div class="callout info">
+        <div class="callout-title">China UHVDC vs. European AC Loop Flows</div>
+        <p>Whereas Europe relies on meshed AC interconnections prone to unscheduled cross-border loop flows, China deploys point-to-point <strong>UHVDC corridors</strong> for long-distance inter-regional bulk transfer, actively controlling flow magnitude and direction and confining AC loop-flow management within regional synchronous grids.</p>
+      </div>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-4-eu-loop-flows.png" alt="Map of average physical flows versus scheduled commercial flows in Central Europe showing loop flows through Poland and Czech Republic" loading="lazy">
+        <figcaption>Figure 4-3: Scheduled commercial flows (green) vs. physical loop flows (red) across Central European bidding zones (Source: original slide 24, THEMA Consulting Group).</figcaption>
+      </figure>
+
+      <h3 id="sec-topology">Radial vs. Meshed Networks</h3>
+      <ul>
+        <li><strong>Radial / Tree-like Networks</strong>: Only <strong>one unique path</strong> connects any two nodes; branch flows are uniquely determined by nodal power imbalances without needing impedances.</li>
+        <li><strong>Meshed Networks</strong>: At least two nodes have multiple parallel paths (loops); branch impedances and Kirchhoff's Voltage Law (KVL) are required to determine physical flows (covered in Lecture 5).</li>
+      </ul>
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-4-radial-networks.png" alt="Three radial and tree-like network topologies labeled Network A, Network B, and Network C" loading="lazy">
+          <figcaption>Figure 4-4: Radial / tree-like networks (Networks A, B, C)—unique path between any two nodes (Source: original slide 29, Biggar &amp; Hesamzadeh).</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-4-meshed-networks.png" alt="Three meshed network topologies with parallel loops labeled Network D, Network E, and Network F" loading="lazy">
+          <figcaption>Figure 4-5: Meshed networks (Networks D, E, F)—parallel loops require impedances and KVL (Source: original slide 30, Biggar &amp; Hesamzadeh).</figcaption>
+        </figure>
+      </div>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="Lecture Navigation">
+          <a class="pager-link pager-prev" href="es-3-time_series.html">
+            <span class="pager-label">Previous Lecture</span>
+            <span class="pager-title">Lecture 3: Electricity Time Series</span>
+          </a>
+          <a class="pager-link pager-next" href="es-5-power_flow.html">
+            <span class="pager-label">Next Lecture</span>
+            <span class="pager-title">Lecture 5: Power Flow</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>Original Course: Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin (Summer Semester 2025) · Copyright © Tom Brown, 2018–2024, unless otherwise attributed · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>; localized and adapted with verified Chinese empirical data and literature (Edition Date: Dec 23, 2026).</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← Back to Course Index (Energy Systems 2025)</a></span>
+            <span>Built on pies_web Design System · Local <a href="../vendor/katex/LICENSE">KaTeX 0.16.11 (MIT)</a></span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

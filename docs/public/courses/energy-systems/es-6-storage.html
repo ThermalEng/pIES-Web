@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 6 讲：储能与需求侧管理 — 能源系统（Energy Systems）讲义</title>
+  <meta name="description" content="TU Berlin Energy Systems 2025 第 6 讲中国本地化版：储能功率与能量容量建模、中国抽蓄与新型储能规模、LFP 储能 LCOS、西氢东送与电转气热力学及中国需求侧灵活资源（DSFR）实证。">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="es-6-storage.html">
+  <link rel="alternate" hreflang="en" href="en/es-6-storage.html">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>能源系统（Energy Systems）讲义</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="index.html">课程目录</a>
+        <a class="nav-link active" href="es-6-storage.html">第 6 讲</a>
+        <a class="lang-switch" href="en/es-6-storage.html" lang="en" hreflang="en">English</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅主题">切换主题</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="本讲目录">
+      <div class="toc-title">本讲目录</div>
+      <ul class="toc-list">
+        <li><a href="#sec-1">1. 电力储能原理</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-1-1">功率容量与能量容量</a></li>
+            <li><a class="toc-sub" href="#sec-1-2">储能状态方程与连续算例</a></li>
+            <li><a class="toc-sub" href="#sec-1-3">效率损耗与技术经济对比</a></li>
+            <li><a class="toc-sub" href="#sec-1-4">平准化储能成本（LCOS）</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-2">2. 电转气（Power-to-Gas）</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-2-1">电转燃料与天然气管网</a></li>
+            <li><a class="toc-sub" href="#sec-2-2">电解水与燃料电池热力学</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-3">3. 需求侧管理（DSM）</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-3-1">三大运行模式与挑战</a></li>
+            <li><a class="toc-sub" href="#sec-3-2">虚拟储能建模与消纳效果</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 06</span>
+        <span class="meta-pill">2025 夏季学期</span>
+        <span class="pies-carrier pies-carrier--elec">电力储能</span>
+        <span class="pies-carrier pies-carrier--gas">氢能/燃气</span>
+      </div>
+
+      <h1>第 6 讲：储能与需求侧管理（Storage and Demand-Side Management）</h1>
+      <p class="lead">
+        输电网络通过在空间上转移功率不平衡来平抑风光波动，而储能（Storage）与需求侧管理（Demand-Side Management, DSM）则通过在时间维度上平移供需来实现平衡。本讲建立储能功率-能量耦合约束方程，剖析日内电池与跨周/跨季储氢的尺度与经济性差异，介绍电转气（P2G）的热力学极限，并给出需求侧负荷平移的虚拟储能数学模型。
+      </p>
+
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">中国抽水蓄能装机</div>
+          <div class="pies-kpi-value">58.69 GW</div>
+          <div class="pies-kpi-sub">2024 年底；丰宁电站 3.6 GW 居全球首位</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">中国新型储能装机</div>
+          <div class="pies-kpi-value">136 GW</div>
+          <div class="pies-kpi-sub">2025 年底达 351 GWh（均时 2.58 h）</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">4 h LFP 储能 LCOS</div>
+          <div class="pies-kpi-value">250 元/MWh</div>
+          <div class="pies-kpi-sub">EPC 0.75 元/Wh，年循环 300 次</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">燃料电池理论最高效率</div>
+          <div class="pies-kpi-value">83%</div>
+          <div class="pies-kpi-sub">$\Delta G / \Delta H = 237.1 / 285.8$</div>
+        </div>
+      </div>
+
+      <h2 id="sec-1">1. 电力储能原理（Principles of Electricity Storage）</h2>
+
+      <h3 id="sec-1-1">功率容量与能量容量</h3>
+      <p>
+        评估任何储能单元都必须严格区分两个核心物理维度：<strong>功率容量（Power Capacity，单位 MW）</strong>决定了储能充放电的瞬时速率；<strong>能量容量（Energy Capacity，单位 MWh）</strong>决定了储能能够存储的总电量。
+      </p>
+      <ul>
+        <li><strong>电动汽车电池与超充实例：</strong>中国主流纯电乘用车（如比亚迪、宁德时代电池包）能量容量多为 <strong>60–100 kWh</strong>，家用交流慢充功率为 <strong>7–11 kW</strong>，800 V 高压平台直流超充功率普遍达 <strong>200–480 kW</strong>；截至 2024 年底全国累计建成充电基础设施 <strong>1,281.8 万台</strong>（2025 年一季度末达 <strong>1,374.9 万台</strong>）。</li>
+        <li><strong>中国电网级储能标杆与规模（国家能源局统计）：</strong>
+          <ul>
+            <li><strong>抽水蓄能：</strong>截至 2024 年底中国累计装机 <strong>58.69 GW</strong>（2024 年新增 7.53 GW），其中河北承德丰宁抽水蓄能电站总装机 <strong>3.6 GW（360 万 kW）</strong>，为世界装机规模最大的抽水蓄能电站。</li>
+            <li><strong>新型储能（以磷酸铁锂电化学储能为主）：</strong>截至 2024 年底累计建成投运 <strong>73.76 GW / 168 GWh</strong>（占全球 40% 以上）；截至 <strong>2025 年底</strong>进一步跃升至 <strong>136 GW / 351 GWh</strong>（同比增幅超 84%，平均储能时长 <strong>2.58 h</strong>），累计装机规模历史性超越抽水蓄能，成为中国第一大灵活性调节资源。</li>
+          </ul>
+        </li>
+      </ul>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-6-china-storage-scale.png" alt="中国新型储能装机与容量增长及磷酸铁锂储能系统与 EPC 造价柱状图" loading="lazy">
+        <figcaption>图 6-1：中国新型储能 2024–2025 年装机规模跃升与磷酸铁锂（LFP）系统/EPC 造价实证（数据来源：国家能源局、CNESA 及行业集采统计）。</figcaption>
+      </figure>
+
+      <h3 id="sec-1-2">储能状态方程与连续算例</h3>
+      <p>
+        设节点 $i$ 上的储能单元以 $r$ 标记（如电化学电池或储氢）。在时段 $t$，放电功率 $g_{i,r,t,\text{discharge}}$ 与充电功率 $g_{i,r,t,\text{charge}}$ 分别受限于各自功率容量上限（MW）：
+      </p>
+      <div class="math-block">
+        $$0 \le g_{i,r,t,\text{discharge}} \le G_{i,r,\text{discharge}}, \qquad 0 \le g_{i,r,t,\text{charge}} \le G_{i,r,\text{charge}}$$
+      </div>
+      <p>
+        定义储能净输出功率（放电为正，充电为负）$g_{i,r,t} = g_{i,r,t,\text{discharge}} - g_{i,r,t,\text{charge}}$。储能荷电状态（State of Charge）或总能量 $e_{i,r,t}$ 必须满足能量容量约束 $E_{i,r}$（MWh）：
+      </p>
+      <div class="math-block">
+        $$0 \le e_{i,r,t} = e_{i,r,0} - \sum_{t'=1}^t g_{i,r,t'} \le E_{i,r} \quad \Longleftrightarrow \quad 0 \le e_{i,r,t} = e_{i,r,t-1} + g_{i,r,t,\text{charge}} - g_{i,r,t,\text{discharge}} \le E_{i,r}$$
+      </div>
+      <p>
+        将储能纳入节点功率平衡方程后，系统各节点通过电网在<strong>空间</strong>上耦合，同时通过储能能量一致性方程在<strong>时间</strong>上耦合：
+      </p>
+      <div class="math-block">
+        $$p_{i,t} = \sum_s g_{i,s,t} + \sum_r \left(g_{i,r,t,\text{discharge}} - g_{i,r,t,\text{charge}}\right) - d_{i,t} = \sum_\ell K_{i\ell} f_{\ell,t}$$
+      </div>
+      <p>
+        在连续时间形式下，离散求和变为对时间的积分：
+      </p>
+      <div class="math-block">
+        $$0 \le e_{i,r}(t) = e_{i,r}(0) - \int_0^t g_{i,r}(t')\,dt' \le E_{i,r}$$
+      </div>
+      <p>
+        实际离散建模中，相邻时段间的能量递推需按步长 $\Delta t$ 积分（$e_{i,r,t} = e_{i,r,t-1} - g_{i,r,t}\Delta t$，单位步长 $\Delta t = 1\ \text{h}$ 时可简写为上式）；若在长周期规划中采用多组「代表周/典型日」抽样而非全年连续 8,760 h，则需明确代表周边界处的 SOC 衔接方式（例如跨周连续递推或周首尾周期闭环），并核查首尾边界储量变化对总平衡的影响。
+      </p>
+
+      <div class="callout info">
+        <div class="callout-title">连续正弦波动算例：周期 $T$ 如何决定储能容量？</div>
+        <p>
+          考虑无网单节点系统，恒定负荷 $d(t) = D$，风电装机容量 $G = 2D$，可用率呈正弦波动 $\mathcal{G}(t) = \frac{1}{2}\left[1 + \sin\left(\frac{2\pi}{T}t\right)\right]$，其周期平均值恰好满足负荷需求 $\langle \mathcal{G}(t)G \rangle = D$。
+        </p>
+        <p>
+          此时净负荷（残余负荷）为 $m(t) = d(t) - G\mathcal{G}(t) = -D \sin\left(\frac{2\pi}{T}t\right)$。为实现完全平衡，储能出力需满足 $g_r(t) = m(t)$，故所需充放电功率容量为 $G_{r,\text{discharge}} = G_{r,\text{charge}} = D$。对其积分求能量曲线：
+        </p>
+        <div class="math-block">
+          $$e_r(t) = \int_0^t \left(-g_r(t')\right) dt' = \frac{T D}{2\pi}\left[1 - \cos\left(\frac{2\pi}{T}t\right)\right]$$
+        </div>
+        <p>
+          能量在 $t = T/2$ 处达到峰值，因此所需储能能量容量为 $E_r = \max_t \{e_r(t)\} = \dfrac{TD}{\pi}$。该公式揭示了一个重要规律：<strong>波动周期 $T$ 越短（高频振荡），所需的储能能量容量越小。</strong>
+        </p>
+      </div>
+
+      <p>
+        对实际光伏与陆上风电时间序列进行傅里叶频谱分析可见，光伏出力在年周期（$1\ \text{a}^{-1}$）与日周期（$365\ \text{a}^{-1}$）处存在显著尖峰，而风电主要受更长周期的天气尺度（约 1 周）主导。若取 $D = 1\ \text{MW}$、$G = 2\ \text{MW}$、$G_r = 1\ \text{MW}$：
+      </p>
+      <ul>
+        <li><strong>光伏（日周期 $T = 24\ \text{h}$）：</strong>$E_r = \frac{24 \times 1}{\pi} \approx 7.6\ \text{MWh}$。</li>
+        <li><strong>风电（周周期 $T = 7 \times 24 = 168\ \text{h}$）：</strong>$E_r = \frac{168 \times 1}{\pi} \approx 53\ \text{MWh}$。</li>
+      </ul>
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-6-sinusoidal-wind.png" alt="恒定负荷与正弦波动风电出力曲线" loading="lazy">
+          <figcaption>图 6-2：正弦波动风电与恒定负荷算例（$D = 1\ \text{GW}$，$G = 2\ \text{GW}$，$T = 2\pi$；图源：原讲义第 9 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-6-storage-energy.png" alt="正弦波动算例下储能荷电能量变化曲线" loading="lazy">
+          <figcaption>图 6-3：储能累积能量曲线 $e_r(t)$，在半周期 $t = T/2$ 处达峰值 $E_r = TD/\pi = 2\ \text{GWh}$（图源：原讲义第 12 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+        </figure>
+      </div>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-6-fourier-spectra.png" alt="德国光伏与陆上风电出力时间序列傅里叶频谱密度对比" loading="lazy">
+        <figcaption>图 6-4：光伏（左，日周期 $365\ \text{a}^{-1}$ 尖峰显著）与陆上风电（右，低频天气尺度主导）傅里叶频谱密度对比（图源：原讲义第 13 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+      </figure>
+
+      <h3 id="sec-1-3">效率损耗与技术经济对比</h3>
+      <p>
+        计及自放电损失 $1 - \eta_0$、充电效率 $\eta_1 \in [0, 1]$ 与放电效率 $\eta_2 \in [0, 1]$ 后，储能能量迭代方程修正为：
+      </p>
+      <div class="math-block">
+        $$e_{i,r,t} = \eta_0 e_{i,r,t-1} + \eta_1 g_{i,r,t,\text{charge}} - \eta_2^{-1} g_{i,r,t,\text{discharge}}$$
+      </div>
+      <p>
+        定义储能满功率持续充电时长（Energy-to-Power Ratio）为 $\text{max-hours} = E_r / G_r$。不同储能技术的效率与典型时长参数对比如下（早期欧洲文献如 Budischak 等人，2012 曾假设电池 2030 年造价为 300 €/kW + 200 €/kWh，而中国 2024–2025 年实际集采造价已大幅低于该预期）：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>参数</th>
+              <th>磷酸铁锂电池（LFP）</th>
+              <th>氢储能（Hydrogen）</th>
+              <th>抽水蓄能（Pumped-Hydro）</th>
+              <th>蓄热水罐（Water Tank）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>保持率 $\eta_0$</td>
+              <td class="num">$1 - \varepsilon$</td>
+              <td class="num">$1 - \varepsilon$</td>
+              <td class="num">$1 - \varepsilon$</td>
+              <td>取决于容积</td>
+            </tr>
+            <tr>
+              <td>充电效率 $\eta_1$</td>
+              <td class="num">0.90</td>
+              <td class="num">0.75</td>
+              <td class="num">0.90</td>
+              <td class="num">0.90</td>
+            </tr>
+            <tr>
+              <td>放电效率 $\eta_2$</td>
+              <td class="num">0.90</td>
+              <td class="num">0.58</td>
+              <td class="num">0.90</td>
+              <td class="num">0.90</td>
+            </tr>
+            <tr>
+              <td>往返损耗 $1 - \eta_1\eta_2$</td>
+              <td class="num">19%</td>
+              <td class="num">57%</td>
+              <td class="num">19%</td>
+              <td class="num">19%</td>
+            </tr>
+            <tr>
+              <td>典型时长（max-hours）</td>
+              <td class="num">2–4 h（最高 10 h）</td>
+              <td>数周（weeks）</td>
+              <td class="num">4–10 h</td>
+              <td>取决于容积</td>
+            </tr>
+            <tr>
+              <td>中国 2024–2025 造价口径</td>
+              <td class="num">EPC 0.75–0.90 元/Wh</td>
+              <td>功率侧贵、储氢侧廉价</td>
+              <td>视地形站址而定</td>
+              <td>低</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        受 314 Ah 大电芯与单箱 5 MWh+ 集成推动，CNESA 与行业集采统计显示：中国 2 h 磷酸铁锂（LFP）储能系统平均中标价由 2024 年的 <strong>0.63 元/Wh</strong> 进一步下探至 2025 年的 <strong>0.54 元/Wh</strong>（4 h 系统约 <strong>0.46 元/Wh</strong>）；全套 EPC 造价（含建安、PCS 与升压并网）已降至 <strong>0.90 元/Wh（2 h）</strong>至 <strong>0.75 元/Wh（4 h）</strong>左右。
+      </p>
+      <ul>
+        <li><strong>短时高频调节：</strong>电化学电池往返损耗低（$1 - 0.9^2 = 19\%$）、EPC 造价极具竞争力，适合日内昼夜削峰填谷，典型如<strong>中国西北沙漠（青海/新疆）光伏 + 磷酸铁锂短时储能</strong>。</li>
+        <li><strong>长时跨周/跨季储备：</strong>氢储能虽然「电-氢-电」往返损耗高达 $1 - 0.75 \times 0.58 \approx 57\%$，但能量扩容边际成本极低，适合数天至跨季储备及工业绿氢消纳，典型如<strong>中国「三北」（内蒙古/甘肃）大基地风电 + 绿氢长时储能与化工耦合</strong>。</li>
+      </ul>
+
+      <h3 id="sec-1-4">平准化储能成本（LCOS）</h3>
+      <p>
+        类比发电机的平准化度电成本（LCOE），可定义储能的平准化储能成本（Levelised Cost of Storage, LCOS），用于衡量每通过储能完成一次充放循环的度电附加成本。按年化固定成本率（含投资年金与运维）为初始投资的 $10\%/\text{a}$ 核算中国 2024–2025 年磷酸铁锂储能实测造价：
+      </p>
+      <ul>
+        <li><strong>2 h 磷酸铁锂储能：</strong>EPC 造价 $0.90\ \text{元/Wh} = 900,000\ \text{元/MWh}$，按年满充循环 $300\ \text{cycle/a}$ 计：
+          <div class="math-block">
+            $$\text{LCOS}_{\text{LFP, 2h}} = \frac{900,000\ \text{元/MWh} \times 10\%/\text{a}}{300\ \text{cycle/a}} = 300.0\ \text{元/MWh/cycle}\quad(0.300\ \text{元/kWh})$$
+          </div>
+          若按年循环 $200\ \text{cycle/a}$ 计，则 $\text{LCOS} = 450.0\ \text{元/MWh/cycle}$。
+        </li>
+        <li><strong>4 h 磷酸铁锂储能：</strong>EPC 造价 $0.75\ \text{元/Wh} = 750,000\ \text{元/MWh}$，按年满充循环 $300\ \text{cycle/a}$ 计：
+          <div class="math-block">
+            $$\text{LCOS}_{\text{LFP, 4h}} = \frac{750,000\ \text{元/MWh} \times 10\%/\text{a}}{300\ \text{cycle/a}} = 250.0\ \text{元/MWh/cycle}\quad(0.250\ \text{元/kWh})$$
+          </div>
+        </li>
+      </ul>
+      <p>
+        相比之下，跨季氢储能因年循环次数极低（约 10 次/年）且功率侧（电解槽 + 燃料电池/氢燃机）投资高昂，单次循环度电成本远高于电池储能，因此系统优化中应尽量减少经由「电-氢-电」转换的电量比例，优先将绿氢直接用于化工与冶金脱碳，或仅在极端无风无光时段作为兜底备用。
+      </p>
+
+      <div class="callout tip">
+        <div class="callout-title">pIES 实跑示范：10 MW / 20 MWh 独立储能参与山东现货套利（10 年 87,648 h 联合优化）</div>
+        <p>
+          为在逐时波动电价下检验独立储能的循环强度、收益与 LCOS，使用 <strong>pIES</strong>（内置 <code>ies.device.battery</code> 与 <code>ies.device.grid_connection</code>，启用 <code>on_demand_mutex</code> 防同时充放，HiGHS 求解至 Optimal，相对间隙 $5.14 \times 10^{-5}$，总耗时 162.4 s，完整清单见 <a href="pies-cases/README.md"><code>pies-cases/README.md</code></a>）对 <strong>10 MW / 20 MWh（2 h）</strong>磷酸铁锂电站进行 10 年全周期优化。输入口径：EPC 900 元/kWh（总投资 1,800 万元），年固定运维 18 元/kWh/a（36 万元/年），充放电效率各 94%（模型往返效率 $0.94 \times 0.94 = 88.360\%$），SOC 运行区间 10%–90%（初始 SOC 50%），折现率 6%；外生电价采用<strong>锚定山东 2023–2024 现货实证统计（Tang et al., 2025）的标定合成 8,760 h 电价序列</strong>（<code>seed = 501</code>，地板 -0.08 元/kWh、封顶 1.30 元/kWh，年均价 0.3418 元/kWh，最高 0.9964 元/kWh，全年负电价 871 h、占比 9.94%，午间均价 0.0008 元/kWh，晚峰均价 0.6984 元/kWh；并非交易中心原始逐时日志）。
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>pIES 实跑核心指标（10 MW / 20 MWh LFP，10 年期）</th>
+              <th class="num">实跑最优结果</th>
+              <th>工程与经济口径说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>首年充电量 / 放电量 [MWh]</td>
+              <td class="num">14,244.19 / 12,593.68</td>
+              <td>模型往返效率 88.360%；首年实际放/充比 88.413%（见下方 SOC 边界说明）</td>
+            </tr>
+            <tr>
+              <td>首年等效满充循环次数 [cycle/a]</td>
+              <td class="num">629.7</td>
+              <td>按交流侧放电量折算的标称 20 MWh 等效满充循环（按 16 MWh 可用窗口折算为 787.1 次）</td>
+            </tr>
+            <tr>
+              <td>负电价时段充电量 / 占比</td>
+              <td class="num">4,882.17 MWh（34.27%）</td>
+              <td>负电价反向充电收益 32.42 万元/年</td>
+            </tr>
+            <tr>
+              <td>平均充电电价 / 平均放电电价 [元/kWh]</td>
+              <td class="num">0.1115 / 0.5383</td>
+              <td>实现峰谷价差 0.4268 元/kWh</td>
+            </tr>
+            <tr>
+              <td>年套利毛利 / 扣运维净现金流 [万元/年]</td>
+              <td class="num">519.11 / 483.11</td>
+              <td>总放电收入 677.98 万元，净充电成本 158.87 万元</td>
+            </tr>
+            <tr>
+              <td>10 年净现值 NPV（r = 6%）/ 内部收益率 IRR</td>
+              <td class="num">1,756.18 万元 / 23.62%</td>
+              <td>静态回收期 3.73 年，动态回收期 4.35 年</td>
+            </tr>
+            <tr>
+              <td>平准化储能成本 LCOS [元/MWh]</td>
+              <td class="num">222.78（本体） / 348.93（全口径）</td>
+              <td>高频循环（约 630 次/年）将本体 LCOS 摊薄至 0.223 元/kWh</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <strong>效率口径核对：</strong>pIES 内置 <code>ies.device.battery</code> 默认 <code>initial_soc = 0.50</code>（10.0 MWh）、<code>min_soc = 0.10</code>（2.0 MWh）且无期末循环回位约束。首年运行中储能从 10.0 MWh 净释放至年末 2.0 MWh（$\Delta E = -8.0\ \text{MWh}$，折交流侧多放 $8.0 \times 0.94 = 7.52\ \text{MWh}$），因此首年放/充比 $12,593.68 / 14,244.19 = 88.413\%$ 略高于模型往返效率 $88.360\%$；而在<strong>第 2 至第 10 年</strong>，各年首尾 SOC 均为 2.0 MWh，年放/充比严格等于 <strong>88.360%</strong>（10 年累计总放/充比 $125,970.09 / 142,556.10 = 88.365\%$）。
+      </p>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-6-run2-sd-storage.png" alt="pIES 实跑 Run 2 山东现货电价与独立储能 10 年套利财务结果图" loading="lazy">
+        <figcaption>图 6-5：pIES 实跑 Run 2 独立 LFP 储能（10 MW / 20 MWh）面对外生山东特征现货电价的价差结构与 10 年财务收益（数据来源：pIES + HiGHS 最优解）。</figcaption>
+      </figure>
+
+      <h2 id="sec-2">2. 电转气（Power-to-Gas, P2G）</h2>
+
+      <h3 id="sec-2-1">电转燃料与天然气管网</h3>
+      <p>
+        电转气/电转液（Power-to-Gas/Liquid, P2G/L）是指利用电力电解水制取氢气（$\text{H}_2$）和氧气（$\text{O}_2$），并可进一步将氢气与碳氧化物合成为甲烷（$\text{CH}_4$）或液态碳氢燃料（$\text{C}_n\text{H}_m$）。其核心应用场景聚焦于难以直接电气化的脱碳领域（Hard-to-defossilise Sectors）：
+      </p>
+      <ul>
+        <li>长途航空与远洋航运所需的高体积能量密度燃料（氢气质量能量密度 $\text{MJ/kg}$ 极高，但体积能量密度 $\text{MJ/L}$ 较低，航空更依赖液态合成燃料；而在地面交通中，动力电池电驱或燃料电池的终端转换效率远高于内燃机）。</li>
+        <li>钢铁冶炼与化工原料（绿氢还原与合成氨/甲醇）。</li>
+        <li>工业高温热源及部分建筑供暖。</li>
+        <li>冬季无风低温时段的跨季备用储能。</li>
+      </ul>
+      <p>
+        气体与液体燃料比电能更易于大规模储存和长距离输送，地下管道可隐蔽输送数 GW 级功率且传输损耗极低（注：氢气的体积能量密度 $\text{MWh/m}^3$ 约为天然气的 1/3）。在气氢输储基础设施方面，中国石化已启动国内首个跨省大规模长距离纯氢输送管道<strong>「西氢东送」</strong>示范工程（起于内蒙古乌兰察布风光绿电基地、终点至北京燕山石化，规划线路长度约 <strong>800–1,100+ km</strong>，一期规划绿氢产能 <strong>10 万吨/年</strong>），并同步推进大规模地下储气库群建设以应对冬季供暖调峰（作为对比，德国规划的 2050 年全国氢能骨干网有 90% 依托既有天然气管网改造）。
+      </p>
+
+      <h3 id="sec-2-2">电解水与燃料电池热力学</h3>
+      <p>
+        考虑标准状况（$298\ \text{K}$，$1\ \text{atm}$）下 $1\ \text{mol}$ 水的电解反应：
+      </p>
+      <div class="math-block">
+        $$\text{H}_2\text{O} \longrightarrow \text{H}_2 + \frac{1}{2}\text{O}_2$$
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>热力学量（$1\ \text{mol}$，$298\ \text{K}$，$1\ \text{atm}$）</th>
+              <th class="num">$\text{H}_2$</th>
+              <th class="num">$\text{O}_2$</th>
+              <th class="num">$\text{H}_2\text{O}$</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>标准熵 $S$ [J/K]</td>
+              <td class="num">130.7</td>
+              <td class="num">205.1</td>
+              <td class="num">69.9</td>
+            </tr>
+            <tr>
+              <td>标准生成焓 $H$ [kJ]</td>
+              <td class="num">0</td>
+              <td class="num">0</td>
+              <td class="num">-285.8</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        根据吉布斯自由能公式 $dG = dH - T\,dS$，反应所需最小电功（吉布斯自由能变）为：
+      </p>
+      <div class="math-block">
+        $$\Delta G = \Delta H - T\Delta S = 285.8\ \text{kJ} - 48.7\ \text{kJ} = 237.1\ \text{kJ}$$
+      </div>
+      <p>
+        对于逆过程燃料电池（Fuel Cell），其最大理论热力学效率为 $\frac{\Delta G}{\Delta H} = \frac{237.1}{285.8} \approx 0.83$（讲义记作 $\Delta G / \Delta U = 0.83$）。
+      </p>
+
+      <h2 id="sec-3">3. 需求侧管理（Demand-Side Management, DSM）</h2>
+
+      <h3 id="sec-3-1">三大运行模式与挑战</h3>
+      <p>
+        需求侧管理（DSM）或需求侧响应（Demand-Side Response）旨在通过价格信号或激励机制调节用电需求（而非仅仅调节发电侧），向用户收取反映实时供电成本的电价，或缓解局部配电网阻塞。DSM 包含三种典型模式：
+      </p>
+      <ol>
+        <li><strong>能效提升（Efficiency Measures）：</strong>通过推广高效洗衣机、冰箱、电热水器与工业变频设备等永久性降低用电需求。</li>
+        <li><strong>削峰（Peak Shaving）：</strong>电网基础设施按峰值负荷设计，工业与商业用户常按最大需量付费，削峰可延缓电网扩建。</li>
+        <li><strong>负荷平移（Load Shifting）：</strong>通过智能电表与分时电价、季节性电价等机制，将电力需求从供电短缺时段转移至风光盈余时段。</li>
+      </ol>
+      <div class="callout warning">
+        <div class="callout-title">DSM 实施中的工程与社会风险</div>
+        <p>
+          尽管 DSM 有助于系统平衡，但仍面临多重挑战：通信与控制基础设施改造成本及附加能耗、用户侧用能约束复杂、价格信号导致的负荷「同步化（Synchronisation）」反而可能放大电网尖峰波动，以及用户隐私泄露与网络安全（黑客攻击）风险。
+        </p>
+      </div>
+
+      <h3 id="sec-3-2">虚拟储能建模与消纳效果</h3>
+      <p>
+        在能源系统建模中，可将具有最大可平移时长 $\Delta t$（例如居民家电为 8 h）的柔性负荷等效为一个「虚拟储能缓冲器」。设 $L_n(t)$ 为原始计划负荷，$R_n(t)$ 为经 DSM 调节后的实际实现负荷，则调节功率为：
+      </p>
+      <div class="math-block">
+        $$P_n[R_n(t)](t) = R_n(t) - L_n(t)$$
+      </div>
+      <p>
+        其中 $P_n < 0$ 表示削减负荷（相当于虚拟储能放电），$P_n > 0$ 表示增加负荷（相当于虚拟储能充电）。虚拟储能的填充水平（能量偏移量）为：
+      </p>
+      <div class="math-block">
+        $$E_n[R_n(t)](t) = \int_0^t P_n[R_n(t')](t')\,dt'$$
+      </div>
+      <p>
+        其可平移能量上限受提前平移窗口 $\Delta t$ 内的原始负荷总量约束：$E_n^+(t) = \int_t^{t+\Delta t} L_n(t')\,dt'$。清华大学康重庆、张宁团队的研究（Wei et al., <em>iScience</em>, 2025, DOI: <code>10.1016/j.isci.2025.112372</code>）表明，在中国 2060 碳中和电力转型路径中，若引入规模相当于峰值负荷 <strong>1/4</strong> 的<strong>需求侧灵活资源（DSFR，含电动汽车有序充电、柔性制氢负荷、工业及建筑可调负荷）</strong>，可使碳中和转型总成本降低约 <strong>20%</strong>，并在 2060 年减少 <strong>42%</strong> 的天然气调峰发电需求，显著替代高成本固定储能并避免中期火电锁死。
+      </p>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="上下讲导航">
+          <a class="pager-link pager-prev" href="es-5-power_flow.html">
+            <span class="pager-label">上一讲</span>
+            <span class="pager-title">第 5 讲：电网潮流计算</span>
+          </a>
+          <a class="pager-link pager-next" href="es-7-optimisation.html">
+            <span class="pager-label">下一讲</span>
+            <span class="pager-title">第 7 讲：能源系统优化方法</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>原著信息：Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin（2025 夏季学期） · Copyright © Tom Brown, 2018–2024（另有署名标注的第三方材料除外） · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>；本中文网页版已做本地化翻译与改编（修订日期：2026 年 12 月 23 日），将通用欧洲案例替换为中国实证数据与文献。</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← 返回课程目录（Energy Systems 2025）</a></span>
+            <span>基于 pies_web 视觉规范构建</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? '浅色模式' : '深色模式';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

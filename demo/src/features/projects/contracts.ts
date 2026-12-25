@@ -3,12 +3,12 @@
  *
  * 端点(与后端 /api 路由一致):
  *   GET    /api/projects                          项目列表 {projects: [...]}
- *   POST   /api/projects                          创建项目 {project, my_role}
- *   GET    /api/projects/{pid}                    项目视图 {project, draft, versions, my_role}
+ *   POST   /api/projects                          创建项目 {project}
+ *   GET    /api/projects/{pid}                    项目视图 {project, draft, versions}
  *   PUT    /api/projects/{pid}/draft              草稿语义命令 {commands} → {revision}
- *   POST   /api/projects/{id}/clone               轻量克隆项目 {project, my_role}
- *   POST   /api/projects/{id}/archive             归档 {project, my_role}
- *   POST   /api/projects/{id}/unarchive           撤销归档 {project, my_role}
+ *   POST   /api/projects/{id}/clone               轻量克隆项目 {project}
+ *   POST   /api/projects/{id}/archive             归档 {project}
+ *   POST   /api/projects/{id}/unarchive           撤销归档 {project}
  *   DELETE /api/projects/{id}                     删除(须 name 精确匹配)
  *
  * 版本/导入/应用方案端点归 project-versions / project-import feature 所有, 见各自契约。
@@ -24,13 +24,12 @@ import type {
   DeviceInterfaceSpec,
   DeviceKind,
   DevicePropertySpec,
-  ProjectRole,
   ProjectStatus,
   SourcePrototypeRef,
 } from '../../types'
 
 // ---------------------------------------------------------------------------
-// 项目主体(project_to_dict + 行内 my_role)
+// 项目主体(project_to_dict)
 // ---------------------------------------------------------------------------
 
 /** 项目基线(与 project_to_dict.project_baseline 同形)。 */
@@ -49,6 +48,7 @@ export interface ProjectDto {
   status: ProjectStatus
   owner_id: number
   currency: Currency
+  region?: string | null
   project_baseline: ProjectBaselineDto
   schema_version: number
   current_draft_id: number | null
@@ -59,10 +59,8 @@ export interface ProjectDto {
   created_by: number
 }
 
-/** 列表项(主体 + 行内 my_role; 映射提升为 role)。 */
-export interface ProjectListItemDto extends ProjectDto {
-  my_role: unknown
-}
+/** 列表项(与项目主体同形)。 */
+export type ProjectListItemDto = ProjectDto
 
 /** 列表响应: 精确 {projects: [...]} 信封。 */
 export interface ProjectListResponseDto {
@@ -74,6 +72,8 @@ export interface ProjectCreateRequestDto {
   name: string
   description: string | null
   currency: string
+  region?: string | null
+  finance_template_id?: string | null
   baseline_resolution: string
   baseline_start_year: number
   baseline_operation_years: number
@@ -86,10 +86,9 @@ export interface ProjectCloneRequestDto {
   description?: string | null
 }
 
-/** 创建/归档响应: {project, my_role}。 */
+/** 创建/克隆/归档响应: {project}。 */
 export interface ProjectMutationResponseDto {
   project: ProjectDto
-  my_role: unknown
 }
 
 // ---------------------------------------------------------------------------
@@ -129,7 +128,7 @@ export interface DraftContentModelDto {
   connections: DraftContentConnectionDto[]
 }
 
-/** 草稿内容文档(初始骨架见 backend project/content.py: schema_version, model, calc_config 等)。 */
+/** 草稿内容文档(初始骨架见 backend project/content.py: schema_version, model, layout 等)。 */
 export interface DraftContentDto {
   model: DraftContentModelDto
   task_working_inputs?: Record<string, unknown> | null
@@ -147,15 +146,13 @@ export interface DraftViewDto {
   is_current: boolean
   updated_by: number
   updated_at: string
-  created_at: string
   content: DraftContentDto
 }
 
-/** 项目视图响应: 精确 {project, draft, versions, my_role}(versions 由版本特性消费, 此处不消费)。 */
+/** 项目视图响应: 精确 {project, draft, versions}(versions 由版本特性消费, 此处不消费)。 */
 export interface ProjectViewResponseDto {
   project: ProjectDto
   draft: DraftViewDto
-  my_role: unknown
 }
 
 // ---------------------------------------------------------------------------
@@ -190,9 +187,4 @@ export interface DraftCommandResultDto {
 export interface DraftUpdateResponseDto {
   revision: number
   results?: DraftCommandResultDto[]
-}
-
-/** 角色提升(列表/视图行内 my_role → role; 非 owner 字符串原样保留由调用方判定)。 */
-export function roleOf(myRole: unknown): ProjectRole | undefined {
-  return (myRole as ProjectRole) ?? undefined
 }

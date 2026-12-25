@@ -1,4 +1,5 @@
 import DefaultTheme from 'vitepress/theme'
+import Layout from './Layout.vue'
 import './custom.css'
 
 const LOCALE_STORAGE_KEY = 'pies-docs.locale'
@@ -19,6 +20,7 @@ function saveLocalePreference(locale: 'zh' | 'en'): void {
 
 export default {
   extends: DefaultTheme,
+  Layout,
   enhanceApp({ router }) {
     if (typeof window === 'undefined') return
     let lastLocale = localeFromPath(window.location.pathname)

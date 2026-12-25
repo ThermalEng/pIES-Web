@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 4 讲：输电网络导论 — Energy Systems 2025</title>
+  <meta name="description" content="TU Berlin Energy Systems 2025 第 4 讲中文讲义（中国化改编版）：中国风电空间相关性衰减与大平衡区降本减弃实证、中国特高压输电体系、「西电东送」逆向分布，以及欧洲交流环流与特高压直流对比。">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="es-4-networks.html">
+  <link rel="alternate" hreflang="en" href="en/es-4-networks.html">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>能源系统（Energy Systems）讲义</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="index.html">课程目录</a>
+        <a class="nav-link active" href="es-4-networks.html">第 4 讲</a>
+        <a class="lang-switch" href="en/es-4-networks.html" lang="en" hreflang="en">English</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅主题">切换主题</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="本讲目录">
+      <div class="toc-title">本讲目录</div>
+      <ul class="toc-list">
+        <li><a href="#sec-spatial">1. 跨区域空间平滑与大平衡区</a></li>
+        <li><a class="toc-sub" href="#sec-corr">皮尔逊相关系数与中国风电空间衰减</a></li>
+        <li><a class="toc-sub" href="#sec-cn-balancing">中国大平衡区降本减弃实证</a></li>
+        <li><a href="#sec-networks">2. 电力传输网络基础</a></li>
+        <li><a class="toc-sub" href="#sec-hv">高压输电原理与中国特高压电网</a></li>
+        <li><a class="toc-sub" href="#sec-bottlenecks">资源逆向分布、阻塞与环流问题</a></li>
+        <li><a class="toc-sub" href="#sec-topology">辐射状网络与网状网络</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 04</span>
+        <span class="meta-pill">TU Berlin · SoSe 2025</span>
+        <span class="pies-carrier pies-carrier--elec">电力</span>
+      </div>
+
+      <h1>第 4 讲：输电网络导论</h1>
+      <p class="lead">
+        为了缓解可再生能源的波动性，空间维度上的跨区域电网互联是一条核心途径。本讲以皮尔逊相关系数与指数衰减规律刻画风电空间平滑的物理本质，结合中国风电空间去相关特征与大平衡区量化研究展示跨区互联的降本减弃效应，系统介绍中国特高压交直流输电体系与「西电东送」逆向分布格局，并通过欧洲交流环流案例与辐射网/网状网拓扑分类为第 5 讲潮流计算奠定基础。
+      </p>
+
+      <h2 id="sec-spatial">1. 跨区域空间平滑与大平衡区</h2>
+
+      <h3 id="sec-corr">皮尔逊相关系数与中国风电空间衰减</h3>
+      <p>
+        对比单一风电场、单一省份与跨区互联电网的风电持续曲线（Duration Curve）可见：聚合空间范围越大，零出力小时数越少，极端峰值与 <code>2–3 周</code> 天气尺度波动被显著抑制，标准差大幅下降。空间平滑之所以有效，是因为相距足够远的两地风速相关性很低。两个随机变量 $X, Y$ 之间的线性相关性由<strong>皮尔逊相关系数（Pearson Correlation Coefficient）</strong>度量，$\rho_{X,Y} \in [-1, 1]$：
+      </p>
+      <div class="math-block">
+        $$\rho_{X,Y} = \frac{\operatorname{cov}(X, Y)}{\sigma_X \cdot \sigma_Y} = \frac{\mathbb{E}\left[(X - \mu_X)(Y - \mu_Y)\right]}{\sigma_X \cdot \sigma_Y}$$
+      </div>
+      <p>若 $Y = kX$，则 $\rho_{X,Y} = k / |k| = \operatorname{sign}(k)$（完全正相关取 $1$，完全反相关取 $-1$）。实证研究表明，某一点风电出力与周围区域的相关性随距离 $x$ 呈指数衰减：$\rho \sim e^{-x/L}$（其中特征相关长度 $L$ 由高空罗斯比波波长与地形共同决定）。</p>
+      <p>
+        <strong>中国风电空间相关性实证（Ren, Wan, Liu &amp; Yu, <em>Energy</em>, 2020, DOI: <code>10.1016/j.energy.2019.116514</code>）</strong>：中国国土东西跨度约 <code>5,200 km</code>、南北跨度约 <code>5,500 km</code>（远超欧洲大陆 <code>3,100 × 3,500 km</code>），且地形复杂、跨越多个天气系统。实证表明，<strong>中国风电出力的空间相关系数随距离衰减的速度比欧洲与北美更快</strong>，意味着跨省跨区联网在中国具有极强的「风电互为备用」（Wind backs up wind）空间平滑潜力。
+      </p>
+
+      <h3 id="sec-cn-balancing">中国大平衡区降本减弃实证</h3>
+      <p>
+        延续第 3 讲的失配模型，令 $m_t = d_t - W w_t - S s_t$，引入备用发电 $b_t$ 与弃电 $c_t$ 后，任意时刻系统总功率平衡方程为：
+      </p>
+      <div class="math-block">
+        $$p_t = b_t - m_t - c_t = W w_t + S s_t + b_t - d_t - c_t = 0$$
+      </div>
+      <p>（当 $m_t &gt; 0$ 时 $b_t = m_t, c_t = 0$；当 $m_t &lt; 0$ 时 $c_t = -m_t, b_t = 0$。）</p>
+      <p>
+        <strong>Lin, Abhyankar, He, Liu &amp; Yin (<em>iScience</em>, 2022, DOI: <code>10.1016/j.isci.2022.103749</code>)</strong> 基于 SWITCH-China 与 PLEXOS 耦合模型，定量评估了扩大调度平衡区对中国电力系统的价值：
+      </p>
+
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">分省平衡 → 区域平衡</div>
+          <div class="pies-kpi-value">弃电率 -5%–7%</div>
+          <div class="pies-kpi-sub">跨省余缺互济直接大幅压降新能源弃风弃光</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">分省平衡 → 全国大平衡区</div>
+          <div class="pies-kpi-value">系统总成本 -16%</div>
+          <div class="pies-kpi-sub">平均批发供电成本同步下降约 6.1%</div>
+        </div>
+      </div>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-4-cn-balancing-benefits.png" alt="中国大平衡区降本减弃效应与 90% 减排下西部五省区供电比重实证指标柱状图" loading="lazy">
+        <figcaption>图 4-1：中国大平衡区跨省互济降本减弃效应与「西电东送」空间格局实证（图源：基于 Lin et al., 2022 与 Liu, Brown et al., 2019 文献数据绘制）。</figcaption>
+      </figure>
+
+      <p>
+        需要强调的是，无约束铜板模型假设电力可无阻力自由传输；而在现实电网中，各节点 $i$ 存在不同的功率不平衡 $p_{i,t}$，全网仅满足总量守恒 $\sum_i p_{i,t} = 0$（忽略网损），将富余电力在安全约束内输送至负荷中心正是<strong>输电网络</strong>的核心使命。
+      </p>
+
+      <h2 id="sec-networks">2. 电力传输网络基础</h2>
+
+      <h3 id="sec-hv">高压输电原理与中国特高压电网</h3>
+      <p>
+        电能在长距离传输中的电阻热损耗正比于 $I^2 R$，而传输功率正比于 $P = VI$。因此，为了在远距离输电中降低电流 $I$ 从而大幅减小网损，电力系统通过升压变压器将用户侧低压提升至高压、超高压乃至特高压等级，到达负荷中心后再逐级降压配电。
+      </p>
+      <ul>
+        <li><strong>中国电网电压等级体系</strong>：标准工频 <code>50 Hz</code>，省内主干网采用 <code>220 kV / 500 kV</code>（西北电网采用 <code>330 kV / 750 kV</code>），跨区大动脉采用世界领先的 <strong><code>1,000 kV</code> 特高压交流（UHVAC）</strong>与 <strong><code>±800 kV / ±1,100 kV</code> 特高压直流（UHVDC）</strong>。</li>
+        <li><strong>跨省跨区输电规模（国家能源局 / 中电联）</strong>：截至 <strong>2025 年底</strong>，中国累计建成投运特高压工程达 <strong><code>46 条</code></strong>，跨省跨区输电能力达约 <strong><code>370 GW</code>（3.7 亿 kW）</strong>；2024 年全年完成跨区输送电量 <code>924.2 TWh</code>（<code>+8.8%</code>）、跨省输送电量 <code>1,995.1 TWh</code>（<code>+7.0%</code>）。（作为国际参照，欧洲大陆同步电网 ENTSO-E 同样采用 <code>50 Hz</code> 工频与最高 <code>380 kV</code> 交流主干网，其潮流分布必须同时遵守基尔霍夫定律与线路热稳定极限。）</li>
+      </ul>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-4-hv-transmission.png" alt="发电厂升压变压器、高压输电线路与逐级降压配电至终端用户的电力传输结构示意图" loading="lazy">
+        <figcaption>图 4-2：电力从发电侧升压经高压输电网远距离低损传输再降压配电的典型架构（图源：原讲义第 22 页，Wikipedia）。</figcaption>
+      </figure>
+
+      <h3 id="sec-bottlenecks">资源逆向分布、阻塞与环流问题</h3>
+      <ul>
+        <li><strong>中国「西电东送、北电南供」逆向分布格局</strong>：中国 <code>80%</code> 以上的陆上风光与煤炭资源集中在「三北」（西北、华北、东北）及西南地区，而 <code>70%</code> 以上的电力负荷集中在东中部沿海经济带（华东、华中、华北、南方）。据 <strong>Liu, Brown et al. (<em>Applied Energy</em>, 2019)</strong> 量化，在 90% 深度减排情景下，内蒙古、青海、新疆、甘肃、西藏五省区需供应全国 <code>51.1%</code> 的用电负荷，使中国最优跨区输电需求体积高达 <strong><code>2,231 TWkm</code></strong>（约为欧洲最优值的 <code>10 倍</code>）。当外送通道受限时，西部资源区即出现弃风弃光与受端火电备用增发。</li>
+        <li><strong>欧洲经典案例——大竞价区与非计划环流（Loop Flows）</strong>：在欧洲电力市场中，跨国交易按大尺度竞价区（Market Zones）形成「计划潮流（Scheduled Flows）」，但交流电网中的真实「物理潮流（Physical Flows）」并不按合同路径流动——在线性无损近似下，潮流由网络拓扑、各支路电抗与节点注入共同决定，可能沿多条并联路径按电抗反比共同分担。德国北部风电送往南部时，部分物理潮流会经由波兰和捷克交流网绕行，不仅导致邻国线路过载，还挤占了与丹麦等邻国的正常跨境贸易容量，引发显著的市场与政治摩擦。</li>
+      </ul>
+      <div class="callout info">
+        <div class="callout-title">中国特高压直流与欧洲交流环流对比</div>
+        <p>相比欧洲完全依赖交流网状跨国互联易引发跨境非计划环流，中国跨大区长距离输电大量采用<strong>点对点特高压直流（UHVDC）</strong>通道，可主动精准控制潮流方向与功率大小，避免远距离跨区交流环流冲击，同时将交流环流管理聚焦于各区域同步电网内部。</p>
+      </div>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-4-eu-loop-flows.png" alt="欧洲中欧电网中德国南北计划潮流与经波兰捷克绕行物理环流的对比地图" loading="lazy">
+        <figcaption>图 4-3：欧洲竞价区计划潮流（绿箭）与经邻国交流电网绕行的物理环流（红箭）对比（图源：原讲义第 24 页，THEMA Consulting Group）。</figcaption>
+      </figure>
+
+      <h3 id="sec-topology">辐射状网络与网状网络</h3>
+      <p>从拓扑结构上，电网可分为两类（将在第 5 讲潮流计算中展开数学建模）：</p>
+      <ul>
+        <li><strong>辐射状 / 树状网络（Radial / Tree-like Networks）</strong>：任意两个节点之间仅存在<strong>唯一一条路径</strong>。此时所有支路的潮流完全由各节点的功率注入/不平衡唯一确定，无需考虑线路阻抗参数。</li>
+        <li><strong>网状网络（Meshed Networks）</strong>：至少存在两个节点之间有多条并联路径（形成环网）。此时仅靠节点功率平衡方程无法唯一确定各支路潮流，必须引入网络的<strong>线路阻抗（Impedances）</strong>与基尔霍夫电压定律（KVL）来求解物理分配。</li>
+      </ul>
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-4-radial-networks.png" alt="三种典型无环辐射状与树状网络拓扑结构示意图" loading="lazy">
+          <figcaption>图 4-4：辐射状/树状网络（Network A/B/C）——任意两点间路径唯一（图源：原讲义第 29 页，Biggar &amp; Hesamzadeh）。</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-4-meshed-networks.png" alt="三种典型含多条并联环路网状网络拓扑结构示意图" loading="lazy">
+          <figcaption>图 4-5：网状网络（Network D/E/F）——含并联环路，需依赖阻抗与 KVL 确定潮流（图源：原讲义第 30 页，Biggar &amp; Hesamzadeh）。</figcaption>
+        </figure>
+      </div>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="讲义翻页导航">
+          <a class="pager-link pager-prev" href="es-3-time_series.html">
+            <span class="pager-label">上一讲</span>
+            <span class="pager-title">第 3 讲：电力时间序列分析</span>
+          </a>
+          <a class="pager-link pager-next" href="es-5-power_flow.html">
+            <span class="pager-label">下一讲</span>
+            <span class="pager-title">第 5 讲：电网潮流计算</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>原著信息：Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin（2025 夏季学期） · Copyright © Tom Brown, 2018–2024（另有署名标注的第三方材料除外） · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>；本中文网页版已做本地化翻译与改编（修订日期：2026 年 12 月 23 日），将通用欧洲案例替换为中国实证数据与文献。</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← 返回课程目录（Energy Systems 2025）</a></span>
+            <span>基于 pies_web 视觉规范构建</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? '浅色模式' : '深色模式';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

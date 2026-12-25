@@ -1,0 +1,233 @@
+{
+  "run": "Run 4 (PyPSA/EU params, es-1 p.66-71 & es-11 p.59-67): EU 4-Macro-Region NTC with Exact Schlachtberger 2030 Costs (672 h)",
+  "currency_note": "Executed with USD as strict 1:1 numerical proxy for EUR.",
+  "pdf_reference": {
+    "source": "Schlachtberger et al. (2017) / es-1 p.66-71 & es-11 p.61-67",
+    "island_lcoe_eur_mwh": 86.0,
+    "optimal_lcoe_eur_mwh": 64.0,
+    "island_penalty_pct": 34.4,
+    "note": "PyPSA-Eur 30-country includes existing zero-CAPEX hydro (~14-15% of generation), offshore wind, and 8,760 h weather; our 4-region pIES run is pure greenfield without free legacy hydro."
+  },
+  "cost_assumptions_annualized_r7_eur": {
+    "wind_eur_kw_a": 147.03,
+    "pv_eur_kw_a": 80.64,
+    "gas_eur_kw_a": 48.23,
+    "batt_6h_eur_kw_a": 158.6,
+    "h2_168h_eur_kw_a": 230.58,
+    "line_eur_kw_km_a": 0.038,
+    "gas_mc_eur_mwh": 54.0,
+    "co2_cap_mt": 77.5
+  },
+  "sweep": {
+    "pypsa4_cap0_island": {
+      "label": "欧洲区域孤岛 (CAP_trans = 0)",
+      "horizon": "4 representative seasonal weeks (672 h, weighted x13.0357 to 8,760 h/a)",
+      "math_status": "solved",
+      "relative_gap": 0.0,
+      "timings_s": {
+        "generator": 1.444,
+        "solver": 23.119,
+        "result_adapter": 0.778,
+        "finance_evaluator": 0.176,
+        "total": 25.985
+      },
+      "annual_load_twh_equiv": 3190.5,
+      "system_lcoe_eur_per_mwh": 98.25,
+      "wind_gw_equiv": 1009.2,
+      "pv_gw_equiv": 835.1,
+      "gas_gw_equiv": 43.8,
+      "batt_gw_equiv": 13.7,
+      "batt_gwh_equiv": 82.1,
+      "h2_gw_equiv": 369.9,
+      "h2_gwh_equiv": 62139.7,
+      "trans_tw_km_equiv": 0.0,
+      "lines_gw_equiv": {
+        "line_no_de": 0.0,
+        "line_no_fr": 0.0,
+        "line_de_fr": 0.0,
+        "line_fr_es": 0.0,
+        "line_de_es": 0.0
+      },
+      "gen_share_pct": {
+        "wind": 75.1,
+        "pv": 28.1,
+        "gas": 4.7
+      },
+      "vre_curtailment_pct": 4.07,
+      "co2_mt_equiv": 77.5,
+      "gen_share_of_total_gen_pct": {
+        "wind": 69.6,
+        "pv": 26.0,
+        "gas": 4.4
+      },
+      "load_ratio_sum_pct": 107.85,
+      "line_loss_pct_of_load": 0.0,
+      "storage_net_loss_pct_of_load": 7.85,
+      "boundary_release_elec_pct_of_672h_load": {
+        "batt": 0.02,
+        "h2": 7.36,
+        "total": 7.38
+      }
+    },
+    "pypsa4_cap50_tight": {
+      "label": "受限互联 (50 TW·km)",
+      "horizon": "4 representative seasonal weeks (672 h, weighted x13.0357 to 8,760 h/a)",
+      "math_status": "solved",
+      "relative_gap": 0.0,
+      "timings_s": {
+        "generator": 1.412,
+        "solver": 50.389,
+        "result_adapter": 0.791,
+        "finance_evaluator": 0.176,
+        "total": 53.16
+      },
+      "annual_load_twh_equiv": 3190.5,
+      "system_lcoe_eur_per_mwh": 92.55,
+      "wind_gw_equiv": 1005.6,
+      "pv_gw_equiv": 724.0,
+      "gas_gw_equiv": 43.4,
+      "batt_gw_equiv": 5.0,
+      "batt_gwh_equiv": 29.9,
+      "h2_gw_equiv": 330.0,
+      "h2_gwh_equiv": 55433.1,
+      "trans_tw_km_equiv": 50.0,
+      "lines_gw_equiv": {
+        "line_no_de": 29.8,
+        "line_no_fr": 17.0,
+        "line_de_fr": 3.0,
+        "line_fr_es": 2.3,
+        "line_de_es": 0.0
+      },
+      "gen_share_pct": {
+        "wind": 77.5,
+        "pv": 25.2,
+        "gas": 4.7
+      },
+      "vre_curtailment_pct": 2.87,
+      "co2_mt_equiv": 77.5,
+      "gen_share_of_total_gen_pct": {
+        "wind": 72.1,
+        "pv": 23.5,
+        "gas": 4.4
+      },
+      "load_ratio_sum_pct": 107.45,
+      "line_loss_pct_of_load": 0.21,
+      "storage_net_loss_pct_of_load": 7.24,
+      "boundary_release_elec_pct_of_672h_load": {
+        "batt": 0.01,
+        "h2": 6.57,
+        "total": 6.57
+      }
+    },
+    "pypsa4_cap125_mid": {
+      "label": "折中互联 (125 TW·km)",
+      "horizon": "4 representative seasonal weeks (672 h, weighted x13.0357 to 8,760 h/a)",
+      "math_status": "solved",
+      "relative_gap": 0.0,
+      "timings_s": {
+        "generator": 1.323,
+        "solver": 52.584,
+        "result_adapter": 0.793,
+        "finance_evaluator": 0.178,
+        "total": 55.242
+      },
+      "annual_load_twh_equiv": 3190.5,
+      "system_lcoe_eur_per_mwh": 89.05,
+      "wind_gw_equiv": 975.3,
+      "pv_gw_equiv": 663.9,
+      "gas_gw_equiv": 48.3,
+      "batt_gw_equiv": 7.4,
+      "batt_gwh_equiv": 44.6,
+      "h2_gw_equiv": 306.8,
+      "h2_gwh_equiv": 51548.0,
+      "trans_tw_km_equiv": 125.0,
+      "lines_gw_equiv": {
+        "line_no_de": 43.5,
+        "line_no_fr": 57.0,
+        "line_de_fr": 2.1,
+        "line_fr_es": 16.2,
+        "line_de_es": 3.7
+      },
+      "gen_share_pct": {
+        "wind": 78.5,
+        "pv": 24.0,
+        "gas": 4.7
+      },
+      "vre_curtailment_pct": 2.61,
+      "co2_mt_equiv": 77.5,
+      "gen_share_of_total_gen_pct": {
+        "wind": 73.2,
+        "pv": 22.3,
+        "gas": 4.4
+      },
+      "load_ratio_sum_pct": 107.25,
+      "line_loss_pct_of_load": 0.47,
+      "storage_net_loss_pct_of_load": 6.78,
+      "boundary_release_elec_pct_of_672h_load": {
+        "batt": 0.01,
+        "h2": 6.11,
+        "total": 6.12
+      }
+    },
+    "pypsa4_cap_unbounded": {
+      "label": "自由最优互联 (无上限)",
+      "horizon": "4 representative seasonal weeks (672 h, weighted x13.0357 to 8,760 h/a)",
+      "math_status": "solved",
+      "relative_gap": 0.0,
+      "timings_s": {
+        "generator": 1.287,
+        "solver": 61.94,
+        "result_adapter": 0.864,
+        "finance_evaluator": 0.195,
+        "total": 64.651
+      },
+      "annual_load_twh_equiv": 3190.5,
+      "system_lcoe_eur_per_mwh": 87.44,
+      "wind_gw_equiv": 887.9,
+      "pv_gw_equiv": 663.7,
+      "gas_gw_equiv": 85.5,
+      "batt_gw_equiv": 0.0,
+      "batt_gwh_equiv": 0.0,
+      "h2_gw_equiv": 307.6,
+      "h2_gwh_equiv": 51679.9,
+      "trans_tw_km_equiv": 307.5,
+      "lines_gw_equiv": {
+        "line_no_de": 84.0,
+        "line_no_fr": 128.5,
+        "line_de_fr": 18.6,
+        "line_fr_es": 48.4,
+        "line_de_es": 19.4
+      },
+      "gen_share_pct": {
+        "wind": 77.8,
+        "pv": 25.0,
+        "gas": 4.7
+      },
+      "vre_curtailment_pct": 2.99,
+      "co2_mt_equiv": 77.5,
+      "gen_share_of_total_gen_pct": {
+        "wind": 72.4,
+        "pv": 23.2,
+        "gas": 4.4
+      },
+      "load_ratio_sum_pct": 107.57,
+      "line_loss_pct_of_load": 0.98,
+      "storage_net_loss_pct_of_load": 6.59,
+      "boundary_release_elec_pct_of_672h_load": {
+        "batt": 0.0,
+        "h2": 6.12,
+        "total": 6.12
+      }
+    }
+  },
+  "headline": {
+    "island_lcoe_eur_mwh": 98.25,
+    "optimal_lcoe_eur_mwh": 87.44,
+    "island_penalty_pct": 12.4,
+    "optimal_trans_tw_km": 307.5
+  },
+  "audit_notes": {
+    "gen_share_denominator": "gen_share_pct divides each source's generation by annual weighted load (sum 107.25%-107.85% because generation covers line losses + net storage conversion losses); gen_share_of_total_gen_pct normalizes by total generation (sum 100.0%).",
+    "boundary_release_warning": "With fixed 168 h H2 duration (es-1 p.66) and open terminal SOC (E_init=50% -> E[671]=0) on a compressed 672 h horizon, initial H2 stored energy releases 6.12%-7.38% of 672 h demand on the electric side (a known open-terminal short-horizon boundary effect; see modeling-self-check-checklist.md)."
+  }
+}

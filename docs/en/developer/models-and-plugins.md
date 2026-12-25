@@ -18,16 +18,16 @@ description: End-to-end guide to pIES's two extension tracks—declarative Self-
 
 pIES strictly separates **declarative device physics &amp; default economics** from **executable computation logic**:
 
-- **Self-Contained Device Prototype (`.device.yaml` / `.device.zip`)**: Think of a device prototype as a complete equipment spec sheet bundled as pure data—declaring physical parameters, energy carrier ports, restricted algebraic relations, and optional default economics (plus optional seed CSVs, bilingual docs, and diagrams inside `.device.zip`), with **zero executable code**. Dropping a prototype onto a project canvas performs a deep **Copy-on-Drop** clone into an independent project node, completely insulating existing projects when library templates are upgraded or uninstalled.
+- **Self-Contained Device Prototype (`.device.yaml` / `.device.zip`)**: Think of a device prototype as a complete equipment spec sheet bundled as pure data—declaring physical parameters, energy carrier ports, restricted algebraic relations, and optional region-keyed economic presets `regional_economics` (plus optional bilingual docs and diagrams inside `.device.zip`; **prototypes are decoupled from project time-series data and MUST NOT bundle `data/*.csv`**), with **zero executable code**. Dropping a prototype onto a project canvas performs a deep **Copy-on-Drop** clone into an independent project node, completely insulating existing projects when library templates are upgraded or uninstalled.
 - **Zero-SDK Algorithm Plugin (`.algorithm.zip`)**: Covers **5 plugin families**—`data_generator` (runs in the **Data** DAG), `generator` (matrix bundle generator), `solver` (core MILP/LP solver), `evaluator` (parallel post-solve evaluators with fault isolation), and `algorithm` (end-to-end solver). Plugins require **zero `iesplan` SDK imports**: you write a standalone CLI process reading public contract files from `PIES_WORK_IN` (default `/work/in`) and writing outputs to `PIES_WORK_OUT` (default `/work/out`), executed inside ephemeral `--network=none` containers.
 
 | Comparison Dimension | Self-Contained Device Prototype (`.device.yaml` / `.device.zip`) | Zero-SDK Algorithm Plugin (`.algorithm.zip`) |
 | :--- | :--- | :--- |
-| **Core Format** | Declarative YAML data (plus optional CSVs, docs, and diagrams) | `plugin.yaml` manifest + CLI entrypoint + offline `tests/` fixtures |
+| **Core Format** | Declarative YAML data (plus optional docs and diagrams; no `data/*.csv`) | `plugin.yaml` manifest + CLI entrypoint + offline `tests/` fixtures |
 | **Code Execution** | **Prohibited** (static schema, AST, and unit validation only) | **Allowed** inside controlled builds &amp; `--network=none` sandboxes |
 | **Private SDK Dependency** | None | **Zero private SDK** (public JSON / CSV file contracts only) |
 | **Archive Limits** | Single YAML `≤ 2 MiB`; `.device.zip` `≤ 16 MiB` compressed / `≤ 64 MiB` uncompressed / `≤ 200` files | `≤ 50 MiB` compressed / `≤ 200 MiB` uncompressed / `≤ 1,000` entries (no `Dockerfile`) |
-| **Official `pIES-Market` Refs** | Reference prototype: `ies.device.solar_pv_sample@r3` | Reference plugins: `ies.data_generator.sample_load@1.0.0`, `ies.solver.highspy_ref@1.1.0`, `ies.evaluator.sample_carbon@1.1.0`, `ies.evaluator.carbon_reliability@1.1.0` |
+| **Official `pIES-Market` Refs** | Official catalog (16 prototypes at `r4`, no embedded sample CSVs): e.g. `ies.device.solar_pv_sample@r4` | Official plugins (14): `ies.data_generator.sample_load@2.0.0`, `ies.data_generator.tou_tariff@3.0.0`, `ies.data_generator.monthly_tou@2.0.0`, `ies.data_generator.naive@2.0.0`, `ies.data_generator.seasonal_joint@2.0.0`, `ies.data_generator.resample@2.0.0`, `ies.data_generator.formula@1.0.0`, `ies.generator.highs_milp@1.4.1`, `ies.solver.highs@1.16.2`, `ies.solver.highspy_ref@1.1.0`, `ies.algorithm.economic_dispatch@1.1.1`, `ies.evaluator.finance@1.3.1`, `ies.evaluator.sample_carbon@1.3.0`, `ies.evaluator.carbon_reliability@1.3.0` |
 
 <figure class="pies-figure">
   <img src="/images/diagrams/b11-extension-pipeline-en.svg" alt="pIES dual-track extension pipeline diagram: Track A shows declarative device prototypes with static validation, approval, and Copy-on-Drop zero uninstall lock; Track B shows five Zero-SDK plugin families passing controlled build, offline self-test, and ephemeral sandbox execution" />
@@ -38,7 +38,7 @@ pIES strictly separates **declarative device physics &amp; default economics** f
 
 Open **Extensions** in the top navigation bar to browse, filter, author, and manage extensions:
 
-1. **①** The top tab bar separates **My Creations / Drafts** and **Market &amp; Installed** (administrators also see **Sources &amp; Approval**). Inside **Market &amp; Installed**, switch between **Device Models 11** and **Algorithm Plugins 8**.
+1. **①** The top tab bar separates **My Creations / Drafts** and **Market &amp; Installed** (administrators also see **Sources &amp; Approval**). Inside **Market &amp; Installed**, switch between **Device Models** and **Algorithm Plugins** (the screenshot below reflects an earlier `r3` snapshot showing 11 device models and 8 plugins; the current official catalog contains 16 `r4` device prototypes and 14 official plugins).
 2. **②** Filter the catalog instantly by **Category**, **Tier**, **Carrier**, **Preset economics**, **Install state**, and **Seed data**.
 3. **③** Installed cards provide **Pin** and **Add to palette** (or **Remove from palette**) toggles to customize your modeling sidebar, plus **Details** for full port, equation, and build inspection.
 
@@ -47,7 +47,7 @@ Open **Extensions** in the top navigation bar to browse, filter, author, and man
   <figcaption>Figure 2: Extensions → Market &amp; Installed (① top &amp; sub-tabs, ② filter bar, ③ card controls &amp; Details entry).</figcaption>
 </figure>
 
-Clicking **Details** on any evaluator plugin card (such as the full official reference `ies.evaluator.carbon_reliability@1.1.0` or `ies.evaluator.sample_carbon@1.1.0`) and switching to the **Specs &amp; Parameters** tab exposes its output KPIs, presets, and parameter bindings transparently before running a task:
+Clicking **Details** on any evaluator plugin card (such as the full official reference `ies.evaluator.carbon_reliability@1.3.0` or `ies.evaluator.sample_carbon@1.3.0`) and switching to the **Specs &amp; Parameters** tab exposes its output KPIs, presets, and parameter bindings transparently before running a task:
 
 1. **①** **Declared Output Indicators** card: previews `indicators[]` (ID, localized name, canonical unit, and description) so engineers know exactly what metrics the evaluator produces upfront.
 2. **②** **Built-in Reference Factor Presets** and **Built-in Parameter Presets** cards: showcase bundled reference factors (`factor_presets[]` with carrier, value, unit, and basis) and portable parameter templates (`parameter_presets[]`), applied in **Calc Config** via **Copy-on-Pick**.
@@ -84,9 +84,10 @@ properties:
   rated_heat_kw:
     value: 200
     unit: kW
+    role: sizing
     valid_range:
       minimum: 0
-      maximum: 1000000
+      maximum: null
     engineering_semantics:
       label:
         zh-CN: 额定供热功率
@@ -154,23 +155,25 @@ equations:
   relations:
     - id: heat_generation
       expression: "heat_out[t] = electricity_in[t] * efficiency"
-economics:
-  construction:
-    - id: equipment
-      tax_category: equip_10y
-      linear:
-        - property: rated_heat_kw
-          unit_cost:
-            value: "420"
-            unit: CNY/kW
-  maintenance:
-    - id: routine_om
-      kind: annual_constant
-      tax_category: om_service
-      property: rated_heat_kw
-      unit_cost:
-        value: "10"
-        unit: CNY/kW/a
+regional_economics:
+  CN-Mainland:
+    price_basis: tax_inclusive
+    construction:
+      - id: equipment
+        tax_category: equip_10y
+        linear:
+          - property: rated_heat_kw
+            unit_cost:
+              value: "420"
+              unit: CNY/kW
+    maintenance:
+      - id: routine_om
+        kind: annual_constant
+        tax_category: om_service
+        property: rated_heat_kw
+        unit_cost:
+          value: "10"
+          unit: CNY/kW/a
 ```
 
 ### Key Field Reference
@@ -180,15 +183,15 @@ economics:
 | `device.id` | `acme.device.electric_heater` | Globally unique dot-delimited lowercase identifier |
 | `category` / `tier` | `conversion` / `generic` | Required `category` (one of 6); `tier` (`generic` or `specialized`) |
 | `asset_origin` | `new` | Enforces dichotomy: `new` holds CAPEX/O&amp;M; `existing` holds energy tariffs/demand |
-| `properties` | `rated_heat_kw = 200 kW`, `efficiency = 0.98` | Dimensionless ratios use unit `'1'`; `valid_range` bounds values |
+| `properties` | `rated_heat_kw = 200 kW`, `efficiency = 0.98` | Dimensionless ratios use unit `'1'`; `valid_range` bounds values (all 18 official `r4` `role: sizing` properties set `maximum: null` to avoid artificial caps) |
 | `interfaces` | `electricity_in` (`electricity`) → `heat_out` (`heat`) | Supports `property_ref` dynamic upper bounds |
 | `equations` | `heat_out[t] = electricity_in[t] * efficiency` | Restricted declarative AST checked for unit &amp; time-index validity |
-| `economics` | CAPEX `420 CNY/kW` (`equip_10y`), O&amp;M `10 CNY/kW/a` (`om_service`) | **Never hardcode regional tax rates, depreciation rules, or executable paths** |
+| `regional_economics` | `CN-Mainland`: CAPEX `420 CNY/kW` (`equip_10y`), O&amp;M `10 CNY/kW/a` (`om_service`) | **Region-keyed (`price_basis` required; legacy single-block `economics` retired); never hardcode regional tax rates, depreciation rules, or executable paths** |
 
 ### Validate &amp; Save in the Web Workbench
 
 1. **①** Open **Extensions → My Creations / Drafts** to launch **Device Package Editor**. Edit parameters, ports, equations, and default economics via the structured form, or click **Switch to YAML** to paste and refine raw `.device.yaml` (or use **Import Package**).
-2. **②** Click **Validate** first—a side-effect-free check returning `valid: true` with zero database writes—then click **Save to Library** to submit it or **Export ZIP** to download a `.device.zip` bundle.
+2. **②** Click **Validate** first—a side-effect-free check returning `valid: true` with zero database writes—then click **Save to Library** to submit it or **Export ZIP** to download a `.device.zip` bundle (with bilingual docs and diagrams, excluding `data/*.csv`).
 
 <figure class="pies-figure">
   <img src="/images/en-v2/b11-02-extensions-create.png" alt="Extensions My Creations / Drafts view showing callout 1 on Device Package Editor with Switch to YAML toggle and callout 2 on the Validate button" />
@@ -574,11 +577,12 @@ Once zipped as `example-peak-audit.algorithm.zip`, validate and submit via eithe
 
 ### 5. Going Further: Canvas Port Bindings, Copy-on-Pick Presets &amp; Dynamic Series
 
-When authoring reusable evaluators across arbitrary project topologies (see official references `ies.evaluator.sample_carbon@1.1.0` and `ies.evaluator.carbon_reliability@1.1.0`), **avoid hardcoding variable IDs** such as `grid_import_kw` and adopt the `v1.12.0` typed binding primitives:
+When authoring reusable evaluators across arbitrary project topologies (see official references `ies.evaluator.sample_carbon@1.3.0` and `ies.evaluator.carbon_reliability@1.3.0`), **avoid hardcoding variable IDs** such as `grid_import_kw` and adopt the `v1.12.0` typed binding primitives:
 
 1. **Bind canvas devices or ports with `project_reference`**: Annotate target fields in `parameters_schema` with `project_reference` (`kind: "device_interface"` or `"device"`, optionally scoped by `allowed_categories`, `allowed_interface_types`, `allowed_carriers`, `unit_compatible_with`, and `unique_targets`) so **Calc Config** renders project-filtered dropdowns and passes concrete `{"instance_id", "interface"}` selections at runtime.
-2. **Pair factors with `factor_reference` &amp; `factor_presets`**: Annotate the paired factor field with `factor_reference` (`port_field`, `port_aggregation: "integrate_step" | "sum_step"`, `product_unit_compatible_with: "kgCO2"`, and `allowed_modes: [data_repeat, data_full, price_series]`) and publish `factor_presets` (e.g., `0.5703 kgCO2/kWh`, `2.162 kgCO2/m³`) in `plugin.yaml`. Engineers can either Copy-on-Pick a preset into `CalculationConfig` or bind a dynamic hourly factor column from **Data**.
-3. **Consume `time_axis.step_hours`, `unit_conversions`, and `series_manifest.parameters`**: Read `time_axis.step_hours` (or `step_s`) and `unit_conversions` directly from `/work/in/request.json` for exact cross-unit scaling (`kW`/`MW`, `kgCO2`/`tCO2`), and look up dynamic dataset columns by `param_path` (e.g., `"emission_factor"` or `"emission_bindings.0.factor"`) in `series_manifest.parameters` to read `/work/in/series/parameters/<slot>.csv` (`step,value`). See [Public Contracts &amp; File Formats](/en/developer/contracts) and the official `ies.evaluator.carbon_reliability@1.1.0` source for a complete production template.
+2. **Pair factors with `factor_reference` &amp; `factor_presets`**: Annotate the paired factor field with `factor_reference` (`port_field`, `port_aggregation: "integrate_step" | "sum_step"`, `product_unit_compatible_with: "kgCO2"`, and `allowed_modes: [data_full]`—`data_repeat` is retired, `ies.price-series` is merged into `ies.device-data@1.0.0`, and `data_raw` is strictly forbidden) and publish `factor_presets` (e.g., `0.5703 kgCO2/kWh`, `2.162 kgCO2/m³`) in `plugin.yaml`. Engineers can either Copy-on-Pick a preset into `CalculationConfig` or bind a dynamic hourly factor column from **Data**.
+3. **Consume `time_axis.step_hours`, `unit_conversions`, and `series_manifest.parameters`**: Read `time_axis.step_hours` (or `step_s`) and `unit_conversions` directly from `/work/in/request.json` for exact cross-unit scaling (`kW`/`MW`, `kgCO2`/`tCO2`), and look up dynamic dataset columns by `param_path` (e.g., `"emission_factor"` or `"emission_bindings.0.factor"`) in `series_manifest.parameters` to read `/work/in/series/parameters/<slot>.csv` (`step,value`). See [Public Contracts &amp; File Formats](/en/developer/contracts) and the official `ies.evaluator.carbon_reliability@1.3.0` source for a complete production template.
+4. **Breaking parameter migrations**: Self-test fixture directories use `tests[].in` (`tests[].input` and `advanced` removed); if a future release changes `parameters_schema` incompatibly, declare optional `migration: {entrypoint, from_versions}` in `plugin.yaml` so the platform migrates project instance parameters JSON-in/JSON-out inside the plugin's isolated container.
 
 ---
 
@@ -591,7 +595,7 @@ Every submitted artifact flows through instance governance, isolated image build
    - **Zero premature container builds**: No Docker image build is triggered until an administrator reviews the queue and clicks **Approve** under **Extensions → Sources &amp; Approval**.
 2. **Controlled Build &amp; `--network=none` Offline Self-Test**:
    - Once approved (or when uploaded by an admin / with approval disabled), declarative device prototypes become **`ready`** immediately, while algorithm plugins undergo a controlled build atop `pies-plugin-base` (with `--network=none` when zero external dependencies exist) followed by executing bundled `tests/` inside a **`--network=none`** container.
-   - Passing all fixtures moves the artifact to **`ready`** (for example, built-in `ies.data_generator.naive@1.0.0` reports `diagnostics.selftest = "passed"` along with build logs), making it installable by any team member via `install_local_artifact`.
+   - Passing all fixtures moves the artifact to **`ready`** (for example, built-in `ies.data_generator.naive@2.0.0` reports `diagnostics.selftest = "passed"` along with build logs), making it installable by any team member via `install_local_artifact`.
 3. **`build_failed` Fixes &amp; `409` Same-Version Conflict Protection**:
    - If build or offline self-testing fails (`install_status = "build_failed"`), inspect the sanitized diagnostics, fix the package, and re-submit—MCP `import_plugin_package` supports replacing a `build_failed` entry at the same version, or increment `version` when re-uploading in the Web UI.
    - **No silent overwrites**: Re-submitting the exact same `stable_id` and active `version` / `revision` returns HTTP **`409` Conflict**; upgrades must bump `version` / `revision`.

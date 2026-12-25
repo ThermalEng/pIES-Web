@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lecture 6: Storage and Demand-Side Management — Energy Systems Lecture Notes</title>
+  <meta name="description" content="TU Berlin Energy Systems 2025 Lecture 6 (China-localized edition): Electricity storage power vs. energy capacity, China pumped hydro & BESS deployment, LFP LCOS, Power-to-Gas thermodynamics, and Demand-Side Management (DSM).">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="../es-6-storage.html">
+  <link rel="alternate" hreflang="en" href="es-6-storage.html">
+  <script defer src="../vendor/katex/katex.min.js"></script>
+  <script defer src="../vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>Energy Systems Lecture Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a class="nav-link" href="index.html">Course Index</a>
+        <a class="nav-link" href="pies-cases-guide.html">pIES Cases &amp; Comparison</a>
+        <a class="lang-switch" href="../es-6-storage.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">Dark Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Lecture Contents">
+      <div class="toc-title">Contents</div>
+      <ul class="toc-list">
+        <li><a href="#sec-1">1. Principles of Electricity Storage</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-1-1">Power vs. Energy Capacity</a></li>
+            <li><a class="toc-sub" href="#sec-1-2">Storage Consistency &amp; Continuous Example</a></li>
+            <li><a class="toc-sub" href="#sec-1-3">Efficiency Losses &amp; Techno-Economic Comparison</a></li>
+            <li><a class="toc-sub" href="#sec-1-4">Levelised Cost of Storage (LCOS)</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-2">2. Power-to-Gas (P2G)</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-2-1">Power-to-Fuels &amp; Gas/Hydrogen Pipelines</a></li>
+            <li><a class="toc-sub" href="#sec-2-2">Thermodynamics of Electrolysis &amp; Fuel Cells</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-3">3. Demand-Side Management (DSM)</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-3-1">Three Modes &amp; Practical Challenges</a></li>
+            <li><a class="toc-sub" href="#sec-3-2">Virtual Storage Modelling &amp; Empirical Impact</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 06</span>
+        <span class="meta-pill">Summer Semester 2025</span>
+        <span class="pies-carrier pies-carrier--elec">Electricity Storage</span>
+        <span class="pies-carrier pies-carrier--gas">Hydrogen / Gas</span>
+      </div>
+
+      <h1>Lecture 6: Storage and Demand-Side Management</h1>
+      <p class="lead">
+        While transmission networks shift power imbalances across space, electricity storage and Demand-Side Management (DSM) shift power across time. This lecture formulates power-energy consistency constraints for storage units, contrasts short-duration batteries with long-duration hydrogen storage using Fourier spectra and Chinese 2024–2025 LFP CAPEX/LCOS data (paired with a 10-year pIES Shandong spot-arbitrage run), derives Power-to-Gas thermodynamics, and models DSM load shifting as a virtual storage buffer.
+      </p>
+
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">China Pumped Hydro</div>
+          <div class="pies-kpi-value">58.69 GW</div>
+          <div class="pies-kpi-sub">End-2024; Fengning 3.6 GW largest globally</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">China New-Type Storage</div>
+          <div class="pies-kpi-value">136 GW</div>
+          <div class="pies-kpi-sub">351 GWh by end-2025 (2.58 h avg duration)</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">4h LFP LCOS</div>
+          <div class="pies-kpi-value">250 CNY/MWh</div>
+          <div class="pies-kpi-sub">0.75 CNY/Wh EPC, 300 cycles/a</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Fuel Cell Max Efficiency</div>
+          <div class="pies-kpi-value">83%</div>
+          <div class="pies-kpi-sub">$\Delta G / \Delta H = 237.1 / 285.8$</div>
+        </div>
+      </div>
+
+      <h2 id="sec-1">1. Principles of Electricity Storage</h2>
+
+      <h3 id="sec-1-1">Power vs. Energy Capacity</h3>
+      <p>
+        For any storage unit, we must distinguish between its <strong>power capacity (MW)</strong>—the rate at which it can charge or discharge—and its <strong>energy capacity (MWh)</strong>—the total energy it can store.
+      </p>
+      <ul>
+        <li><strong>EV battery &amp; fast-charging examples:</strong> Mainstream Chinese passenger EVs (e.g., BYD, CATL packs) typically hold <strong>60–100 kWh</strong>, charge at <strong>7–11 kW</strong> AC at home, and reach <strong>200–480 kW</strong> DC on 800 V superchargers (China had <strong>12.818 million</strong> charging piles by end-2024 and <strong>13.749 million</strong> by Q1 2025).</li>
+        <li><strong>Utility-scale storage benchmarks in China (NEA statistics):</strong>
+          <ul>
+            <li><strong>Pumped hydro:</strong> Reached <strong>58.69 GW</strong> by end-2024 (+7.53 GW in 2024), led by the <strong>3.6 GW</strong> Fengning Pumped Storage Power Station in Hebei—the largest in the world.</li>
+            <li><strong>New-type storage (predominantly LFP BESS):</strong> Reached <strong>73.76 GW / 168 GWh</strong> by end-2024 (&gt;40% of global total) and surged to <strong>136 GW / 351 GWh</strong> by <strong>end-2025</strong> (+84% YoY, average duration <strong>2.58 h</strong>), surpassing pumped hydro to become China's largest flexible resource.</li>
+          </ul>
+        </li>
+      </ul>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/en/es-6-china-storage-scale.png" alt="China new-type storage deployment growth and LFP system & EPC CAPEX" loading="lazy">
+        <figcaption>Fig. 6-1: China's new-type storage deployment surge (2024–2025) and LFP system/EPC unit costs (Source: NEA, CNESA, and procurement benchmarks).</figcaption>
+      </figure>
+
+      <h3 id="sec-1-2">Storage Consistency &amp; Continuous Example</h3>
+      <p>
+        For storage technology $r$ at node $i$, discharging power $g_{i,r,t,\text{discharge}}$ and charging power $g_{i,r,t,\text{charge}}$ are bounded by their respective power capacities (MW):
+      </p>
+      <div class="math-block">
+        $$0 \le g_{i,r,t,\text{discharge}} \le G_{i,r,\text{discharge}}, \qquad 0 \le g_{i,r,t,\text{charge}} \le G_{i,r,\text{charge}}$$
+      </div>
+      <p>
+        Defining net output $g_{i,r,t} = g_{i,r,t,\text{discharge}} - g_{i,r,t,\text{charge}}$ (positive when discharging), the stored energy (State of Charge) $e_{i,r,t}$ must remain within energy capacity $E_{i,r}$ (MWh):
+      </p>
+      <div class="math-block">
+        $$0 \le e_{i,r,t} = e_{i,r,0} - \sum_{t'=1}^t g_{i,r,t'} \le E_{i,r} \quad \Longleftrightarrow \quad 0 \le e_{i,r,t} = e_{i,r,t-1} + g_{i,r,t,\text{charge}} - g_{i,r,t,\text{discharge}} \le E_{i,r}$$
+      </div>
+      <p>
+        Incorporating storage into the nodal power balance links nodes across <strong>space</strong> via the network and across <strong>time</strong> via storage consistency:
+      </p>
+      <div class="math-block">
+        $$p_{i,t} = \sum_s g_{i,s,t} + \sum_r \left(g_{i,r,t,\text{discharge}} - g_{i,r,t,\text{charge}}\right) - d_{i,t} = \sum_\ell K_{i\ell} f_{\ell,t}$$
+      </div>
+      <p>
+        In continuous time, discrete summation becomes integration:
+      </p>
+      <div class="math-block">
+        $$0 \le e_{i,r}(t) = e_{i,r}(0) - \int_0^t g_{i,r}(t')\,dt' \le E_{i,r}$$
+      </div>
+      <p>
+        In discrete models, state recursion integrates over the actual step duration $\Delta t$ ($e_{i,r,t} = e_{i,r,t-1} - g_{i,r,t}\Delta t$); when multi-week representative snapshots are used instead of a contiguous 8,760 h year, inter-week SOC linking or cyclic boundary conditions must be specified explicitly.
+      </p>
+
+      <div class="callout info">
+        <div class="callout-title">Continuous Sinusoidal Example: How Period $T$ Sets Energy Capacity</div>
+        <p>
+          Consider a single node with constant demand $d(t) = D$ and wind capacity $G = 2D$ with availability $\mathcal{G}(t) = \frac{1}{2}\left[1 + \sin\left(\frac{2\pi}{T}t\right)\right]$, so $\langle \mathcal{G}(t)G \rangle = D$.
+        </p>
+        <p>
+          The mismatch is $m(t) = d(t) - G\mathcal{G}(t) = -D\sin\left(\frac{2\pi}{T}t\right)$. Balancing requires $g_r(t) = m(t)$ with power capacities $G_{r,\text{discharge}} = G_{r,\text{charge}} = D$. Integrating gives the storage energy profile:
+        </p>
+        <div class="math-block">
+          $$e_r(t) = \int_0^t \left(-g_r(t')\right) dt' = \frac{T D}{2\pi}\left[1 - \cos\left(\frac{2\pi}{T}t\right)\right]$$
+        </div>
+        <p>
+          This peaks at $t = T/2$ with $E_r = \max_t\{e_r(t)\} = \dfrac{TD}{\pi}$. <strong>Faster oscillations (shorter periods $T$) require smaller energy capacity.</strong>
+        </p>
+      </div>
+
+      <p>
+        Fourier decomposition of real solar and wind time series shows dominant annual ($1\ \text{a}^{-1}$) and diurnal ($365\ \text{a}^{-1}$) peaks for solar, whereas wind is dominated by multi-day synoptic weather periods (~1 week). For $D = 1\ \text{MW}$, $G = 2\ \text{MW}$, $G_r = 1\ \text{MW}$:
+      </p>
+      <ul>
+        <li><strong>Solar (diurnal $T = 24\ \text{h}$):</strong> $E_r = \frac{24 \times 1}{\pi} \approx 7.6\ \text{MWh}$.</li>
+        <li><strong>Wind (weekly $T = 7 \times 24 = 168\ \text{h}$):</strong> $E_r = \frac{168 \times 1}{\pi} \approx 53\ \text{MWh}$.</li>
+      </ul>
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-6-sinusoidal-wind.png" alt="Constant demand and sinusoidal wind generation profile" loading="lazy">
+          <figcaption>Fig. 6-2: Sinusoidal wind and constant demand ($D = 1\ \text{GW}$, $G = 2\ \text{GW}$, $T = 2\pi$; Source: original slides p. 9, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-6-storage-energy.png" alt="Storage energy profile peaking at TD/pi" loading="lazy">
+          <figcaption>Fig. 6-3: Storage energy profile $e_r(t)$ peaking at $E_r = TD/\pi = 2\ \text{GWh}$ (Source: original slides p. 12, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+        </figure>
+      </div>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-6-fourier-spectra.png" alt="Fourier spectral density of solar and onshore wind time series" loading="lazy">
+        <figcaption>Fig. 6-4: Fourier spectral density of solar (left, sharp diurnal peak at $365\ \text{a}^{-1}$) vs. onshore wind (right, synoptic low-frequency dominance; Source: original slides p. 13, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+      </figure>
+
+      <h3 id="sec-1-3">Efficiency Losses &amp; Techno-Economic Comparison</h3>
+      <p>
+        Accounting for standing loss $1 - \eta_0$, charging efficiency $\eta_1 \in [0, 1]$, and discharging efficiency $\eta_2 \in [0, 1]$, the energy balance becomes:
+      </p>
+      <div class="math-block">
+        $$e_{i,r,t} = \eta_0 e_{i,r,t-1} + \eta_1 g_{i,r,t,\text{charge}} - \eta_2^{-1} g_{i,r,t,\text{discharge}}$$
+      </div>
+      <p>
+        Defining $\text{max-hours} = E_r / G_r$, the table below contrasts key storage technologies (while Budischak et al. 2012 assumed 300 €/kW + 200 €/kWh for 2030 batteries, China's 2024–2025 procurement prices are already far lower):
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>LFP Battery</th>
+              <th>Hydrogen Storage</th>
+              <th>Pumped-Hydro</th>
+              <th>Water Tank</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Standing retention $\eta_0$</td>
+              <td class="num">$1 - \varepsilon$</td>
+              <td class="num">$1 - \varepsilon$</td>
+              <td class="num">$1 - \varepsilon$</td>
+              <td>Depends on size</td>
+            </tr>
+            <tr>
+              <td>Charging efficiency $\eta_1$</td>
+              <td class="num">0.90</td>
+              <td class="num">0.75</td>
+              <td class="num">0.90</td>
+              <td class="num">0.90</td>
+            </tr>
+            <tr>
+              <td>Discharging efficiency $\eta_2$</td>
+              <td class="num">0.90</td>
+              <td class="num">0.58</td>
+              <td class="num">0.90</td>
+              <td class="num">0.90</td>
+            </tr>
+            <tr>
+              <td>Round-trip loss $1 - \eta_1\eta_2$</td>
+              <td class="num">19%</td>
+              <td class="num">57%</td>
+              <td class="num">19%</td>
+              <td class="num">19%</td>
+            </tr>
+            <tr>
+              <td>Typical duration (max-hours)</td>
+              <td class="num">2–4 h (up to 10 h)</td>
+              <td>Weeks</td>
+              <td class="num">4–10 h</td>
+              <td>Depends on size</td>
+            </tr>
+            <tr>
+              <td>China 2024–2025 cost basis</td>
+              <td class="num">EPC 0.75–0.90 CNY/Wh</td>
+              <td>High power CAPEX, cheap energy</td>
+              <td>Site-dependent</td>
+              <td>Low</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Driven by 314 Ah cells and 5 MWh+ containers, CNESA procurement benchmarks show 2 h LFP system bid prices falling from <strong>0.63 CNY/Wh</strong> (2024) to <strong>0.54 CNY/Wh</strong> (2025; ~<strong>0.46 CNY/Wh</strong> for 4 h systems), with full turnkey EPC at <strong>0.90 CNY/Wh (2 h)</strong> to <strong>0.75 CNY/Wh (4 h)</strong>.
+      </p>
+      <ul>
+        <li><strong>Short-duration cycling:</strong> Batteries have low round-trip losses (19%) and competitive EPC, ideal for diurnal shifting (e.g., <strong>desert PV + LFP in Qinghai/Xinjiang</strong>).</li>
+        <li><strong>Long-duration seasonal reserve:</strong> Hydrogen storage has high round-trip losses (~57%) but very low marginal energy cost, suited for multi-day/seasonal balancing and industrial coupling (e.g., <strong>Three-North wind + green $\text{H}_2$ in Inner Mongolia/Gansu</strong>).</li>
+      </ul>
+
+      <h3 id="sec-1-4">Levelised Cost of Storage (LCOS)</h3>
+      <p>
+        Analogous to LCOE for generators, the Levelised Cost of Storage (LCOS) measures the cost added per MWh sent through a storage cycle. Assuming 10%/a annualized fixed costs on China's 2024–2025 LFP EPC benchmarks:
+      </p>
+      <ul>
+        <li><strong>2 h LFP storage:</strong> EPC $0.90\ \text{CNY/Wh} = 900,000\ \text{CNY/MWh}$ at $300\ \text{cycles/a}$:
+          <div class="math-block">
+            $$\text{LCOS}_{\text{LFP, 2h}} = \frac{900,000\ \text{CNY/MWh} \times 10\%/\text{a}}{300\ \text{cycle/a}} = 300.0\ \text{CNY/MWh/cycle}\quad(0.300\ \text{CNY/kWh})$$
+          </div>
+          At $200\ \text{cycles/a}$, $\text{LCOS} = 450.0\ \text{CNY/MWh/cycle}$.
+        </li>
+        <li><strong>4 h LFP storage:</strong> EPC $0.75\ \text{CNY/Wh} = 750,000\ \text{CNY/MWh}$ at $300\ \text{cycles/a}$:
+          <div class="math-block">
+            $$\text{LCOS}_{\text{LFP, 4h}} = \frac{750,000\ \text{CNY/MWh} \times 10\%/\text{a}}{300\ \text{cycle/a}} = 250.0\ \text{CNY/MWh/cycle}\quad(0.250\ \text{CNY/kWh})$$
+          </div>
+        </li>
+      </ul>
+      <p>
+        Seasonal power-to-hydrogen-to-power faces very low annual cycles (~10 cycles/a) and high power-side CAPEX, so system optimisation minimizes electricity routed back through hydrogen reconversion.
+      </p>
+
+      <div class="callout tip">
+        <div class="callout-title">pIES Benchmark Run 2: 10 MW / 20 MWh LFP Storage in Shandong Spot Market (10-Year / 87,648 h)</div>
+        <p>
+          Using <strong>pIES</strong> (<code>ies.device.battery</code> + <code>ies.device.grid_connection</code>, <code>on_demand_mutex</code>, HiGHS optimal with relative gap $5.14 \times 10^{-5}$, 162.4 s; full details in <a href="../pies-cases/README.md"><code>pies-cases/README.md</code></a>), we co-optimise a <strong>10 MW / 20 MWh (2 h)</strong> LFP station over 10 years: EPC 900 CNY/kWh (18.0M CNY), FOM 18 CNY/kWh/a (360k CNY/a), $\eta_{\text{ch}} = \eta_{\text{dis}} = 94\%$ (model RTE $88.360\%$), SOC 10%–90% (initial SOC 50%), discount rate 6%. The exogenous tariff is a <strong>calibrated synthetic 8,760 h series anchored to Shandong 2023–2024 spot statistics</strong> (Tang et al., 2025; <code>seed = 501</code>, floor -0.08, cap 1.30, mean 0.3418, max 0.9964 CNY/kWh, 871 negative-price hours = 9.94%, midday mean 0.0008, evening peak mean 0.6984 CNY/kWh—not raw exchange logs).
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>pIES Run 2 Metric (10 MW / 20 MWh LFP, 10 Years)</th>
+              <th class="num">Optimal Result</th>
+              <th>Technical &amp; Accounting Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Year-1 charge / discharge [MWh]</td>
+              <td class="num">14,244.19 / 12,593.68</td>
+              <td>Model RTE 88.360%; Year-1 ratio 88.413% (see SOC note below)</td>
+            </tr>
+            <tr>
+              <td>Year-1 full equivalent cycles [cycle/a]</td>
+              <td class="num">629.7</td>
+              <td>AC-discharge basis on nominal 20 MWh (787.1 cycles on 16 MWh usable DoD)</td>
+            </tr>
+            <tr>
+              <td>Negative-price charging / share</td>
+              <td class="num">4,882.17 MWh (34.27%)</td>
+              <td>Negative-price reverse revenue 324.2k CNY/a</td>
+            </tr>
+            <tr>
+              <td>Avg charge / discharge price [CNY/kWh]</td>
+              <td class="num">0.1115 / 0.5383</td>
+              <td>Realized peak-valley spread 0.4268 CNY/kWh</td>
+            </tr>
+            <tr>
+              <td>Arbitrage margin / net cashflow [10k CNY/a]</td>
+              <td class="num">519.11 / 483.11</td>
+              <td>Gross discharge revenue 677.98k, net charge cost 158.87k CNY</td>
+            </tr>
+            <tr>
+              <td>10-yr NPV (r = 6%) / IRR</td>
+              <td class="num">1,756.18 (17.56M CNY) / 23.62%</td>
+              <td>Static payback 3.73 yr; dynamic payback 4.35 yr</td>
+            </tr>
+            <tr>
+              <td>LCOS [CNY/MWh]</td>
+              <td class="num">222.78 (storage) / 348.93 (all-in)</td>
+              <td>High cycling (~630/a) lowers storage-only LCOS to 0.223 CNY/kWh</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <strong>Efficiency Reconciliation:</strong> Built-in <code>ies.device.battery</code> initializes at <code>initial_soc = 0.50</code> (10.0 MWh) and terminates at <code>min_soc = 0.10</code> (2.0 MWh) with no cyclic end-state constraint. Releasing $\Delta E = -8.0\ \text{MWh}$ in Year 1 yields $+7.52\ \text{MWh}$ AC discharge, making Year 1's ratio $12,593.68 / 14,244.19 = 88.413\%$ slightly above $88.360\%$; across <strong>Years 2–10</strong>, start and end SOC both equal 2.0 MWh and the annual ratio equals <strong>88.360%</strong> exactly (10-yr cumulative $88.365\%$).
+      </p>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/en/es-6-run2-sd-storage.png" alt="pIES Run 2 Shandong spot price spread and 10-year BESS financial results" loading="lazy">
+        <figcaption>Fig. 6-5: pIES Run 2 standalone LFP storage (10 MW / 20 MWh) price spread and 10-year financial return under Shandong-calibrated spot prices (Source: pIES + HiGHS optimal solution).</figcaption>
+      </figure>
+
+      <h2 id="sec-2">2. Power-to-Gas (P2G)</h2>
+
+      <h3 id="sec-2-1">Power-to-Fuels &amp; Gas/Hydrogen Pipelines</h3>
+      <p>
+        Power-to-Gas/Liquid (P2G/L) uses electricity to electrolyse water into hydrogen ($\text{H}_2$) and oxygen ($\text{O}_2$), which can be combined with carbon oxides into methane ($\text{CH}_4$) or liquid hydrocarbons ($\text{C}_n\text{H}_m$) for hard-to-defossilise sectors: dense aviation/shipping fuels (liquid fuels offer far higher volumetric density MJ/L than $\text{H}_2$, whereas EVs/fuel cells outperform ICEs in ground transport), steelmaking &amp; chemicals, high-temperature industrial heat, and winter backup storage.
+      </p>
+      <p>
+        Gases and liquids are far easier to store and transport underground at GW scale than electricity (though volumetric energy density of $\text{H}_2$ in $\text{MWh/m}^3$ is ~1/3 of natural gas). In China, Sinopec has launched the first cross-provincial pure-hydrogen pipeline project, <strong>"West-to-East Hydrogen Transmission" (西氢东送)</strong>, spanning <strong>800–1,100+ km</strong> from Inner Mongolia (Ulanqab) to Beijing (Yanshan Petrochemical) with Phase-1 capacity of <strong>100 kt/a</strong>, alongside underground gas storage clusters (by comparison, 90% of Germany's planned 2050 hydrogen backbone converts existing natural gas pipelines).
+      </p>
+
+      <h3 id="sec-2-2">Thermodynamics of Electrolysis &amp; Fuel Cells</h3>
+      <p>
+        At standard conditions ($298\ \text{K}$, $1\ \text{atm}$) for $1\ \text{mol}$ of water:
+      </p>
+      <div class="math-block">
+        $$\text{H}_2\text{O} \longrightarrow \text{H}_2 + \frac{1}{2}\text{O}_2$$
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Thermodynamic Property ($1\ \text{mol}$, $298\ \text{K}$, $1\ \text{atm}$)</th>
+              <th class="num">$\text{H}_2$</th>
+              <th class="num">$\text{O}_2$</th>
+              <th class="num">$\text{H}_2\text{O}$</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Entropy $S$ [J/K]</td>
+              <td class="num">130.7</td>
+              <td class="num">205.1</td>
+              <td class="num">69.9</td>
+            </tr>
+            <tr>
+              <td>Enthalpy $H$ [kJ]</td>
+              <td class="num">0</td>
+              <td class="num">0</td>
+              <td class="num">-285.8</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        From Gibbs free energy $dG = dH - T\,dS$, $\Delta G = 285.8\ \text{kJ} - 48.7\ \text{kJ} = 237.1\ \text{kJ}$. For the reverse fuel cell reaction, the maximum theoretical efficiency is $\frac{\Delta G}{\Delta H} = \frac{237.1}{285.8} \approx 0.83$ (denoted $\Delta G / \Delta U = 0.83$ in the slides).
+      </p>
+
+      <h2 id="sec-3">3. Demand-Side Management (DSM)</h2>
+
+      <h3 id="sec-3-1">Three Modes &amp; Practical Challenges</h3>
+      <p>
+        Demand-Side Management (DSM) / Demand-Side Response modifies demand rather than generation via price incentives or grid-bottleneck signals:
+      </p>
+      <ol>
+        <li><strong>Efficiency measures:</strong> Permanent demand reduction via efficient appliances and industrial variable-speed drives.</li>
+        <li><strong>Peak shaving:</strong> Flattening peak demand that drives grid and capacity sizing.</li>
+        <li><strong>Load shifting:</strong> Shifting demand from deficit hours to renewable-surplus hours via smart meters and time-of-use/seasonal tariffs.</li>
+      </ol>
+      <div class="callout warning">
+        <div class="callout-title">Implementation Risks of DSM</div>
+        <p>
+          DSM faces communication infrastructure costs and minor parasitic energy use, consumer convenience constraints, price-driven load synchronisation that can amplify peaks, and cybersecurity/privacy risks.
+        </p>
+      </div>
+
+      <h3 id="sec-3-2">Virtual Storage Modelling &amp; Empirical Impact</h3>
+      <p>
+        Flexible loads with maximum shifting horizon $\Delta t$ (e.g., 8 h for household appliances) can be modelled as a virtual storage buffer between original demand $L_n(t)$ and realised demand $R_n(t)$:
+      </p>
+      <div class="math-block">
+        $$P_n[R_n(t)](t) = R_n(t) - L_n(t), \qquad E_n[R_n(t)](t) = \int_0^t P_n[R_n(t')](t')\,dt'$$
+      </div>
+      <p>
+        bounded by $E_n^+(t) = \int_t^{t+\Delta t} L_n(t')\,dt'$. In China's 2060 carbon-neutral power transition, Wei et al. (<em>iScience</em>, 2025, DOI: <code>10.1016/j.isci.2025.112372</code>) show that mobilizing demand-side flexible resources (DSFR, including smart EV charging, flexible electrolysis, and industrial/building loads) equal to <strong>1/4</strong> of peak load reduces total transition costs by ~<strong>20%</strong> and cuts gas peaking generation by <strong>42%</strong> in 2060.
+      </p>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="Lecture Navigation">
+          <a class="pager-link pager-prev" href="es-5-power_flow.html">
+            <span class="pager-label">Previous</span>
+            <span class="pager-title">Lecture 5: Power Flow</span>
+          </a>
+          <a class="pager-link pager-next" href="es-7-optimisation.html">
+            <span class="pager-label">Next</span>
+            <span class="pager-title">Lecture 7: Optimisation</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>Original Course: Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin (Summer Semester 2025) · Copyright © Tom Brown, 2018–2024, unless otherwise attributed · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>; localized and adapted with verified Chinese empirical data and literature (Edition Date: Dec 23, 2026).</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← Back to Course Index (Energy Systems 2025)</a></span>
+            <span>Built on pies_web Design System · Local <a href="../vendor/katex/LICENSE">KaTeX 0.16.11 (MIT)</a></span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

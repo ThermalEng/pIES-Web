@@ -4,7 +4,16 @@
 
 export { DataGeneratorDialog } from './DataGeneratorDialog'
 export type { DataGeneratorDialogProps } from './DataGeneratorDialog'
+export { DatasetUploadDialog } from './DatasetUploadDialog'
+export type { DatasetUploadDialogProps, UploadDialogProps } from './DatasetUploadDialog'
+export { QuickDataSeriesDialog } from './QuickDataSeriesDialog'
+export type { QuickDataSeriesDialogProps } from './QuickDataSeriesDialog'
+export { resolveQuickRegenPollAction } from './quickRegenPoll'
+export type { QuickRegenPollAction, QuickRegenTaskSnapshot } from './quickRegenPoll'
+export { decideHeadMode, readAndDecideHead } from './uploadHeadScan'
+export type { HeadScanDecision, HeadScanMode } from './uploadHeadScan'
 export {
+  downloadDatasetVersionCsv,
   downloadTemplate,
   listDatasets,
   listDatasetsWithMeta,
@@ -15,7 +24,6 @@ export {
   deleteDataset,
   regenerateDatasets,
   getDatasetRegenerationStatus,
-  importProjectSeedDataset,
   datasetProfile,
 } from './api'
 export type {
@@ -23,7 +31,13 @@ export type {
   DatasetProfileResponse,
   DatasetUploadDetailedInput,
 } from './api'
-export { datasetVersionFromServer, qualityFromServer } from './mappers'
+export {
+  buildDatasetCsvFilename,
+  datasetVersionFromServer,
+  formatSeriesDuration,
+  qualityFromServer,
+} from './mappers'
+export type { SeriesDurationFormatOptions } from './mappers'
 export {
   buildDefaultArrayItem,
   buildDefaultGeneratorParameters,
@@ -32,8 +46,12 @@ export {
   extractRecipeReferencedDatasetIds,
   findDescendantDatasetIds,
   readDataReferenceConstraint,
+  validateDailySchedulePeriods,
+  validateGeneratorParameterSemantics,
+  validatePeriodMultipleOfSource,
 } from './generatorDag'
 export type {
+  DailyScheduleCheckResult,
   DataReferenceSchemaConstraint,
   SelectableColumnOption,
   StaticOutputPreview,

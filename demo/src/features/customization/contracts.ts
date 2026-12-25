@@ -76,22 +76,16 @@ export interface DeviceSummaryPortDto {
 
 export interface DeviceSummaryPropertyDto {
   id: string
-  value: unknown
+  value: number | boolean | string | null
   unit?: string | null
+  role?: 'sizing' | 'technical' | 'constant'
   label?: string | Record<string, string> | null
-}
-
-export interface DeviceSummarySeedDatasetDto {
-  path: string
-  kind?: 'price_series' | 'device_data'
-  resolution?: string | null
-  point_count?: number | null
-  unit?: string | null
-  columns?: Array<{ name: string; unit?: string | null }>
 }
 
 export interface DeviceSummaryEconomicsDto {
   currency?: string
+  quote_region?: string | null
+  price_basis?: string | null
   construction?: Array<{
     id: string
     fixed?: { value: string; unit: string } | null
@@ -123,8 +117,8 @@ export interface DeviceSummaryDto {
   ports?: DeviceSummaryPortDto[]
   key_properties?: DeviceSummaryPropertyDto[]
   has_economics?: boolean
-  economics_summary?: DeviceSummaryEconomicsDto | null
-  seed_datasets?: DeviceSummarySeedDatasetDto[]
+  supported_regions?: string[]
+  regional_economics_summary?: Record<string, DeviceSummaryEconomicsDto> | null
 }
 
 /** 本地生态制品条目(对应 backend serialize_artifact)。 */
@@ -149,7 +143,6 @@ export interface LocalArtifactDto {
     has_economics?: boolean
     names?: Record<string, string>
     device_summary?: DeviceSummaryDto
-    seed_datasets?: DeviceSummarySeedDatasetDto[]
     indicators?: PluginIndicatorDto[]
     factor_presets?: PluginFactorPresetDto[]
     parameter_presets?: PluginParameterPresetDto[]
@@ -181,19 +174,11 @@ export interface DeviceModelValidateResponseDto {
   has_economics?: boolean
   receipt?: Record<string, unknown>
   device_summary?: DeviceSummaryDto
-  seed_datasets?: DeviceSummarySeedDatasetDto[]
 }
 
 /** 本地生态列表响应(GET /api/ecosystem/artifacts)。 */
 export interface ArtifactListResponseDto {
   items: LocalArtifactDto[]
-}
-
-/** 本地设备模型导入请求(POST /api/ecosystem/device-models/import)。 */
-export interface DeviceModelImportRequestDto {
-  yaml_text: string
-  revision?: number
-  source_origin?: 'local_upload' | 'offline_import'
 }
 
 /** 本地设备模型导出响应(GET /api/ecosystem/device-models/{id}/export)。 */

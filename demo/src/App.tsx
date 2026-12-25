@@ -6,14 +6,13 @@
  *   /               项目列表
  *   /projects/:id   项目工作台
  *   /admin/users    账号管理(管理员)
- *   /admin/audit    审计日志(管理员,只读)
  *   /settings       系统设置(管理员)
  *   /help/*         帮助中心(一級菜单最后一项, 在应用外壳内)
  *   *               404
  *
  * 页面组件约定(路径即约定,不得改名):
  *   src/pages/LoginPage.tsx         默认导出登录组件
- *   src/pages/ProjectListPage.tsx   默认导出项目列表组件
+ *   src/pages/ProjectsPage.tsx      默认导出项目列表组件
  *   src/pages/WorkbenchPage.tsx     默认导出工作台组件(useParams 取 :id)
  *   src/pages/HelpPage.tsx          默认导出帮助中心组件
  *   src/pages/SettingsPage.tsx      默认导出设置组件
@@ -37,6 +36,8 @@ import {
 } from 'react-router-dom'
 
 import { getMe, logout, refreshSession, startSessionActivity } from './features/auth'
+import { getSystemUpdateStatus } from './features/admin'
+import type { SystemUpdateStatusDto } from './features/admin'
 import { hasSession, setUnauthorizedHandler } from './shared/http'
 import { BrandMark } from './components/BrandMark'
 import { DemoBanner } from './demo/DemoBanner'
@@ -63,8 +64,9 @@ function lazyPage(name: string) {
 }
 
 const LoginPage = lazyPage('LoginPage')
-const ProjectListPage = lazyPage('ProjectListPage')
+const ProjectsPage = lazyPage('ProjectsPage')
 const WorkbenchPage = lazyPage('WorkbenchPage')
+const HelpPage = lazyPage('HelpPage')
 const SettingsPage = lazyPage('SettingsPage')
 const AdminUsersPage = lazyPage('AdminUsersPage')
 const CustomizationPage = lazyPage('CustomizationPage')
@@ -114,6 +116,14 @@ function AppShell() {
   const [userLoaded, setUserLoaded] = useState(false)
   const [logoutError, setLogoutError] = useState<string | null>(null)
   const [sessionError, setSessionError] = useState<string | null>(null)
+  const [updateBanner, setUpdateBanner] = useState<SystemUpdateStatusDto | null>(null)
+  const [dismissedUpdateTag, setDismissedUpdateTag] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem('pies.dismissed_update_tag') || ''
+    } catch {
+      return ''
+    }
+  })
 
   // 会话失效(401)统一处理:清除会话并跳转登录页
   useEffect(() => {
@@ -151,6 +161,41 @@ function AppShell() {
   }, [])
 
   const isAdmin = userLoaded ? currentUser?.role === 'admin' : null
+
+  // 仅交互式管理员在后台低频检测新版本（断网或失败静默忽略，不打扰业务操作）
+  useEffect(() => {
+    if (isAdmin !== true) return
+    let cancelled = false
+    getSystemUpdateStatus()
+      .then((res) => {
+        if (!cancelled && res.update_available && res.latest_tag) {
+          setUpdateBanner(res)
+        }
+      })
+      .catch(() => {
+        // 离线/内网静默容错
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isAdmin])
+
+  const handleDismissUpdate = (tag: string) => {
+    setDismissedUpdateTag(tag)
+    try {
+      window.localStorage.setItem('pies.dismissed_update_tag', tag)
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  const showUpdateBanner =
+    isAdmin === true &&
+    updateBanner !== null &&
+    updateBanner.update_available &&
+    Boolean(updateBanner.latest_tag) &&
+    updateBanner.latest_tag !== dismissedUpdateTag &&
+    location.pathname !== '/settings'
 
   const handleLogout = () => {
     setLogoutError(null)
@@ -191,24 +236,12 @@ function AppShell() {
           <NavLink to="/settings" className="ies-topbar__link">
             {t('ies.nav.settings')}
           </NavLink>
-          <a
-            href={locale === 'zh' ? 'https://pies.maopao.fun/zh/user-guide/' : 'https://pies.maopao.fun/en/user-guide/'}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ies-topbar__link"
-          >
+          <NavLink to="/help" className="ies-topbar__link">
             {t('ies.nav.help')}
-          </a>
+          </NavLink>
         </nav>
         <div className="ies-topbar__spacer" />
         <div className="ies-topbar__actions">
-          <a
-            href={locale === 'zh' ? 'https://pies.maopao.fun/zh/' : 'https://pies.maopao.fun/en/'}
-            className="ies-btn ies-btn--ghost ies-btn--sm"
-            style={{ textDecoration: 'none' }}
-          >
-            {locale === 'zh' ? '官网与安装' : 'Docs & Install'}
-          </a>
           <Button variant="ghost" size="sm" onClick={toggleLocale} aria-label={t('ies.nav.language')}>
             {locale === 'zh' ? 'EN' : '中文'}
           </Button>
@@ -223,7 +256,36 @@ function AppShell() {
         <div className="ies-content">
           {logoutError !== null ? <Alert variant="error">{logoutError}</Alert> : null}
           {sessionError !== null ? <Alert variant="error">{sessionError}</Alert> : null}
-          <Outlet context={{ isAdmin }} />
+          {showUpdateBanner && updateBanner?.latest_tag ? (
+            <div className="ies-update-banner" data-testid="system-update-banner">
+              <Alert variant="info">
+                <div className="ies-update-banner__row">
+                  <span>
+                    {locale === 'zh'
+                      ? `发现 pIES 新版本 ${updateBanner.latest_tag}（当前 v${updateBanner.current_version}），可前往系统设置查看详情并一键升级。`
+                      : `A new pIES release ${updateBanner.latest_tag} is available (current v${updateBanner.current_version}). Open Settings to view details and upgrade.`}
+                  </span>
+                  <div className="ies-update-banner__actions">
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => navigate('/settings#system-update')}
+                    >
+                      {locale === 'zh' ? '前往设置更新' : 'Open Update Settings'}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleDismissUpdate(updateBanner.latest_tag!)}
+                    >
+                      {locale === 'zh' ? '忽略此版本' : 'Dismiss'}
+                    </Button>
+                  </div>
+                </div>
+              </Alert>
+            </div>
+          ) : null}
+          <Outlet context={{ isAdmin, currentUser }} />
         </div>
       </main>
     </div>
@@ -249,7 +311,7 @@ export default function App() {
     <>
       <DemoBanner />
       <Suspense fallback={<PageLoading />}>
-        <Routes>
+      <Routes>
         <Route
           path="/login"
           element={
@@ -266,11 +328,10 @@ export default function App() {
             </RequireAuth>
           }
         >
-          <Route path="/" element={<ProjectListPage />} />
+          <Route path="/" element={<ProjectsPage />} />
           {/* 自定义: 用户模型模板管理(一级菜单) */}
           <Route path="/custom" element={<CustomizationPage />} />
           <Route path="/custom/artifacts/:kind/:artifactId" element={<ArtifactDetailPage />} />
-          <Route path="/customization" element={<Navigate to="/custom" replace />} />
           <Route path="/projects/:id/*" element={<WorkbenchPage />} />
           <Route
             path="/admin/users"
@@ -280,31 +341,12 @@ export default function App() {
               </RequireAdmin>
             }
           />
-          <Route
-            path="/admin"
-            element={
-              <RequireAdmin>
-                <Navigate to="/custom?tab=admin" replace />
-              </RequireAdmin>
-            }
-          />
-          <Route
-            path="/admin/ecosystem"
-            element={
-              <RequireAdmin>
-                <Navigate to="/custom?tab=admin" replace />
-              </RequireAdmin>
-            }
-          />
-          <Route
-            path="/admin/audit"
-            element={
-              <RequireAdmin>
-                <Navigate to="/settings?tab=audit" replace />
-              </RequireAdmin>
-            }
-          />
           <Route path="/settings" element={<SettingsPage />} />
+          {/* 帮助中心(一級菜单最后一项, 在应用外壳内, 无需返回应用按钮)。
+              RR-P2-10: 显式 lang/pageId 段路由 */}
+          <Route path="/help" element={<HelpPage />} />
+          <Route path="/help/:lang" element={<HelpPage />} />
+          <Route path="/help/:lang/:pageId" element={<HelpPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />

@@ -84,7 +84,7 @@ description: 涵盖 pIES 个人设置、MCP 协同凭证签发与权限隔离、
 
 ### 3.2 版本升级、`v2.0.0` 官方套件增量收敛与离线补传
 
-- **系统升级前准备**：升级服务端代码或执行 `pies-ops upgrade` 前，务必先在工作台排空所有 `queued` / `running` / `cancelling` 在途任务；历史已封存结果证据始终原样只读保留、绝不重写。推荐使用 `scripts/pies-ops.sh` / `scripts/pies-ops.ps1` 自动完成停写备份、镜像打标与健康检查（详见 [安装部署指南 · 第 7.2 节](/zh/getting-started/installation#backup-restore-ops)）。
+- **系统升级前准备**：升级服务端代码或执行 `pies-ops upgrade` 前，务必先在工作台排空所有 `queued` / `running` / `cancelling` 在途任务；历史已封存结果证据始终原样只读保留、绝不重写。推荐使用 `scripts/pies-ops.sh` / `scripts/pies-ops.ps1` 自动完成停写备份、镜像打标与健康检查（详见 [安装部署指南 · 第 4 节](/zh/getting-started/installation#backup-restore-ops)）。
 - **`v2.0.0` 启动期增量官方套件收敛**：升级主程序镜像冷启动时，系统会自动比对 `/app/official-suite/manifest.json` 声明的 `(version/revision, compatibility.pies)`，增量安装新增官方制品并刷新变动的活跃内置制品，同时严格遵守三条底线：**① 绝不复活**管理员已显式禁用的官方制品（记录于 `official_suite.disabled_official_ids`）；**② 绝不覆盖**管理员通过本地上传或在线市场替换的非内置制品；**③ 逐用户保留**各成员既有的设备与插件启用偏好。升级完成后可核对 `GET /api/admin/health` 中的 `official_suite.synced_pies_version` 与 `incompatible_artifacts`。
 
 | 运行环境 | 官方插件升级路径 |

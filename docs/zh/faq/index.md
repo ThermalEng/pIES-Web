@@ -21,19 +21,19 @@ description: pIES 安装部署、登录与项目基线、系统建模与设备�
   2. 直接为 pIES 更换端口（例如 `8081`）：Linux / macOS 重跑 `bash scripts/install.sh --port 8081`，Windows 重跑 `.\scripts\install.ps1 -Port 8081`；也可在 `.env` 修改 `PIES_PORT=8081` 与 `PIES_APP_URL=http://localhost:8081` 后执行 `docker compose up -d`。
   3. 端口优先级恒为：**命令行参数 ＞ `PIES_PORT` ＞ `.env` ＞ 默认 `8080`**。
 
-### Q2：首次安装为什么需要等待 2–5 分钟才能打开页面？
+### Q2：首次安装需要多久才能打开页面？
 
-- **原因**：首次冷启动不仅要拉取 `postgres:16-alpine`、`redis:7-alpine` 与 Python/Node 基础镜像，还需自动构建通用插件基础镜像 `pies-plugin-base:latest`，并在隔离容器内完成全套官方求解与评价插件的构建及 `--network=none` 自检。
-- **解决步骤**：耐心等待脚本轮询 `/api/readyz`（最长等待 `360 秒`），或执行 `docker compose logs -f backend job_runner` 查看进度。完成首次构建后，日常 `docker compose up -d` 重启仅需数秒。
+- **原因**：默认**预构建多架构镜像模式**直接拉取现成的应用与 `pies-plugin-base` 镜像，通常仅需 **30–60 秒** 即可就绪；若显式传入 `--source` 走源码构建模式，则首次冷启动需拉取基础镜像并编译官方求解与评价插件，通常耗时 **2–5 分钟**。
+- **解决步骤**：耐心等待脚本轮询 `/api/readyz`（最长等待 `360 秒`），或执行 `docker compose logs -f backend job_runner` 查看进度。完成首次启动后，日常 `docker compose up -d` 重启仅需数秒。
 
-### Q3：升级代码并重建容器后，官方插件如何更新？
+### Q3：升级代码或镜像后，官方插件如何更新？
 
 - **原因与机制**：自 `v2.0.0` 起，主程序冷启动会执行官方内置套件**增量收敛**：自动安装新增官方制品并刷新变动的活跃内置制品，同时**绝不复活**管理员已禁用的官方制品、**绝不覆盖**管理员本地上传或在线市场替换的非内置制品，并逐用户保留既有启用偏好。管理员可通过 `GET /api/admin/health` 的 `official_suite` 字段只读查看同步状态。
 - **解决步骤**：
-  1. 升级前先排空所有 `queued` / `running` / `cancelling` 在途任务（历史已封存结果只读保留，不受影响），推荐直接使用 `bash scripts/pies-ops.sh upgrade --tag v2.0.0 --auto-rollback`（Windows 使用 `scripts/pies-ops.ps1 upgrade -Tag v2.0.0 -AutoRollback`）完成停写备份与升级。
-  2. **手动或离线补传（按需）**：联网实例也可在 **「扩展中心 → 市场与已安装」** 手动升级（如 `ies.generator.highs_milp@1.3.1`）；若需离线提取单独导入，可运行：
+  1. 升级前先排空所有 `queued` / `running` / `cancelling` 在途任务（历史已封存结果只读保留，不受影响）。**预构建镜像模式（默认）**可直接在网页端 **「系统设置 → 系统版本与更新」** 一键升级，或在终端免 Git 执行 `bash scripts/pies-ops.sh upgrade --tag <新版本标签|latest> --auto-rollback`（Windows：`powershell -ExecutionPolicy Bypass -File .\scripts\pies-ops.ps1 upgrade -Tag <新版本标签|latest> -AutoRollback`）；**源码构建模式**使用 `--branch master --auto-rollback`（`-Branch master -AutoRollback`）。如需手动回滚可执行 `bash scripts/pies-ops.sh rollback`（Windows：`powershell -ExecutionPolicy Bypass -File .\scripts\pies-ops.ps1 rollback`）。
+  2. **手动或离线补传（按需）**：联网实例也可在 **「扩展中心 → 市场与已安装」** 手动升级（如 `ies.generator.highs_milp@1.4.1`）；若需离线提取单独导入，可运行：
      ```bash
-     docker compose cp backend:/app/official-suite/ies.generator.highs_milp-1.3.1.algorithm.zip ./
+     docker compose cp backend:/app/official-suite/ies.generator.highs_milp-1.4.1.algorithm.zip ./
      ```
      进入 **「扩展中心 → 我的创作/草稿」** 上传该 ZIP（如开启审批需由管理员在 **「扩展中心 → 源与审批」** 批准），构建就绪后在各项目 **「计算配置」** 中重新选中新版引用并保存。
 
@@ -45,7 +45,7 @@ description: pIES 安装部署、登录与项目基线、系统建模与设备�
 ### Q5：如何完整备份与恢复数据？是否有内置一键回滚工具？
 
 - **原因与机制**：网页界面不提供在线备份按键，且单独复制数据库或单独复制文件夹无法保证一致状态。
-- **解决步骤**：`v2.0.0` 已内置跨平台单机一致性一键运维工具 **`scripts/pies-ops.sh`**（Linux / macOS）与 **`scripts/pies-ops.ps1`**（Windows），支持 `backup`、`verify`、`restore`（单事务 PostgreSQL 还原）、`upgrade` 与 `rollback`（复用 `pies-rollback-*` 应用及已就绪插件镜像标签），生成互通的 `ies.ops-backup@1.0.0` 归档包。完整命令与 `rollback` / `restore` 边界说明请查阅 [安装部署指南 · 第 7.2 节](/zh/getting-started/installation#backup-restore-ops)。
+- **解决步骤**：`v2.0.0` 已内置跨平台单机一致性一键运维工具 **`scripts/pies-ops.sh`**（Linux / macOS）与 **`scripts/pies-ops.ps1`**（Windows），支持 `backup`、`verify`、`restore`（单事务 PostgreSQL 还原）、`upgrade` 与 `rollback`（复用 `pies-rollback-*` 应用及已就绪插件镜像标签），生成互通的 `ies.ops-backup@1.0.0` 归档包。完整命令与 `rollback` / `restore` 边界说明请查阅 [安装部署指南 · 第 4 节](/zh/getting-started/installation#backup-restore-ops)。
 
 ---
 
@@ -104,15 +104,15 @@ description: pIES 安装部署、登录与项目基线、系统建模与设备�
 
 ## 4. 数据管理与生成器 DAG
 
-### Q15：拖入自带示例数据的设备时弹出未绑定提示（`unbound_notices`），或在「数据管理」里找不到刚导入的数据集怎么办？
+### Q15：导入历史设备包自带示例数据时弹出未绑定提示（`unbound_notices`），或在「数据管理」里找不到刚导入的数据集怎么办？
 
-- **原因**：当设备原型包自带的示例序列分辨率（如 `15min`）与当前项目基线（如 `1h`）不一致时，pIES **绝不静默重采样**，而是按原分辨率将序列入库至 **「数据管理」**、保持设备端口槽位未绑定并在顶部显示 `unbound_notices` 提醒。同时，**「数据管理」列表默认勾选「隐藏分辨率不匹配的数据」**。
-- **解决步骤**：在 **「数据管理」** 取消勾选 **「隐藏分辨率不匹配的数据」**（或当列表为空时点击 **「显示全部数据」**），即可看到带分辨率警示标记的原始数据；可插入官方重采样生成器 `ies.data_generator.resample@1.0.0` 将其重采样至项目分辨率，或上传/生成匹配分辨率的数据集后在设备侧栏 **「物理参数」** 重新绑定。
+- **原因**：自 `v2.0.0`（官方设备 `r4`）起，`.device.zip` 已禁止携带包内 `data/*.csv`；若导入旧版历史数据包或手动上传的 `data_raw` 序列分辨率（如 `15min`）与当前项目基线（如 `1h`）不一致，pIES **绝不静默重采样**，而是按原分辨率将序列入库至 **「数据管理」**、保持设备端口槽位未绑定并在顶部显示 `unbound_notices` 提醒。同时，**「数据管理」列表默认勾选「隐藏分辨率不匹配的数据」**。
+- **解决步骤**：在 **「数据管理」** 取消勾选 **「隐藏分辨率不匹配的数据」**（或当列表为空时点击 **「显示全部数据」**），即可看到带分辨率警示标记的原始数据；可插入官方重采样生成器 `ies.data_generator.resample@2.0.0` 将其重采样至项目分辨率并输出 `data_full`（统一 `ies.device-data@1.0.0`），或上传/生成匹配分辨率的数据集后在设备侧栏 **「物理参数」** 重新绑定。
 
 ### Q16：为什么上传的 `data_raw` 模式数据集无法在「系统建模」的设备端口下拉框里选择？
 
 - **原因**：`data_raw` 属于原始数据接入模式，设计定位为**仅作数据生成器（`data_generator`）的上游输入源**，禁止直接绑定到物理设备端口，以确保计算期输入均经过严格的步长与完整性处理。
-- **解决步骤**：进入 **「数据管理」** 点击 **「插入数据生成器」**（如重采样 `resample`、外推 `naive` 等）引用该 `data_raw` 数据集，点击 **「重新生成全部」** 物化出 `data_repeat` 或 `data_full` 标准化数据集后，再到设备侧栏绑定。
+- **解决步骤**：进入 **「数据管理」** 点击 **「生成数据序列」**（如重采样 `resample@2.0.0`、周期循环展开 `naive@2.0.0`、12 月典型日分时电价展开 `monthly_tou@2.0.0`、公式合成 `formula@1.0.0` 等）引用该 `data_raw` 数据集，点击 **「重新生成全部」** 物化出 `data_full` 标准化数据集（统一 `ies.device-data@1.0.0`；原 `data_repeat` 已在 `v2.0.0` 退役）后，再到设备侧栏绑定。
 
 ### Q17：保存生成器配方报 `400 DATA-DAG-001`，或者删除旧数据集被 `409 DATA-DAG-002` 拦截怎么处理？
 
@@ -126,10 +126,10 @@ description: pIES 安装部署、登录与项目基线、系统建模与设备�
 - **原因**：保存数据生成器配方只登记依赖与参数，**不会立即在后台运行容器**；若生成器尚未执行（「未生成」）或上游数据集已更新（「待重新生成」），提交计算闸门会拦截过时数据以保证结果可复现。
 - **解决步骤**：前往 **「数据管理」** 点击顶部 **「重新生成全部」**，等待所有生成器状态变为 **「已同步」** 且质量检查正常后，再返回「任务中心」提交计算。
 
-### Q19：为什么上传 366 天（8,784 行）的 `data_repeat` CSV 会校验失败？闰年 2 月 29 日怎么处理？
+### Q19：为什么 `v2.0.0` 不再支持 `data_repeat` 和 `monthly_daily`？典型年数据与闰年 2 月 29 日怎么处理？
 
-- **原因**：`data_repeat` 模式严格执行**固定周期纯取模循环**，仅接受完整 **1 天、1 周或 365 天（平年）** 点数（例如 `1h` 分辨率下仅允许 `24`、`168` 或 `8,760` 行），用于平年循环基线；而包含公历闰年（2 月 29 日，如 2028 年共 366 天）的多年度序列需严格对齐项目公历。
-- **解决步骤**：对于需对齐闰年日历或含逐年增长的场景，请使用 **`data_full`** 模式（由官方或自定义 `data_generator` 按项目起始年自动展开闰年全周期步数，或上传覆盖完整运营期总步数的 `data_full` CSV）。
+- **原因**：`v2.0.0` 已正式退役 `data_repeat`、`ies.price-series` 与 `monthly_daily`，统一收敛为「`data_raw` 原始暂存 → 数据生成器展开 → `data_full` 统一 `ies.device-data@1.0.0`」单轨管线，以彻底消除平年取模循环与公历闰年（2 月 29 日，如 2028 年共 366 天）对齐之间的步长歧义。
+- **解决步骤**：请将典型日、典型周、365 天典型年或 12 个月分时电价表按 `data_raw` 模式上传，再插入对应官方生成器（如 `ies.data_generator.naive@2.0.0`、`ies.data_generator.monthly_tou@2.0.0`、`ies.data_generator.tou_tariff@3.0.0`、`ies.data_generator.seasonal_joint@2.0.0`、`ies.data_generator.resample@2.0.0`），由平台按项目起始年自动展开为覆盖完整运营期（含闰年 2 月 29 日）的 **`data_full`** 数据集；也可直接上传覆盖完整运营期总步数的 `data_full` CSV。
 
 ### Q20：删除某个数据集时提示被「计算配置」引用（`409 DATA-DAG-002`）怎么办？
 
@@ -153,7 +153,7 @@ description: pIES 安装部署、登录与项目基线、系统建模与设备�
 ### Q22：配置按月梯度计价（`monthly_tiered`）后求解速度变得很慢怎么办？
 
 - **原因**：在按公历自然月累计计费（`monthly_tiered`）中，**递减购入（用量越高单价越低）或递增外售**属于**非凸分段线性**计价，会破坏线性规划松弛的紧度并引入大量二元分段决策变量，从而显著拖慢通用 MILP 求解器。
-- **解决步骤**：常规多年度规划优先选用**单调递增购入凸阶梯**或分时电价（`time_series` / `monthly_daily`）；若确需评估非凸阶梯，建议缩短规划周期、降低分辨率或在 **「计算配置」** 适当调高 `时间限制（秒）` 后再提交。
+- **解决步骤**：常规多年度规划优先选用**单调递增购入凸阶梯**或分时电价（`time_series`：直绑 `data_full` 统一 `ies.device-data@1.0.0` 价格列；12 月典型日表经 `monthly_tou@2.0.0` 展开）；若确需评估非凸阶梯，建议缩短规划周期、降低分辨率或在 **「计算配置」** 适当调高 `时间限制（秒）` 后再提交。
 
 ### Q23：含储能的优化算例为什么迭代缓慢，甚至出现“低谷买电同时上网套利”振荡？
 
@@ -173,7 +173,7 @@ description: pIES 安装部署、登录与项目基线、系统建模与设备�
 ### Q25：新建项目进入「校验」为什么提示「计算配置未保存（无默认配置可用）」？
 
 - **原因**：为防止工程师在不自知的情况下套用默认求解器或精度等级，新建项目的 **「计算配置」默认处于空白未保存状态**。
-- **解决步骤**：打开左侧 **「参数设定 → 计算配置」**，显式选择 `计算模式`（如 `planning`）、`求解包生成器`（如 `ies.generator.highs_milp@1.3.1`）、`求解器`（如 `ies.solver.highs@1.16.1`）、`并联评价器`（如 `[ies.evaluator.finance@1.2.0]`）、`计算精度`、`时间限制（秒）` 与 `输出请求`，点击 **「保存计算配置」** 后再前往 **「校验」**。
+- **解决步骤**：打开左侧 **「参数设定 → 计算配置」**，显式选择 `计算模式`（如 `planning`）、`求解包生成器`（如 `ies.generator.highs_milp@1.4.1`）、`求解器`（如 `ies.solver.highs@1.16.2`）、`并联评价器`（如 `[ies.evaluator.finance@1.3.1]`）、`计算精度`、`时间限制（秒）` 与 `输出请求`，点击 **「保存计算配置」** 后再前往 **「校验」**。
 
 ### Q26：长周期算例遇到超时、内存耗尽（OOM）或单个评价器失败怎么处理？能只重跑评价器吗？
 
@@ -194,14 +194,14 @@ description: pIES 安装部署、登录与项目基线、系统建模与设备�
   2. **单位量纲不兼容**：常数值单位或数据集列单位与绑定端口的物理聚合量相乘后，不等于目标结果量纲（例如电力端口按步积分得 `kW × h = kWh`，必须搭配 `kgCO2/kWh`、`tCO2/MWh` 等兼容单位才能产出 `kgCO2`）；
   3. **数据集列缺失或模式非法**：所选动态数据集列已被替换、重命名，或在 YAML 中直接引用了原始未对齐的 `data_raw` 数据集；
   4. **重复绑定同一目标**：对声明了唯一性约束的绑定列表重复选择了同一个设备或端口。
-- **解决步骤**：打开 **「参数设定 → 计算配置」**，对照报错给出的字段路径，重新选择有效的画布设备/端口、选用量纲匹配的 **「参考因子预设」** 或修正单位，或切换为合规的 `data_repeat` / `data_full` / `price_series` 数据集列，点击右上角 **「保存计算配置」** 后再回 **「校验」** 页重检。
+- **解决步骤**：打开 **「参数设定 → 计算配置」**，对照报错给出的字段路径，重新选择有效的画布设备/端口、选用量纲匹配的 **「参考因子预设」** 或修正单位，或切换为合规的 `data_full` 数据集列（统一 `ies.device-data@1.0.0`，同时承载运行数据与时变价格），点击右上角 **「保存计算配置」** 后再回 **「校验」** 页重检。
 
 ### Q29：如何给碳排等评价器配置动态逐时因子（例如分时电网边际碳排放因子），以及为什么原始导入的数据集（`data_raw`）不能直接选用？
 
-- **为什么不能直接选 `data_raw`**：与系统建模设备端口同理（参见 **Q16**），`data_raw` 仅用于存放尚未经过步长对齐和闰年展开的原始采集数据，只能作为上游输入交给 **数据生成器（`data_generator`）** 加工。为保证评价期逐时计算步与项目公历严格对齐，计算配置中的 **「动态数据集列」** 下拉框会自动过滤掉 `data_raw` 与量纲不匹配的列，仅列出可直接用于求解与评价的 `data_repeat`、`data_full` 或 `price_series` 数据集列。
+- **为什么不能直接选 `data_raw`**：与系统建模设备端口同理（参见 **Q16**），`data_raw` 仅用于存放尚未经过步长对齐和闰年展开的原始采集数据，只能作为上游输入交给 **数据生成器（`data_generator`）** 加工。为保证评价期逐时计算步与项目公历严格对齐，计算配置中的 **「动态数据集列」** 下拉框会自动过滤掉 `data_raw` 与量纲不匹配的列，仅列出可直接用于求解与评价的 `data_full` 数据集列（统一 `ies.device-data@1.0.0`；原 `data_repeat` 与 `ies.price-series` 已退役）。
 - **动态逐时因子配置步骤**：
-  1. 在 **「数据管理」** 准备好包含排放因子列（单位如 `kgCO2/kWh` 或 `tCO2/MWh`）的 `data_repeat`、`data_full` 或 `price_series` 数据集（若原始数据为 `data_raw`，先通过 `resample` / `naive` 等数据生成器生成并确认状态为 **「已同步」** / **「质量良好」**）；
-  2. 前往 **「参数设定 → 计算配置」**，添加或展开支持参数绑定的评价器（如 `ies.evaluator.carbon_reliability@1.1.0`），点击 **「+ 添加一项」** 选定目标端口（如 `grid.electricity_import`）；
+  1. 在 **「数据管理」** 准备好包含排放因子列（单位如 `kgCO2/kWh` 或 `tCO2/MWh`）的 `data_full` 数据集（若原始数据为 `data_raw`，先通过 `resample@2.0.0` / `naive@2.0.0` 等数据生成器生成并确认状态为 **「已同步」** / **「质量良好」**）；
+  2. 前往 **「参数设定 → 计算配置」**，添加或展开支持参数绑定的评价器（如 `ies.evaluator.carbon_reliability@1.3.0`），点击 **「+ 添加一项」** 选定目标端口（如 `grid.electricity_import`）；
   3. 在该绑定行将 **「因子来源」** 从 **「常数值」** 切换为 **「动态数据集列」**，从已自动筛选好的下拉框中选择对应的动态碳因子列并点击 **「保存计算配置」**（详见 [第 4 章：计算配置](/zh/user-guide/calculation-configuration)）。
 
 ---
@@ -233,7 +233,7 @@ description: pIES 安装部署、登录与项目基线、系统建模与设备�
 | 上传类型 | 压缩包 / 文件大小上限 | 解压后体积上限 | 归档条目数上限 | 结构要点 |
 | :--- | ---: | ---: | ---: | :--- |
 | `.device.yaml` 单文件 | `2 MiB` | — | — | 遵循严格 YAML 1.2 安全子集 |
-| `.device.zip` 设备原型包 | `16 MiB` | `64 MiB` | `200` 条 | 含设备 YAML、`meta.yaml` 与可选 `data/*.csv` |
+| `.device.zip` 设备原型包 | `16 MiB` | `64 MiB` | `200` 条 | 含设备 YAML 与可选 `meta.yaml`（`v2.0.0` 已禁止携带 `data/*.csv`） |
 | `.algorithm.zip` 插件包 | `50 MiB` | `200 MiB` | `1,000` 条 | **`plugin.yaml` 必须直接位于 ZIP 根目录** |
 
 - **解决步骤**：若校验报错路径或大小超限，请确认打包时不要在最外层多套一层文件夹，并剔除 `.git`、`__pycache__` 或冗余大文件后再压缩上传（详见 [设备模型与插件入门](/zh/developer/models-and-plugins)）。

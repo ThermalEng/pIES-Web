@@ -23,9 +23,6 @@ export {
   deviceFromDraft,
   isValidDeviceId,
   modelSectionFromView,
-  numberInRange,
-  parseFiniteNumber,
-  validRangeFromServer,
 } from './mappers'
 export type {
   ClonePrototypePayloadDto,
@@ -34,6 +31,5 @@ export type {
   DraftDeviceDto,
   DuplicateDevicePayloadDto,
   SaveDeviceToLibraryRequestDto,
-  UnboundSeedNoticeDto,
   ValidRangeDto,
 } from './contracts'

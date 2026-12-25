@@ -1,0 +1,62 @@
+{
+  "run": "Run 2 (PyPSA/EU params, es-6 p.18-20): 10 MW / 20 MWh Battery (0.9x0.9, 300€/kW+200€/kWh) vs German 8,760 h Spot",
+  "currency_note": "Executed with USD as strict 1:1 numerical proxy for EUR.",
+  "pdf_reference": {
+    "source": "es-6-storage.pdf p.18-20 (Budischak et al. 2012 / 2030) & es-11 p.19/61",
+    "model_rte_pct": 81.0,
+    "capex_eur": 7000000.0,
+    "es6_p20_note": "es-6 p.20 states 200 cycles/a, 2h battery (700 EUR/kW = 350 EUR/kWh, 10%/a fixed = 35 EUR/kWh/a -> 35/200 = 0.175 EUR/kWh = 175 EUR/MWh; PDF printed 22.5 due to missing 1000x unit conversion on 0.175? Actually (20+15)/200 = 0.175 EUR/kWh = 175 EUR/MWh!)"
+  },
+  "math_status": "solved",
+  "relative_gap": 0.0,
+  "timings_s": {
+    "generator": 2.433,
+    "solver": 9.143,
+    "result_adapter": 1.899,
+    "finance_evaluator": 0.276,
+    "total": 13.839
+  },
+  "price_profile_stats": {
+    "mean_eur_per_mwh": 66.76,
+    "min_eur_per_mwh": -60.0,
+    "max_eur_per_mwh": 222.89,
+    "negative_hours": 645,
+    "negative_share_pct": 7.36,
+    "evening_peak_mean_eur_mwh": 116.76,
+    "midday_mean_eur_mwh": 22.68
+  },
+  "year1_dispatch": {
+    "charge_mwh": 18563.09,
+    "discharge_mwh": 15036.1,
+    "dis_over_chg_pct": 81.0,
+    "initial_stored_mwh": 0.0,
+    "end_stored_mwh": 0.0,
+    "full_equivalent_cycles_nom20": 751.8,
+    "neg_price_charge_mwh": 4128.02,
+    "neg_price_charge_share_pct": 22.24,
+    "neg_price_reverse_revenue_eur": 83997.78,
+    "avg_charge_price_eur_mwh": 26.16,
+    "avg_discharge_price_eur_mwh": 99.97,
+    "realized_spread_eur_mwh": 73.81,
+    "annual_arbitrage_margin_eur": 1017571.58,
+    "annual_net_cashflow_after_om_eur": 807571.58
+  },
+  "finance_20y_r7": {
+    "capex_eur": 7000000.0,
+    "annual_om_eur": 210000.0,
+    "npv_20y_r7_eur": 1555424.83,
+    "irr_20y_pct": 9.74,
+    "static_payback_years": 8.67,
+    "lcos_r7_storage_only_eur_mwh": 57.91,
+    "lcos_r7_all_in_eur_mwh": 90.2,
+    "lcos_es6_10pct_fixed_eur_mwh": 46.55
+  },
+  "headline": {
+    "dis_mwh_yr1": 15036.1,
+    "fec_yr1": 751.8,
+    "arb_margin_k_eur": 1017.6,
+    "npv_20y_m_eur": 1.56,
+    "irr_20y_pct": 9.74,
+    "lcos_r7_eur_mwh": 57.91
+  }
+}

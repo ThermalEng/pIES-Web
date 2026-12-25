@@ -74,6 +74,10 @@
       "zh-CN": "设备参数未在设备模型中声明",
       "en-US": "Parameter is not declared in the device model"
     },
+    "ies.diag.asm.input.param_unset": {
+      "zh-CN": "设备 {device} 的参数 {param} 未设置（当前为 null），须填写具体数值或声明为规划变量",
+      "en-US": "Parameter {param} on device {device} is unset (null); specify a concrete value or declare it as a planning variable"
+    },
     "ies.diag.asm.input.port_unfed": {
       "zh-CN": "设备输入端口缺少输入连接",
       "en-US": "Device input port has no incoming connection"
@@ -297,10 +301,6 @@
     "ies.diag.data.dag_cycle": {
       "zh-CN": "数据生成器配方存在自环或循环依赖，请检查上游数据引用。",
       "en-US": "Data generator recipe introduces a self-loop or dependency cycle."
-    },
-    "ies.diag.data.dag_cycle_detected": {
-      "zh-CN": "数据集生成器依赖图存在循环依赖",
-      "en-US": "Cycle detected in dataset generator dependency graph"
     },
     "ies.diag.data.dag_delete_blocked": {
       "zh-CN": "数据集被下游数据生成器引用，无法删除",
@@ -1117,6 +1117,11 @@
       "en-US": "Inspect and fix: Parameter is not declared in the device model.",
       "agent": "Remove undeclared parameter keys or declare them in device properties."
     },
+    "ies.fix.asm.input.param_unset": {
+      "zh-CN": "请为设备 {device} 的参数 {param} 填写具体数值，或在规划配置中将其声明为规划变量。",
+      "en-US": "Enter a concrete value for {device}.{param}, or declare it as a planning variable.",
+      "agent": "Set a finite value for devices.{device}.properties.{param}.value via model.upsert_device, or declare ({device}, {param}) in planning.variables."
+    },
     "ies.fix.asm.input.port_unfed": {
       "zh-CN": "请检查并修正：设备输入端口缺少输入连接。",
       "en-US": "Inspect and fix: Device input port has no incoming connection.",
@@ -1245,7 +1250,7 @@
     "ies.fix.asm.tariff.invalid": {
       "zh-CN": "请检查并修正：能源计费绑定配置无效。",
       "en-US": "Inspect and fix: Invalid energy tariff binding.",
-      "agent": "Check existing device economics.energy_tariffs pricing mode, port, carrier, and price_object_id."
+      "agent": "Check existing device economics.energy_tariffs pricing mode, port, carrier, and dataset_version_id (with optional column)."
     },
     "ies.fix.conn.node_no_incoming": {
       "zh-CN": "若设备依赖太阳辐射等外部环境资源且无需上游连线，可忽略此提示；否则请补全上游能源汇入连接",
@@ -1272,9 +1277,9 @@
       "agent": "Declare a valid physical unit in `# unit.<column>: <unit>` header matching the device port/interface."
     },
     "ies.fix.data.device_data_contract": {
-      "zh-CN": "请参照 ies.device-data / ies.price-series 契约修正 CSV 元数据头、列名、单位与从 0 连续的 step 序列。",
-      "en-US": "Fix CSV metadata headers, column names, units, and contiguous 0-based steps per ies.device-data / ies.price-series contracts.",
-      "agent": "Call get_help_doc(doc_id=\"device-data-csv\") or get_help_doc(doc_id=\"price-series-csv\") and align resolution, units, and contiguous 0-based steps."
+      "zh-CN": "请参照 ies.device-data 契约修正 CSV 元数据头、列名、单位与从 0 连续的 step 序列。",
+      "en-US": "Fix CSV metadata headers, column names, units, and contiguous 0-based steps per the ies.device-data contract.",
+      "agent": "Call get_help_doc(doc_id=\"device-data-csv\") and align resolution, units, and contiguous 0-based steps."
     },
     "ies.fix.data.ts_dup": {
       "zh-CN": "删除重复时间戳行,保留首个",
@@ -1380,9 +1385,9 @@
       "agent": "Match command unit exactly to type.split('.')[0] (one of model, assembly, layout, config, project, task)."
     },
     "ies.fix.proj.create_params": {
-      "zh-CN": "请提供非空项目名称及受支持的币种（CNY 或 USD）。",
-      "en-US": "Provide a non-empty project name and a supported currency (CNY or USD).",
-      "agent": "Pass a non-empty string for name and set currency to \"CNY\" or \"USD\" before retrying create_project."
+      "zh-CN": "请提供非空项目名称及受支持的币种（CNY、USD、EUR、JPY 或 GBP）。",
+      "en-US": "Provide a non-empty project name and a supported currency (CNY, USD, EUR, JPY, or GBP).",
+      "agent": "Pass a non-empty string for name and set currency to one of \"CNY\", \"USD\", \"EUR\", \"JPY\", or \"GBP\" before retrying create_project."
     },
     "ies.fix.proj.device_library_meta": {
       "zh-CN": "请选择契约允许的设备分类（category）与分层（tier）值后重试。",
@@ -1525,7 +1530,7 @@
     "ies.fix.valid.data_fix_binding": {
       "zh-CN": "在系统建模设备侧栏重新选择本项目有效的数据集版本或价格序列",
       "en-US": "Re-select a valid dataset version or price series from this project in System Modeling.",
-      "agent": "Call list_project_datasets to find valid dataset_version_id or price_object_id values in this project, then re-bind via update_project_draft(model.upsert_device)."
+      "agent": "Call list_project_datasets to find valid dataset_version_id values in this project, then re-bind via update_project_draft(model.upsert_device)."
     },
     "ies.fix.valid.data_fix_version": {
       "zh-CN": "修复数据集版本质量问题或重新上传",

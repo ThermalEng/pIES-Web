@@ -9,7 +9,7 @@ description: 基于某脱敏工业园区 25 年（438,288 步 · 30 min）光伏
 
 ::: info 验证环境、计算配置与数据说明
 - **验证环境与运行日期**：所有耗时、内存峰值、求解原解与对账数值均运行于 **`pIES v1.11.0`**，运行日期为 `2026-12-17`（UTC）。
-- **与 `pIES v2.0.0` 的计算核一致性**：`pIES v2.0.0` 沿用完全相同的矩阵生成器（`ies.generator.highs_milp@1.3.1`）、求解器（`ies.solver.highs@1.16.1`）与财务评价器（`ies.evaluator.finance@1.2.0`）计算内核，因此本页全部 25 年（`438,288` 步）物理守恒与财税基准结果在 `v2.0.0` 下保持等价有效（下方历史实测数据仍按真实采集基线 `v1.11.0` 如实标注）。
+- **与 `pIES v2.0.0+` 的版本与契约说明**：本页为历史基线 **`pIES v1.11.0`**（`2026-12-17`）实测报告。自 `pIES v2.0.0+` 起，官方计算套件已升级至 **`ies.generator.highs_milp@1.4.1`**、**`ies.solver.highs@1.16.2`** 与 **`ies.evaluator.finance@1.3.1`**，并退役了 `data_repeat`、`ies.price-series` 与 `monthly_daily`；在 `v2.0.0+` 中复现本算例时，请将原始负荷/光伏与 12 月典型日电价经 `ies.data_generator.naive@2.0.0` / `ies.data_generator.monthly_tou@2.0.0` 展开为全期 `data_full` 模式的统一 `ies.device-data@1.0.0` 数据集。下方历史实测数据、截图与对账表格均严格保留 `v1.11.0` 原始采集口径，未作改写。
 - **官方计算套件**：矩阵生成器 `ies.generator.highs_milp@1.3.1` + 求解器 `ies.solver.highs@1.16.1` + 财务评价器 `ies.evaluator.finance@1.2.0`，统一采用官方默认加速模式 `acceleration.mode = "on_demand_mutex"`、`mode = "planning"`、`precision = "medium"`、`seed = 42`、`outputs = ["solution"]`。
 - **硬件与容器约束**：阶段容器限额 **`16 GiB` 内存 / `8` 核 CPU**，4 组 25 年算例严格串行运行，全程 **0 OOM**。
 - **算例数据说明**：本基准采用经过脱敏处理的工业园区公开验证数据集（文中记为「某工业园区」），完整公开负荷、光伏出力、分时电价与财税参数，支持独立复现核验。

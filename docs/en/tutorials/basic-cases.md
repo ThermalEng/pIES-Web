@@ -6,7 +6,7 @@ description: Complete walkthrough of both official starter packages (Campus PV &
 # Two Starter Case Tutorials
 
 ::: info Guide Scope &amp; Modeling Paradigms
-Built around both official starter packages shipped with **`pIES v2.0.0`** (verified live on `v2.0.0`), this guide walks through pIES's two core planning paradigms side by side: **after-tax NPV maximization** and **total-cost minimization**, covering parameters, objective expressions, and expected financial results. All starter package devices now carry canonical `category` metadata (`boundary` / `generation` / `conversion` / `load`) for out-of-the-box binding with typed evaluators such as `ies.evaluator.carbon_reliability@1.1.0`.
+Built around both official starter packages shipped with **`pIES v2.0.0`** (verified live on `v2.0.0`), this guide walks through pIES's two core planning paradigms side by side: **after-tax NPV maximization** and **total-cost minimization**, covering parameters, objective expressions, and expected financial results. All starter package devices now carry canonical `category` metadata (`boundary` / `generation` / `conversion` / `load`) for out-of-the-box binding with typed evaluators such as `ies.evaluator.carbon_reliability@1.3.0`. (*Note: wall-clock timings such as `5.16 s` / `5.11 s` and UI screenshots reflect the initial baseline capture; current `v2.0.0+` official defaults are `highs_milp@1.4.1`, `highs@1.16.2`, `finance@1.3.1`, and `carbon_reliability@1.3.0`.*)
 :::
 
 ## Side-by-Side Comparison & Downloads
@@ -60,7 +60,7 @@ Case 1 models a **revenue-generating campus multi-energy system**: a newly plann
 
 - **Finance**: References Regional Tax Profile `campus-pv-gas` (`base_year = 2025`, `currency = CNY`, `price_basis = tax_inclusive`, `region = CN-North`, `income_tax.enabled = false`). Defines `cap_equip` (15-year straight-line depreciation, residual ratio `0`, `salvage_recovery = false`) plus `op_elec`, `op_heat`, and `op_maint` (all `0` VAT rate), with empty `finance_overrides`.
 - **Planning Config**: `maximize system.after_tax_npv`; decision variable `pv_cap` → `pv1.rated_capacity_kwp` ∈ `[50, 200] kWp`; no extra constraints.
-- **Calc Config**: `mode = planning`, `generator = ies.generator.highs_milp@1.3.1`, `solver = ies.solver.highs@1.16.1`, `evaluators = [ies.evaluator.finance@1.2.0]`, `precision = medium`, `time_limit_seconds = 600`, `outputs = ["solution"]`.
+- **Calc Config (current `v2.0.0+` official suite)**: `mode = planning`, `generator = ies.generator.highs_milp@1.4.1`, `solver = ies.solver.highs@1.16.2`, `evaluators = [ies.evaluator.finance@1.3.1]`, `precision = medium`, `time_limit_seconds = 600`, `outputs = ["solution"]`.
 
 ### 1.4 Walkthrough & Annotated Views
 
@@ -97,7 +97,7 @@ Case 1 models a **revenue-generating campus multi-energy system**: a newly plann
 
 | Metric | Expected Value | Engineering &amp; Financial Basis |
 | :--- | ---: | :--- |
-| Wall-clock time / Status / Gap | `5.16 s` · `optimal` · `0.0%` | Typical runtime `~5.16 s`; `highs_milp@1.3.1` + `highs@1.16.1` |
+| Wall-clock time / Status / Gap | `5.16 s` · `optimal` · `0.0%` | Initial baseline runtime `~5.16 s` (current default suite: `highs_milp@1.4.1` + `highs@1.16.2`) |
 | Optimal PV Capacity (`pv_cap`) | `50.0 kWp` | Converges to lower bound of `[50, 200] kWp` on a 1-yr horizon |
 | Construction Total (CAPEX) | `150,000.00 CNY` | `50.0 kWp × 3,000 CNY/kWp` (paid at `t = 0`) |
 | Annual PV Export Energy | `219,000.00 kWh` | `50.0 kWp × (500 / 1000) × 8,760 h` (`25.0 kW` constant) |
@@ -146,7 +146,7 @@ Case 2 models a **cost-minimization electro-thermal campus**: all electricity (`
 
 - **Finance**: References Regional Tax Profile `campus-heat-pump` (`base_year = 2025`, `currency = CNY`, `price_basis = tax_inclusive`, `region = CN-North`, `income_tax.enabled = false`). Defines `cap_equip` (15-year straight-line depreciation, residual ratio `0`) plus `op_elec` and `op_maint` (all `0` VAT rate), with empty `finance_overrides`.
 - **Planning Config**: **Minimize** (`minimize`) the total cost expression `grid1__electricity_import__energy_purchase + hp1__construction + hp1__maintenance`; decision variable `hp_cap` → `hp1.rated_heat_kw` ∈ `[50, 1000] kW`; no extra constraints.
-- **Calc Config**: `mode = planning`, `generator = ies.generator.highs_milp@1.3.1`, `solver = ies.solver.highs@1.16.1`, `evaluators = [ies.evaluator.finance@1.2.0]`, `precision = medium`, `time_limit_seconds = 600`, `outputs = ["solution"]`.
+- **Calc Config (current `v2.0.0+` official suite)**: `mode = planning`, `generator = ies.generator.highs_milp@1.4.1`, `solver = ies.solver.highs@1.16.2`, `evaluators = [ies.evaluator.finance@1.3.1]`, `precision = medium`, `time_limit_seconds = 600`, `outputs = ["solution"]`.
 
 ### 2.4 Walkthrough & Annotated Views
 
@@ -191,7 +191,7 @@ Case 2 models a **cost-minimization electro-thermal campus**: all electricity (`
 
 | Metric | Expected Value | Engineering &amp; Financial Basis |
 | :--- | ---: | :--- |
-| Wall-clock time / Status / Gap | `5.11 s` · `optimal` · `0.0%` | Typical runtime `~5.11 s`; `highs_milp@1.3.1` + `highs@1.16.1` |
+| Wall-clock time / Status / Gap | `5.11 s` · `optimal` · `0.0%` | Initial baseline runtime `~5.11 s` (current default suite: `highs_milp@1.4.1` + `highs@1.16.2`) |
 | Objective Value (Total Cost) | `501,160.69 CNY` | Exact `501,160.6857 CNY` (`CAPEX + electricity + fixed & variable O&M`) |
 | Optimal Heat Pump (`hp_cap`) | `50.0 kW` | Lower bound of `[50, 1000] kW`, fully serving `30 kW` heat load |
 | Construction Total (CAPEX) | `140,000.00 CNY` | `50.0 kW × 2,800 CNY/kW` |
@@ -219,7 +219,7 @@ Case 2 models a **cost-minimization electro-thermal campus**: all electricity (`
    - Inside a new device's **Economics** tab (`maintenance[]`), combine capacity-proportional `annual_constant` charges (`28 CNY/kW/a`) with metered `interface_flow` charges (`0.008 CNY/kWh` on `electricity_in`) whenever wear-and-tear scales with actual dispatch hours.
 
 ::: tip Extension Tip: Add Carbon &amp; Reliability Evaluation (`pIES v2.0.0` Verified Reference)
-Because every starter-package device ships with canonical `category` metadata, you can attach `ies.evaluator.carbon_reliability@1.1.0` directly in **Calc Config** (using default grid factor `0.5703 kgCO2/kWh` and natural gas factor `2.162 kgCO2/m³`) to emit bilingual reports alongside finance. Live `pIES v2.0.0` verification (`Gap = 0.0%` on both cases):
+Because every starter-package device ships with canonical `category` metadata, you can attach `ies.evaluator.carbon_reliability@1.3.0` directly in **Calc Config** (using default grid factor `0.5703 kgCO2/kWh` and natural gas factor `2.162 kgCO2/m³`) to emit bilingual reports alongside finance. Initial `pIES v2.0.0` baseline verification (`Gap = 0.0%` on both cases):
 - **Case 1 (`campus-pv-gas.zip`)**: objective `-41,888.89 CNY`, total emissions **`21.11 tCO2`** (exact `21.106787 tCO2` from `9,762.62 m³` gas combustion; `0 kWh` grid import), renewable electricity share **`100.0%`** (`219,000.0 kWh`; supply reliability marked unavailable because no electric demand device is bound);
 - **Case 2 (`campus-heat-pump.zip`)**: objective `501,160.69 CNY`, total emissions **`292.61 tCO2`** (exact `292.612783 tCO2` from `513,085.71 kWh` grid import), supply reliability **`100.0%`** (`438,000.0 kWh` electric demand; `0.0%` renewable share).
 

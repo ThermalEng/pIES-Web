@@ -1,0 +1,75 @@
+{
+  "run": "Run 1 (PyPSA/EU params, es-12 p.11-18): 100 kWp German Rooftop PV 20-Year Evaluation",
+  "currency_note": "Executed with USD as strict 1:1 numerical proxy for EUR in iesplan 1.11.0.",
+  "pdf_reference": {
+    "source": "es-12-dynamics.pdf p.11, p.14, p.16-18 (Fraunhofer ISE 2018)",
+    "analytical_npv_r5_eur": 19697.68,
+    "analytical_npv_r8_eur": -1454.82,
+    "analytical_irr_pct": 7.755,
+    "analytical_lcoe_r5_eur_mwh": 84.19
+  },
+  "scenarios": {
+    "pypsa1_r5": {
+      "label": "es-12 p.16: 0.10 €/kWh (r=5%)",
+      "math_status": "solved",
+      "relative_gap": 0.0,
+      "timings_s": {
+        "generator": 5.717,
+        "solver": 0.371,
+        "result_adapter": 1.275,
+        "finance_evaluator": 0.517,
+        "total": 8.347
+      },
+      "year1_generation_kwh": 100000.0,
+      "total_20y_generation_mwh": 2000.452,
+      "capex_eur": 80000.0,
+      "annual_om_eur": 2000.0,
+      "npv_eur": 19723.11,
+      "irr_pct": 7.758,
+      "static_payback_years": 9.998,
+      "dynamic_payback_years": 14.206,
+      "lcoe_eur_per_mwh": 84.18,
+      "annual_net_flows_sample": [
+        -80000.0,
+        8000.0,
+        8000.0,
+        8000.0,
+        8009.1
+      ]
+    },
+    "pypsa1_r8": {
+      "label": "es-12 p.17: 0.10 €/kWh (r=8%)",
+      "math_status": "solved",
+      "relative_gap": 0.0,
+      "timings_s": {
+        "generator": 6.709,
+        "solver": 0.329,
+        "result_adapter": 1.272,
+        "finance_evaluator": 0.433,
+        "total": 9.157
+      },
+      "year1_generation_kwh": 100000.0,
+      "total_20y_generation_mwh": 2000.452,
+      "capex_eur": 80000.0,
+      "annual_om_eur": 2000.0,
+      "npv_eur": -1435.91,
+      "irr_pct": 7.758,
+      "static_payback_years": 9.998,
+      "dynamic_payback_years": null,
+      "lcoe_eur_per_mwh": 101.46,
+      "annual_net_flows_sample": [
+        -80000.0,
+        8000.0,
+        8000.0,
+        8000.0,
+        8009.1
+      ]
+    }
+  },
+  "headline": {
+    "r5_npv_eur": 19723.11,
+    "r8_npv_eur": -1435.91,
+    "irr_pct": 7.758,
+    "lcoe_r5_eur_mwh": 84.18
+  }
+}

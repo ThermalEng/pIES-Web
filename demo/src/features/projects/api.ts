@@ -15,6 +15,8 @@ import type {
   ProjectCloneInput,
   ProjectCreateInput,
   ProjectListParams,
+  ProjectPluginCompatibilityReport,
+  ProjectPluginCompatibilityUpgradeResult,
 } from '../../types'
 import { request } from '../../shared/http'
 import type {
@@ -41,7 +43,7 @@ export async function listProjects(params?: ProjectListParams): Promise<PageResu
   return { items, next_cursor: null, limit: items.length }
 }
 
-/** 创建项目(请求体与后端 ProjectCreateRequest 同形; 响应 {project, my_role})。 */
+/** 创建项目(请求体与后端 ProjectCreateRequest 同形; 响应 {project})。 */
 export async function createProject(input: ProjectCreateInput): Promise<Project> {
   const body = await request<ProjectMutationResponseDto>('/projects', {
     method: 'POST',
@@ -50,13 +52,13 @@ export async function createProject(input: ProjectCreateInput): Promise<Project>
   return projectFromMutation(body)
 }
 
-/** 项目视图(精确 {project, draft, versions, my_role}; versions 由版本特性消费)。 */
+/** 项目视图(精确 {project, draft, versions}; versions 由版本特性消费)。 */
 export async function getProject(id: number): Promise<Project> {
   const body = await request<ProjectViewResponseDto>(`/projects/${id}`)
   return projectFromView(body)
 }
 
-/** 轻量克隆项目(请求体与后端 ProjectCloneRequest 同形; 响应 {project, my_role})。 */
+/** 轻量克隆项目(请求体与后端 ProjectCloneRequest 同形; 响应 {project})。 */
 export async function cloneProject(id: number, input?: ProjectCloneInput): Promise<Project> {
   const body = await request<ProjectMutationResponseDto>(`/projects/${id}/clone`, {
     method: 'POST',
@@ -65,13 +67,13 @@ export async function cloneProject(id: number, input?: ProjectCloneInput): Promi
   return projectFromMutation(body)
 }
 
-/** 归档项目(响应 {project, my_role})。 */
+/** 归档项目(响应 {project})。 */
 export async function archiveProject(id: number): Promise<Project> {
   const body = await request<ProjectMutationResponseDto>(`/projects/${id}/archive`, { method: 'POST' })
   return projectFromMutation(body)
 }
 
-/** 撤销归档(响应 {project, my_role})。 */
+/** 撤销归档(响应 {project})。 */
 export async function unarchiveProject(id: number): Promise<Project> {
   const body = await request<ProjectMutationResponseDto>(`/projects/${id}/unarchive`, { method: 'POST' })
   return projectFromMutation(body)
@@ -80,6 +82,27 @@ export async function unarchiveProject(id: number): Promise<Project> {
 /** 删除项目。 */
 export async function deleteProject(id: number): Promise<void> {
   await request<void>(`/projects/${id}`, { method: 'DELETE' })
+}
+
+/** 检查项目内全部插件实例与本地已安装插件版本的兼容性。 */
+export async function getProjectPluginCompatibility(
+  projectId: number,
+): Promise<ProjectPluginCompatibilityReport> {
+  return request<ProjectPluginCompatibilityReport>(`/projects/${projectId}/plugin-compatibility`)
+}
+
+/** 升级项目内选定（或全部可升级）的插件实例。 */
+export async function upgradeProjectPluginInstances(
+  projectId: number,
+  targetKeys?: string[],
+): Promise<ProjectPluginCompatibilityUpgradeResult> {
+  return request<ProjectPluginCompatibilityUpgradeResult>(
+    `/projects/${projectId}/plugin-compatibility/upgrade`,
+    {
+      method: 'POST',
+      body: targetKeys ? { target_keys: targetKeys } : {},
+    },
+  )
 }
 
 // ---------------------------------------------------------------------------

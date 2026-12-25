@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 7 讲：能源系统优化方法 — 能源系统（Energy Systems）讲义</title>
+  <meta name="description" content="TU Berlin Energy Systems 2025 第 7 讲：优化问题建模、凸性与可行域、拉格朗日函数与 KKT 条件、影子价格经济学解释、单纯形法与内点障碍法。">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="es-7-optimisation.html">
+  <link rel="alternate" hreflang="en" href="en/es-7-optimisation.html">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>能源系统（Energy Systems）讲义</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="index.html">课程目录</a>
+        <a class="nav-link active" href="es-7-optimisation.html">第 7 讲</a>
+        <a class="lang-switch" href="en/es-7-optimisation.html" lang="en" hreflang="en">English</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅主题">切换主题</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="本讲目录">
+      <div class="toc-title">本讲目录</div>
+      <ul class="toc-list">
+        <li><a href="#sec-1">1. 优化动机与问题映射</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-1-1">能源系统的自由度与约束</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-2">2. 优化入门与几何直观</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-2-1">一维极值、鞍点与非凸陷阱</a></li>
+            <li><a class="toc-sub" href="#sec-2-2">二维线性规划与可分问题</a></li>
+            <li><a class="toc-sub" href="#sec-2-3">气煤发电调度算例</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-3">3. 优化理论与 KKT 条件</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-3-1">可行域、凸性与拉格朗日函数</a></li>
+            <li><a class="toc-sub" href="#sec-3-2">KKT 最优性条件</a></li>
+            <li><a class="toc-sub" href="#sec-3-3">影子价格与碳减排边际成本</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-4">4. 数值求解算法</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-4-1">单纯形法（Simplex）</a></li>
+            <li><a class="toc-sub" href="#sec-4-2">内点法与障碍函数法</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 07</span>
+        <span class="meta-pill">2025 夏季学期</span>
+        <span class="pies-carrier pies-carrier--elec">系统优化</span>
+      </div>
+
+      <h1>第 7 讲：能源系统优化方法（Optimisation）</h1>
+      <p class="lead">
+        面对跨区输电、储能、需求侧管理与部门耦合四种消纳波动性可再生能源的手段，能源系统规划与运行需要在满足物理约束的前提下实现总成本最小化。本讲系统介绍数学优化的基本概念、凸优化与可行域几何、拉格朗日乘子与 KKT（Karush-Kuhn-Tucker）最优性条件、影子价格（电价与碳价）的经济学解释，以及单纯形法和内点障碍法两类核心求解算法。
+      </p>
+
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">算例电价（300 Mt 限额）</div>
+          <div class="pies-kpi-value">33 €/MWh</div>
+          <div class="pies-kpi-sub">边际机组为燃气电厂</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">算例电价（250 Mt 限额）</div>
+          <div class="pies-kpi-value">44 €/MWh</div>
+          <div class="pies-kpi-sub">含隐含碳价效应</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">边际减排成本 $|\mu^*|$</div>
+          <div class="pies-kpi-value">32 €/tCO₂</div>
+          <div class="pies-kpi-sub">气代煤减排影子价格</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">线性规划算法</div>
+          <div class="pies-kpi-value">Simplex / IPM</div>
+          <div class="pies-kpi-sub">顶点搜索 vs 多项式内点法</div>
+        </div>
+      </div>
+
+      <h2 id="sec-1">1. 优化动机与问题映射（Optimisation: Motivation）</h2>
+
+      <h3 id="sec-1-1">能源系统的自由度与约束</h3>
+      <p>
+        备用发电需要高昂成本且可能带来 $\text{CO}_2$ 排放，而弃风弃光则是能源浪费。前几讲讨论了应对波动性可再生能源的四种路径：大范围电网平滑、储能时空平移、需求侧负荷平移以及部门耦合。能源网络优化正是定量评估与协调这些路径的核心工具。
+      </p>
+      <p>
+        在能源系统运行与规划中，决策变量与物理约束存在清晰的数学映射：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>数学优化要素</th>
+              <th>能源系统物理对应</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>待最小化的目标函数（Objective Function）</td>
+              <td>最小化系统总投资与运行成本</td>
+            </tr>
+            <tr>
+              <td>优化变量（Optimisation Variables）</td>
+              <td>物理自由度：电厂与储能调度、弃电量、HVDC 支路调度、装机与线路投资容量</td>
+            </tr>
+            <tr>
+              <td>约束条件（Constraints）</td>
+              <td>物理边界：满足电力需求、发电机与储能不过载、输电网络不越限</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="sec-2">2. 优化入门与几何直观（Optimisation: Introduction）</h2>
+
+      <h3 id="sec-2-1">一维极值、鞍点与非凸陷阱</h3>
+      <p>
+        对于一维无约束问题 $f(x) = (x - 2)^2$，通过一阶导数 $\frac{df}{dx} = 2(x - 2) = 0$ 可直接求得全局最小值 $x^* = 2$，$f(x^*) = 0$。但经典求导法在以下情形中会失效：
+      </p>
+      <ul>
+        <li><strong>无界函数：</strong>如 $f(x) = x^3 - 4x^2 + 3x + 4$ 存在一个局部极小值和一个局部极大值，且当 $x \to -\infty$ 时趋于 $-\infty$，无全局最小值。</li>
+        <li><strong>高维鞍点（Saddle Points）：</strong>如 $f(x, y) = x^2 - y^2$ 在 $(0, 0)$ 处各方向一阶偏导均为零，但既非极大也非极小。</li>
+        <li><strong>非凸多峰（Non-convex）：</strong>如 $f(x) = x^4 - 4x^2 + x + 5$ 存在两个独立的局部极小值，仅依赖局部梯度搜索的算法容易陷入局部最优。</li>
+      </ul>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-7-saddle-point.png" alt="二维函数 f(x,y) = x^2 - y^2 在原点的三维鞍点曲面图" loading="lazy">
+        <figcaption>图 7-1：三维鞍点几何示意图——$f(x,y) = x^2 - y^2$ 在 $(0,0)$ 处一阶偏导均为零，但既非极小也非极大（图源：原讲义第 6 页 / Wikipedia）。</figcaption>
+      </figure>
+      <p>
+        引入不等式约束后，若最小化 $(x-2)^2$ 受限于 $x \ge 1$，最优解仍为 $x^* = 2$，该约束不起作用，称为<strong>非紧约束 / 非有效约束（Non-binding）</strong>；若约束改为 $x \ge 3$，则最优解被迫停在边界 $x^* = 3$，该约束称为<strong>紧约束 / 有效约束（Binding / Saturated）</strong>。
+      </p>
+
+      <h3 id="sec-2-2">二维线性规划与可分问题</h3>
+      <p>
+        考虑二维线性规划问题：$\max_{x,y \in \mathbb{R}} f(x, y) = 3x$，受限于 $x + y \le 4$、$x \ge 0$ 与 $y \ge 1$。在 $x\text{-}y$ 平面上，三条约束围成三角形可行域，目标函数在顶点 $(x^*, y^*) = (3, 1)$ 处取得最大值 $f^* = 9$。注意约束 $x \ge 0$ 处于非紧状态，即使移除也不影响最优解。
+      </p>
+      <p>
+        若增加等式约束 $z = 2$ 并优化 $\max_{x,y,z} (3x + 5z)$，由于 $z$ 与 $(x, y)$ 之间无耦合约束，该问题是<strong>可分的（Separable）</strong>，可分别求解，得 $x^* = 3, y^* = 1, z^* = 2, f^* = 19$。
+      </p>
+
+      <h3 id="sec-2-3">气煤发电调度算例</h3>
+      <p>
+        某电力系统年用电需求为 $500\ \text{TWh}_{\text{el}}/\text{a}$，现有天然气（Gas）与燃煤（Coal）两座电厂：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>电厂类型</th>
+              <th class="num">装机容量 [$\text{GW}_{\text{el}}$]</th>
+              <th class="num">年发电上限 [$\text{TWh}_{\text{el}}/\text{a}$]</th>
+              <th class="num">发电效率 $\eta_i$</th>
+              <th class="num">燃料成本 [€/${\text{MWh}}_{\text{th}}$]</th>
+              <th class="num">比排放 $e_i$ [$\text{tCO}_2/\text{MWh}_{\text{th}}$]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>天然气（Gas，$x_1$）</td>
+              <td class="num">40</td>
+              <td class="num">350</td>
+              <td class="num">0.6</td>
+              <td class="num">20</td>
+              <td class="num">0.2</td>
+            </tr>
+            <tr>
+              <td>燃煤（Coal，$x_2$）</td>
+              <td class="num">34</td>
+              <td class="num">300</td>
+              <td class="num">0.4</td>
+              <td class="num">8</td>
+              <td class="num">0.3</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        单位发电燃料成本（边际发电成本）为燃料成本除以效率：天然气 $o_1 = \frac{20}{0.6} \approx 33.3\ \text{€}/\text{MWh}_{\text{el}}$，燃煤 $o_2 = \frac{8}{0.4} = 20\ \text{€}/\text{MWh}_{\text{el}}$。优化模型为：
+      </p>
+      <div class="math-block">
+        $$\min_{x_1, x_2} f(x_1, x_2) = o_1 x_1 + o_2 x_2 \quad \text{s.t.} \quad \begin{cases} x_1 + x_2 = 500 \\ 0 \le x_1 \le 350, \quad 0 \le x_2 \le 300 \\ \dfrac{e_1}{\eta_1} x_1 + \dfrac{e_2}{\eta_2} x_2 \le E_{\text{cap}} \end{cases}$$
+      </div>
+      <ul>
+        <li><strong>无排放限额或 $E_{\text{cap}} = 300\ \text{MtCO}_2/\text{a}$：</strong>优先满发低成本煤电 $x_2^* = 300\ \text{TWh}_{\text{el}}/\text{a}$，其余由气电补足 $x_1^* = 200\ \text{TWh}_{\text{el}}/\text{a}$。总排放为：
+          <div class="math-block">
+            $$300 \times \frac{0.3}{0.4} + 200 \times \frac{0.2}{0.6} = 225 + 67 = 292\ \text{MtCO}_2/\text{a} \le 300$$
+          </div>
+          因此 $300\ \text{MtCO}_2/\text{a}$ 的排放上限是非紧约束。
+        </li>
+        <li><strong>收紧排放限额至 $E_{\text{cap}} = 250\ \text{MtCO}_2/\text{a}$：</strong>排放约束变为紧约束，迫使系统用气电替代部分煤电，最优解移至 $x_1^* = 300\ \text{TWh}_{\text{el}}/\text{a}$、$x_2^* = 200\ \text{TWh}_{\text{el}}/\text{a}$。</li>
+      </ul>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-7-lp-co2-cap.png" alt="气煤发电二维线性规划可行域、等成本线与 250 MtCO2 紧约束最优点图解" loading="lazy">
+        <figcaption>图 7-2：气煤发电调度 LP 几何图解——当碳排放上限收紧至 $250\ \text{MtCO}_2/\text{a}$（红线）时，最优解由 $(200, 300)$ 移至 $(300, 200)$（图源：原讲义第 23 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+      </figure>
+
+      <h2 id="sec-3">3. 优化理论与 KKT 条件（Optimisation: Theory）</h2>
+
+      <h3 id="sec-3-1">可行域、凸性与拉格朗日函数</h3>
+      <p>
+        考虑一般最大化问题 $\max_{x \in \mathbb{R}^k} f(x)$，受限于等式约束 $g_i(x) = c_i \leftrightarrow \lambda_i$（$i = 1, \dots, n$）与不等式约束 $h_j(x) \le d_j \leftrightarrow \mu_j$（$j = 1, \dots, m$）。满足所有约束的集合 $X \subset \mathbb{R}^k$ 称为<strong>可行域（Feasible Space）</strong>。若约束互相矛盾（如 $x \ge 1$ 且 $x \le 0$），可行域为空集，问题称为不可行（Infeasible）。当所有约束均为仿射（线性）函数时，可行域是一个凸多面体（Convex Polytope）。
+      </p>
+      <p>
+        <strong>凸性的工程意义：</strong>当可行域为凸集且目标函数为凸（最小化）或凹（最大化）函数时，任何局部最优解即为全局最优解，可在多项式时间内高效求解，无需担心陷入局部极值。
+      </p>
+      <p>
+        引入对偶变量（Dual Variables，即 KKT 乘子）$\lambda_i, \mu_j$ 构造拉格朗日函数（Lagrangian）：
+      </p>
+      <div class="math-block">
+        $$\mathcal{L}(x, \lambda, \mu) = f(x) - \sum_i \lambda_i \left[g_i(x) - c_i\right] - \sum_j \mu_j \left[h_j(x) - d_j\right]$$
+      </div>
+      <p>
+        符号选取使得在最优点 $x^*$ 处满足 $\lambda_i = \frac{\partial \mathcal{L}}{\partial c_i} \approx \frac{\partial f}{\partial c_i}$ 与 $\mu_j = \frac{\partial \mathcal{L}}{\partial d_j} \approx \frac{\partial f}{\partial d_j}$，即乘子衡量了将对应约束右端项放宽微小量时最优目标值的变化率，在经济学中称为<strong>影子价格（Shadow Price）</strong>。最优点对应于拉格朗日函数在 $(x, \lambda, \mu)$ 空间中的鞍点。
+      </p>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-7-lagrangian-saddle.png" alt="拉格朗日函数在原变量与对偶变量空间中的鞍点几何示意图" loading="lazy">
+        <figcaption>图 7-3：拉格朗日函数在原变量 $x$ 与对偶变量 $(\lambda, \mu)$ 空间中的鞍点结构（图源：原讲义第 28 页 / Conejo et al., 2006）。</figcaption>
+      </figure>
+
+      <h3 id="sec-3-2">KKT 最优性条件</h3>
+      <p>
+        对于可微优化问题，在满足约束规范条件（Constraint Qualifications，如 Slater 条件或线性无关约束规范 LICQ）的前提下，任何局部最优解 $(x^*, \lambda^*, \mu^*)$ 必满足以下四组 <strong>KKT（Karush-Kuhn-Tucker）必要条件</strong>。而关于<strong>充分性</strong>，必须严格区分优化方向（Boyd &amp; Vandenberghe, <em>Convex Optimization</em>, §5.5.3）：当不等式约束 $h_j(x) - d_j \le 0$ 均为可微凸函数、等式约束 $g_i(x) = c_i$ 均为仿射函数时，<strong>在上述约束下，凸目标最小化或凹目标最大化可保证 KKT 条件的充分性</strong>（包括所有线性规划问题）。
+      </p>
+      <div class="callout warning">
+        <div class="callout-title">反例警示：最大化凸函数时 KKT 条件并不充分</div>
+        <p>
+          考虑在区间 $[-1, 1]$（即 $x - 1 \le 0$ 与 $-x - 1 \le 0$）上<strong>最大化凸函数</strong> $f(x) = x^2$。点 $x = 0$（取 $\mu_1 = \mu_2 = 0$）同时满足平稳性 $f'(0) = 0$、原/对偶可行性与互补松弛性，对应 $f(0) = 0$；但该点实为全局极小点，真正的全局最大值位于边界 $x^* = \pm 1$（$f(\pm 1) = 1$）。因此「凸目标函数」保证充分性的方向是<strong>最小化</strong>，<strong>最大化</strong>问题通常要求目标函数为<strong>凹函数</strong>。
+        </p>
+      </div>
+      <ol>
+        <li><strong>平稳性（Stationarity）：</strong>对所有 $\ell = 1, \dots, k$，
+          <div class="math-block">
+            $$\frac{\partial \mathcal{L}}{\partial x_\ell} = \frac{\partial f}{\partial x_\ell} - \sum_i \lambda_i^* \frac{\partial g_i}{\partial x_\ell} - \sum_j \mu_j^* \frac{\partial h_j}{\partial x_\ell} = 0$$
+          </div>
+        </li>
+        <li><strong>原问题可行性（Primal Feasibility）：</strong>$g_i(x^*) = c_i$ 且 $h_j(x^*) \le d_j$。</li>
+        <li><strong>对偶可行性（Dual Feasibility）：</strong>对于最大化问题，$\mu_j^* \ge 0$（注：对于最小化问题，按上述 $\mathcal{L}$ 符号定义，放宽约束使目标函数降低，故 $\mu_j^* \le 0$）。</li>
+        <li><strong>互补松弛性（Complementary Slackness）：</strong>
+          <div class="math-block">
+            $$\mu_j^* \left(h_j(x^*) - d_j\right) = 0$$
+          </div>
+          这意味着：若不等式约束非紧（$h_j(x^*) < d_j$），则其乘子必为零（$\mu_j^* = 0$）；若乘子非零，则该约束必为紧约束（$h_j(x^*) = d_j$）。此外在最优点处恒有 $\mathcal{L}(x^*, \lambda^*, \mu^*) = f(x^*)$。
+        </li>
+      </ol>
+
+      <h3 id="sec-3-3">影子价格与碳减排边际成本</h3>
+      <p>
+        将 KKT 条件应用于前述气煤调度最小化算例，设需求等式乘子为 $\lambda$，容量上下限乘子为 $\overline{\mu}_i, \underline{\mu}_i$，碳排放上限乘子为 $\mu$。由平稳性条件得：
+      </p>
+      <div class="math-block">
+        $$o_i - \lambda^* - \overline{\mu}_i^* + \underline{\mu}_i^* - \frac{e_i}{\eta_i}\mu^* = 0 \qquad (i = 1, 2)$$
+      </div>
+      <ul>
+        <li><strong>情景 A（$E_{\text{cap}} = 300\ \text{MtCO}_2/\text{a}$）：</strong>仅有需求约束与煤电上限 $x_2 \le 300$ 为紧约束，其余乘子均为零（$\mu^* = 0$）。代入平稳性方程得：
+          <div class="math-block">
+            $$\lambda^* = o_1 = 33.3\ \text{€}/\text{MWh}_{\text{el}}, \qquad \overline{\mu}_2^* = o_2 - \lambda^* = 20 - 33.3 = -13.3\ \text{€}/\text{MWh}_{\text{el}}$$
+          </div>
+          $\lambda^*$ 即为系统边际电价（增加 1 MWh 负荷由尚有裕度的气电提供）；$\overline{\mu}_2^* = -13.3\ \text{€}/\text{MWh}_{\text{el}}$ 表示若煤电产能扩增 1 单位，系统总成本可下降 13.3 €（用煤电替代气电）。
+        </li>
+        <li><strong>情景 B（$E_{\text{cap}} = 250\ \text{MtCO}_2/\text{a}$）：</strong>气煤均未达容量上下限，仅需求约束与碳排放约束为紧约束。联立 $\lambda^* = o_1 - \frac{e_1}{\eta_1}\mu^*$ 与 $\lambda^* = o_2 - \frac{e_2}{\eta_2}\mu^*$ 解得：
+          <div class="math-block">
+            $$\mu^* = \frac{o_1 - o_2}{\frac{e_1}{\eta_1} - \frac{e_2}{\eta_2}} = \frac{33.3 - 20}{0.333 - 0.75} = -32\ \text{€}/\text{tCO}_2, \qquad \lambda^* = 44\ \text{€}/\text{MWh}_{\text{el}}$$
+          </div>
+          $|\mu^*| = 32\ \text{€}/\text{tCO}_2$ 即为<strong>碳减排边际成本（Marginal Abatement Cost）</strong>。此时市场电价 $\lambda^* = 44\ \text{€}/\text{MWh}_{\text{el}}$ 高于两座电厂各自的燃料边际成本，因为每增加 1 MWh 负荷不仅要多发气电，还需为抵消新增排放而进一步用高价气电替代低价煤电；从 $\lambda^* = o_i - \frac{e_i}{\eta_i}\mu^*$ 看，碳约束等效于在各机组燃料成本上叠加了隐含碳价。在中国全国碳排放权交易市场（CEA），碳配额交易价格已于 2024 年突破 <strong>100 元/tCO₂</strong>，并经生态环境部批准正式将<strong>钢铁、水泥、铝冶炼</strong>纳入全国碳市场，其经济学本质正对应此处碳约束的影子价格 $|\mu^*|$。
+        </li>
+      </ul>
+
+      <h2 id="sec-4">4. 数值求解算法（Optimisation: Solution Algorithms）</h2>
+
+      <p>
+        一般优化问题在最坏情况下属于 NP-hard 问题（尤其是非线性、非凸及含离散变量的混合整数问题）。对于能源系统最常用的线性规划（LP），主流求解算法分为两大类：
+      </p>
+
+      <h3 id="sec-4-1">单纯形法（Simplex Algorithm）</h3>
+      <p>
+        线性规划的可行域是一个高维凸多面体（Polyhedron）。若存在最优解，则必可在至少一个<strong>顶点（Vertex）</strong>处取得。单纯形法从某一个可行顶点出发，若非最优，则沿着使目标函数改善的棱边（Edge）移动至相邻顶点，如此迭代直至收敛。该算法在绝大多数实际问题上平均呈多项式时间复杂度，但在极端病态算例中可能出现指数级复杂度。
+      </p>
+
+      <h3 id="sec-4-2">内点法与障碍函数法（Interior Point / Barrier Methods）</h3>
+      <p>
+        内点法不沿着多面体表面顶点跳跃，而是在可行域<strong>内部</strong>穿行逼近边界最优解。对于标准形式 $\min_x f(x)$，s.t. $g_i(x) = 0$，$x \ge 0$，Karmarkar 提出的线性内点法可保证严格的多项式时间复杂度，且可推广至一般非线性规划。
+      </p>
+      <p>
+        其核心实现为<strong>对数障碍法（Barrier Method）</strong>：引入极小的正参数 $\mu > 0$，将不等式约束 $x_\ell \ge 0$ 转化为目标函数中的惩罚项：
+      </p>
+      <div class="math-block">
+        $$B(x, \mu) = f(x) - \mu \sum_{\ell=1}^k \ln(x_\ell)$$
+      </div>
+      <p>
+        当 $x_\ell \to 0^+$ 时，$-\mu \ln(x_\ell) \to +\infty$，从而阻止搜索点越过边界。例如对 $\min_x (x-2)^2$（s.t. $x \ge 3$），构造 $B(x, \mu) = (x-2)^2 - \mu \ln(x-3)$，令导数为零得 $x^* = 2.5 + 0.5\sqrt{1 + 2\mu}$。随着 $\mu \to 0$，解平滑收敛至真实边界最优解 $x^* = 3$。在每一步固定 $\mu$ 时，均可通过牛顿法（Newton Method）迭代求解拉格朗日平稳方程组：
+      </p>
+      <div class="math-block">
+        $$\nabla_\ell f(x) - \frac{\mu}{x_\ell} + \sum_i \lambda_i \nabla_\ell c_i(x) = 0, \qquad c_i(x) = 0$$
+      </div>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-7-barrier-method.png" alt="一维对数障碍函数随参数 mu 趋于 0 收敛至边界最优解 x=3 的曲线图" loading="lazy">
+        <figcaption>图 7-4：一维障碍函数 $B(x, \mu) = (x-2)^2 - \mu \ln(x-3)$ 随障碍参数 $\mu \to 0$ 平滑收敛至边界最优解 $x^* = 3$（图源：原讲义第 51 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+      </figure>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="上下讲导航">
+          <a class="pager-link pager-prev" href="es-6-storage.html">
+            <span class="pager-label">上一讲</span>
+            <span class="pager-title">第 6 讲：储能与需求侧管理</span>
+          </a>
+          <a class="pager-link pager-next" href="es-8-electricity_markets.html">
+            <span class="pager-label">下一讲</span>
+            <span class="pager-title">第 8 讲：电力市场基础</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>原著信息：Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin（2025 夏季学期） · Copyright © Tom Brown, 2018–2025（另有署名标注的第三方材料除外） · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>；本中文网页版已做本地化翻译与改编（修订日期：2026 年 12 月 23 日），将通用欧洲案例替换为中国实证数据与文献。</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← 返回课程目录（Energy Systems 2025）</a></span>
+            <span>基于 pies_web 视觉规范构建</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? '浅色模式' : '深色模式';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

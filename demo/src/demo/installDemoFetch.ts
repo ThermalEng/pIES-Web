@@ -35,6 +35,7 @@ interface DemoProjectFixture {
   taskInputs: Record<string, unknown>
   taskResults: Record<string, unknown>
   excelFiles?: Record<string, DemoExcelEntry>
+  pluginCompatibility?: unknown
 }
 
 interface DemoBundle {
@@ -116,7 +117,7 @@ export function installDemoFetch(): void {
 
   const loadBundle = (): Promise<DemoBundle> => {
     if (!bundlePromise) {
-      bundlePromise = realFetch('/demo-fixtures/bundle-v2.0.0.json').then((r) => {
+      bundlePromise = realFetch('/demo-fixtures/bundle-v2.0.0-r4.json').then((r) => {
         if (!r.ok) throw new Error('Failed to load demo bundle')
         return r.json() as Promise<DemoBundle>
       })
@@ -201,6 +202,33 @@ export function installDemoFetch(): void {
     }
     if (path === '/auth/mcp-tokens' && method === 'GET') {
       return jsonRes({ items: [], total: 0 })
+    }
+    if (path === '/admin/system/update-status' && method === 'GET') {
+      return jsonRes({
+        current_version: '2.0.0-demo',
+        latest_version: null,
+        latest_tag: null,
+        update_available: false,
+        release_created_at: null,
+        changelog_url: 'https://github.com/ThermalEng/pIES/releases',
+        mirror: 'intl',
+        image_prefix: '',
+        infra_prefix: '',
+        available_registries: [],
+        deployment_mode: 'image',
+        auto_upgrade_enabled: false,
+        can_auto_upgrade: false,
+        compose_schema_compatible: true,
+        local_compose_schema: 1,
+        target_compose_schema: 1,
+        min_upgrade_from: '2.0.0',
+        min_upgrade_satisfied: true,
+        active_tasks_count: 0,
+        registry_reachable: false,
+        registry_error: null,
+        checked_at: new Date().toISOString(),
+        upgrade_job: { status: 'idle' },
+      })
     }
 
     // ── Dataset templates ───────────────────────────────────────────────
@@ -399,6 +427,17 @@ export function installDemoFetch(): void {
       if (sub === '/effective-finance' && method === 'GET') return jsonRes(proj.effectiveFinance)
       if (sub === '/planning-config' && method === 'GET') return jsonRes(proj.planningConfig)
       if (sub === '/config' && method === 'GET') return jsonRes(proj.config)
+      if (sub === '/plugin-compatibility' && method === 'GET') {
+        return jsonRes(
+          proj.pluginCompatibility ?? {
+            project_id: Number(pid),
+            compatible: true,
+            upgradeable_count: 0,
+            incompatible_count: 0,
+            items: [],
+          },
+        )
+      }
       if (sub === '/validation/run' && method === 'POST') return jsonRes(proj.validation)
 
       const dsDetail = /^\/datasets\/(\d+)$/.exec(sub)

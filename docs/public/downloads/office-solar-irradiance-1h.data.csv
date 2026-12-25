@@ -1,7 +1,7 @@
 # schema: ies.device-data
 # schema_version: 1.0.0
 # dataset_id: office_solar_irradiance
-# source_mode: data_repeat
+# source_mode: data_raw
 # resolution: 1h
 # unit.solar_irradiance: W/m2
 # note.description: Synthetic 365-day hourly POA solar irradiance (~1310 kWh/m2/yr) for B06 Office Campus tutorial

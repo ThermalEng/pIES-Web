@@ -19,6 +19,12 @@ description: 面向一线能源、暖通、电气与咨询规划工程师的综�
 | **电价与财税评价** | [分时电价、需量电费与全税制差额评价实务](/zh/knowledge/tou-demand-and-after-tax-npv) | 含税/不含税口径、共享增值税留抵池、直线折旧与期末残值回收、绝对评价 vs 差额评价及 IRR 语义 | [两个基础案例教程](/zh/tutorials/basic-cases) |
 | **光储选型与调度** | [园区光储协同选型与充放调度工程要点](/zh/knowledge/storage-sizing-and-dispatch-guide) | 储能 2 小时倍率配比、充放效率与 SOC 边界、谷充峰放与月需量削峰机理、余电上网电价防套利与换新建模 | [从零建立项目教程](/zh/getting-started/build-from-scratch) |
 
+## 公开课教材：《能源系统（Energy Systems）》
+
+- **14 讲完整双语课程教材（含离线 KaTeX 数学排版与 67 幅教学图解）**：基于柏林工业大学（TU Berlin）Prof. Tom Brown 与 Dr. Fabian Neumann 开源课程（CC BY 4.0）本土化改编，覆盖能源平衡、时间序列、电网潮流、储能、线性优化、电力市场、跨区互联与部门耦合全体系。
+  - [进入《能源系统》中文版 14 讲教材](/courses/energy-systems/index.html){target="_blank"} · [English Edition (14 Lectures)](/courses/energy-systems/en/index.html){target="_blank"}
+  - [5 项 pIES 能源系统经典案例实操与 PyPSA 三方对比（VitePress 专题页）](/zh/tutorials/energy-systems-cases) · [课程配套实操手册与结果清单](/courses/energy-systems/pies-cases-guide.html){target="_blank"}
+
 ## 在线体验与本地工具
 
 - **免安装体验真实算例**：前往 [pIES 在线交互演示（demo.pies.maopao.fun）](https://demo.pies.maopao.fun/)，直接切换 5 年办公园区光储、1 年电热气园区与 25 年工业光伏等预计算示范案例，交互检视拓扑、财务现金流与逐时运行曲线。

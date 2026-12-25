@@ -4,7 +4,14 @@
 
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml'
 import type { PluginIndicatorDto } from '../config/contracts'
-import type { DeviceCategory, DeviceKind, DeviceTier, EngineeringLocale, EngineeringSemantics } from '../../types'
+import type {
+  DeviceCategory,
+  DeviceKind,
+  DevicePropertyRole,
+  DeviceTier,
+  EngineeringLocale,
+  EngineeringSemantics,
+} from '../../types'
 import type {
   ArtifactDocsDto,
   ArtifactKindDto,
@@ -63,6 +70,7 @@ export interface DeviceFormPropertyRow {
   unit: string
   min: string
   max: string
+  role?: DevicePropertyRole
   engineeringSemantics?: EngineeringSemantics
   /** 表单内重命名属性 ID 时的原 ID，用于沿用原 YAML 标量类型与附加字段 */
   previousName?: string
@@ -236,7 +244,7 @@ export function mergeCatalogEntries(params: {
         : m.indicators
       const indicators = Array.isArray(rawIndicators) ? (rawIndicators as PluginIndicatorDto[]) : []
       const rawTags = localReady
-        ? (Array.isArray(meta.device_summary?.tags) ? meta.device_summary?.tags : Array.isArray(meta.tags) ? meta.tags : activeRemote?.device_summary?.tags ?? m.device_summary?.tags)
+        ? (Array.isArray(meta.device_summary?.tags) ? meta.device_summary?.tags : activeRemote?.device_summary?.tags ?? m.device_summary?.tags)
         : m.device_summary?.tags
       const tags = Array.isArray(rawTags) ? rawTags.filter((t): t is string => typeof t === 'string' && t.trim().length > 0) : []
       out.push({
@@ -327,9 +335,7 @@ export function mergeCatalogEntries(params: {
       indicators: Array.isArray(meta.indicators) ? (meta.indicators as PluginIndicatorDto[]) : [],
       tags: Array.isArray(meta.device_summary?.tags)
         ? meta.device_summary!.tags!.filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
-        : Array.isArray(meta.tags)
-          ? (meta.tags as unknown[]).filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
-          : [],
+        : [],
       inPalette: Boolean(art.in_palette),
       pinned: Boolean(art.pinned),
     })
@@ -364,12 +370,17 @@ export function parseDeviceFormFromText(rawText: string): DeviceBasicFormState {
       const vr = obj.valid_range && typeof obj.valid_range === 'object' && !Array.isArray(obj.valid_range)
         ? (obj.valid_range as Record<string, unknown>)
         : {}
+      const role =
+        obj.role === 'sizing' || obj.role === 'technical' || obj.role === 'constant'
+          ? (obj.role as DevicePropertyRole)
+          : undefined
       return {
         name,
         value: obj.value === null || obj.value === undefined ? '' : String(obj.value),
         unit: typeof obj.unit === 'string' ? obj.unit : '',
         min: vr.minimum === null || vr.minimum === undefined ? '' : String(vr.minimum),
         max: vr.maximum === null || vr.maximum === undefined ? '' : String(vr.maximum),
+        ...(role ? { role } : {}),
         ...(obj.engineering_semantics ? { engineeringSemantics: obj.engineering_semantics as EngineeringSemantics } : {}),
       }
     })
@@ -419,7 +430,7 @@ export function parseDeviceFormFromText(rawText: string): DeviceBasicFormState {
 
 function parseScalarForYaml(text: string): unknown {
   const trimmed = text.trim()
-  if (trimmed === '') return ''
+  if (trimmed === '' || trimmed === 'null' || trimmed === '~') return null
   if (trimmed === 'true') return true
   if (trimmed === 'false') return false
   const num = Number(trimmed)
@@ -457,15 +468,20 @@ function mergePropertiesToYaml(
     const existing = prevProps[sourceKey] && typeof prevProps[sourceKey] === 'object' && !Array.isArray(prevProps[sourceKey])
       ? ({ ...(prevProps[sourceKey] as Record<string, unknown>) })
       : {}
-    const hadValue = 'value' in existing && existing.value !== undefined && existing.value !== null
-    // 未改动原值时保留原类型（如 "001"、"true"），避免无意义的标量重推断
-    if (!(hadValue && String(existing.value) === row.value)) {
+    const hadValue = 'value' in existing && existing.value !== undefined
+    const sameAsExisting =
+      (existing.value === null && row.value.trim() === '') ||
+      (existing.value !== null && hadValue && String(existing.value) === row.value)
+    // 未改动原值时保留原类型（如 "001"、"true"、null），避免无意义的标量重推断
+    if (!sameAsExisting) {
       existing.value = parseScalarForYaml(row.value)
     }
     const existingUnit = typeof existing.unit === 'string' ? existing.unit : ''
     if (row.unit !== existingUnit || !('unit' in existing)) {
       existing.unit = row.unit.trim() || '1'
     }
+    if (row.role) existing.role = row.role
+    else if ('role' in row) delete existing.role
     if (row.engineeringSemantics) existing.engineering_semantics = row.engineeringSemantics
     else if ('engineeringSemantics' in row) delete existing.engineering_semantics
 
@@ -581,51 +597,6 @@ export function patchDeviceFormInText(
       ? (doc.interfaces as Record<string, unknown>)
       : {}
     doc.interfaces = mergeInterfacesToYaml(prevIfaces, patch.interfaces)
-  }
-
-  return stringifyYaml(doc, { lineWidth: 0 })
-}
-
-/** 将常用基础字段表单回写至 device-model YAML，保留 equations 与 inputs 等其余顶层节。 */
-export function applyDeviceFormToText(rawText: string, form: Omit<DeviceBasicFormState, 'valid'>): string {
-  const doc = parseDocForFormEdit(rawText)
-
-  const prevDevice = doc.device && typeof doc.device === 'object' && !Array.isArray(doc.device)
-    ? (doc.device as Record<string, unknown>)
-    : {}
-  const prevNames = prevDevice.names && typeof prevDevice.names === 'object' && !Array.isArray(prevDevice.names)
-    ? (prevDevice.names as Record<string, unknown>)
-    : {}
-  const nextNames: Record<string, unknown> = { ...prevNames }
-  if (form.nameZh.trim()) nextNames['zh-CN'] = form.nameZh
-  else delete nextNames['zh-CN']
-  if (form.nameEn.trim()) nextNames['en-US'] = form.nameEn
-  else delete nextNames['en-US']
-
-  doc.device = {
-    ...prevDevice,
-    id: form.deviceId.trim(),
-    names: nextNames,
-    ...(form.category !== undefined ? { category: form.category } : {}),
-    ...(form.tier !== undefined ? { tier: form.tier } : {}),
-    ...(form.tags !== undefined ? { tags: form.tags } : {}),
-  }
-  if (form.assetOrigin !== undefined) {
-    doc.asset_origin = form.assetOrigin
-  }
-
-  const prevProps = doc.properties && typeof doc.properties === 'object' && !Array.isArray(doc.properties)
-    ? (doc.properties as Record<string, unknown>)
-    : {}
-  doc.properties = mergePropertiesToYaml(prevProps, form.properties)
-
-  const prevIfaces = doc.interfaces && typeof doc.interfaces === 'object' && !Array.isArray(doc.interfaces)
-    ? (doc.interfaces as Record<string, unknown>)
-    : {}
-  doc.interfaces = mergeInterfacesToYaml(prevIfaces, form.interfaces)
-
-  if (!doc.equations || typeof doc.equations !== 'object') {
-    doc.equations = { variables: {}, relations: [] }
   }
 
   return stringifyYaml(doc, { lineWidth: 0 })

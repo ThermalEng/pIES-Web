@@ -19,13 +19,13 @@ description: pIES 用户手册第 4 章：配置地区财税预设与项目覆�
 打开 **「参数设定 → 财务配置」**，页内编辑器与只读生效预览均使用 **YAML 格式**（解析器兼容直接粘贴 JSON 文本）：
 
 1. **① 选择或登记地区通用财税预设（`ies.finance-profile@1.0.0`）**：
-   - 在 **「地区财税预设」** 区域从已登记列表中选择预设（如内置的 `cn_sichuan_park_2026`，包含 8 项常用税目）并点击 **「引用/切换」**；也可粘贴或编写完整地区预设 YAML 后点击 **「登记」** 再引用到本项目。
+   - 在 **「地区财税预设」** 区域从已登记列表中选择预设（如内置的 `cn_sichuan_park_2026`，包含 8 项常用税目）并点击 **「引用/切换」**；也可一键加载内置 2.0 地区财税模板（按项目地区与币种匹配中国大陆、美国、欧盟、日本、英国标准税制与折旧基线）或粘贴/编写完整地区预设 YAML 后点击 **「登记」** 再引用到本项目。当模板或自定义科目启用比例表/加速折旧（`method: "schedule"`）时，提交任务会自动校验所选生成器/算法与主财务评价器具备 `finance.schedule_depreciation` 能力。
    - 地区财税预设**严禁**包含具体设备造价、能源价格目录，也**严禁**引用项目设备实例、系统方程块或建设单元 ID。核心节包括：
      - `profile`：稳定 `id`、地区标签 `region`、结算币种 `currency`、财务基准年 `base_year` 与价格含税口径 `price_basis`（`tax_inclusive` 含税价或 `tax_exclusive` 不含税价，须与设备侧栏填报的所有单价口径保持一致）；
      - `tax_categories`：**标准财税与折旧科目字典**，是连接设备 `economics` 与地区税制/折旧政策的唯一桥梁，按 `kind` 分为两类：
        - `operating`（经营/费用科目，用于存量端口 `energy_tariffs` / `max_capacity_charge`、新增设备费用化 `maintenance` 与具名收付 `cash_movements`）：声明 `display_name`、`vat_rate`、`deductible_ratio`、`credit_pool`、`cit_included`；
-       - `capital`（资本化折旧科目，用于新增设备 `construction[]`、资本化 `annual_series` 大修与全局组合 `assets`）：声明 `display_name`、`vat_rate`、`deductible_ratio`、`credit_pool` 与 `depreciation`（`{method: "straight_line", life_years, residual_ratio, salvage_recovery}`）；
-       - 仅当 `vat_rate` 精确为 `"0"` 时 `credit_pool` 必须为 `null`；凡 `vat_rate > 0` 的科目均须指向已声明的 `credit_pools` ID（不可抵扣普通发票请将 `deductible_ratio` 设为 `"0"`）。
+       - `capital`（资本化折旧科目，用于新增设备 `construction[]`、资本化 `annual_series` 大修与全局组合 `assets`）：声明 `display_name`、`vat_rate`、`deductible_ratio`、`credit_pool` 与 `depreciation`（支持直线折旧 `{method: "straight_line", life_years, residual_ratio, salvage_recovery}` 与法定比例表/加速折旧 `{method: "schedule", rates, residual_ratio, salvage_recovery}`）；
+       - 当 `vat_rate` 精确为 `"0"` 时 `credit_pool` 必须为 `null`；凡 `vat_rate > 0` 且 `deductible_ratio > 0` 的科目均须指向已声明的 `credit_pools` ID；`vat_rate > 0` 且 `deductible_ratio == 0` 时可指向抵扣池（不可抵扣普通发票）或设为 `null`（如无抵扣池销售税）。
      - `credit_pools`：增值税共享留抵池（`opening_credit`、`receivable_policy: end_receivable`、`refunds`）；
      - `surtaxes`：派生附加税映射（如城建税、教育费附加），按 `base_pool`（引用抵扣池）或 `base_from`（引用上游税源，二选一互斥）构成无环依赖图（DAG）；
      - `income_tax`：企业所得税全局规则（`enabled`、`rate`、`loss_carryforward_years`、`opening_losses`）。**账面直线折旧与期末残值回收严格独立于 `income_tax.enabled`**：关闭所得税仅跳过折旧抵税与税额计算，不会改变资产年末账面净值及期末残值自动回收金额；
@@ -40,7 +40,7 @@ description: pIES 用户手册第 4 章：配置地区财税预设与项目覆�
 </figure>
 
 ::: tip 再次提示：电价与运维不在本页维护
-能源分时电价、分月日曲线与按月梯度计价均直接在「系统建模」的**存量设备**侧栏配置；日常与指定年大修维护费直接在**新增设备**侧栏配置，本页不维护设备造价或电价目录。
+能源固定单价、分时序列与按月梯度计价均直接在「系统建模」的**存量设备**侧栏配置（原 `monthly_daily` 已退役，分月典型日分时电价请先在「数据管理」通过 `ies.data_generator.monthly_tou@2.0.0` 生成全运营期 `data_full` 序列后再以 `time_series` 绑定）；日常与指定年大修维护费直接在**新增设备**侧栏配置，本页不维护设备造价或电价目录。
 :::
 
 ---
@@ -57,7 +57,7 @@ description: pIES 用户手册第 4 章：配置地区财税预设与项目覆�
   <figcaption>图 4-2：「规划配置」上半区（① 优化目标函数，② 规划决策变量及上下界表格）。</figcaption>
 </figure>
 
-3. **① 命名规划约束**：向下滚动至 **「命名规划约束」** 卡片，点击添加线性或比例约束（例如 `battery_2h_ratio` 约束 `bat_energy == 2 h * bat_power`，强制储能按 2 小时倍率联动选型）。
+3. **① 命名规划约束**：向下滚动至 **「命名规划约束」** 卡片，点击添加标量约束（统一使用 **`scalar_relation`** 约束类型，取代原 5 类旧标签 `load_balance` / `capacity_limit` / `co2_limit` / `annual_purchase_cost_limit` / `ratio`；例如名为 `battery_2h_ratio` 的 `scalar_relation` 约束 `bat_energy == 2 h * bat_power`，强制储能按 2 小时倍率联动选型）。
 
 <figure class="pies-figure">
   <img src="/images/zh/b06-04b-planning-constraint.png" alt="命名规划约束卡片：标注①储能 2 小时倍率命名规划约束配置区" />
@@ -85,7 +85,7 @@ description: pIES 用户手册第 4 章：配置地区财税预设与项目覆�
    - **输入校验防误切换**：当数值输入框格式错误或行内 JSON 存在语法问题时，系统会提示先修正参数输入错误后再切换视图或保存，防止错误状态静默丢失。
 2. **② 阶段插件编排区（选择前预览输出指标）**：
    - **分步模式（求解包生成器 `generator` + 求解器 `solver`）或一体化模式（`algorithm`）**：二选一互斥；选定插件后，下方自动展开该插件的专属参数表单并同步至分槽 `options`（`{"generator": {...}, "solver": {...}}` 或 `{"algorithm": {...}}`）。
-   - **并联评价器与运行前指标透明预览**：在 **「选择评价器」** 下拉框选中某评价器插件时，紧邻 **「添加评价器」** 按钮下方即只读预览其声明的 **「输出指标」** 目录（指标名称与物理单位），无需先试算即可提前了解该评价器能产出哪些结果。单次任务最多启用 **1** 个主财务评价器（如官方 `ies.evaluator.finance@1.2.0`），碳排、可靠性等通用评价报告插件数量不限；留空 `[]` 表示跳过评价仅交付工程解与步曲线。
+   - **并联评价器与运行前指标透明预览**：在 **「选择评价器」** 下拉框选中某评价器插件时，紧邻 **「添加评价器」** 按钮下方即只读预览其声明的 **「输出指标」** 目录（指标名称与物理单位），无需先试算即可提前了解该评价器能产出哪些结果。单次任务最多启用 **1** 个主财务评价器（如官方 `ies.evaluator.finance@1.3.1`），碳排、可靠性等通用评价报告插件数量不限；留空 `[]` 表示跳过评价仅交付工程解与步曲线。
 3. **③ 右上角「保存计算配置」按钮与引用保护**：
    - 填写或绑定完成后，务必点击右上角 **「保存计算配置」** 生成最新修订号（如 `v1`），保存时系统会同步校验所有设备/端口与因子绑定的有效性。**新建项目的计算配置默认为空白未保存状态**，未显式保存将阻断后续校验与任务提交。
    - 正被计算配置引用的动态因子数据集受删除保护（尝试直接删除时将返回 **`409 DATA-DAG-002`** 拦截提示），并在项目克隆与项目包导出/导入时自动完成闭环重映射（即使目标实例尚未预装对应评价插件，导入包仍能保持数据集绑定关系完整）。
@@ -103,7 +103,7 @@ description: pIES 用户手册第 4 章：配置地区财税预设与项目覆�
 - **参数绑定（Parameter Binding）**：在表单中直接把插件需要的输入关联到当前项目画布上的真实设备实例、端口或动态数据集列，无需手工拼写内部 ID。
 - **值拷贝预设（Copy-on-Pick Preset）**：点选插件内建的参数或参考因子预设时，系统把预设数值和单位**直接拷贝写入**当前项目配置，而不保留回指插件的动态引用；后续插件升级不会静默改动历史项目的已保存参数，保障工程计算书长期可复现。
 
-展开已添加的评价器卡片（以 `ies.evaluator.carbon_reliability@1.1.0` 为例），可按以下三个区域完成零代码绑定配置：
+展开已添加的评价器卡片（以 `ies.evaluator.carbon_reliability@1.3.0` 为例），可按以下三个区域完成零代码绑定配置：
 
 1. **① 顶部「输出指标」预览条与「参数预设（Copy-on-Pick 值拷贝）」选用条**：
    - 上方只读列出当前评价器将产出的全部指标徽章（例如总二氧化碳排放量 `tCO2`、供能可靠率 `%`、可再生能源发电占比 `%` 等）；
@@ -115,7 +115,7 @@ description: pIES 用户手册第 4 章：配置地区财税预设与项目覆�
 3. **③ 因子来源切换与「从参考因子预设一键填入（Copy-on-Pick）」控件**：
    - 每条排放绑定行支持在 **「常数值」** 与 **「动态数据集列」** 之间一键切换：
      - 选用 **「常数值」** 时，既可直接填写数值与单位，也可通过 **「从参考因子预设一键填入（Copy-on-Pick）…」** 下拉框一键拷贝典型参考因子（例如全国电网平均排放因子 `0.5703 kgCO2/kWh`、管道天然气燃烧排放因子 `2.162 kgCO2/m³` 等）；系统会自动将匹配当前端口载能与乘积量纲的预设排在前面；
-     - 选用 **「动态数据集列」** 时（如分时电网边际碳排放因子序列），下拉框自动过滤掉尚未对齐的原始导入数据（`data_raw`）和量纲不匹配的列，仅展示合规的 `data_repeat`、`data_full` 或 `price_series` 数据集列；
+     - 选用 **「动态数据集列」** 时（如分时电网边际碳排放因子序列），下拉框自动过滤掉尚未对齐的原始导入数据（`data_raw`）和量纲不匹配的列，仅展示合规的 `data_full`（`ies.device-data@1.0.0`）数据集列（`data_repeat` 与 `ies.price-series` 已退役）；
    - **自动乘积量纲校验**：表单与后端共同校核 **`端口聚合量 × 因子单位 = 目标结果量纲`**（例如电力端口按小时步积分得到 `kW × h = kWh`，乘以 `kgCO2/kWh` 或兼容的 `tCO2/MWh`，量纲恰好等于目标结果 `kgCO2`），防止单位错配。
 
 <figure class="pies-figure">
@@ -127,15 +127,15 @@ description: pIES 用户手册第 4 章：配置地区财税预设与项目覆�
 
 系统初始安装后默认启用的官方基础套件插件包括：
 
-- **数据生成器（`data_generator`，在「数据管理」使用）**：`ies.data_generator.sample_load@1.0.0`、`ies.data_generator.tou_tariff@1.0.0`、`ies.data_generator.naive@1.0.0`、`ies.data_generator.seasonal_joint@1.0.0`、`ies.data_generator.resample@1.0.0`；
+- **数据生成器（`data_generator`，在「数据管理」使用）**：`ies.data_generator.sample_load@2.0.0`、`ies.data_generator.tou_tariff@3.0.0`（支持自定义 30 分钟粒度时段、负电价与 24 h 完整性校验）、`ies.data_generator.monthly_tou@2.0.0`、`ies.data_generator.naive@2.0.0`（周期循环展开，支持按天/周/年逐周期倍增）、`ies.data_generator.seasonal_joint@2.0.0`、`ies.data_generator.resample@2.0.0`、`ies.data_generator.formula@1.0.0`（等长多列自定义公式合成）；
 - **计算与评价阶段插件（在「计算配置」使用）**：
-  - `ies.generator.highs_milp@1.3.1`（MILP 求解包生成器，直接读取设备物理与经济配置及冻结数据版本，支持设备内聚经济、凸/非凸按月梯度计价、最大容量费、混合维护费与期末残值自动回收）；
-  - `ies.solver.highs@1.16.1`（HiGHS 数学求解器）；
-  - `ies.evaluator.finance@1.2.0`（主财务评价器，直接依据项目物理配置与分项造价核算税后现金流、折旧、税务与各项财务指标）。
+  - `ies.generator.highs_milp@1.4.1`（MILP 求解包生成器，直接读取设备物理与经济配置及冻结数据版本，支持设备内聚经济、凸/非凸按月梯度计价、最大容量费、混合维护费、法定比例表/MACRS 加速折旧、无抵扣池销售税与期末残值自动回收）；
+  - `ies.solver.highs@1.16.2`（HiGHS 数学求解器）；
+  - `ies.evaluator.finance@1.3.1`（主财务评价器，直接依据项目物理配置与分项造价核算税后现金流、折旧、税务与各项财务指标，支持法定比例表/MACRS 加速折旧与多地区多币种财税模板）。
 
-此外，还可在「扩展中心」安装官方提供的可替换参考插件：`ies.solver.highspy_ref`（基于 `highspy` 求解 `.mps` 模型的参考求解器）、`ies.algorithm.economic_dispatch`（带收敛过程记录的一体化参考算法）以及 **`ies.evaluator.carbon_reliability@1.1.0`** / **`ies.evaluator.sample_carbon@1.1.0`**（声明输出指标目录与参考因子预设，支持绑定常值或逐时动态碳排放因子并输出双语评价报告的参考评价插件）。
+此外，还可在「扩展中心」安装官方提供的可替换参考插件：`ies.solver.highspy_ref@1.1.0`（基于 `highspy==1.16.1` 求解 `.mps` 模型的参考求解器）、`ies.algorithm.economic_dispatch@1.1.1`（带收敛过程记录的一体化参考算法）以及 **`ies.evaluator.carbon_reliability@1.3.0`** / **`ies.evaluator.sample_carbon@1.3.0`**（声明输出指标目录与参考因子预设，支持绑定常值或逐时动态碳排放因子并输出双语评价报告的参考评价插件）。
 
-> 提示：既有实例重建容器升级时不会自动静默覆写本地已安装官方插件；在线或离线升级步骤详见 [第 7 章：账户、管理与故障排查](/zh/user-guide/administration-and-troubleshooting)。
+> 提示：自 `2.0.0` 起，镜像升级重启会自动增量收敛未禁用的官方内置插件（不复活管理员已手动停用的制品）；在线或离线升级步骤详见 [第 7 章：账户、管理与故障排查](/zh/user-guide/administration-and-troubleshooting)。
 
 ### 计算配置常用字段填写速查
 

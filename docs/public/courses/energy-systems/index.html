@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>能源系统建模与分析（TU Berlin 2025 夏季学期）— 课程讲义中文版</title>
+  <meta name="description" content="柏林工业大学（TU Berlin）Energy Systems 2025 夏季学期课程讲义中国本地化中文版，涵盖中国能源平衡、风光时间序列、特高压电网潮流、储能、线性优化、电力现货市场、容量投资规划与多部门耦合，并保留欧洲典型制度对比。">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="alternate" hreflang="zh-CN" href="index.html">
+  <link rel="alternate" hreflang="en" href="en/index.html">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>能源系统（Energy Systems）讲义</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link active" href="index.html">课程目录</a>
+        <a class="nav-link" href="pies-cases-guide.html">pIES 实跑与对比</a>
+        <a class="nav-link" href="es-1-orga_intro.html">第 1 讲</a>
+        <a class="lang-switch" href="en/index.html" lang="en" hreflang="en">English</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅主题">切换主题</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell page-shell--wide">
+    <main class="main-content main-content--plain">
+      <section class="hero-card">
+        <div class="lecture-meta">
+          <span class="pies-badge">原著：TU Berlin · 2025 夏季学期</span>
+          <span class="meta-pill">中文修订：2026 年 12 月 23 日</span>
+          <span class="meta-pill">数据/文献截止：2025–2026 年</span>
+          <span class="meta-pill">共 14 讲</span>
+          <span class="pies-carrier pies-carrier--elec">电力</span>
+          <span class="pies-carrier pies-carrier--heat">热力</span>
+          <span class="pies-carrier pies-carrier--cool">冷能</span>
+          <span class="pies-carrier pies-carrier--gas">燃气/氢能</span>
+        </div>
+        <h1>能源系统建模与分析（Energy Systems）</h1>
+        <p class="lead">
+          基于柏林工业大学（TU Berlin）能源系统数字转型系 <strong>Energy Systems（2025 夏季学期）</strong> 课程讲义改编的中国本地化中文学习版。全书系统覆盖能量平衡、时间序列、输电网络、潮流计算、储能与需求侧管理、线性优化、电力市场出清、容量投资扩展、可再生能源成本回收、长期演化动力学及多部门耦合（Sector Coupling）。通用欧洲/德国案例已替换为经核验的中国官方统计数据与同行评审实证文献；欧洲特有制度议题（如 EU ETS、ENTSO-E 竞价区与基于潮流的市场耦合 FBMC）予以完整保留，并附中国制度对比。
+        </p>
+
+        <div class="pies-kpi-strip">
+          <div class="pies-kpi-item">
+            <div class="pies-kpi-label">课程讲次</div>
+            <div class="pies-kpi-value">14 讲</div>
+            <div class="pies-kpi-sub">Lecture 1 – Lecture 14</div>
+          </div>
+          <div class="pies-kpi-item">
+            <div class="pies-kpi-label">核心方法</div>
+            <div class="pies-kpi-value">LP / MILP</div>
+            <div class="pies-kpi-sub">直流潮流与容量扩展优化</div>
+          </div>
+          <div class="pies-kpi-item">
+            <div class="pies-kpi-label">耦合维度</div>
+            <div class="pies-kpi-value">电 · 热 · 交通</div>
+            <div class="pies-kpi-sub">高比例新能源与碳中和路径</div>
+          </div>
+          <div class="pies-kpi-item">
+            <div class="pies-kpi-label">数学排版</div>
+            <div class="pies-kpi-value">KaTeX 本地</div>
+            <div class="pies-kpi-sub">离线渲染与双主题阅读</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="callout info">
+        <div class="callout-title">阅读与本地化说明
+      <p style="margin-top:8px;"><strong>返回 pIES 官网文档</strong>：<a href="/zh/knowledge/">综合能源系统专业知识库</a> · <a href="/zh/tutorials/energy-systems-cases">5 项 pIES 能源系统经典案例与 PyPSA 对比（VitePress 版）</a></p>
+    </div>
+        <p>本站点采用 <code>pies_web</code> 工程文档规范排版：关键英文专业术语在首次出现时附注原文，所有表格数据启用等宽对齐数字（<code>tabular-nums</code>），支持右上角一键切换浅色/深色主题。全书将通用欧洲案例本地化为中国实证数据（国家统计局、国家能源局、中电联及同行评审期刊），同时保留 EU ETS、ENTSO-E、FBMC 等欧洲特有制度案例并补充中国对比。</p>
+        <p><strong>pIES 实跑示范：</strong>以下 5 组中国建模示例附 pIES 真实求解（HiGHS）结果与完整口径：第 1、11 讲 4 区域 KCL/NTC 95% 减排约束容量扩展；第 5 讲跨区通道阻塞与弃风；第 6、9 讲山东现货储能套利（外生电价，含负电价）；第 12 讲工商业光伏全周期财务评价；第 13 讲园区电-热耦合。详见专题指南 <a href="pies-cases-guide.html"><strong>《5 项 pIES 实跑案例配置指南与 PyPSA 三方对比》</strong></a>（含 7 步配置顺序、12 张 pIES v2.0.0 实机截图及 PyPSA 原参数重跑三方对照）与复现清单 <a href="pies-cases/README.md"><code>pies-cases/README.md</code></a>。环网 KVL 直流潮流、内生 LMP 与阻塞负电价、大规模 MGA 等 pIES 当前无法求解的案例，仍引用实证文献，并在对应章节注明 pIES 能力边界。</p>
+      </div>
+
+      <section aria-label="课程讲义列表">
+        <div class="lecture-grid">
+          <a class="lecture-card" href="es-1-orga_intro.html">
+            <span class="lecture-card-num">LECTURE 01</span>
+            <h2 class="lecture-card-title">课程组织与能源系统导论</h2>
+            <span class="lecture-card-en">es-1-orga_intro.pdf</span>
+            <p class="lecture-card-desc">课程架构、能源系统建模定位、温室气体减排挑战，以及中国高比例可再生能源与跨省互联平衡初探。</p>
+          </a>
+
+          <a class="lecture-card" href="es-2-energy_balances.html">
+            <span class="lecture-card-num">LECTURE 02</span>
+            <h2 class="lecture-card-title">能量平衡与能源统计</h2>
+            <span class="lecture-card-en">es-2-energy_balances.pdf</span>
+            <p class="lecture-card-desc">一次能源、二次能源与终端能源转换链条，中国能源平衡表核算口径、效率指标与碳市场对比。</p>
+          </a>
+
+          <a class="lecture-card" href="es-3-time_series.html">
+            <span class="lecture-card-num">LECTURE 03</span>
+            <h2 class="lecture-card-title">电力时间序列分析</h2>
+            <span class="lecture-card-en">es-3-time_series.pdf</span>
+            <p class="lecture-card-desc">电力负荷、风电与光伏出力时间序列特征、容量因子、持续负荷曲线与相关性分析。</p>
+          </a>
+
+          <a class="lecture-card" href="es-4-networks.html">
+            <span class="lecture-card-num">LECTURE 04</span>
+            <h2 class="lecture-card-title">输电网络导论</h2>
+            <span class="lecture-card-en">es-4-networks.pdf</span>
+            <p class="lecture-card-desc">交流与直流输电基础、图论描述（关联矩阵）、基尔霍夫定律及中国特高压跨区互联平衡效应。</p>
+          </a>
+
+          <a class="lecture-card" href="es-5-power_flow.html">
+            <span class="lecture-card-num">LECTURE 05</span>
+            <h2 class="lecture-card-title">电网潮流计算</h2>
+            <span class="lecture-card-en">es-5-power_flow.pdf</span>
+            <p class="lecture-card-desc">交流潮流方程、线性化直流潮流近似（DC Power Flow）、PTDF 矩阵、线路热限额与弃风。</p>
+          </a>
+
+          <a class="lecture-card" href="es-6-storage.html">
+            <span class="lecture-card-num">LECTURE 06</span>
+            <h2 class="lecture-card-title">储能与需求侧管理</h2>
+            <span class="lecture-card-en">es-6-storage.pdf</span>
+            <p class="lecture-card-desc">抽水蓄能、电化学储能、储氢及需求侧响应（DSM）的功率-能量耦合与时间尺度特性。</p>
+          </a>
+
+          <a class="lecture-card" href="es-7-optimisation.html">
+            <span class="lecture-card-num">LECTURE 07</span>
+            <h2 class="lecture-card-title">能源系统优化方法</h2>
+            <span class="lecture-card-en">es-7-optimisation.pdf</span>
+            <p class="lecture-card-desc">线性规划（LP）、凸优化、对偶理论、KKT 最优性条件及影子价格的经济学含义。</p>
+          </a>
+
+          <a class="lecture-card" href="es-8-electricity_markets.html">
+            <span class="lecture-card-num">LECTURE 08</span>
+            <h2 class="lecture-card-title">电力市场基础</h2>
+            <span class="lecture-card-en">es-8-electricity_markets.pdf</span>
+            <p class="lecture-card-desc">边际定价与经济调度、优先序（Merit Order）、日前/日内/平衡市场与短期成本回收。</p>
+          </a>
+
+          <a class="lecture-card" href="es-9-complex_markets.html">
+            <span class="lecture-card-num">LECTURE 09</span>
+            <h2 class="lecture-card-title">复杂电力市场与阻塞管理</h2>
+            <span class="lecture-card-en">es-9-complex_markets.pdf</span>
+            <p class="lecture-card-desc">节点边际电价（LMP）、山东现货负电价实证、欧洲竞价区与 FBMC 制度对比、PTDF、阻塞租金与储能报价。</p>
+          </a>
+
+          <a class="lecture-card" href="es-10-investment.html">
+            <span class="lecture-card-num">LECTURE 10</span>
+            <h2 class="lecture-card-title">能源系统容量投资优化</h2>
+            <span class="lecture-card-en">es-10-investment.pdf</span>
+            <p class="lecture-card-desc">年化投资成本（Annuity）、长期均衡与集中式容量扩展规划（Capacity Expansion）。</p>
+          </a>
+
+          <a class="lecture-card" href="es-11-renewables.html">
+            <span class="lecture-card-num">LECTURE 11</span>
+            <h2 class="lecture-card-title">成本回收与高比例可再生能源</h2>
+            <span class="lecture-card-en">es-11-renewables.pdf</span>
+            <p class="lecture-card-desc">零边际成本发电下的市场价值下降（Cannibalisation）、稀缺定价、中国煤电容量电价与支持机制。</p>
+          </a>
+
+          <a class="lecture-card" href="es-12-dynamics.html">
+            <span class="lecture-card-num">LECTURE 12</span>
+            <h2 class="lecture-card-title">能源系统长期演化动力学</h2>
+            <span class="lecture-card-en">es-12-dynamics.pdf</span>
+            <p class="lecture-card-desc">多阶段转型路径优化、路径依赖、学习曲线（Learning Curves）与碳预算约束。</p>
+          </a>
+
+          <a class="lecture-card" href="es-13-sector_coupling.html">
+            <span class="lecture-card-num">LECTURE 13</span>
+            <h2 class="lecture-card-title">多部门耦合（Sector Coupling）</h2>
+            <span class="lecture-card-en">es-13-sector_coupling.pdf</span>
+            <p class="lecture-card-desc">电力与北方清洁供暖、新能源汽车 V2G、钢铁/化工绿氢耦合建模，及 pIES 多能流建模工具链。</p>
+          </a>
+
+          <a class="lecture-card" href="es-14-research_topics.html">
+            <span class="lecture-card-num">LECTURE 14</span>
+            <h2 class="lecture-card-title">前沿研究专题</h2>
+            <span class="lecture-card-en">es-14-research_topics.pdf</span>
+            <p class="lecture-card-desc">能源系统建模前沿方向：气候年际不确定性、综合能源建模工具链（pIES）与宏观脱碳策略。</p>
+          </a>
+        </div>
+      </section>
+
+      <footer class="attribution-footer">
+        <p>原著信息：Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin（原课程学期：Summer Semester 2025）· Copyright © Tom Brown, 2018–2024（第 1–6 讲）/ 2018–2025（第 7–14 讲）；另有署名标注的第三方材料除外 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>；本中文网页版已做本地化翻译与改编，将通用欧洲案例替换为中国实证数据与文献（中文修订日期：2026 年 12 月 23 日；数据与文献截止：2025–2026 年）。</p>
+        <div class="attribution-footer-meta">
+          <span>Energy Systems 中文学习讲义 · <a href="pies-cases/README.md">pIES 结果与口径清单（pies-cases）</a></span>
+          <span>基于 pies_web 视觉规范构建 · 本地 <a href="vendor/katex/LICENSE">KaTeX 0.16.11（MIT）</a></span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? '浅色模式' : '深色模式';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

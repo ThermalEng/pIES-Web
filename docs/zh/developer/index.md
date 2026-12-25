@@ -42,7 +42,7 @@ pIES 的系统设计遵循一条清晰的核心原则：**业务语义由后端�
    - **反向换算边界**：**`backend` 受限子进程还原层（`ResultAdapter`）** 是求解器原变量解还原回业务单位的**唯一边界**。方程解析器、`SolverRuntime` 与普通业务服务内严禁任何隐式单位猜测或换算。
 
 <figure class="pies-figure">
-  <img src="/images/diagrams/b10-contracts-architecture-zh.svg" alt="pIES 平台四层架构与单一权威契约边界图：自上而下展示接入适配层（Web SPA REST 与外部 AI MCP）、控制面与单一权威契约层（backend/iesplan 与 contracts/）、容器隔离执行边界（job_runner 5 项固定接口、--network=none 临时容器与 ResultAdapter 受限子进程还原）以及不可变持久化层（PostgreSQL 与受管对象存储）" />
+  <img src="/images/diagrams/b10-contracts-architecture-zh.svg" alt="pIES 平台四层架构与单一权威契约边界图：自上而下展示接入适配层（Web SPA REST 与外部 AI MCP）、控制面与单一权威契约层（backend/iesplan 与 contracts/）、容器隔离执行边界（job_runner 7 项固定接口、--network=none 临时容器与 ResultAdapter 受限子进程还原）以及不可变持久化层（PostgreSQL 与受管对象存储）" />
   <figcaption>图 1：pIES 四层平台架构与单一权威契约边界——接入适配、控制面、断网容器执行与不可变持久化。</figcaption>
 </figure>
 
@@ -64,11 +64,11 @@ pIES 的系统设计遵循一条清晰的核心原则：**业务语义由后端�
 | **`generators`** | `backend/iesplan/computation/generators/`（及 `ies.generator.highs_milp`） | 消费 6 项冻结输入，执行统一上下界推导、离散/分段税务编码、正向 SI 单位换算，流式确定性产出 `Solver Bundle` 与 `variable_map` | 查询数据库、访问对象存储或网络、在 `generate` 内启动求解进程、跳过能力校验 |
 | **`solver-runtime`** | `backend/iesplan/computation/runtime/` | 校验 Bundle 清单与相对路径安全，经 `job_runner` 在 `--network=none` 容器内运行阶段命令，监控取消/超时/OOM 并签发 `ExecutionReceipt` | 解析装配语义、构建数学模型、单位换算、拼接 Shell 字符串、隐式重试 |
 | **`engines`（`computation`）** | `backend/iesplan/computation/` | 编排数据集 DAG 阶段准备、全周期序列与参数序列（`/work/in/series/parameters/*.csv`）物化、注入 `time_axis`/`unit_conversions`、`ResultAdapter` 极简 `spawn` 子进程工程解还原及并联 `evaluators[]` 调度 | 读写 HTTP 会话或草稿、对未改写模型或第三方求解器重验算、将局部评价失败传染至主解 |
-| **`finance`** | `backend/iesplan/finance/` | 地区 `FinanceProfile`、项目 `FinanceOverrides` 与 `EffectiveFinanceConfig` 合并，全周期税后现金流、`tax_categories`、直线折旧与 NPV/IRR 评价规则 | 运行期回读全局设备库默认经济、动态继承 Profile、依设备名称猜测财税科目 |
-| **`storage`** | `backend/iesplan/storage/` | 不透明 `ObjectId`/`ObjectHandle`、流式分块读写、引用清单（`object_refs`）与 `ObjectOwner` 保护、孤儿对象预览与直接清理 | 理解项目版本或数据集业务含义、向业务层或 API 暴露物理磁盘路径 |
+| **`finance`** | `backend/iesplan/finance/` | 地区 `FinanceProfile`、项目 `FinanceOverrides` 与 `EffectiveFinanceConfig` 合并，全周期税后现金流、`tax_categories`、直线与比例表折旧及 NPV/IRR 评价规则 | 运行期回读全局设备库默认经济、动态继承 Profile、依设备名称猜测财税科目 |
+| **`storage`** | `backend/iesplan/storage/` | 不透明 `ObjectId`/`ObjectHandle`、流式分块读写、引用清单（`object_refs`，经 `attach`/`detach` 维护）、孤儿对象预览与直接清理 | 理解项目版本或数据集业务含义、向业务层或 API 暴露物理磁盘路径 |
 | **`application`** | `backend/iesplan/application/` | 持有 `ActorContext` 授权检查与数据库 `commit`/`rollback` 事务边界，编排跨模块业务用例（含 `clone`、`datasets`、`packages` 及 `application.worker` 短事务命令） | 实现设备方程或财务数学计算、跨数据库与对象存储伪造单一 ACID 事务 |
 | **`api`** | `backend/iesplan/api/` | 纯传输适配：FastAPI REST 路由与同进程无状态 Streamable HTTP MCP（`/api/mcp`）、独立认证依赖、Pydantic DTO 校验与语义化包装映射 | 导入或查询 ORM 模型、在路由内持有事务提交、进程内回环 HTTP 调用、返回 `{data, meta}` |
-| **`worker`** | `backend/iesplan/worker/` | 内嵌于 `backend` 控制面的单进程异步调度层：领取任务并维护唯一 `TaskAttempt`，向 `job_runner` 下发 5 项固定容器操作，提交阶段检查点 | 直接挂载宿主机 Docker Socket、热加载或 `import` 用户源码、绕过 `application.worker` 改库 |
+| **`worker`** | `backend/iesplan/worker/` | 内嵌于 `backend` 控制面的单进程异步调度层：领取任务并维护唯一 `TaskAttempt`，向 `job_runner` 下发 7 项固定容器操作，提交阶段检查点 | 直接挂载宿主机 Docker Socket、热加载或 `import` 用户源码、绕过 `application.worker` 改库 |
 | **`persistence`** | 各领域 `persistence.py`/`tables.py` 与 `backend/iesplan/migrations/` | 领域专属 ORM 表结构、外键与唯一约束、只增不改（append-only）Repository 接口及版本化 Alembic 迁移 | 跨模块共享 ORM 模型懒加载图、在 Repository 内执行全局事务提交 |
 
 ::: tip 关于不可变结果域 `results`

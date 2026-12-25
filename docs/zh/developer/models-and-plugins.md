@@ -18,16 +18,16 @@ description: 手把手掌握 pIES 两种扩展方式：声明式自包含设备�
 
 pIES 严格将<strong>「设备物理与默认经济数据声明」</strong>与<strong>「可执行计算逻辑」</strong>拆分为两条互不侵入的扩展轨道：
 
-- **自包含设备原型（`.device.yaml` / `.device.zip`）**：在进入数学详情前先用一句话理解——它就是“带完整说明书与造价参考的设备积木”。您只需用 YAML 声明设备的物理属性、载能端口、受限代数方程和可选默认经济参数（`.device.zip` 还可打包示例 CSV、双语说明和示意图），**不含任何可执行代码**。拖入项目画布时触发 **Copy-on-Drop** 深拷贝为项目独立节点，升级或卸载设备库中的原型**不会锁定或破坏已有项目**。
+- **自包含设备原型（`.device.yaml` / `.device.zip`）**：在进入数学详情前先用一句话理解——它就是“带完整说明书与造价参考的设备积木”。您只需用 YAML 声明设备的物理属性、载能端口、受限代数方程和按地区分键的可选默认经济预设 `regional_economics`（`.device.zip` 还可打包双语说明和示意图；**设备原型与项目时序数据彻底解耦，禁止打包 `data/*.csv`**），**不含任何可执行代码**。拖入项目画布时触发 **Copy-on-Drop** 深拷贝为项目独立节点，升级或卸载设备库中的原型**不会锁定或破坏已有项目**。
 - **零 SDK 算法插件（`.algorithm.zip`）**：面向需要编写自定义计算逻辑的场景，涵盖 **5 大插件家族**——`data_generator`（数据生成器，在「数据管理」DAG 中运行）、`generator`（求解包生成器）、`solver`（核心求解器）、`evaluator`（并联评价器，与财务评价相互故障隔离）和 `algorithm`（一体化算法）。插件无需引入任何 `iesplan` 私有开发库，只需做成一个普通命令行程序（CLI），从环境变量 `PIES_WORK_IN`（默认 `/work/in`）读取公开契约文件并把结果写入 `PIES_WORK_OUT`（默认 `/work/out`），由平台在断网临时容器（`--network=none`）内安全运行。
 
 | 对比维度 | 自包含设备原型（`.device.yaml` / `.device.zip`） | 零 SDK 算法插件（`.algorithm.zip`） |
 | :--- | :--- | :--- |
-| **核心载体** | 纯声明式 YAML 数据（可选配套 CSV、文档与配图） | `plugin.yaml` 清单 + CLI 程序 + `tests/` 离线测试用例 |
+| **核心载体** | 纯声明式 YAML 数据（可选双语文档与配图，禁含 `data/*.csv`） | `plugin.yaml` 清单 + CLI 程序 + `tests/` 离线测试用例 |
 | **是否允许代码执行** | **禁止**（零代码执行，仅做静态语法与量纲校验） | **允许**（在受控构建的 `--network=none` 临时容器中运行） |
 | **私有 SDK 依赖** | 无 | **零私有 SDK**（仅按公开 JSON / CSV 文件契约读写） |
 | **归档体积与条目上限** | 单 YAML `≤ 2 MiB`；`.device.zip` 压缩 `≤ 16 MiB` / 解压 `≤ 64 MiB` / `≤ 200` 个文件 | 压缩 `≤ 50 MiB` / 解压 `≤ 200 MiB` / `≤ 1,000` 个条目（禁含 `Dockerfile`） |
-| **与 `pIES-Market` 对接** | 官方参考样例：`ies.device.solar_pv_sample@r3` | 官方参考样例：`ies.data_generator.sample_load@1.0.0`、`ies.solver.highspy_ref@1.1.0`、`ies.evaluator.sample_carbon@1.1.0`、`ies.evaluator.carbon_reliability@1.1.0` |
+| **与 `pIES-Market` 对接** | 官方参考目录（共 16 个，统一升版至 `r4`，无内置示例 CSV）：如 `ies.device.solar_pv_sample@r4` | 官方参考插件（共 14 个）：`ies.data_generator.sample_load@2.0.0`、`ies.data_generator.tou_tariff@3.0.0`、`ies.data_generator.monthly_tou@2.0.0`、`ies.data_generator.naive@2.0.0`、`ies.data_generator.seasonal_joint@2.0.0`、`ies.data_generator.resample@2.0.0`、`ies.data_generator.formula@1.0.0`、`ies.generator.highs_milp@1.4.1`、`ies.solver.highs@1.16.2`、`ies.solver.highspy_ref@1.1.0`、`ies.algorithm.economic_dispatch@1.1.1`、`ies.evaluator.finance@1.3.1`、`ies.evaluator.sample_carbon@1.3.0`、`ies.evaluator.carbon_reliability@1.3.0` |
 
 <figure class="pies-figure">
   <img src="/images/diagrams/b11-extension-pipeline-zh.svg" alt="pIES 双轨扩展流水线示意图：上方展示自包含设备原型的静态校验、入库审批与 Copy-on-Drop 零卸载锁；下方展示五大零 SDK 插件家族的受控构建、断网自检与临时沙箱执行流程" />
@@ -38,7 +38,7 @@ pIES 严格将<strong>「设备物理与默认经济数据声明」</strong>与<
 
 登录后点击顶部主导航 **「扩展中心」**，即可统一浏览、筛选、创作与管理本地及市场扩展：
 
-1. **①** 顶栏分为 **「我的创作/草稿」** 与 **「市场与已安装」**（管理员账号还会看到 **「源与审批」**）；在「市场与已安装」下可切换 **「设备模型 11」** 与 **「算法插件 8」** 二级视图。
+1. **①** 顶栏分为 **「我的创作/草稿」** 与 **「市场与已安装」**（管理员账号还会看到 **「源与审批」**）；在「市场与已安装」下可切换 **「设备模型」** 与 **「算法插件」** 二级视图（下图截自早期 `r3` 快照，显示当时设备模型 11 与算法插件 8；当前官方目录已扩展至 16 个 `r4` 设备原型与 14 个官方插件）。
 2. **②** 通过 **「分类」「分层」「能源介质」「预设经济参数」「安装状态」「示例数据」** 筛选栏，可迅速按载体与业务属性检索原型。
 3. **③** 每张已安装卡片支持点击 **「置顶」**（`Pin`）或 **「常驻选框」** 控制画布左侧选框露出，点击 **「详情」** 可查看端口、技术参数、数学方程与构建状态。
 
@@ -47,7 +47,7 @@ pIES 严格将<strong>「设备物理与默认经济数据声明」</strong>与<
   <figcaption>图 2：「扩展中心 → 市场与已安装」（① 页签与二级视图，② 多维筛选栏，③ 原型卡片与偏好操作）。</figcaption>
 </figure>
 
-点击任意评价器插件卡片（如官方完整样例 `ies.evaluator.carbon_reliability@1.1.0` 或 `ies.evaluator.sample_carbon@1.1.0`）的 **「详情」**，切换至 **「技术规格与参数」** 页签，即可在运行前完整透明地审查其指标目录、预设与绑定契约：
+点击任意评价器插件卡片（如官方完整样例 `ies.evaluator.carbon_reliability@1.3.0` 或 `ies.evaluator.sample_carbon@1.3.0`）的 **「详情」**，切换至 **「技术规格与参数」** 页签，即可在运行前完整透明地审查其指标目录、预设与绑定契约：
 
 1. **①** **「声明输出指标目录」** 卡片：预先列出该评价器声明的 `indicators[]`（指标 ID、中英文名称、正式单位与工程说明），无需先运行任务即可确认输出口径。
 2. **②** **「内建参考因子预设」** 与 **「内建参数预设」** 卡片：展示插件随包分发的默认参考因子（`factor_presets[]`，含能源介质、数值、单位与依据说明）和可移植参数模板（`parameter_presets[]`），在「计算配置」页选用时执行 **Copy-on-Pick 值拷贝**。
@@ -84,9 +84,10 @@ properties:
   rated_heat_kw:
     value: 200
     unit: kW
+    role: sizing
     valid_range:
       minimum: 0
-      maximum: 1000000
+      maximum: null
     engineering_semantics:
       label:
         zh-CN: 额定供热功率
@@ -154,23 +155,25 @@ equations:
   relations:
     - id: heat_generation
       expression: "heat_out[t] = electricity_in[t] * efficiency"
-economics:
-  construction:
-    - id: equipment
-      tax_category: equip_10y
-      linear:
-        - property: rated_heat_kw
-          unit_cost:
-            value: "420"
-            unit: CNY/kW
-  maintenance:
-    - id: routine_om
-      kind: annual_constant
-      tax_category: om_service
-      property: rated_heat_kw
-      unit_cost:
-        value: "10"
-        unit: CNY/kW/a
+regional_economics:
+  CN-Mainland:
+    price_basis: tax_inclusive
+    construction:
+      - id: equipment
+        tax_category: equip_10y
+        linear:
+          - property: rated_heat_kw
+            unit_cost:
+              value: "420"
+              unit: CNY/kW
+    maintenance:
+      - id: routine_om
+        kind: annual_constant
+        tax_category: om_service
+        property: rated_heat_kw
+        unit_cost:
+          value: "10"
+          unit: CNY/kW/a
 ```
 
 ### 核心字段速解
@@ -180,15 +183,15 @@ economics:
 | `device.id` | `acme.device.electric_heater` | 全局唯一稳定 ID，点分段小写标识 |
 | `category` / `tier` | `conversion`（能量转换）/ `generic`（通用基础） | `category` 为必填 6 选 1；`tier` 区分默认选框或专有库 |
 | `asset_origin` | `new`（新增设备） | 决定默认经济口径：`new` 填建设与运维，`existing` 填购售价与需量 |
-| `properties` | `rated_heat_kw = 200 kW`、`efficiency = 0.98` | 无量纲效率单位写 `'1'`；`valid_range` 校核物理合理区间 |
+| `properties` | `rated_heat_kw = 200 kW`、`efficiency = 0.98` | 无量纲效率单位写 `'1'`；`valid_range` 校核物理合理区间（官方 `r4` 的 18 个 `role: sizing` 规模属性已统一设 `maximum: null` 不设人工上限） |
 | `interfaces` | `electricity_in`（电输入）与 `heat_out`（热输出） | 支持 `property_ref` 动态绑定额定功率上界 |
 | `equations` | `heat_out[t] = electricity_in[t] * efficiency` | 受限声明式表达式，运行阶段自动完成时间步展开与量纲校核 |
-| `economics` | 建设 `420 CNY/kW`（`equip_10y`），运维 `10 CNY/kW/a`（`om_service`） | **只放设备基准造价与税目 ID，严禁写死地区税率或折旧率** |
+| `regional_economics` | `CN-Mainland`：建设 `420 CNY/kW`（`equip_10y`），运维 `10 CNY/kW/a`（`om_service`） | **按地区分键（必填 `price_basis`，旧单块 `economics` 已退役）；只放设备基准造价与税目 ID，严禁写死地区税率或折旧率** |
 
 ### 在浏览器工作台静态校验并入库
 
 1. **①** 进入 **「扩展中心 → 我的创作/草稿」**，打开 **「设备包编辑器」**。您既可在表单模式中逐项填写属性、端口、方程与默认经济参数，也可点击右上角 **「切换 YAML 编辑」** 直接粘贴上述 `.device.yaml` 全文（或通过顶部「导入设备包」直接导入文件）。
-2. **②** 先点击底部 **「静态校验」** 按钮：该检查零副作用（不写入数据库），确认顶部与状态徽章提示静态校验通过后，再点击 **「保存到设备库」** 提交入库，或点击 **「导出 ZIP」** 生成包含文档、示例数据与配图的 `.device.zip`。
+2. **②** 先点击底部 **「静态校验」** 按钮：该检查零副作用（不写入数据库），确认顶部与状态徽章提示静态校验通过后，再点击 **「保存到设备库」** 提交入库，或点击 **「导出 ZIP」** 生成包含双语文档与配图（不含 `data/*.csv`）的 `.device.zip`。
 
 <figure class="pies-figure">
   <img src="/images/zh/b11-02-extensions-create.png" alt="扩展中心我的创作草稿页面：标注①设备包编辑器与切换YAML编辑工作区、②底部静态校验按钮" />
@@ -574,11 +577,12 @@ PIES_WORK_IN=tests/minimal/in PIES_WORK_OUT=/tmp/peak_audit_out python3 evaluate
 
 ### 5. 进阶：画布端口绑定、Copy-on-Pick 参考因子预设与动态参数序列
 
-若您要开发面向任意项目拓扑的通用评价器（参考官方 `ies.evaluator.sample_carbon@1.1.0` 与 `ies.evaluator.carbon_reliability@1.1.0`），**不要在代码里写死端口变量名**，建议进一步启用 `v1.12.0` 的类型化绑定与预设机制：
+若您要开发面向任意项目拓扑的通用评价器（参考官方 `ies.evaluator.sample_carbon@1.3.0` 与 `ies.evaluator.carbon_reliability@1.3.0`），**不要在代码里写死端口变量名**，建议进一步启用 `v1.12.0` 的类型化绑定与预设机制：
 
 1. **用 `project_reference` 绑定画布设备或端口**：在 `parameters_schema` 中为端口字段标注 `project_reference`（`kind: "device_interface"` 或 `"device"`，并配合 `allowed_categories`、`allowed_interface_types`、`allowed_carriers`、`unit_compatible_with` 与 `unique_targets`），计算配置页即会自动渲染画布实体/端口下拉框，并将选中的 `{"instance_id", "interface"}` 传入插件。
-2. **用 `factor_reference` 与 `factor_presets` 实现常数/动态因子与 Copy-on-Pick**：在配对的因子字段标注 `factor_reference`（指定 `port_field`、`port_aggregation: "integrate_step" | "sum_step"`、`product_unit_compatible_with: "kgCO2"` 与 `allowed_modes: [data_repeat, data_full, price_series]`），并在 `plugin.yaml` 顶层声明 `factor_presets`（如 `0.5703 kgCO2/kWh`、`2.162 kgCO2/m³`）。用户既可一键 Copy-on-Pick 写入常数因子，也可直接绑定项目「数据管理」中的逐时动态碳因子数据集列。
-3. **统一消费 `time_axis.step_hours`、`unit_conversions` 与 `series_manifest.parameters`**：运行期直接从 `/work/in/request.json` 读取 `time_axis.step_hours`（或 `step_s`）与 `unit_conversions` 完成任意兼容物理单位（如 `kW`/`MW`、`kgCO2`/`tCO2`）的精准换算；若因子选用了动态数据集列，则按 `param_path`（如 `"emission_factor"` 或 `"emission_bindings.0.factor"`）从 `series_manifest.parameters` 定位平台已物化的只读 CSV `/work/in/series/parameters/<slot>.csv`（`step,value`）。完整跨字段绑定、预设与双语报告示例请参阅 [公共契约与文件格式](/zh/developer/contracts) 及官方源码 `ies.evaluator.carbon_reliability@1.1.0`。
+2. **用 `factor_reference` 与 `factor_presets` 实现常数/动态因子与 Copy-on-Pick**：在配对的因子字段标注 `factor_reference`（指定 `port_field`、`port_aggregation: "integrate_step" | "sum_step"`、`product_unit_compatible_with: "kgCO2"` 与 `allowed_modes: [data_full]`；`data_repeat` 已退役、`ies.price-series` 已合并入 `ies.device-data@1.0.0`，且严禁引用 `data_raw`），并在 `plugin.yaml` 顶层声明 `factor_presets`（如 `0.5703 kgCO2/kWh`、`2.162 kgCO2/m³`）。用户既可一键 Copy-on-Pick 写入常数因子，也可直接绑定项目「数据管理」中的逐时动态碳因子数据集列。
+3. **统一消费 `time_axis.step_hours`、`unit_conversions` 与 `series_manifest.parameters`**：运行期直接从 `/work/in/request.json` 读取 `time_axis.step_hours`（或 `step_s`）与 `unit_conversions` 完成任意兼容物理单位（如 `kW`/`MW`、`kgCO2`/`tCO2`）的精准换算；若因子选用了动态数据集列，则按 `param_path`（如 `"emission_factor"` 或 `"emission_bindings.0.factor"`）从 `series_manifest.parameters` 定位平台已物化的只读 CSV `/work/in/series/parameters/<slot>.csv`（`step,value`）。完整跨字段绑定、预设与双语报告示例请参阅 [公共契约与文件格式](/zh/developer/contracts) 及官方源码 `ies.evaluator.carbon_reliability@1.3.0`。
+4. **插件参数破坏性升级声明**：离线自检用例目录字段统一使用 `tests[].in`（已移除 `tests[].input` 与 `advanced`）；若后续版本对 `parameters_schema` 进行破坏性变更，可在 `plugin.yaml` 可选声明 `migration: {entrypoint, from_versions}`，由平台在插件隔离容器内以 JSON-in/JSON-out 迁移项目实例参数。
 
 ---
 
@@ -591,7 +595,7 @@ PIES_WORK_IN=tests/minimal/in PIES_WORK_OUT=/tmp/peak_audit_out python3 evaluate
    - **安全铁律**：在管理员进入 **「扩展中心 → 源与审批」** 点击 **「通过」** 之前，系统**不会触发任何容器构建**。
 2. **受控构建与 `--network=none` 离线自检**：
    - 管理员审批通过后（或由管理员直接上传 / 实例关闭审批开关时），对于声明式设备原型直接进入 **`ready`** 状态；对于算法插件，平台基于 `pies-plugin-base` 执行受控构建（无依赖插件构建阶段亦全程 `--network=none`），随后在 **`--network=none`** 隔离容器中运行包内 `tests/` 测试用例。
-   - 自检通过后状态转为 **`ready`**（例如内置 `ies.data_generator.naive@1.0.0` 可查询到 `diagnostics.selftest = "passed"` 及完整构建日志），此时团队成员即可在个人列表安装启用并调用。
+   - 自检通过后状态转为 **`ready`**（例如内置 `ies.data_generator.naive@2.0.0` 可查询到 `diagnostics.selftest = "passed"` 及完整构建日志），此时团队成员即可在个人列表安装启用并调用。
 3. **`build_failed` 重传与 `409` 同版本冲突保护**：
    - 若插件在构建或断网自检阶段报错（`install_status = "build_failed"`），请根据诊断详情修复压缩包后重新提交：通过 MCP `import_plugin_package` 可原地替换同版本的失败构建记录，或在 Web 上传时同步升级 `version`。
    - **一旦处于就绪等已生效状态，禁止静默覆盖**：重复提交完全相同的 `stable_id` 与精确 `version` / `revision`，后端一律返回 HTTP **`409` Conflict**，必须显式递增版本号。

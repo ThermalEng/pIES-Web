@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 11 讲：成本回收与高比例可再生能源 — 能源系统讲义</title>
+  <meta name="description" content="TU Berlin Energy Systems 第 11 讲中国本地化中文讲义：长期均衡成本回收、拉格朗日松弛、中国现货市场优先序效应与光伏价值自噬、西北风光制绿氢 LCOH 及中国 31 省电网与储能权衡。">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="es-11-renewables.html">
+  <link rel="alternate" hreflang="en" href="en/es-11-renewables.html">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>能源系统（Energy Systems）讲义</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="index.html">课程目录</a>
+        <a class="nav-link" href="es-10-investment.html">上一讲</a>
+        <a class="nav-link" href="es-12-dynamics.html">下一讲</a>
+        <a class="lang-switch" href="en/es-11-renewables.html" lang="en" hreflang="en">English</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅主题">切换主题</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="本讲目录">
+      <div class="toc-title">本讲目录</div>
+      <ul class="toc-list">
+        <li><a href="#sec-equilibrium">1. 长期均衡中的成本回收</a></li>
+        <li><a class="toc-sub" href="#sub-single-node">单节点容量与调度联合优化</a></li>
+        <li><a class="toc-sub" href="#sub-network-rent">多节点网络与阻塞租金</a></li>
+        <li><a class="toc-sub" href="#sub-storage-co2">储能回收与碳约束对偶</a></li>
+        <li><a class="toc-sub" href="#sub-lagrangian">拉格朗日松弛与福利定理</a></li>
+        <li><a class="toc-sub" href="#sub-reality">现实偏差、缺失资金与容量电价</a></li>
+        <li><a href="#sec-renewables">2. 可再生能源并网与电力市场</a></li>
+        <li><a class="toc-sub" href="#sub-re-features">可再生能源特性与剩余负荷</a></li>
+        <li><a class="toc-sub" href="#sub-merit-order">优先序效应与光伏价值自噬</a></li>
+        <li><a href="#sec-hydrogen">3. 氢储能与绿氢的价值</a></li>
+        <li><a class="toc-sub" href="#sub-h2-kkt">电解槽与氢燃机的 KKT 分析</a></li>
+        <li><a class="toc-sub" href="#sub-h2-example">中国风光制绿氢 LCOH 实证</a></li>
+        <li><a href="#sec-grid-vs-storage">4. 电网与储能的时空权衡</a></li>
+        <li><a class="toc-sub" href="#sub-cn-grid">中国 31 省与全国 2060 减排模型</a></li>
+        <li><a class="toc-sub" href="#sub-cost-compare">pIES 四区域实跑、文献对照与时间尺度</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 11</span>
+        <span class="meta-pill">es-11-renewables.pdf</span>
+        <span class="meta-pill">TU Berlin · 2025 夏季学期（中国本地化版）</span>
+        <span class="pies-carrier pies-carrier--elec">电力</span>
+        <span class="pies-carrier pies-carrier--gas">氢能</span>
+      </div>
+
+      <h1>成本回收与高比例可再生能源</h1>
+      <p class="lead">
+        本讲基于 Karush-Kuhn-Tucker（KKT）最优性条件，严格证明在完全竞争市场与线性（凸）成本假设的长期均衡下，发电商、储能与电网运营商均可通过市场电价精确回收全部投资与运行成本；随后结合中国煤电容量电价机制、山东/甘肃/山西现货市场的光伏午间价值自噬（Cannibalisation）、西北风光制绿氢平准化成本（LCOH），以及中国 31 省与 2060 碳中和电力系统优化实证，系统量化跨区电网与储能之间的时空权衡。
+      </p>
+
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">长期均衡法则</div>
+          <div class="pies-kpi-value">LCOE = MV</div>
+          <div class="pies-kpi-sub">零利润（成本精确回收）</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">中国煤电容量电价</div>
+          <div class="pies-kpi-value">100 / 165 元</div>
+          <div class="pies-kpi-sub">每 kW·年（固定成本基准 330 元）</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">蒙新甘绿氢 LCOH</div>
+          <div class="pies-kpi-value">23 – 34 元/kg</div>
+          <div class="pies-kpi-sub">三省区占全国 74.3% 制氢潜力</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">中国 2060 光储成本</div>
+          <div class="pies-kpi-value">&lt; 0.18 元/kWh</div>
+          <div class="pies-kpi-sub">可供应 7.2 PWh 电网友好电力</div>
+        </div>
+      </div>
+
+      <h2 id="sec-equilibrium">1. 长期均衡中的成本回收</h2>
+      <p>
+        在理想市场与线性（更一般地，凸）成本条件下，电力网络中的所有市场主体（发电商、储能运营商与输电网运营商）在长期均衡（Long-Term Equilibrium）中都能恰好回收其全部成本。其经济学直觉在于自由进出机制：若某主体无法覆盖成本，它将退出市场；若能获取超额利润，新的竞争者将进入市场并拉低利润直至归零。以下利用 KKT 条件对这一「零利润法则（Zero/No Profit Rule）」给出数学证明，并在本节末尾讨论现实市场中的摩擦与非凸性为何会打破这一理想图景。
+      </p>
+
+      <h3 id="sub-single-node">单节点容量与调度联合优化</h3>
+      <p>
+        考虑单节点上标号为 $s$ 的各类发电机组，其单位发电量的边际成本为 $o_s$，装机容量 $G_s$ 对应的年化固定投资成本为 $c_s$。针对代表性时段 $t$ 的负荷需求 $d_t$，以最小化年度总系统成本为目标（引入风光逐时可用率因子 $G_{s,t} \in [0, 1]$）：
+      </p>
+      <div class="math-block">
+        $$\min_{\{g_{s,t}\}, \{G_s\}} \left[ \sum_s c_s G_s + \sum_{s,t} o_s g_{s,t} \right]$$
+      </div>
+      <p>约束条件及其对应的对偶乘子（Dual multipliers）如下：</p>
+      <div class="math-block">
+        $$\begin{aligned}
+        \sum_s g_{s,t} &= d_t \quad &\leftrightarrow \quad \lambda_t \\
+        -g_{s,t} &\le 0 \quad &\leftrightarrow \quad \underline{\mu}_{s,t} \\
+        g_{s,t} - G_{s,t} G_s &\le 0 \quad &\leftrightarrow \quad \bar{\mu}_{s,t}
+        \end{aligned}$$
+      </div>
+      <p>
+        取最优解处机组 $s$ 的总成本 $c_s G_s^* + \sum_t o_s g_{s,t}^*$。首先利用发电量 $g_{s,t}^*$ 的 KKT 平稳性条件（Stationarity）：
+      </p>
+      <div class="math-block">
+        $$0 = \frac{\partial \mathcal{L}}{\partial g_{s,t}} = o_s - \lambda_t^* - \bar{\mu}_{s,t}^* + \underline{\mu}_{s,t}^*$$
+      </div>
+      <p>将 $o_s$ 代入总成本表达式，并进一步利用互补松弛条件（Complementarity）$\bar{\mu}_{s,t}^*(g_{s,t}^* - G_{s,t} G_s^*) = 0$ 与 $\underline{\mu}_{s,t}^* g_{s,t}^* = 0$：</p>
+      <div class="math-block">
+        $$\begin{aligned}
+        c_s G_s^* + o_s \sum_t g_{s,t}^* &= c_s G_s^* + \sum_t (\lambda_t^* + \bar{\mu}_{s,t}^* - \underline{\mu}_{s,t}^*) g_{s,t}^* \\
+        &= c_s G_s^* + \sum_t \lambda_t^* g_{s,t}^* + \sum_t \bar{\mu}_{s,t}^* G_{s,t} G_s^*
+        \end{aligned}$$
+      </div>
+      <p>最后利用装机容量 $G_s^*$ 的平稳性条件 $0 = \frac{\partial \mathcal{L}}{\partial G_s} = c_s + \sum_t \bar{\mu}_{s,t}^* G_{s,t}$，即得市场电价 $\lambda_t^*$ 下的<strong>完全成本回收公式</strong>：</p>
+      <div class="math-block">
+        $$c_s G_s^* + o_s \sum_t g_{s,t}^* = \sum_t \lambda_t^* g_{s,t}^*$$
+      </div>
+
+      <h3 id="sub-network-rent">多节点网络与阻塞租金</h3>
+      <p>
+        将上述模型推广至由输电线路 $\ell$ 连接的多节点 $i$ 网络，优化目标新增线路投资项 $\sum_\ell c_\ell F_\ell$，节点功率平衡与线路热稳定约束变为：
+      </p>
+      <div class="math-block">
+        $$\min_{\{g_{i,s,t}\}, \{G_{i,s}\}, f_{\ell,t}, F_\ell} \left[ \sum_{i,s} c_s G_{i,s} + \sum_{i,s,t} o_s g_{i,s,t} + \sum_\ell c_\ell F_\ell \right]$$
+      </div>
+      <div class="math-block">
+        $$\begin{aligned}
+        \sum_s g_{i,s,t} - \sum_\ell K_{i\ell} f_{\ell,t} &= d_{i,t} \quad &\leftrightarrow \quad \lambda_{i,t} \\
+        f_{\ell,t} - F_\ell &\le 0 \quad &\leftrightarrow \quad \bar{\mu}_{\ell,t} \\
+        -f_{\ell,t} - F_\ell &\le 0 \quad &\leftrightarrow \quad \underline{\mu}_{\ell,t}
+        \end{aligned}$$
+      </div>
+      <p>
+        发电侧的成本回收推导与单节点完全一致。对于每条输电线路的固定成本 $c_\ell F_\ell^*$，首先对容量 $F_\ell^*$ 应用平稳性条件 $0 = \frac{\partial \mathcal{L}}{\partial F_\ell} = c_\ell + \sum_t \bar{\mu}_{\ell,t}^* + \sum_t \underline{\mu}_{\ell,t}^*$，可得：
+      </p>
+      <div class="math-block">
+        $$c_\ell F_\ell^* = -F_\ell^* \sum_t \left[ \underline{\mu}_{\ell,t}^* + \bar{\mu}_{\ell,t}^* \right]$$
+      </div>
+      <p>
+        这表明在最优点处，线路固定成本等于各时段扩建该线路的边际收益之和。再结合潮流的互补松弛条件 $\bar{\mu}_{\ell,t}^*(f_{\ell,t}^* - F_\ell^*) = 0$、$\underline{\mu}_{\ell,t}^*(-f_{\ell,t}^* - F_\ell^*) = 0$ 以及潮流 $f_{\ell,t}^*$ 的平稳性条件 $0 = \frac{\partial \mathcal{L}}{\partial f_{\ell,t}} = \sum_i \lambda_{i,t}^* K_{i\ell} - \bar{\mu}_{\ell,t}^* + \underline{\mu}_{\ell,t}^*$，最终推导出：
+      </p>
+      <div class="math-block">
+        $$c_\ell F_\ell^* = -\sum_t \left[ \bar{\mu}_{\ell,t}^* - \underline{\mu}_{\ell,t}^* \right] f_{\ell,t}^* = -\sum_t \sum_i \lambda_{i,t}^* K_{i\ell} f_{\ell,t}^*$$
+      </div>
+      <div class="callout info">
+        <div class="callout-title">阻塞租金（Congestion Rent）与最优拥堵</div>
+        <p>
+          $-\sum_i \lambda_{i,t}^* K_{i\ell} f_{\ell,t}^*$ 正是线路 $\ell$ 在时段 $t$ 的<strong>阻塞租金</strong>，即潮流 $f_{\ell,t}^*$ 与线路两端节点电价差 $\sum_i \lambda_{i,t}^* K_{i\ell}$ 的乘积。在长期均衡下，电网运营商恰好用阻塞租金全额覆盖线路投资成本——这也意味着<strong>经济最优的电网在部分时段必然存在阻塞</strong>。
+        </p>
+      </div>
+
+      <h3 id="sub-storage-co2">储能回收与碳约束对偶</h3>
+      <p>
+        对于节点 $i$ 处的储能单元 $r$，尽管其跨期状态方程的推导较为繁琐，但最终结论同样清晰：储能通过「低价充电、高价放电」的市场套利收益，恰好全额覆盖其放电功率、充电功率与能量容量的年化投资成本（并扣除购电充电支出）：
+      </p>
+      <div class="math-block">
+        $$c_{r,\mathrm{discharge}} G_{i,r,\mathrm{discharge}}^* + c_{r,\mathrm{charge}} G_{i,r,\mathrm{charge}}^* + c_{r,\mathrm{energy}} E_{i,r}^* = \sum_t \lambda_t^* g_{i,r,t,\mathrm{discharge}}^* - \sum_t \lambda_t^* g_{i,r,t,\mathrm{charge}}^*$$
+      </div>
+      <p>
+        若在单节点模型中加入系统总 $\mathrm{CO}_2$ 排放上限约束 $\sum_{s,t} \frac{\varepsilon_s}{\eta_s} g_{s,t} \le \mathrm{CAP} \leftrightarrow \mu_{\mathrm{CO}_2}$（其中 $\varepsilon_s$ 为燃料热值比排放，$\eta_s$ 为发电效率），发电机的平稳性条件变为 $0 = o_s - \lambda_t^* + \underline{\mu}_{s,t}^* - \bar{\mu}_{s,t}^* - \mu_{\mathrm{CO}_2}^* \frac{\varepsilon_s}{\eta_s}$，成本回收关系相应变为：
+      </p>
+      <div class="math-block">
+        $$c_s G_s^* + o_s \sum_t g_{s,t}^* = \sum_t \lambda_t^* g_{s,t}^* + \mu_{\mathrm{CO}_2}^* \sum_t \frac{\varepsilon_s}{\eta_s} g_{s,t}^*$$
+      </div>
+      <p>
+        由于最小化问题中 $\mu_{\mathrm{CO}_2}^* \le 0$，这直观地揭示了<strong>碳排放上限与碳价之间的对偶性</strong>：施加碳排放总量约束等价于将边际成本替换为 $o_s \to o_s - \mu_{\mathrm{CO}_2}^* \frac{\varepsilon_s}{\eta_s}$。
+      </p>
+
+      <h3 id="sub-lagrangian">拉格朗日松弛与福利定理</h3>
+      <p>
+        上述「成本与约束互换」正是<strong>拉格朗日松弛（Lagrangian Relaxation）</strong>的特例。对于一般最大化问题 $\max_x f(x)$，若将某条不等式约束 $h_0(x) \le d_0 \leftrightarrow \mu_0$ 移出约束集并按固定乘子 $\tilde{\mu}_0$ 计入目标函数：
+      </p>
+      <div class="math-block">
+        $$\max_x f(x) - \tilde{\mu}_0 (h_0(x) - d_0)$$
+      </div>
+      <p>
+        只要取常数 $\tilde{\mu}_0 = \mu_0^*$，比较两个问题的 KKT 平稳性条件可知二者具有完全相同的最优解 $(x^*, \lambda^*, \mu^*)$。若事先未知 $\mu_0^*$，可通过迭代求解逼近，且松弛后的问题往往更易于分解求解。
+      </p>
+      <p>
+        福利经济学基本定理（Fundamental Welfare Theorem）同样可视为拉格朗日松弛：将总社会福利最大化问题中的供需平衡约束 $\sum_b d_b - \sum_s g_s = 0 \leftrightarrow \lambda$ 松弛后：
+      </p>
+      <div class="math-block">
+        $$\max_{\{d_b\},\{g_s\}} \left[ \sum_b U_b(d_b) - \sum_s C_s(g_s) \right]$$
+      </div>
+      <p>
+        原问题直接可分（Separable）地解耦为各需求侧的效用净剩余最大化 $\max_{d_b} [U_b(d_b) - \tilde{\lambda} d_b]$ 与各发电侧的利润最大化 $\max_{g_s} [\tilde{\lambda} g_s - C_s(g_s)]$。
+      </p>
+
+      <h3 id="sub-reality">现实偏差、缺失资金与容量电价</h3>
+      <p>现实电力系统之所以偏离上述理想均衡，主要源于两类结构性摩擦（「机械中的沙砾」）：</p>
+      <ul>
+        <li><strong>发电投资的非凸性与风险</strong>：电厂建设具有块状性（Lumpy，如 660 MW / 1,000 MW 机组整数倍投建）；老旧机组存在不可逆的沉没成本（Sunk costs）；建厂存在单位千瓦造价随规模下降的规模经济（非凸性）；厂址受资源条件限制；风光出力与负荷受天气和宏观经济波动影响；燃料价格波动、工期延误、政策变动以及企业行使市场力。</li>
+        <li><strong>缺失资金问题（Missing Money Problem）与国际价格上限</strong>：在唯能量市场（Energy-Only Market）中，边际电价必须在部分稀缺时段高于最高边际成本机组的变动成本，尖峰电价本身并非市场失灵或滥用市场力的证据。然而出于保护消费者等考量，部分市场设置了最高市场价格上限（MPC），例如澳大利亚国家电力市场（NEM）2020–2021 财年 MPC 为 15,000 AUD/MWh（约 9,300 €/MWh），美国德州 ERCOT 为 9,000 USD/MWh。当 MPC 低于失负荷价值（VoLL）时，调峰机组难以回收固定成本，促使欧美多国引入了多样化的容量补偿机制（Capacity Remuneration Mechanisms, CRM）。</li>
+      </ul>
+      <div class="callout info">
+        <div class="callout-title">中国制度对照：煤电两部制容量电价机制</div>
+        <p>
+          针对中国现货市场现行较低限价（多数省份上限约 1,000–1,500 元/MWh）与新能源挤压煤电利用小时导致的「缺失资金」问题，国家发改委、国家能源局于 2023 年 11 月印发《关于建立煤电容量电价机制的通知》（发改价格〔2023〕1501 号），自 <strong>2024 年 1 月 1 日</strong>起推行煤电两部制电价：以全国统一煤电固定成本 <strong>330 元/kW·年</strong>为基准，2024–2025 年常规省份按约 30%（<strong>100 元/kW·年</strong>）、新能源转型较快的河南/湖南/重庆/四川/青海/云南/广西等 7 省区按约 50%（<strong>165 元/kW·年</strong>）通过容量电价回收固定成本，2026 年起全国统一提升至不低于 50%，成为中国版的容量充裕性保障机制。
+        </p>
+      </div>
+      <div class="callout warning">
+        <div class="callout-title">输电投资的五大固有特征</div>
+        <p>
+          ① 负荷与电源在空间上不重合；② 输电网属于自然垄断（Natural monopoly），无法平行建设重复电网，必须接受监管；③ 资本高度密集，线路与变压器投资远超运行维护费；④ 资产寿命极长（通常 20–40 年，甚至可达 60–80 年），跨期不确定性大；⑤ 投资不可逆、电压与 MVA 等级标准化导致块状化，且成本主要与长度（廊道、地形、铁塔）而非输送容量（导线）成正比，具有显著规模经济。
+        </p>
+      </div>
+
+      <h2 id="sec-renewables">2. 可再生能源并网与电力市场</h2>
+
+      <h3 id="sub-re-features">可再生能源特性与剩余负荷</h3>
+      <p>
+        以风电、光伏为代表的波动性可再生能源（VRE）具有鲜明的技术经济特征：出力随气象条件波动；仅能向下弃电而缺乏向上可控性；短期预测精度稳步提升但中长期预测困难；几乎无燃料成本（零边际成本）但初始资本开支高；运行期无直接 $\mathrm{CO}_2$ 排放；单机容量小（陆上风电 3–10 MW，而煤/核电约 1,000 MW）；空间上既有分布式屋顶光伏，也有集中式「沙戈荒」大基地与海上风电。
+      </p>
+      <p>
+        由于 VRE 调度不确定性高于负荷本身（如局地云团与大雾对光伏出力影响极大但难以精确预测），电力调度日益依赖更频繁的日内与实时市场连续出清。在分析常规机组需求时，通常将优先上网的可再生能源出力从总负荷中扣除，得到<strong>剩余负荷（Residual load）</strong>。剩余负荷持续曲线与常规电源筛选曲线（Screening curve）的交互表明：高比例 VRE 往往压缩传统基荷机组空间，显著提升对灵活调节与腰荷电源的需求。
+      </p>
+
+      <h3 id="sub-merit-order">优先序效应与光伏价值自噬</h3>
+      <p>
+        当大量零边际成本的风电与光伏进入电力市场时，它们位于发电优先序（Merit Order）的最左端，将高边际成本的火电机组挤出出清区间，系统性地压低现货市场出清电价——这就是<strong>优先序效应（Merit Order Effect）</strong>。更进一步，VRE 具有<strong>自噬自身市场价值（Cannibalisation）</strong>的特性：当风速或光照充足时，大量同类机组同时发电并拉低市场电价。定义技术 $s$ 的<strong>市场价值（Market Value, $MV_s$）</strong>为其实际发电时段获得的电量加权平均电价：
+      </p>
+      <div class="math-block">
+        $$MV_s = \frac{\sum_t \lambda_t^* g_{s,t}^*}{\sum_t g_{s,t}^*}$$
+      </div>
+      <p>
+        将其与简单平均电价 $\frac{1}{T}\sum_t \lambda_t^*$ 或负荷加权平均电价 $\frac{\sum_t \lambda_t^* d_t}{\sum_t d_t}$ 对比可知：在低渗透率下，光伏因在午间高电价时段出力，其市场价值甚至高于平均电价；但随着渗透率飙升，由于光伏出力高度同步，其市场价值剧烈下滑。中国现货市场已呈现出鲜明的实证特征：据 Tang, Guo, Kirschen &amp; Kang（<em>Advances in Applied Energy</em>, 2025, DOI: <code>10.1016/j.adapen.2025.100209</code>）及 Zhang, Xu &amp; Yang（<em>Sustainability</em>, 2026, DOI: <code>10.3390/su18104960</code>）对山东、山西与甘肃现货市场的实证研究，山东光伏装机爆发导致正午 11:00–14:00 现货电价频繁跌至零或负值（<strong>2024 年日前负电价时段占比已达 10.93%，实时达 14.21%</strong>），使光伏实际结算的电量加权均价（Capture Price / $MV_{\mathrm{PV}}$）显著低于全天平均电价。
+      </p>
+      <p>
+        在理想长期均衡下，将第 1 节的成本回收等式两边同除以年发电量 $\sum_t g_{s,t}^*$，即可得到著名的恒等式：
+      </p>
+      <div class="math-block">
+        $$\frac{c_s G_s^* + o_s \sum_t g_{s,t}^*}{\sum_t g_{s,t}^*} = \frac{\sum_t \lambda_t^* g_{s,t}^*}{\sum_t g_{s,t}^*} \quad \Longrightarrow \quad LCOE = MV$$
+      </div>
+      <div class="callout tip">
+        <div class="callout-title">缓解市场价值下降的三大途径</div>
+        <p>
+          通过<strong>跨区特高压电网进行空间价格套利</strong>、<strong>电化学/抽蓄/储氢进行时间价格套利</strong>以及<strong>全国碳市场碳价抬升化石电源运行时的电价支撑</strong>，可有效遏制风电与光伏市场价值的下滑。
+        </p>
+      </div>
+
+      <h2 id="sec-hydrogen">3. 氢储能与绿氢的价值</h2>
+
+      <h3 id="sub-h2-kkt">电解槽与氢燃机的 KKT 分析</h3>
+      <p>
+        借助影子价格工具，可以精确刻画氢储能系统中「氢价值」与「电价值」的耦合关系。设电解槽（Electrolyser）效率为 $\eta_e$，燃料电池或氢燃气轮机（Hydrogen turbine）效率为 $\eta_f$，二者在电力市场中的市场价值分别为 $MV_e$ 与 $MV_f$。氢储能状态方程及其 KKT 乘子为：
+      </p>
+      <div class="math-block">
+        $$e_t = e_{t-1} + \eta_e g_{e,t} - \eta_f^{-1} g_{f,t} \quad \leftrightarrow \quad \tilde{\lambda}_t$$
+      </div>
+      <p>
+        其中 $e_t$ 为时段 $t$ 的储氢量，$g_{e,t}$ 为电解槽耗电功率，$g_{f,t}$ 为氢燃机发电出力，而 $\tilde{\lambda}_t$ 即为<strong>氢的影子价格/价值</strong>。
+      </p>
+      <p>
+        对氢燃机出力 $g_{f,t}$ 取 KKT 平稳性条件：$0 = \eta_f^{-1} \tilde{\lambda}_t^* - \lambda_t^* + \underline{\mu}_{f,t}^* - \bar{\mu}_{f,t}^*$。可见氢燃机在电力市场中完全等同于一台以 $\tilde{\lambda}_t^*$ 为燃料价格、边际成本为 $o_f = \eta_f^{-1}\tilde{\lambda}_t^*$ 的常规机组。将该式乘以 $g_{f,t}^*$ 对 $t$ 求和并除以 $\sum_t g_{f,t}^*$，结合互补松弛与容量平稳性 $\sum_t \bar{\mu}_{f,t}^* G_f = -c_f G_f$，整理可得氢燃机的平准化发电成本：
+      </p>
+      <div class="math-block">
+        $$MV_f = \frac{c_f G_f}{\sum_t g_{f,t}} + \frac{\langle \tilde{\lambda}_t^* \rangle_f}{\eta_f} = LCOE_f$$
+      </div>
+      <p>
+        类似地，对电解槽耗电功率 $g_{e,t}$ 取平稳性条件 $0 = -\eta_e \tilde{\lambda}_t^* + \lambda_t^* + \underline{\mu}_{e,t}^* - \bar{\mu}_{e,t}^*$。这表明电解槽如同具有支付意愿（Willingness to pay）上限 $\eta_e \tilde{\lambda}_t^*$ 的弹性负荷（每生产 1 MWh 氢气需耗电 $1/\eta_e\text{ MWh}$）。同样乘以 $g_{e,t}^*$ 求和并除以 $\eta_e \sum_t g_{e,t}^*$，即得均衡态下氢的平均价值等于<strong>平准化制氢成本（LCOH）</strong>：
+      </p>
+      <div class="math-block">
+        $$\langle \tilde{\lambda}_t^* \rangle_e = \frac{c_e G_e}{\eta_e \sum_t g_{e,t}} + \frac{MV_e}{\eta_e} = LCOH$$
+      </div>
+
+      <h3 id="sub-h2-example">中国风光制绿氢 LCOH 实证</h3>
+      <p>
+        上述 KKT 机制揭示了含氢储能零碳电力系统的典型四级电价阶梯：最高段由稀缺切负荷定价（氢燃机借此回收投资），次高段由氢燃机边际成本 $\eta_f^{-1}\tilde{\lambda}_t^*$ 定价，中段由电解槽支付意愿 $\eta_e \tilde{\lambda}_t^*$ 作为需求侧定价，仅少量时段由零边际成本风光定价——因此电解槽等柔性负荷能大幅压缩零电价时段占比。
+      </p>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-11-h2-price-steps.png" alt="含氢储能系统的四级电力市场价格持续曲线示意" loading="lazy">
+        <figcaption>图 11-1：含氢储能零碳电力系统的四级电价持续曲线结构（1% 切负荷定价、38% 氢燃机定价、43% 电解槽定价、18% 零边际成本风光定价；图源：原讲义第 43 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+      </figure>
+      <p>在中国的实际资源与产业格局下，绿氢的成本优势与消纳价值呈现显著的区域集聚特征：</p>
+      <ul>
+        <li><strong>分省绿氢潜力与 LCOH 实证</strong>：据 Man, Ma, Yu &amp; Ren（<em>Journal of Renewable and Sustainable Energy</em>, 2024, DOI: <code>10.1063/5.0183511</code>）对中国大陆各省风光制绿氢的系统评估，<strong>内蒙古、新疆、甘肃三省区合计贡献全国 74.3% 的风光制绿氢技术潜力</strong>，并拥有全国最低的平准化制氢成本区间——<strong>3.18–4.78 USD/kg</strong>（约合 <strong>23–34 元/kg</strong> 或 <strong>690–1,030 元/MWh<sub>H2</sub></strong>），且随电解槽规模化持续下探。</li>
+        <li><strong>工业就地消纳的负/低减排成本</strong>：据 Guo, Peng, Tian &amp; Mauzerall（<em>Nature Communications</em>, 2023, DOI: <code>10.1038/s41467-023-43540-4</code>），在内蒙古、陕西、宁夏、新疆等煤化工富集区，直接以当地廉价风光电解制氢/制氧替代煤制氢，可削减 2030 年中国煤化工行业 <strong>53%</strong> 的温室气体排放，平均减排成本低至 <strong>9 元/tCO<sub>2</sub>eq</strong>（上述四省区贡献 52% 减排量且实现净成本节约）。</li>
+      </ul>
+
+      <h2 id="sec-grid-vs-storage">4. 电网与储能的时空权衡</h2>
+
+      <h3 id="sub-cn-grid">中国 31 省与全国 2060 减排模型</h3>
+      <p>
+        在多节点容量扩展优化模型中，可通过逐步放开跨区输电容量上限 $\mathrm{CAP}_{\mathrm{trans}}$，定量评估「通过储能进行时间平衡」与「通过特高压电网进行空间平衡」的系统成本权衡。其核心线性规划目标函数为年化系统总成本最小化：
+      </p>
+      <div class="math-block">
+        $$\min_{F_\ell, f_{\ell,t}, G_{i,s}, g_{i,s,t}} \left[ \sum_\ell c_\ell F_\ell + \sum_{i,s} c_{i,s} G_{i,s} + \sum_{i,s,t} w_t o_{i,s} g_{i,s,t} \right]$$
+      </div>
+      <p>核心约束包括六大类：</p>
+      <ol>
+        <li><strong>节点能量平衡（KCL）</strong>：
+          <div class="math-block">
+            $$\sum_s g_{i,s,t} - d_{i,t} = \sum_\ell K_{i\ell} f_{\ell,t} \quad \leftrightarrow \quad \lambda_{i,t}$$
+          </div>
+        </li>
+        <li><strong>发电可用率与地理潜力上限</strong>：$0 \le g_{i,s,t} \le G_{i,s,t} \cdot G_{i,s} \le G_{i,s} \le \hat{G}_{i,s}$；</li>
+        <li><strong>储能状态一致性</strong>：
+          <div class="math-block">
+            $$e_{i,s,t} = \eta_0 e_{i,s,t-1} + \eta_1 g_{i,s,t,\mathrm{store}} - \eta_2^{-1} g_{i,s,t,\mathrm{dispatch}}, \qquad 0 \le e_{i,s,t} \le E_{i,s}$$
+          </div>
+        </li>
+        <li><strong>物理潮流基尔霍夫定律</strong>：利用关联矩阵 $K \in \mathbb{R}^{N\times L}$ 与环路基矩阵 $C \in \mathbb{R}^{L\times(L-N+1)}$，满足 $p_i = \sum_\ell K_{i\ell} f_\ell$（KCL）与 $\sum_\ell C_{\ell c} x_\ell f_\ell = 0$（KVL）；</li>
+        <li><strong>线路热稳定极限</strong>：$|f_{\ell,t}| \le F_\ell$；</li>
+        <li><strong>全局 $\mathrm{CO}_2$ 与输电体积上限</strong>（计入时段权重 $w_t$，单位为小时，例如 4 季节代表周模型中 $w_t = 8,760 / 672 \approx 13.0357\text{ h/步}$，满足 $672 \times 13.0357 = 8,760\text{ h}$）：
+          <div class="math-block">
+            $$\sum_{i,s,t} w_t\, g_{i,s,t}\,\frac{\varepsilon_{i,s}}{\eta_s} \le \mathrm{CAP}_{\mathrm{CO}_2} \quad \leftrightarrow \quad \mu_{\mathrm{CO}_2}, \qquad \sum_\ell d_\ell F_\ell \le \mathrm{CAP}_{\mathrm{trans}} \quad \leftrightarrow \quad \mu_{\mathrm{trans}}$$
+          </div>
+        </li>
+      </ol>
+
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-11-nodal-balance.png" alt="多节点电力网络基尔霍夫电流定律 KCL 节点功率平衡示意图" loading="lazy">
+        <figcaption>图 11-2：多节点电力网络的基尔霍夫电流定律（KCL）节点能量平衡示意（图源：原讲义第 48 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>中国主力电源与储能技术（2024–2025 口径）</th>
+              <th class="num">单位静态造价参考</th>
+              <th>单位</th>
+              <th class="num">设计寿命（a）</th>
+              <th>典型技术特征与来源</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>集中式光伏发电（Solar PV）</td>
+              <td class="num">2,770 – 3,450</td>
+              <td>元/kW</td>
+              <td class="num">25</td>
+              <td>2024 全国平均利用 1,211 h（CPIA / 水电总院）</td>
+            </tr>
+            <tr>
+              <td>陆上风电（Wind onshore）</td>
+              <td class="num">3,800 – 4,100</td>
+              <td>元/kW</td>
+              <td class="num">20–25</td>
+              <td>2024 全国平均利用 2,127 h，大基地可低于 4,000 元/kW</td>
+            </tr>
+            <tr>
+              <td>海上风电（Wind offshore）</td>
+              <td class="num">~9,500</td>
+              <td>元/kW</td>
+              <td class="num">25</td>
+              <td>贴近东部沿海负荷中心，利用 3,000–3,800 h</td>
+            </tr>
+            <tr>
+              <td>超超临界煤电（USC Coal）</td>
+              <td class="num">3,200 – 4,000</td>
+              <td>元/kW</td>
+              <td class="num">30–40</td>
+              <td>效率 45%–50%，配合 100/165 元/kW·年容量电价</td>
+            </tr>
+            <tr>
+              <td>锂电储能系统（2 h/4 h LFP EPC）</td>
+              <td class="num">0.75 – 0.90</td>
+              <td>元/Wh</td>
+              <td class="num">15–20</td>
+              <td>2024–2025 储能系统均价 0.54–0.63 元/Wh（CNESA）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sub-cost-compare">pIES 四区域实跑扫描、文献对照与多时间尺度分工</h3>
+      <div class="callout tip">
+        <div class="callout-title">pIES 真实求解实跑示范（Run 4：中国四区域 95% 减碳绿地扩容与 $\mathrm{CAP}_{\mathrm{trans}}$ 扫描）</div>
+        <p>
+          基于真实 pIES 完整流水线（<code>iesplan 1.11.0</code> + <code>ies.generator.highs_milp@1.3.1</code> + <code>ies.solver.highs@1.16.1</code>），构建中国四大电网分区（西北 <code>nw</code>、华北 <code>nc</code>、华东 <code>ec</code>、南方 <code>sc</code>）及 4 条双向跨区特高压联络线（<code>nw-nc</code> 1,200 km、<code>nw-ec</code> 2,000 km、<code>nc-ec</code> 1,100 km、<code>ec-sc</code> 1,300 km）的 <strong>KCL/NTC</strong> 绿地扩容模型。采用 <strong>4 个季节代表周（1/4/7/10 月各 168 h，共 672 h，步长权重 $w_t = 8,760 / 672 \approx 13.0357\text{ h/步}$ 折算全年 8,760 h）</strong>与 <strong>1:10<sup>6</sup> 齐次缩放</strong>（<code>1 kW = 1 GW</code> 全国等效，名义基准 10,000 TWh/a、加权年负荷 <strong>10,196.42 TWh/a</strong>）。相对假设纯煤电基准（$10,000\text{ TWh} \times 0.78\text{ tCO}_2\text{/MWh} = 7,800\text{ MtCO}_2\text{/a}$）的 95% 减排上限为 $390\text{ MtCO}_2\text{/a}$，代码中通过原生 <code>system_equations</code> 施加代数等价的 672 h 累积碳帽 $\mathrm{cum\_co2}[671] \le 390 / 13.035714 = 29.9178\text{ tCO}_2$（缩放口径）与跨区输电上限 $\sum_\ell L_\ell P_\ell^{\mathrm{cap}} \le \mathrm{CAP}_{\mathrm{trans}}$；储能跨 4 代表周按 $\Delta t = 1\text{ h}$ 连续递推（<code>E_init = 50% → E[671] = 0</code>，电池与氢储电侧边界净释放合计占 672 h 总电需求分别为：孤岛 1.11% [0.25%+0.86%]、500 TW·km 0.39%、1,200 TW·km 0.46%、自由最优 0.45% [0.07%+0.37%]；对应欧洲对照算例因采用 168 h 固定氢储时长在 672 h 窗口释放 6.12%–7.38%）。采用 2025–2030 中国年化成本（$r = 7\%$），4 档扫描均在 8.47–54.61 s 内求得全局最优（<code>gap = 0.0</code>），结果与口径清单见 <a href="pies-cases/README.md"><code>pies-cases/README.md</code></a>（模型网络平衡示意参见上文图 11-2）：
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>pIES 实跑指标（折算全国等效口径）</th>
+              <th class="num">区域孤岛（0 TW·km）</th>
+              <th class="num">受限互联（500 TW·km）</th>
+              <th class="num">中等互联（1,200 TW·km）</th>
+              <th class="num">自由最优（1,247.0 TW·km）</th>
+              <th>单位</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>求解状态 / 总耗时（求解器）</td>
+              <td class="num">solved / 8.47 s</td>
+              <td class="num">solved / 21.96 s</td>
+              <td class="num">solved / 24.78 s</td>
+              <td class="num">solved / 54.61 s</td>
+              <td>gap = 0.0</td>
+            </tr>
+            <tr>
+              <td><strong>系统平准化供电成本 LCOE</strong></td>
+              <td class="num"><strong>389.14</strong></td>
+              <td class="num"><strong>312.82</strong></td>
+              <td class="num"><strong>295.17</strong></td>
+              <td class="num"><strong>295.12</strong></td>
+              <td>元/MWh</td>
+            </tr>
+            <tr>
+              <td>相对自由最优成本增幅</td>
+              <td class="num"><strong>+31.9%</strong></td>
+              <td class="num">+6.0%</td>
+              <td class="num">+0.02%</td>
+              <td class="num">0.0%（基准）</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>风电 / 光伏 / 气电装机</td>
+              <td class="num">3,440.2 / 3,147.4 / 597.4</td>
+              <td class="num">3,759.1 / 1,418.0 / 483.8</td>
+              <td class="num">4,244.9 / 616.2 / 225.0</td>
+              <td class="num">4,229.3 / 586.3 / 235.7</td>
+              <td>GW<sub>eq</sub></td>
+            </tr>
+            <tr>
+              <td>电化学储能容量</td>
+              <td class="num">4,123.0</td>
+              <td class="num">1,372.7</td>
+              <td class="num">1,263.8</td>
+              <td class="num">1,239.8</td>
+              <td>GWh<sub>eq</sub></td>
+            </tr>
+            <tr>
+              <td>氢储能功率 / 储量</td>
+              <td class="num">235.0 / 23,178.7</td>
+              <td class="num">151.6 / 8,264.4</td>
+              <td class="num">213.6 / 10,435.7</td>
+              <td class="num">210.9 / 10,112.8</td>
+              <td>GW<sub>eq</sub> / GWh<sub>eq</sub></td>
+            </tr>
+            <tr>
+              <td>分通道容量（nw-nc / nw-ec / nc-ec / ec-sc）</td>
+              <td class="num">0 / 0 / 0 / 0</td>
+              <td class="num">59.8 / 0.0 / 297.4 / 77.8</td>
+              <td class="num">98.4 / 35.5 / 606.3 / 264.7</td>
+              <td class="num">99.7 / 54.5 / 599.5 / 276.1</td>
+              <td>GW<sub>eq</sub></td>
+            </tr>
+            <tr>
+              <td>风光综合弃电率</td>
+              <td class="num">13.72%</td>
+              <td class="num">6.22%</td>
+              <td class="num">5.10%</td>
+              <td class="num">4.98%</td>
+              <td>%</td>
+            </tr>
+            <tr>
+              <td>年碳排放（硬上限 390 Mt<sub>eq</sub>）</td>
+              <td class="num">390.00（紧约束）</td>
+              <td class="num">390.00（紧约束）</td>
+              <td class="num">207.05（未触顶）</td>
+              <td class="num">211.95（减碳 97.3%）</td>
+              <td>MtCO<sub>2,eq</sub>/a</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-11-run4-china-ntc.png" alt="pIES Run 4 中国四区域 95% 减碳绿地扩容与跨区输电上限扫描实跑结果图" loading="lazy">
+        <figcaption>图 11-3：pIES Run 4 中国四区域 95% 减碳跨区输电上限（CAP<sub>trans</sub>）扫描实跑结果（左：系统供电成本与 +31.9% 孤岛成本惩罚；右：电网对本地储能与弃电的替代效应；图源：基于 pIES <code>run4_china_4region_ntc.json</code> 实算数据绘制）。</figcaption>
+      </figure>
+      <p>
+        pIES 实跑结果清晰复现了「跨区输电 vs 本地储能」的强替代规律：相比区域孤岛，自由最优互联（1,247.0 TW·km）将电池储能需求压降 70%、氢储量压降 56%、弃电率由 13.72% 降至 4.98%，系统 LCOE 由 389.14 降至 295.12 元/MWh（孤岛成本惩罚 +31.9%）。与以下三项经同行评审的中国高比例可再生电力系统实证文献相互印证：
+      </p>
+      <ul>
+        <li><strong>中国 31 省电网拓扑与储能权衡（Liu, Brown, Andresen, Schlachtberger &amp; Greiner, <em>Applied Energy</em>, 2019, DOI: <code>10.1016/j.apenergy.2019.02.009</code>）</strong>：基于 31 个省级节点、1979–2016 年 38 年逐时气象数据与 41 座主力水库水电模型，与欧洲各国无互联仍可自给自足不同，中国因东中部负荷中心土地潜力受限，仅靠传统区域电网（RG）无跨区直流互联时，全国最高仅能减排 <strong>67.5%</strong>（平均成本 <strong>93.6 €/MWh</strong>，比「区域网+单向特高压直流（RGDC）」高出 <strong>24.5%</strong>）；在 90% 深度减排情景下，RGDC 最优跨区输电体积达 <strong>2,231 TWkm</strong>，输电成本仅 <strong>4.5 €/MWh</strong>（显著低于全网特高压交流 FCG 的 <strong>10.5 €/MWh</strong>）；且即便输电容量扩大至最优值的 150%，电池储能成本仍维持在 <strong>10.8 €/MWh</strong>，反映中国夏季空调高峰与光伏日内波动的刚性短时储能需求。</li>
+        <li><strong>2060 碳中和「光伏+储能」经济性（Lu, Chen, Nielsen, Zhang et al., <em>PNAS</em>, 2021, DOI: <code>10.1073/pnas.2103471118</code>）</strong>：面向 2060 年，中国「光伏+储能」组合系统可提供 <strong>7.2 PWh</strong> 电网友好型电力（满足全国 <strong>43.2%</strong> 的用电需求），综合度电成本低于 <strong>2.5 美分/kWh（约 0.18 元/kWh）</strong>。</li>
+        <li><strong>全厂级协同优化红利（Wang, Wang, Tanaka, Ciais et al., <em>Nature</em>, 2023, DOI: <code>10.1038/s41586-023-06180-8</code>）</strong>：联合优化全国 <strong>3,844 座</strong>新建大型风光电站布局、特高压输电、储能与需求侧灵活性后，2060 年中国风光发电量上限可从常规路径的 9 PWh/a 提升至 <strong>15 PWh/a</strong>，平均碳减排成本从 <strong>97 USD/tCO<sub>2</sub></strong> 大幅降至 <strong>6 USD/tCO<sub>2</sub></strong>。</li>
+        <li><strong>多时间尺度灵活性分工</strong>：抽水蓄能（2024 年末 58.69 GW）与电化学新型储能（2025 年末跃升至 136 GW / 351 GWh）主要承担<strong>日内（Daily）</strong>周期平衡；氢储能承担<strong>天气尺度/周际（Synoptic / Weekly）</strong>平衡；而西南大型水电水库群则承担<strong>季节性（Seasonal）</strong>平衡。</li>
+      </ul>
+      <div class="callout info">
+        <div class="callout-title">pIES 能力边界说明：KCL/NTC 代表周实跑 vs 环网相角 DC-OPF 文献</div>
+        <p>
+          上述 Run 4 采用 <strong>4 区域 KCL/NTC 净传输容量模型</strong>与 <strong>672 h 四季节代表周</strong>，是因为当前 pIES 内核（<code>network.py</code> / <code>milp/project.py</code>）仅自动构建节点 KCL 功率守恒约束，不含线路电抗 $x_\ell$、节点相角 $\theta_i$ 与环路 KVL/PTDF 直流潮流编译器（详见 <a href="es-5-power_flow.html#sec-2-2">第 5 讲环网 KVL 方程</a>），且 4 区域全套 8,760 h 稠密容量耦合 LP 在 HiGHS 下收敛耗时较长。需要准确区分：Liu, Brown et al. (2019) 对中国 31 省省间互联同样采用可控传输（KCL + 容量上限）模型来研究跨区互联与水风光储协同，而涉及严格交流环网相角 KVL 直流潮流（如 PyPSA-Eur 欧洲环网）、38 年跨周极端无风无光事件（Dunkelflaute）或 3,844 座单体电站精细选址的大尺度结论，则须以对应实证文献为基准。
+        </p>
+      </div>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="讲义翻页">
+          <a class="pager-link pager-prev" href="es-10-investment.html">
+            <span class="pager-label">上一讲</span>
+            <span class="pager-title">第 10 讲：能源系统容量投资优化</span>
+          </a>
+          <a class="pager-link pager-next" href="es-12-dynamics.html">
+            <span class="pager-label">下一讲</span>
+            <span class="pager-title">第 12 讲：能源系统长期演化动力学</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>原著信息：Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin（2025 夏季学期） · Copyright © Tom Brown, 2018–2025（另有署名标注的第三方材料除外） · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>；本中文网页版已做本地化翻译与改编（修订日期：2026 年 12 月 23 日），将通用欧洲案例替换为中国实证数据与文献。</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← 返回课程目录（Energy Systems 2025）</a></span>
+            <span>基于 pies_web 视觉规范构建</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? '浅色模式' : '深色模式';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Energy Systems (TU Berlin, Summer Semester 2025) — Localized Course Notes</title>
+  <meta name="description" content="English edition of the China-localized Energy Systems (TU Berlin, Summer Semester 2025) lecture notes covering energy balances, time series, power flow, storage, optimisation, electricity markets, capacity expansion, sector coupling, and pIES case studies.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="alternate" hreflang="zh-CN" href="../index.html">
+  <link rel="alternate" hreflang="en" href="index.html">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>Energy Systems Lecture Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a class="nav-link active" href="index.html">Course Index</a>
+        <a class="nav-link" href="pies-cases-guide.html">pIES Cases &amp; Comparison</a>
+        <a class="nav-link" href="es-1-orga_intro.html">Lecture 1</a>
+        <a class="lang-switch" href="../index.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">Dark Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell page-shell--wide">
+    <main class="main-content main-content--plain">
+      <section class="hero-card">
+        <div class="lecture-meta">
+          <span class="pies-badge">Original Course: TU Berlin · Summer Semester 2025</span>
+          <span class="meta-pill">Edition Date: Dec 23, 2026</span>
+          <span class="meta-pill">Data / Literature Cutoff: 2025–2026</span>
+          <span class="meta-pill">14 Lectures</span>
+          <span class="pies-carrier pies-carrier--elec">Electricity</span>
+          <span class="pies-carrier pies-carrier--heat">Heat</span>
+          <span class="pies-carrier pies-carrier--cool">Cooling</span>
+          <span class="pies-carrier pies-carrier--gas">Gas / H₂</span>
+        </div>
+        <h1>Energy Systems Modelling &amp; Analysis</h1>
+        <p class="lead">
+          Adapted from the <strong>Energy Systems (Summer Semester 2025)</strong> lecture series taught by Prof. Dr. Tom Brown and Dr. Fabian Neumann at the Department of Digital Transformation in Energy Systems, TU Berlin. This edition covers energy balances, time series, transmission networks, power flow, storage and demand-side management, linear optimisation, electricity markets, capacity expansion, renewable cost recovery, long-term dynamics, and sector coupling. General European/German examples are replaced with verified Chinese official statistics and peer-reviewed empirical studies, while EU-specific institutional topics (EU ETS, ENTSO-E bidding zones, and Flow-Based Market Coupling) are preserved with China institutional contrasts.
+        </p>
+
+        <div class="pies-kpi-strip">
+          <div class="pies-kpi-item">
+            <div class="pies-kpi-label">Course Scope</div>
+            <div class="pies-kpi-value">14 Lectures</div>
+            <div class="pies-kpi-sub">Lecture 1 – Lecture 14</div>
+          </div>
+          <div class="pies-kpi-item">
+            <div class="pies-kpi-label">Core Methods</div>
+            <div class="pies-kpi-value">LP / MILP</div>
+            <div class="pies-kpi-sub">DC Power Flow &amp; Capacity Expansion</div>
+          </div>
+          <div class="pies-kpi-item">
+            <div class="pies-kpi-label">Coupled Sectors</div>
+            <div class="pies-kpi-value">Power · Heat · Transport</div>
+            <div class="pies-kpi-sub">High-Renewable &amp; Decarbonisation</div>
+          </div>
+          <div class="pies-kpi-item">
+            <div class="pies-kpi-label">Math Rendering</div>
+            <div class="pies-kpi-value">Local KaTeX</div>
+            <div class="pies-kpi-sub">Offline Rendering &amp; Dual Themes</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="callout info">
+        <div class="callout-title">Reader &amp; Localization Guide
+      <p style="margin-top:8px;"><strong>Back to pIES Documentation</strong>: <a href="/en/knowledge/">Integrated Energy Systems Knowledge Base</a> · <a href="/en/tutorials/energy-systems-cases">5 Energy Systems Cases in pIES vs. PyPSA (VitePress Edition)</a></p>
+    </div>
+        <p>Formatted under the <code>pies_web</code> engineering documentation standard with tabular numerals (<code>tabular-nums</code>) for tables and a light/dark theme toggle in the top bar. Empirical data follow verified Chinese statistics (NBS, NEA, CEC) and peer-reviewed literature, while EU-specific institutional cases are retained alongside China contrasts.</p>
+        <p><strong>Authentic pIES Benchmark Runs:</strong> Five feasible Chinese modeling cases include verified <strong>pIES + HiGHS</strong> solver runs with full methodology: Lectures 1 &amp; 11 (4-region KCL/NTC 95% CO₂-reduction expansion), Lecture 5 (inter-regional corridor congestion &amp; curtailment), Lectures 6 &amp; 9 (Shandong spot arbitrage with exogenous negative prices), Lecture 12 (20-year commercial rooftop PV finance), and Lecture 13 (industrial park power-heat coupling). See <a href="pies-cases-guide.html"><strong>5 pIES Case Studies: Configuration Guide &amp; PyPSA Comparison</strong></a> and <a href="../pies-cases/README.md"><code>pies-cases/README.md</code></a>. Engine-limited cases (meshed KVL DC-OPF, endogenous LMPs &amp; congestion negative prices, large-scale MGA) cite peer-reviewed empirical studies with explicit pIES capability boundaries.</p>
+      </div>
+
+      <section aria-label="Course Lectures">
+        <div class="lecture-grid">
+          <a class="lecture-card" href="es-1-orga_intro.html">
+            <span class="lecture-card-num">LECTURE 01</span>
+            <h2 class="lecture-card-title">Organisation &amp; Introduction</h2>
+            <span class="lecture-card-en">es-1-orga_intro.pdf</span>
+            <p class="lecture-card-desc">Course structure, role of energy system modelling, greenhouse gas targets, and balancing high-renewable generation across China's macro-regions.</p>
+          </a>
+
+          <a class="lecture-card" href="es-2-energy_balances.html">
+            <span class="lecture-card-num">LECTURE 02</span>
+            <h2 class="lecture-card-title">Energy Balances</h2>
+            <span class="lecture-card-en">es-2-energy_balances.pdf</span>
+            <p class="lecture-card-desc">Primary, secondary, and final energy conversion chains, Chinese energy balance accounting conventions, conversion efficiencies, and carbon market comparison.</p>
+          </a>
+
+          <a class="lecture-card" href="es-3-time_series.html">
+            <span class="lecture-card-num">LECTURE 03</span>
+            <h2 class="lecture-card-title">Electricity Time Series</h2>
+            <span class="lecture-card-en">es-3-time_series.pdf</span>
+            <p class="lecture-card-desc">Load, wind, and solar PV time series characteristics, capacity factors, load duration curves, and spatial/temporal correlation analysis.</p>
+          </a>
+
+          <a class="lecture-card" href="es-4-networks.html">
+            <span class="lecture-card-num">LECTURE 04</span>
+            <h2 class="lecture-card-title">Networks Introduction</h2>
+            <span class="lecture-card-en">es-4-networks.pdf</span>
+            <p class="lecture-card-desc">AC and DC transmission fundamentals, graph theory (incidence matrix), Kirchhoff's laws, and balancing benefits of China's UHV interconnections.</p>
+          </a>
+
+          <a class="lecture-card" href="es-5-power_flow.html">
+            <span class="lecture-card-num">LECTURE 05</span>
+            <h2 class="lecture-card-title">Power Flow</h2>
+            <span class="lecture-card-en">es-5-power_flow.pdf</span>
+            <p class="lecture-card-desc">AC power flow equations, linearised DC power flow approximation, PTDF matrices, thermal line limits, and wind curtailment.</p>
+          </a>
+
+          <a class="lecture-card" href="es-6-storage.html">
+            <span class="lecture-card-num">LECTURE 06</span>
+            <h2 class="lecture-card-title">Storage and Demand-Side Management</h2>
+            <span class="lecture-card-en">es-6-storage.pdf</span>
+            <p class="lecture-card-desc">Pumped hydro, lithium-ion BESS, hydrogen storage, and demand-side management (DSM) across power-to-energy timescales.</p>
+          </a>
+
+          <a class="lecture-card" href="es-7-optimisation.html">
+            <span class="lecture-card-num">LECTURE 07</span>
+            <h2 class="lecture-card-title">Optimisation</h2>
+            <span class="lecture-card-en">es-7-optimisation.pdf</span>
+            <p class="lecture-card-desc">Linear programming (LP), convex optimisation, duality theory, KKT optimality conditions, and economic interpretation of shadow prices.</p>
+          </a>
+
+          <a class="lecture-card" href="es-8-electricity_markets.html">
+            <span class="lecture-card-num">LECTURE 08</span>
+            <h2 class="lecture-card-title">Electricity Markets</h2>
+            <span class="lecture-card-en">es-8-electricity_markets.pdf</span>
+            <p class="lecture-card-desc">Marginal pricing and economic dispatch, merit order, day-ahead/intraday/balancing markets, and short-run cost recovery.</p>
+          </a>
+
+          <a class="lecture-card" href="es-9-complex_markets.html">
+            <span class="lecture-card-num">LECTURE 09</span>
+            <h2 class="lecture-card-title">Complex Markets</h2>
+            <span class="lecture-card-en">es-9-complex_markets.pdf</span>
+            <p class="lecture-card-desc">Locational marginal pricing (LMP), Shandong negative spot price evidence, European bidding zones vs. FBMC, PTDFs, congestion rent, and storage bidding.</p>
+          </a>
+
+          <a class="lecture-card" href="es-10-investment.html">
+            <span class="lecture-card-num">LECTURE 10</span>
+            <h2 class="lecture-card-title">Investment</h2>
+            <span class="lecture-card-en">es-10-investment.pdf</span>
+            <p class="lecture-card-desc">Annualised capital costs (annuity), long-run market equilibrium, screening curves, and centralised capacity expansion planning.</p>
+          </a>
+
+          <a class="lecture-card" href="es-11-renewables.html">
+            <span class="lecture-card-num">LECTURE 11</span>
+            <h2 class="lecture-card-title">Cost Recovery &amp; Renewables</h2>
+            <span class="lecture-card-en">es-11-renewables.pdf</span>
+            <p class="lecture-card-desc">Zero-marginal-cost cannibalisation, scarcity pricing, China's coal capacity tariff mechanism, and renewable support policies.</p>
+          </a>
+
+          <a class="lecture-card" href="es-12-dynamics.html">
+            <span class="lecture-card-num">LECTURE 12</span>
+            <h2 class="lecture-card-title">Long-Term Dynamics</h2>
+            <span class="lecture-card-en">es-12-dynamics.pdf</span>
+            <p class="lecture-card-desc">Multi-period transition pathways, path dependence, technological learning curves, discounting, and carbon budget constraints.</p>
+          </a>
+
+          <a class="lecture-card" href="es-13-sector_coupling.html">
+            <span class="lecture-card-num">LECTURE 13</span>
+            <h2 class="lecture-card-title">Sector Coupling</h2>
+            <span class="lecture-card-en">es-13-sector_coupling.pdf</span>
+            <p class="lecture-card-desc">Coupling electricity with northern clean heating, NEV V2G, green hydrogen in steel/chemicals, and the pIES multi-energy modelling workbench.</p>
+          </a>
+
+          <a class="lecture-card" href="es-14-research_topics.html">
+            <span class="lecture-card-num">LECTURE 14</span>
+            <h2 class="lecture-card-title">Research Topics</h2>
+            <span class="lecture-card-en">es-14-research_topics.pdf</span>
+            <p class="lecture-card-desc">Frontier topics in energy system modelling: inter-annual climate variability, spatial siting, pIES toolchain, and MGA near-optimal pathways.</p>
+          </a>
+        </div>
+      </section>
+
+      <footer class="attribution-footer">
+        <p>Original Course: Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin (Summer Semester 2025) · Copyright © Tom Brown, 2018–2024 (Lectures 1–6) / 2018–2025 (Lectures 7–14), unless otherwise attributed · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>; localized and adapted with verified Chinese empirical data and literature (Edition Date: Dec 23, 2026; Data Cutoff: 2025–2026).</p>
+        <div class="attribution-footer-meta">
+          <span>Energy Systems Course Notes · <a href="../pies-cases/README.md">pIES Results &amp; Methodology Manifest (pies-cases)</a></span>
+          <span>Built on pies_web Design System · Local <a href="../vendor/katex/LICENSE">KaTeX 0.16.11 (MIT)</a></span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

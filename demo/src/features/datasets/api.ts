@@ -38,9 +38,6 @@ export interface DatasetUploadDetailedInput extends DatasetUploadInput {
 /** 数据集列表(项目 ID 必填; 精确 {datasets: [{dataset, latest_version, generation_status}]} 信封)。 */
 export async function listDatasets(params: {
   project_id: number
-  status?: string
-  cursor?: string
-  limit?: number
 }): Promise<PageResult<Dataset>> {
   const projectId = params.project_id
   const body = await request<DatasetsListResponseDto>(`/projects/${projectId}/datasets`)
@@ -78,6 +75,15 @@ export async function listDatasetsWithMeta(projectId: number): Promise<DatasetLi
 /** 数据集模板下载(后端模板失败不得本地回退伪成功, 由调用方显错)。 */
 export async function downloadTemplate(resolution: string, kind: 'device' | 'price'): Promise<Blob> {
   return requestBlob(`/datasets/template?${new URLSearchParams({ resolution, kind })}`)
+}
+
+/** 下载指定数据集版本的原始 CSV 文件(后端失败由调用方显错，不静默吞错)。 */
+export async function downloadDatasetVersionCsv(
+  projectId: number,
+  datasetId: number,
+  versionNo: number,
+): Promise<Blob> {
+  return requestBlob(`/projects/${projectId}/datasets/${datasetId}/versions/${versionNo}/download`)
 }
 
 /**
@@ -189,18 +195,6 @@ export async function getDatasetRegenerationStatus(
   projectId: number,
 ): Promise<DatasetRegenerationStatusDto> {
   return request<DatasetRegenerationStatusDto>(`/projects/${projectId}/datasets/regeneration`)
-}
-
-/** 从已登记设备原型包导入候选种子 CSV 到当前项目数据集。 */
-export async function importProjectSeedDataset(
-  projectId: number,
-  input: { artifact_id: number; seed_path: string },
-): Promise<DatasetVersion> {
-  const body = await request<DatasetUploadResponseDto>(`/projects/${projectId}/datasets/import-seed`, {
-    method: 'POST',
-    body: input,
-  })
-  return datasetVersionFromServer(body.dataset_version)
 }
 
 export interface DatasetProfileResponse {

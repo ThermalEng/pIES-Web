@@ -1,0 +1,277 @@
+{
+  "run": "Run 4 (es-1 & es-11): China 4-Region NTC 95% CO2-Reduction Greenfield + CAP_trans Sweep (672 h 4 seasonal weeks, 10 GWh/a == 1e-6 China scale)",
+  "cost_assumptions_annualized_r7": {
+    "wind_cny_kw_a": 432.16,
+    "pv_cny_kw_a": 302.43,
+    "gas_cny_kw_a": 422.35,
+    "batt_cny_kwh_usable_a": 121.68,
+    "h2_p_cny_kw_a": 743.55,
+    "h2_e_cny_kwh_usable_a": 4.08,
+    "line_cny_kw_km_a": 0.225,
+    "co2_cap_t_equiv_cn_mt": 390.0
+  },
+  "sweep": {
+    "run4_cap0_island": {
+      "label": "区域孤岛 (CAP_trans = 0)",
+      "horizon": "4 representative seasonal weeks (672 h, weighted x13.0357 to 8,760 h/a)",
+      "math_status": "solved",
+      "relative_gap": 0.0,
+      "timings_s": {
+        "generator": 0.898,
+        "solver": 6.387,
+        "result_adapter": 0.639,
+        "finance_evaluator": 0.156,
+        "total": 8.474
+      },
+      "annual_load_mwh_model": 10196.42,
+      "total_annualized_cost_wan_cny_10gwh": 396.79,
+      "system_lcoe_cny_per_mwh": 389.14,
+      "wind_kw_equiv_cn_gw": 3440.2,
+      "pv_kw_equiv_cn_gw": 3147.4,
+      "gas_kw_equiv_cn_gw": 597.4,
+      "batt_kwh_equiv_cn_gwh": 4123.0,
+      "h2_power_kw_equiv_cn_gw": 235.0,
+      "h2_energy_kwh_equiv_cn_gwh": 23178.7,
+      "trans_equiv_cn_tw_km": 0.0,
+      "lines_kw_equiv_cn_gw": {
+        "line_nw_nc": 0.0,
+        "line_nw_ec": 0.0,
+        "line_nc_ec": 0.0,
+        "line_ec_sc": 0.0
+      },
+      "regional_wind_equiv_cn_gw": {
+        "nw": 327.8,
+        "nc": 1217.8,
+        "ec": 1439.0,
+        "sc": 455.6
+      },
+      "regional_pv_equiv_cn_gw": {
+        "nw": 225.3,
+        "nc": 56.9,
+        "ec": 1275.5,
+        "sc": 1589.8
+      },
+      "gen_share_pct": {
+        "wind": 60.9,
+        "pv": 33.4,
+        "gas": 10.3
+      },
+      "vre_curtailment_pct": 13.72,
+      "co2_t_equiv_cn_mt": 390.0,
+      "gen_share_of_total_gen_pct": {
+        "wind": 58.2,
+        "pv": 31.9,
+        "gas": 9.9
+      },
+      "load_ratio_sum_pct": 104.57,
+      "line_loss_pct_of_load": 0.0,
+      "storage_net_loss_pct_of_load": 4.57,
+      "boundary_release_elec_pct_of_672h_load": {
+        "batt": 0.25,
+        "h2": 0.86,
+        "total": 1.11
+      }
+    },
+    "run4_cap500_tight": {
+      "label": "受限互联 (折全国 500 TW·km)",
+      "horizon": "4 representative seasonal weeks (672 h, weighted x13.0357 to 8,760 h/a)",
+      "math_status": "solved",
+      "relative_gap": 0.0,
+      "timings_s": {
+        "generator": 1.054,
+        "solver": 19.573,
+        "result_adapter": 0.744,
+        "finance_evaluator": 0.177,
+        "total": 21.964
+      },
+      "annual_load_mwh_model": 10196.42,
+      "total_annualized_cost_wan_cny_10gwh": 318.96,
+      "system_lcoe_cny_per_mwh": 312.82,
+      "wind_kw_equiv_cn_gw": 3759.1,
+      "pv_kw_equiv_cn_gw": 1418.0,
+      "gas_kw_equiv_cn_gw": 483.8,
+      "batt_kwh_equiv_cn_gwh": 1372.7,
+      "h2_power_kw_equiv_cn_gw": 151.6,
+      "h2_energy_kwh_equiv_cn_gwh": 8264.4,
+      "trans_equiv_cn_tw_km": 500.0,
+      "lines_kw_equiv_cn_gw": {
+        "line_nw_nc": 59.8,
+        "line_nw_ec": 0.0,
+        "line_nc_ec": 297.4,
+        "line_ec_sc": 77.8
+      },
+      "regional_wind_equiv_cn_gw": {
+        "nw": 377.7,
+        "nc": 1896.8,
+        "ec": 911.7,
+        "sc": 572.9
+      },
+      "regional_pv_equiv_cn_gw": {
+        "nw": 178.8,
+        "nc": 0.0,
+        "ec": 435.6,
+        "sc": 803.6
+      },
+      "gen_share_pct": {
+        "wind": 76.9,
+        "pv": 17.0,
+        "gas": 10.3
+      },
+      "vre_curtailment_pct": 6.22,
+      "co2_t_equiv_cn_mt": 390.0,
+      "gen_share_of_total_gen_pct": {
+        "wind": 73.7,
+        "pv": 16.3,
+        "gas": 9.9
+      },
+      "load_ratio_sum_pct": 104.28,
+      "line_loss_pct_of_load": 0.53,
+      "storage_net_loss_pct_of_load": 3.75,
+      "boundary_release_elec_pct_of_672h_load": {
+        "batt": 0.08,
+        "h2": 0.31,
+        "total": 0.39
+      }
+    },
+    "run4_cap1200_mid": {
+      "label": "中等互联 (折全国 1,200 TW·km)",
+      "horizon": "4 representative seasonal weeks (672 h, weighted x13.0357 to 8,760 h/a)",
+      "math_status": "solved",
+      "relative_gap": 0.0,
+      "timings_s": {
+        "generator": 1.155,
+        "solver": 22.002,
+        "result_adapter": 0.97,
+        "finance_evaluator": 0.206,
+        "total": 24.779
+      },
+      "annual_load_mwh_model": 10196.42,
+      "total_annualized_cost_wan_cny_10gwh": 300.96,
+      "system_lcoe_cny_per_mwh": 295.17,
+      "wind_kw_equiv_cn_gw": 4244.9,
+      "pv_kw_equiv_cn_gw": 616.2,
+      "gas_kw_equiv_cn_gw": 225.0,
+      "batt_kwh_equiv_cn_gwh": 1263.8,
+      "h2_power_kw_equiv_cn_gw": 213.6,
+      "h2_energy_kwh_equiv_cn_gwh": 10435.7,
+      "trans_equiv_cn_tw_km": 1200.0,
+      "lines_kw_equiv_cn_gw": {
+        "line_nw_nc": 98.4,
+        "line_nw_ec": 35.5,
+        "line_nc_ec": 606.3,
+        "line_ec_sc": 264.7
+      },
+      "regional_wind_equiv_cn_gw": {
+        "nw": 508.7,
+        "nc": 2583.5,
+        "ec": 933.9,
+        "sc": 218.8
+      },
+      "regional_pv_equiv_cn_gw": {
+        "nw": 226.1,
+        "nc": 0.0,
+        "ec": 0.0,
+        "sc": 390.1
+      },
+      "gen_share_pct": {
+        "wind": 92.2,
+        "pv": 8.3,
+        "gas": 5.5
+      },
+      "vre_curtailment_pct": 5.1,
+      "co2_t_equiv_cn_mt": 207.05,
+      "gen_share_of_total_gen_pct": {
+        "wind": 87.0,
+        "pv": 7.8,
+        "gas": 5.2
+      },
+      "load_ratio_sum_pct": 106.03,
+      "line_loss_pct_of_load": 1.27,
+      "storage_net_loss_pct_of_load": 4.77,
+      "boundary_release_elec_pct_of_672h_load": {
+        "batt": 0.08,
+        "h2": 0.39,
+        "total": 0.46
+      }
+    },
+    "run4_cap_unbounded": {
+      "label": "自由最优互联 (无上限)",
+      "horizon": "4 representative seasonal weeks (672 h, weighted x13.0357 to 8,760 h/a)",
+      "math_status": "solved",
+      "relative_gap": 0.0,
+      "timings_s": {
+        "generator": 1.122,
+        "solver": 51.997,
+        "result_adapter": 0.836,
+        "finance_evaluator": 0.199,
+        "total": 54.608
+      },
+      "annual_load_mwh_model": 10196.42,
+      "total_annualized_cost_wan_cny_10gwh": 300.91,
+      "system_lcoe_cny_per_mwh": 295.12,
+      "wind_kw_equiv_cn_gw": 4229.3,
+      "pv_kw_equiv_cn_gw": 586.3,
+      "gas_kw_equiv_cn_gw": 235.7,
+      "batt_kwh_equiv_cn_gwh": 1239.8,
+      "h2_power_kw_equiv_cn_gw": 210.9,
+      "h2_energy_kwh_equiv_cn_gwh": 10112.8,
+      "trans_equiv_cn_tw_km": 1247.0,
+      "lines_kw_equiv_cn_gw": {
+        "line_nw_nc": 99.7,
+        "line_nw_ec": 54.5,
+        "line_nc_ec": 599.5,
+        "line_ec_sc": 276.1
+      },
+      "regional_wind_equiv_cn_gw": {
+        "nw": 544.1,
+        "nc": 2554.8,
+        "ec": 940.3,
+        "sc": 190.1
+      },
+      "regional_pv_equiv_cn_gw": {
+        "nw": 245.6,
+        "nc": 0.0,
+        "ec": 0.0,
+        "sc": 340.7
+      },
+      "gen_share_pct": {
+        "wind": 92.3,
+        "pv": 8.1,
+        "gas": 5.6
+      },
+      "vre_curtailment_pct": 4.98,
+      "co2_t_equiv_cn_mt": 211.95,
+      "gen_share_of_total_gen_pct": {
+        "wind": 87.1,
+        "pv": 7.6,
+        "gas": 5.3
+      },
+      "load_ratio_sum_pct": 106.01,
+      "line_loss_pct_of_load": 1.32,
+      "storage_net_loss_pct_of_load": 4.69,
+      "boundary_release_elec_pct_of_672h_load": {
+        "batt": 0.07,
+        "h2": 0.37,
+        "total": 0.45
+      }
+    }
+  },
+  "headline": {
+    "island_lcoe": 389.14,
+    "optimal_lcoe": 295.12,
+    "island_penalty_pct": 31.9,
+    "optimal_trans_equiv_cn_tw_km": 1247.0
+  },
+  "audit_notes": {
+    "pies_version": "iesplan 1.11.0 / ies.generator.highs_milp@1.3.1 / ies.solver.highs@1.16.1",
+    "co2_cap_baseline": {
+      "hypothetical_all_coal_baseline_mt_equiv": 7800.0,
+      "derivation": "10,000 TWh/a nominal China 2030-scale electricity demand * 0.78 tCO2/MWh coal benchmark = 7,800 MtCO2/a; 95% reduction yields cap = 390.0 MtCO2/a (0.039 tCO2/MWh avg). In 1:1e6 scaled model (10 GWh/a nominal, 10,196.42 MWh/a weighted), annual cap = 390.0 tCO2/a.",
+      "weighted_672h_implementation": "Representative-week weight w_t = 8760 / 672 = 13.035714. Inside system_equations cum_co2[t] (unweighted 672 h accumulation), upper bound is set to 390.0 / 13.035714 = 29.917808 tCO2, which is algebraically identical to sum(w_t * g_t * ef_gas) <= 390.0 tCO2/a."
+    },
+    "representative_weeks_and_storage_soc": {
+      "weeks_selected": "4 seasonal weeks (168 h each, total 672 h): Jan wk2 (h 336..503), Apr wk15 (h 2520..2687), Jul wk29 (h 4704..4871), Oct wk42 (h 6888..7055).",
+      "inter_week_soc_linkage": "Storage stored_energy evolves continuously at dt=1 h across the 672 concatenated hours (sequential inter-week carry-over, no reset between weeks). Initial SOC = 0.50 * capacity_kwh, open terminal SOC (E[671] = 0.0). Exact electric-side net boundary release (batt + H2) is 1.11% of 672 h demand in cap0_island (0.25% batt + 0.86% H2), 0.39% in cap500_tight (0.08% + 0.31%), 0.46% in cap1200_mid (0.08% + 0.39%), and 0.45% in cap_unbounded (0.07% + 0.37%)."
+    }
+  }
+}

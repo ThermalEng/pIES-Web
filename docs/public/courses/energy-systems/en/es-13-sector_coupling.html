@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lecture 13: Sector Coupling — Energy Systems</title>
+  <meta name="description" content="TU Berlin Energy Systems Lecture 13 (China-localized English edition): China CO2 sector shares, NEVs &amp; V2G, northern clean heating &amp; pIES 8,760 h park power-heat coupling, steel/cement/coal-chemical green H2 decarbonisation, agricultural straw biomass, and open modelling with pIES.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="../es-13-sector_coupling.html">
+  <link rel="alternate" hreflang="en" href="es-13-sector_coupling.html">
+  <script defer src="../vendor/katex/katex.min.js"></script>
+  <script defer src="../vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>Energy Systems Lecture Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a class="nav-link" href="index.html">Course Index</a>
+        <a class="nav-link" href="pies-cases-guide.html">pIES Cases &amp; Comparison</a>
+        <a class="nav-link" href="es-12-dynamics.html">Prev</a>
+        <a class="nav-link" href="es-14-research_topics.html">Next</a>
+        <a class="lang-switch" href="../es-13-sector_coupling.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">Dark Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Lecture Contents">
+      <div class="toc-title">Contents</div>
+      <ul class="toc-list">
+        <li><a href="#sec-invitation">1. Sector Coupling: Invitation</a></li>
+        <li><a class="toc-sub" href="#sub-emissions">China CO₂ Sector Shares &amp; Temporal Scales</a></li>
+        <li><a href="#sec-heat-transport">2. Electricity, Heat in Buildings and Land Transport</a></li>
+        <li><a class="toc-sub" href="#sub-link-model">Multi-Carrier Conversion Graph (pIES Topology)</a></li>
+        <li><a class="toc-sub" href="#sub-transport">China NEVs, DSM and V2G</a></li>
+        <li><a class="toc-sub" href="#sub-heating">Northern Clean Heating, Heat Pumps &amp; Coal-to-Electricity</a></li>
+        <li><a class="toc-sub" href="#sub-decarb-path">Building Retrofits &amp; Zero-Carbon Pathways</a></li>
+        <li><a href="#sec-industry">3. Industry, Shipping and Aviation</a></li>
+        <li><a class="toc-sub" href="#sub-steel-cement">China Steel H₂-DRI, Cement &amp; Carbon Management</a></li>
+        <li><a class="toc-sub" href="#sub-chemicals-fuels">Coal Chemicals Green H₂ &amp; Synthetic Fuels</a></li>
+        <li><a href="#sec-biomass">4. Role of Biomass in China</a></li>
+        <li><a href="#sec-open-modelling">5. Open Energy Modelling &amp; pIES</a></li>
+        <li><a href="#sec-conclusions">6. Conclusions</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 13</span>
+        <span class="meta-pill">es-13-sector_coupling.pdf</span>
+        <span class="meta-pill">TU Berlin · Summer Semester 2025 (China-Localized Edition)</span>
+        <span class="pies-carrier pies-carrier--elec">Electricity</span>
+        <span class="pies-carrier pies-carrier--heat">Heat</span>
+        <span class="pies-carrier pies-carrier--gas">Gas / H₂</span>
+      </div>
+
+      <h1>Sector Coupling</h1>
+      <p class="lead">
+        Achieving carbon neutrality goes far beyond electricity: in China, power &amp; heating (43%–48%) and industry (33%–36%) together account for ~80% of CO₂ emissions. This lecture examines how low-carbon electricity couples with building heating (heat pumps, thermal energy storage, and an 8,760 h pIES North China park case), electrified transport (China NEVs and V2G), and hard-to-abate heavy industry (H₂-DRI steel, cement CCS/CCU, and coal-chemical green hydrogen), alongside agricultural residue biomass and open modelling with pIES.
+      </p>
+
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">China Power+Ind. Share</div>
+          <div class="pies-kpi-value">~80%</div>
+          <div class="pies-kpi-sub">Power/Heat 43–48% + Industry 33–36%</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">China NEV Penetration</div>
+          <div class="pies-kpi-value">40.9% → 47.9%</div>
+          <div class="pies-kpi-sub">2024: 12.87M / 2025: 16.49M units</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Northern Clean Heating</div>
+          <div class="pies-kpi-value">83%</div>
+          <div class="pies-kpi-sub">&gt;400 Mt loose coal replaced by end-2024</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Coal-Chem Green H₂ Cost</div>
+          <div class="pies-kpi-value">9 CNY/tCO<sub>2</sub>eq</div>
+          <div class="pies-kpi-sub">53% emissions cut by 2030</div>
+        </div>
+      </div>
+
+      <h2 id="sec-invitation">1. Sector Coupling: Invitation</h2>
+      <p>
+        There are four options to deal with variable renewables: spatial smoothing via grids, temporal shifting via storage, demand-side management, and coupling electricity to transport, heating, and industry. <strong>Sector coupling</strong> is not merely an option for VRE integration—it is unavoidable for economy-wide decarbonisation.
+      </p>
+
+      <h3 id="sub-emissions">China CO₂ Sector Shares &amp; Temporal Scales</h3>
+      <p>
+        According to the IEA <em>An Energy Sector Roadmap to Carbon Neutrality in China</em>, China's CO₂ emissions are dominated by <strong>power and heating (43%–48%)</strong> and <strong>industry including process emissions (33%–36%)</strong>, followed by <strong>transport (~8%)</strong> and <strong>direct building emissions (5%–6%)</strong>. Daily, weekly, and seasonal variations are balanced by batteries/pumped hydro/V2G, hydrogen/methane storage and TES, and hydro reservoirs plus north-south/east-west grids.
+      </p>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/en/es-13-cn-emissions.png" alt="China CO2 emissions by sector" loading="lazy">
+        <figcaption>Figure 13-1: China CO₂ emissions share by sector (Power &amp; Heating and Industry together represent ~80%; Source: IEA <em>An Energy Sector Roadmap to Carbon Neutrality in China</em>).</figcaption>
+      </figure>
+
+      <h2 id="sec-heat-transport">2. Electricity, Heat in Buildings and Land Transport</h2>
+      <p>
+        Direct electrification (heat pumps, battery electric vehicles) achieves far higher end-use efficiency than power-to-gas/liquid (P2G/L) routes, though low-cost VRE regions can still make synthetic fuels economically attractive for dense-fuel sectors.
+      </p>
+
+      <h3 id="sub-link-model">Multi-Carrier Conversion Graph (pIES Topology)</h3>
+      <p>
+        Extending the network graph to multiple energy carriers (electricity, hydrogen, methane, low-temperature heat), nodes $i$ enforce energy conservation while conversion edges $\ell$ with time-dependent efficiency $\eta_{\ell,t}$ modify the balance equation:
+      </p>
+      <div class="math-block">
+        $$\sum_s g_{i,s,t} - \sum_\ell \alpha_{i\ell t} f_{\ell,t} = d_{i,t} \quad \leftrightarrow \quad \lambda_{i,t}$$
+      </div>
+      <p>
+        where $\alpha_{i\ell t} = 1$ if $\ell$ starts at $i$ and $-\eta_{\ell,t}$ if $\ell$ ends at $i$ ($0 \le f_{\ell,t} \le F_\ell$). In the open-source workbench <strong>pIES</strong>, cross-carrier devices (heat pumps, gas boilers, chillers, CHPs) are modelled visually as topology nodes wired across electricity/heat/cooling/gas ports with conversion equations declared in <code>.device.yaml</code>.
+      </p>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-13-sector-network.png" alt="Sector coupling multi-carrier network graph" loading="lazy">
+        <figcaption>Figure 13-2: Multi-carrier sector-coupling network graph linking electricity, transport, heat, hydrogen, and methane (Source: original lecture slide 24, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+      </figure>
+
+      <h3 id="sub-transport">China NEVs, DSM and V2G</h3>
+      <p>
+        Under CAAM's unified new-vehicle sales share denominator, China's New Energy Vehicle (NEV) sales reached <strong>12.866 million units (40.9%)</strong> in 2024 and <strong>16.49 million units (47.9%)</strong> in 2025 (reaching <strong>52.3%</strong> in December 2025), backed by <strong>12.818 million</strong> charging piles by end-2024:
+      </p>
+      <ul>
+        <li><strong>Megacity V2G Peak Shaving (Li et al., <em>Nature Communications</em>, 2025, DOI: <code>10.1038/s41467-025-65073-8</code>)</strong>: Real-world travel/charging modelling across four Chinese megacities shows private-EV V2G can reduce grid peak-to-valley ratios by <strong>0%–12%</strong> under fast charging.</li>
+        <li><strong>Macro Demand-Side Flexibility (Wei et al., <em>iScience</em>, 2025, DOI: <code>10.1016/j.isci.2025.112372</code>)</strong>: Incorporating demand-side flexible resources (25% of peak load, led by EV smart charging and electrolytic H₂) lowers China's 2060 carbon-neutral transition cost by <strong>~20%</strong> and cuts gas power demand by <strong>42%</strong>.</li>
+        <li><strong>User-Driven Scalability (Han et al., <em>iScience</em>, 2026, DOI: <code>10.1016/j.isci.2026.115763</code>)</strong>: Quantifies user-participation economics for scalable V2G deployment in China.</li>
+      </ul>
+
+      <h3 id="sub-heating">Northern Clean Heating, Heat Pumps &amp; Coal-to-Electricity</h3>
+      <p>
+        A heat pump's Coefficient of Performance ($\mathrm{COP} \propto 1 / (T_{\mathrm{sink}} - T_{\mathrm{source}})$) favours ground-source stability over air-source winter drops. In China, northern urban heating consumes ~<strong>214 Mtce/a</strong>, and northern winter <strong>clean heating reached 83%</strong> by end-2024, replacing over <strong>400 Mt</strong> of loose coal (NEA).
+      </p>
+      <div class="callout tip">
+        <div class="callout-title">Authentic pIES Run (Run 5: North China Industrial Park 8,760 h Power-Heat Coupling)</div>
+        <p>
+          Using the authentic pIES pipeline (<code>iesplan 1.11.0</code> + built-in <code>pv</code> / <code>heat_pump</code> / <code>thermal_storage</code> / <code>gas_boiler</code> / <code>grid_connection</code> + <code>ies.evaluator.carbon_reliability@1.1.0</code>) for a North China industrial park (4,200 MWh electricity load, 3,200 MWh<sub>th</sub> heat load, max 1,500 kWp PV at 1,380 h/a, ASHP $\mathrm{COP}=3.0$, TOU tariffs 1.12/0.72/0.38 CNY/kWh, export 0.35 CNY/kWh, gas 3.50 CNY/m<sup>3</sup>, grid EF 0.5366 tCO<sub>2</sub>/MWh, gas EF 2.162 kgCO<sub>2</sub>/m<sup>3</sup>, 10 yr at $r = 6\%$, solved in 2.21 s / 9.13 s to <code>gap = 0.0</code>):
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>pIES Metric (8,760 h)</th>
+              <th class="num">Baseline 5A (Grid + Gas Boiler)</th>
+              <th class="num">Coupled 5B (PV + ASHP + TES)</th>
+              <th class="num">Net Change ($\Delta$)</th>
+              <th>Unit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Optimal Capacities</td>
+              <td class="num">Boiler 1,500.0 kW</td>
+              <td class="num">PV 1,500 kWp + ASHP 1,081.36 kW<sub>th</sub> + TES 1,774.09 kWh / 357.62 kW + Boiler 0 kW</td>
+              <td class="num"><strong>100% Heat Electrified</strong></td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>Initial CAPEX</td>
+              <td class="num">57.00</td>
+              <td class="num">663.45</td>
+              <td class="num"><strong>+606.45</strong></td>
+              <td>10k CNY</td>
+            </tr>
+            <tr>
+              <td>Year-1 Net OPEX</td>
+              <td class="num">468.19</td>
+              <td class="num">252.38</td>
+              <td class="num"><strong>−215.81</strong></td>
+              <td>10k CNY/a</td>
+            </tr>
+            <tr>
+              <td>10-Year NPV ($r = 6\%$)</td>
+              <td class="num">−3,502.92</td>
+              <td class="num">−2,521.03</td>
+              <td class="num"><strong>+981.89</strong></td>
+              <td>10k CNY</td>
+            </tr>
+            <tr>
+              <td>Incremental Static Payback</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td class="num"><strong>2.81</strong></td>
+              <td>yr</td>
+            </tr>
+            <tr>
+              <td>Grid Import / PV / Gas</td>
+              <td class="num">4,200.0 / 0.0 / 356,625 m<sup>3</sup></td>
+              <td class="num">3,411.0 / 2,070.0 / 0 m<sup>3</sup></td>
+              <td class="num">−789.0 / +2,070.0 / −356,625</td>
+              <td>MWh / m<sup>3</sup></td>
+            </tr>
+            <tr>
+              <td>TES Discharge (Valley Share)</td>
+              <td class="num">0.00</td>
+              <td class="num">501.56 (39.1%)</td>
+              <td class="num">+501.56</td>
+              <td>MWh<sub>th</sub>/a</td>
+            </tr>
+            <tr>
+              <td>Annual CO₂ Emissions</td>
+              <td class="num">3,024.74</td>
+              <td class="num">1,830.33</td>
+              <td class="num"><strong>−1,194.41 (−39.49%)</strong></td>
+              <td>tCO<sub>2</sub>/a</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/en/es-13-run5-park-coupling.png" alt="pIES Run 5 North China park power-heat coupling cost and CO2 comparison" loading="lazy">
+        <figcaption>Figure 13-3: pIES Run 5 North China industrial park 8,760 h power-heat coupling comparison (Left: annualised CAPEX &amp; net OPEX; Right: −39.49% CO₂ reduction; Source: plotted from pIES <code>run5_park_sector_coupling.json</code>).</figcaption>
+      </figure>
+      <figure class="video-figure">
+        <video class="video-player" controls preload="none" poster="/images/tutorials/es-cases/10-run5-park-topology.webp">
+          <source src="/videos/run5-park-walkthrough-en.mp4" type="video/mp4">
+          Your browser does not support HTML5 video. <a href="/videos/run5-park-walkthrough-en.mp4">Download English MP4 Walkthrough (3.15 MB)</a>
+        </video>
+        <figcaption>Video 13-1: Genuine from-scratch pIES v2.0.0 Run 5 English UI 7-step guided walkthrough (Empty 0-Project Workspace &amp; Create Project → 4 CSV Uploads → Empty-Canvas 8-Device Drag &amp; Wire → Progressive Input Typing → Finance &amp; Planning → Validation &amp; 5-Stage Live Task Progress → Dispatch Curves &amp; Carbon Report, 55.6 s, 3.15 MB, 1440×900).</figcaption>
+      </figure>
+      <p>
+        <strong>Annual Electricity &amp; Heat Balance Closure</strong> (residuals <code>0.000000 MWh</code>; see <a href="../pies-cases/README.md">Results &amp; Methodology Manifest</a>): In 5A, grid $4,200.00\text{ MWh}_e$ serves park load, and $356,625.44\text{ m}^3$ gas ($9.97\text{ kWh/m}^3 \times 0.90$) produces $3,200.00\text{ MWh}_{\mathrm{th}}$ heat ($2,253.72 + 771.02 = 3,024.74\text{ tCO}_2\text{/a}$). In 5B, PV $2,070.00$ ($1,877.39$ self-use + $192.61$ export) + grid import $3,410.98 - 192.61 = 4,200.00\text{ load} + 1,088.37\text{ ASHP}\text{ MWh}_e$; ASHP heat $3,265.12 + \text{TES discharge } 501.56 - \text{charge } 566.68 = 3,200.00\text{ MWh}_{\mathrm{th}}$ (net TES $65.12 =$ conversion loss $43.57 +$ standby loss $22.26 + \Delta\text{SOC } -0.71\text{ MWh}_{\mathrm{th}}$), yielding $1,830.33\text{ tCO}_2\text{/a}$.
+      </p>
+
+      <h3 id="sub-decarb-path">Building Retrofits &amp; Zero-Carbon Pathways</h3>
+      <p>
+        Evaluating North China's "2+26" cities coal-to-electricity transition, Zhu et al. (<em>iScience</em>, 2025, DOI: <code>10.1016/j.isci.2025.111775</code>) show up to two-thirds heating CO₂ reduction with high VRE, while highlighting winter cold-snap LOLP spikes that require TES, building envelope retrofits, and inter-regional grid support.
+      </p>
+
+      <h2 id="sec-industry">3. Industry, Shipping and Aviation</h2>
+
+      <h3 id="sub-steel-cement">China Steel H₂-DRI, Cement &amp; Carbon Management</h3>
+      <p>
+        China produces ~<strong>1.0 billion tonnes</strong> of crude steel (~50%–55% global share, ~90% BF-BOF) and <strong>1.825 billion tonnes</strong> of cement (2024, ~47%–53% global share). HBIS operates a <strong>1.2 Mt/a</strong> hydrogen metallurgy demonstration, while Wang, Chen, Tao &amp; Wen (<em>Nature Communications</em>, 2025, DOI: <code>10.1038/s41467-025-59730-1</code>) assess <strong>570 Chinese steel plants</strong> at 1 km×1 km resolution, showing H₂-DRI ($\mathrm{Fe}_2\mathrm{O}_3 + 3\mathrm{H}_2 \to 2\mathrm{Fe} + 3\mathrm{H}_2\mathrm{O}$) must be co-optimised with regional VRE and hydrogen pipelines. For cement calcination ($\mathrm{CaCO}_3 \to \mathrm{CaO} + \mathrm{CO}_2$), CCS/CCU is indispensable: while the EU Net-Zero Industry Act targets 50 MtCO<sub>2</sub>/a storage by 2030 and ~450 MtCO<sub>2</sub>/a capture by 2050, China has formally expanded its national ETS to cover <strong>steel, cement, and aluminium</strong> alongside industrial CCUS pilots.
+      </p>
+
+      <h3 id="sub-chemicals-fuels">Coal Chemicals Green H₂ &amp; Synthetic Fuels</h3>
+      <p>
+        Guo et al. (<em>Nature Communications</em>, 2023, DOI: <code>10.1038/s41467-023-43540-4</code>) show China's coal-chemical sector (1.1 GtCO<sub>2</sub>eq in 2020) can cut 2030 emissions by <strong>53%</strong> at <strong>9 CNY/tCO<sub>2</sub>eq</strong> via local wind/solar electrolytic H₂/O₂. For aviation and shipping, liquid hydrocarbons (e-kerosene, green methanol, ammonia) remain essential for high volumetric energy density.
+      </p>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-13-carbon-flows.png" alt="Cross-sectoral carbon and energy flows under deep decarbonisation" loading="lazy">
+        <figcaption>Figure 13-4: Cross-sectoral flows of electricity, hydrogen, methane, captured CO₂ (CC/DAC), and liquid hydrocarbons (Source: original lecture slide 70, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+      </figure>
+
+      <h2 id="sec-biomass">4. Role of Biomass in China</h2>
+      <p>
+        Unlike first-generation energy crops occupying arable land in parts of Europe, China enforces its <strong>1.8-billion-mu (120 Mha) farmland red line</strong> ("do not compete with food or cropland") and prioritises agricultural/forestry residues. Per the Ministry of Agriculture and Rural Affairs (MARA), China generates >860 Mt/a of crop straw with <strong>733 Mt/a collectable</strong>, prioritised for clean rural heating, green methanol / SAF, and BECCS.
+      </p>
+
+      <h2 id="sec-open-modelling">5. Open Energy Modelling &amp; pIES</h2>
+      <p>
+        Open energy modelling promotes transparent software, data, and publications—exemplified by <strong>openmod-initiative.org</strong> (founded in Berlin in 2014, 700+ participants). In localised engineering practice, the open-source workbench <strong>pIES</strong> (MPL-2.0, <a href="https://pies.maopao.fun/zh/" target="_blank" rel="noopener noreferrer">pies.maopao.fun</a>) integrates visual multi-energy topology modelling, a HiGHS-powered MILP engine, full after-tax financial evaluation (10–25 years hourly/half-hourly), modular extensions, and an MCP interface for AI-assisted workflows.
+      </p>
+
+      <h2 id="sec-conclusions">6. Conclusions</h2>
+      <ul>
+        <li>Power &amp; heating plus industry account for ~80% of China's CO₂ emissions, requiring deep sector coupling alongside power decarbonisation.</li>
+        <li>Direct electrification (NEVs, heat pumps) and green hydrogen/e-fuels unlock major cross-sectoral flexibility (~20% system cost reduction from DSFR).</li>
+        <li>Transparent carbon pricing (ETS expansion to steel, cement, aluminium), TOU/V2G tariffs, and open modelling tools such as pIES are critical enablers.</li>
+      </ul>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="Lecture Pagination">
+          <a class="pager-link pager-prev" href="es-12-dynamics.html">
+            <span class="pager-label">Previous</span>
+            <span class="pager-title">Lecture 12: Long-Term Dynamics</span>
+          </a>
+          <a class="pager-link pager-next" href="es-14-research_topics.html">
+            <span class="pager-label">Next</span>
+            <span class="pager-title">Lecture 14: Research Topics</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>Original Course: Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin (Summer Semester 2025) · Copyright © Tom Brown, 2018–2025, unless otherwise attributed · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>; localized and adapted with verified Chinese empirical data and literature (Edition Date: Dec 23, 2026).</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← Back to Course Index (Energy Systems 2025)</a></span>
+            <span>Built on pies_web Design System · Local <a href="../vendor/katex/LICENSE">KaTeX 0.16.11 (MIT)</a></span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

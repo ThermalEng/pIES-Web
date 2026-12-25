@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lecture 2: Energy Balances — Energy Systems 2025</title>
+  <meta name="description" content="TU Berlin Energy Systems 2025 Lecture 2 (China-localized English edition): energy units and tce, China electricity demand and utilization hours, coal-equivalent vs calorific accounting, and 2024–2025 macro energy balances.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="../es-2-energy_balances.html">
+  <link rel="alternate" hreflang="en" href="es-2-energy_balances.html">
+  <script defer src="../vendor/katex/katex.min.js"></script>
+  <script defer src="../vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>Energy Systems Lecture Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a class="nav-link" href="index.html">Course Index</a>
+        <a class="nav-link" href="pies-cases-guide.html">pIES Cases &amp; Comparison</a>
+        <a class="lang-switch" href="../es-2-energy_balances.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">Dark Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Lecture Contents">
+      <div class="toc-title">Contents</div>
+      <ul class="toc-list">
+        <li><a href="#sec-measuring">1. Measuring Energy</a></li>
+        <li><a class="toc-sub" href="#sec-chain">Primary, Secondary, Final &amp; Useful Energy</a></li>
+        <li><a class="toc-sub" href="#sec-units">Units, Standard Coal (tce) &amp; Power Conversions</a></li>
+        <li><a class="toc-sub" href="#sec-land">Global Land Use for 100% Wind/Solar</a></li>
+        <li><a href="#sec-conversion">2. Energy Conversion &amp; Economics</a></li>
+        <li><a class="toc-sub" href="#sec-efficiency">Efficiency, CO<sub>2</sub> Switch &amp; Green H<sub>2</sub></a></li>
+        <li><a class="toc-sub" href="#sec-cf-flh">China Utilization Hours &amp; Capacity Factors</a></li>
+        <li><a class="toc-sub" href="#sec-re-primary">Primary Energy of Renewables &amp; China Dual Accounting</a></li>
+        <li><a href="#sec-balances">3. Energy Balances &amp; End-Use Structure</a></li>
+        <li><a class="toc-sub" href="#sec-flow">China Macro Energy Balance (2024–2025)</a></li>
+        <li><a class="toc-sub" href="#sec-jrc">End-Use Structure, Coincidence &amp; Heat Pump COP</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 02</span>
+        <span class="meta-pill">TU Berlin · SoSe 2025</span>
+        <span class="pies-carrier pies-carrier--elec">Electricity</span>
+        <span class="pies-carrier pies-carrier--heat">Heat</span>
+        <span class="pies-carrier pies-carrier--gas">Hydrogen/Gas</span>
+      </div>
+
+      <h1>Lecture 2: Energy Balances</h1>
+      <p class="lead">
+        Tracking energy flows across an economy requires rigorous units and conservation accounting. This lecture covers the conversion chain from primary energy to energy services, units (J, toe, tce, kWh) and heating values (LHV/HHV), thermal efficiency and carbon-price fuel switching, China's 2024 utilization hours by source, coal-equivalent vs. calorific accounting in Chinese statistics, and China's 2024–2025 macro energy balances.
+      </p>
+
+      <h2 id="sec-measuring">1. Measuring Energy</h2>
+
+      <h3 id="sec-chain">Primary, Secondary, Final &amp; Useful Energy</h3>
+      <p>Energy statistics traditionally classify energy flows along five stages oriented toward fossil fuels:</p>
+      <ul>
+        <li><strong>Primary energy</strong>: Energy as found in nature before any transformation (crude oil, coal, gas, biomass, nuclear, wind, solar).</li>
+        <li><strong>Secondary energy</strong>: Energy after chemical or physical conversion processes (refined gasoline, electricity from a thermal power plant).</li>
+        <li><strong>Final energy</strong>: Energy sold to end users (electricity, motor fuels, natural gas for building heating).</li>
+        <li><strong>Useful energy</strong>: Energy available after end-use conversion (space heat, light, mechanical work).</li>
+        <li><strong>Energy services</strong>: What consumers actually want (a warm home, transport from A to B, manufactured goods).</li>
+      </ul>
+      <p>
+        Primary and final energy dominate fossil-era statistics, but electrification and renewables shift focus toward end-use efficiency and zero-carbon electricity shares.
+      </p>
+
+      <h3 id="sec-units">Units, Standard Coal (tce) &amp; Power Conversions</h3>
+      <p>
+        The SI unit of energy is the <strong>Joule (J)</strong>. Mass (<code>kg</code>) and volume (<code>m<sup>3</sup></code>) measurements of fuels convert to energy via their <strong>calorific value</strong> [<code>J/kg</code> or <code>J/m<sup>3</sup></code>]. International statistics use <strong>tonne of oil equivalent (toe)</strong>, while Chinese statistics use <strong>tonne of coal equivalent (tce)</strong> (<code>7,000 kcal/kg</code>):
+      </p>
+      <div class="math-block">
+        $$1\ \text{toe} = 41.868\ \text{GJ}, \qquad 1\ \text{tce} = 29.3076\ \text{GJ}, \qquad 1\ \text{toe} \approx 1.4286\ \text{tce}$$
+      </div>
+      <p>Standard prefixes: <code>k = 10<sup>3</sup></code>, <code>M = 10<sup>6</sup></code>, <code>G = 10<sup>9</sup></code>, <code>T = 10<sup>12</sup></code>, <code>P = 10<sup>15</sup></code>, <code>E = 10<sup>18</sup></code>.</p>
+
+      <h4>Lower Heating Value (LHV) vs. Higher Heating Value (HHV)</h4>
+      <ul>
+        <li><strong>Lower Heating Value (LHV)</strong>: Maximum usable heat from combustion excluding the condensation enthalpy of water vapour in exhaust gas (standard in European and Chinese statistics).</li>
+        <li><strong>Higher Heating Value (HHV)</strong>: Includes water-vapour condensation enthalpy; always higher than LHV (e.g., <code>11%</code> higher for methane), relevant for condensing CHP plants.</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fuel &amp; Reference State</th>
+              <th class="num">Density $\rho$</th>
+              <th class="num">Mass LHV [MJ/kg = GJ/t]</th>
+              <th class="num">Mass HHV [MJ/kg]</th>
+              <th class="num">Volumetric LHV ($\rho \cdot \text{LHV}$)</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Crude oil (liquid, 15–20 °C)</td>
+              <td class="num">860 kg/m<sup>3</sup></td>
+              <td class="num">41.9 (39–43)</td>
+              <td class="num">—</td>
+              <td class="num">36.0 GJ/m<sup>3</sup></td>
+              <td>1 barrel (bbl, ≈ 159 L) ≈ 5.7 GJ</td>
+            </tr>
+            <tr>
+              <td>Gasoline (liquid, 15–20 °C)</td>
+              <td class="num">750 kg/m<sup>3</sup></td>
+              <td class="num">43.5</td>
+              <td class="num">46.5</td>
+              <td class="num">32.6 GJ/m<sup>3</sup></td>
+              <td>Typical motor gasoline</td>
+            </tr>
+            <tr>
+              <td>Diesel (liquid, 15–20 °C)</td>
+              <td class="num">840 kg/m<sup>3</sup></td>
+              <td class="num">42.5</td>
+              <td class="num">44.8</td>
+              <td class="num">35.7 GJ/m<sup>3</sup></td>
+              <td>Typical diesel fuel</td>
+            </tr>
+            <tr>
+              <td>Methanol (CH<sub>3</sub>OH, liquid, 20 °C)</td>
+              <td class="num">792 kg/m<sup>3</sup></td>
+              <td class="num">19.9</td>
+              <td class="num">22.7</td>
+              <td class="num">15.8 GJ/m<sup>3</sup></td>
+              <td>Consistent: 792 × 19.9 / 1000 = 15.8 GJ/m<sup>3</sup></td>
+            </tr>
+            <tr>
+              <td>Liquid Hydrogen (LH<sub>2</sub>, 20 K, 1 atm)</td>
+              <td class="num">70.8 kg/m<sup>3</sup></td>
+              <td class="num">120.0</td>
+              <td class="num">141.9</td>
+              <td class="num">8.50 GJ/m<sup>3</sup></td>
+              <td>~0.071 g/cm<sup>3</sup> cryogenic liquid</td>
+            </tr>
+            <tr>
+              <td>Gaseous Hydrogen (H<sub>2</sub>, STP 0 °C, 101.325 kPa)</td>
+              <td class="num">0.0899 kg/m<sup>3</sup></td>
+              <td class="num">120.0</td>
+              <td class="num">141.9</td>
+              <td class="num">10.79 MJ/m<sup>3</sup></td>
+              <td>10.79 GJ per 1,000 m<sup>3</sup> (STP)</td>
+            </tr>
+            <tr>
+              <td>Methane (CH<sub>4</sub>, STP 0 °C, 101.325 kPa)</td>
+              <td class="num">0.717 kg/m<sup>3</sup></td>
+              <td class="num">50.0</td>
+              <td class="num">55.5</td>
+              <td class="num">35.85 MJ/m<sup>3</sup></td>
+              <td>35.85 GJ per 1,000 m<sup>3</sup> (0.717 × 50.0)</td>
+            </tr>
+            <tr>
+              <td>Hard coal / Lignite (solid)</td>
+              <td class="num">—</td>
+              <td class="num">29.3 (29–35) / 7.5–13</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td>Standard coal (tce) defined as 29.3076 GJ/t</td>
+            </tr>
+            <tr>
+              <td>Uranium oxide (U<sub>3</sub>O<sub>8</sub>, solid)</td>
+              <td class="num">—</td>
+              <td class="num">414,000</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td>Once-through light water reactor (LWR)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Power, Watt-hours (Wh) &amp; China's Electricity Demand Conversion</h4>
+      <p>
+        <strong>Power</strong> is the rate of energy consumption (<code>1 W = 1 J/s</code>). Typical ratings: LED bulb <code>10 W</code>, old bulb <code>70 W</code>, room AC <code>1.5 kW</code>, kettle <code>2 kW</code>, factory <code>1–500 MW</code>; nationally, China's 2025 peak dispatched load is projected at ~<strong><code>1,550 GW</code></strong> (CEC), roughly <code>18–20×</code> Germany's total load (<code>35–80 GW</code>).
+      </p>
+      <p>
+        In power systems, energy is measured in <strong>Watt-hours (Wh)</strong>: <code>1 kWh = 3.6 MJ</code> (<code>1 MWh ≈ 0.1229 tce</code> calorific). China's 2024 total electricity consumption was <strong><code>9,852.1 TWh</code></strong> (NEA/CEC). Because 2024 was a leap year (<code>366 days = 8,784 h</code>), average load on a calendar-year vs. standard <code>8,760 h</code> basis is:
+      </p>
+      <div class="math-block">
+        $$\bar{P}_{2024,\text{leap}} = \frac{9,852.1\ \text{TWh}}{8,784\ \text{h}} \approx 1,121.6\ \text{GW}, \qquad \bar{P}_{2024,\text{std}} = \frac{9,852.1\ \text{TWh}}{8,760\ \text{h}} \approx 1,124.7\ \text{GW}$$
+      </div>
+      <p>In 2025, China's total generation reached <code>10,575.25 TWh</code> (NBS), averaging <code>1,207.2 GW</code>. US units: <code>1 MMBtu = 0.293 MWh</code>; <code>1 Quad = 293 TWh</code>.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Multiply row by factor →</th>
+              <th class="num">GJ</th>
+              <th class="num">Toe</th>
+              <th class="num">MBtu</th>
+              <th class="num">MWh</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>GJ</strong></td>
+              <td class="num">1</td>
+              <td class="num">0.024</td>
+              <td class="num">0.948</td>
+              <td class="num">0.278</td>
+            </tr>
+            <tr>
+              <td><strong>Toe</strong></td>
+              <td class="num">41.868</td>
+              <td class="num">1</td>
+              <td class="num">39.683</td>
+              <td class="num">11.630</td>
+            </tr>
+            <tr>
+              <td><strong>MBtu</strong></td>
+              <td class="num">1.055</td>
+              <td class="num">0.025</td>
+              <td class="num">1</td>
+              <td class="num">0.293</td>
+            </tr>
+            <tr>
+              <td><strong>MWh</strong></td>
+              <td class="num">3.600</td>
+              <td class="num">0.086</td>
+              <td class="num">3.412</td>
+              <td class="num">1</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sec-land">Global Land Use for 100% Wind/Solar</h3>
+      <p>
+        If all global energy is electrified by 2050 (~<code>12 TW</code> average load), supplying half with wind (<code>33.3%</code> CF) and half with solar PV (<code>16.6%</code> CF) requires <code>18 TW</code> of wind and <code>36 TW</code> of solar. At <code>10 MW/km<sup>2</sup></code> for wind and <code>72 MW/km<sup>2</sup></code> for PV, land footprints are <code>1.8 million km<sup>2</sup></code> (<code>1.2%</code> of global land) and <code>0.5 million km<sup>2</sup></code> (<code>0.3%</code>), with wind compatible with agriculture/offshore (wide-area limit ~<code>2 MW/km<sup>2</sup></code>) and solar deployable on rooftops, deserts, or agrivoltaics.
+      </p>
+
+      <h2 id="sec-conversion">2. Energy Conversion &amp; Economics</h2>
+
+      <h3 id="sec-efficiency">Efficiency, CO<sub>2</sub> Switch &amp; Green H<sub>2</sub></h3>
+      <p>
+        Conversion efficiency is defined as:
+      </p>
+      <div class="math-block">
+        $$\eta = \frac{\text{Useful energy output}}{\text{Energy input}}$$
+      </div>
+      <p>Using <code>MWh<sub>th</sub></code> vs. <code>MWh<sub>el</sub></code>, full marginal cost equals fuel cost plus CO<sub>2</sub> price plus VOM. Below is the classic European merit-order switching benchmark:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fuel (European Benchmark)</th>
+              <th class="num">Calorific [MWh<sub>th</sub>/t]</th>
+              <th class="num">Efficiency [MWh<sub>el</sub>/MWh<sub>th</sub>]</th>
+              <th class="num">Fuel Cost [EUR/MWh<sub>th</sub>]</th>
+              <th class="num">Elec. Fuel Cost [EUR/MWh<sub>el</sub>]</th>
+              <th class="num">CO<sub>2</sub> [tCO<sub>2</sub>/MWh<sub>el</sub>]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Lignite</td>
+              <td class="num">2.5</td>
+              <td class="num">0.40</td>
+              <td class="num">4.5</td>
+              <td class="num">11</td>
+              <td class="num">0.90</td>
+            </tr>
+            <tr>
+              <td>Hard Coal</td>
+              <td class="num">6.7</td>
+              <td class="num">0.45</td>
+              <td class="num">11.0</td>
+              <td class="num">24</td>
+              <td class="num">0.80</td>
+            </tr>
+            <tr>
+              <td>Gas (CCGT)</td>
+              <td class="num">15.4</td>
+              <td class="num">0.58</td>
+              <td class="num">19.0</td>
+              <td class="num">33</td>
+              <td class="num">0.35</td>
+            </tr>
+            <tr>
+              <td>Uranium (LWR)</td>
+              <td class="num">150,000</td>
+              <td class="num">0.33</td>
+              <td class="num">3.3</td>
+              <td class="num">10</td>
+              <td class="num">0.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">Worked Example: EU ETS Lignite-to-Gas Switch (with China ETS Contrast)</div>
+        <p>Setting lignite and CCGT marginal costs equal at CO<sub>2</sub> price $x\ \text{EUR/tCO}_2$:</p>
+        <div class="math-block">
+          $$11 + 0.90x = 33 + 0.35x \implies x = \frac{33 - 11}{0.90 - 0.35} = 40\ \text{EUR/tCO}_2$$
+        </div>
+        <p><strong>China Contrast</strong>: China's national ETS (CEA) first exceeded <code>100 CNY/tCO<sub>2</sub></code> in April 2024 (peaking at <code>108.5 CNY/tCO<sub>2</sub></code>). Given China's coal-rich, gas-expensive fuel structure, ~100 CNY/tCO<sub>2</sub> primarily drives efficiency upgrades from subcritical to ultra-supercritical coal rather than mass coal-to-gas switching.</p>
+      </div>
+
+      <p>
+        <strong>China Green Hydrogen Electricity Demand Example</strong>: Per NEA's <em>China Hydrogen Development Report</em>, China is the world's largest hydrogen producer (&gt; <code>36.5 Mt/a</code>, mostly grey H<sub>2</sub>). With H<sub>2</sub> LHV = <code>33 MWh/t<sub>H2</sub></code> and <code>70%</code> electrolysis efficiency:
+      </p>
+      <div class="math-block">
+        $$\text{10 Mt/a Green H}_2 = \frac{10\ \text{Mt}_{\text{H}_2}/\text{a} \times 33\ \text{MWh}_{\text{H}_2}/\text{t}_{\text{H}_2}}{0.70\ \text{MWh}_{\text{H}_2}/\text{MWh}_{\text{el}}} \approx 471.4\ \text{TWh}_{\text{el}}/\text{a}$$
+      </div>
+      <p>
+        A <code>10 Mt/a</code> green H<sub>2</sub> target equals <code>4.8%</code> of China's 2024 electricity demand (<code>9,852.1 TWh</code>); replacing all <code>36.5 Mt/a</code> of existing grey H<sub>2</sub> would require $36.5 \times 33 / 0.70 \approx \mathbf{1,720.7\ \text{TWh/a}}$ (<code>17.5%</code> of 2024 demand).
+      </p>
+
+      <h3 id="sec-cf-flh">China Utilization Hours &amp; Capacity Factors</h3>
+      <p>
+        <strong>Capacity factor</strong> is average generation divided by rated capacity; <strong>full load hours (FLH)</strong> are related by $\text{FLH} = \text{CF} \times 8,760\ \text{h}$. Below are China's 2024 actual utilization hours (NEA, CEC, NNSA):
+      </p>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/en/es-2-cn-utilization-hours.png" alt="Horizontal bar chart of 2024 China average full-load utilization hours and capacity factors by generation source" loading="lazy">
+        <figcaption>Figure 2-1: 2024 China average utilization hours and equivalent capacity factors by source (Sources: NEA &amp; CEC 2024 Power Statistics).</figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Source (China 2024 Actuals)</th>
+              <th class="num">Utilization Hours [h]</th>
+              <th class="num">Capacity Factor [%] (8,760 h)</th>
+              <th>Operational Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Nuclear (CEC / NNSA operational)</td>
+              <td class="num">7,683 / 7,806</td>
+              <td class="num">87.7 / 89.1</td>
+              <td>Zero-carbon baseload</td>
+            </tr>
+            <tr>
+              <td>Thermal total (Coal / Gas)</td>
+              <td class="num">4,400 (Coal 4,628 / Gas 2,363)</td>
+              <td class="num">50.2 (52.8 / 27.0)</td>
+              <td>Coal shifting to baseload + deep peaking; gas for peaking</td>
+            </tr>
+            <tr>
+              <td>Hydro total (Conv. / Pumped)</td>
+              <td class="num">3,349 (Conv. 3,683 / PHS 1,217)</td>
+              <td class="num">38.2 (42.0 / 13.9)</td>
+              <td>Driven by seasonal monsoon inflows</td>
+            </tr>
+            <tr>
+              <td>Grid-connected wind</td>
+              <td class="num">2,127</td>
+              <td class="num">24.3</td>
+              <td>Reflects "Three North" wind resources &amp; curtailment</td>
+            </tr>
+            <tr>
+              <td>Grid-connected solar PV</td>
+              <td class="num">1,211</td>
+              <td class="num">13.8</td>
+              <td>Higher than Germany (800–1,000 h); &gt;1,500 h in Northwest</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sec-re-primary">Primary Energy of Renewables &amp; China Dual Accounting</h3>
+      <p>Three international conventions exist for valuing primary energy of non-thermal renewables:</p>
+      <ol>
+        <li><strong>Fictive Efficiency / Direct Equivalent Method</strong> (IEA, OECD, Eurostat, IPCC): assumes 100% conversion (1:1 electricity to primary energy).</li>
+        <li><strong>Substitution / Input-Equivalent Method</strong> (BP): assumes thermal-plant equivalence (~35–45% efficiency).</li>
+        <li><strong>Physical Efficiency Principle</strong>: uses actual hydro (80–90%), wind (30–55%), or PV (10–25%) conversion efficiencies.</li>
+      </ol>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-2-primary-energy-methods.png" alt="Comparison of Fictive Efficiency Principle versus Substitution Principle for fossil and wind primary energy accounting" loading="lazy">
+        <figcaption>Figure 2-2: Fictive Efficiency Principle (left) vs. Substitution Principle (right) for primary energy accounting (Source: original slide 28, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+      </figure>
+      <div class="callout warning">
+        <div class="callout-title">Accounting Pitfall: China's Dual Statistical Standards</div>
+        <p>If <code>50%</code> of electricity comes from wind/solar and <code>50%</code> from <code>33%</code>-efficient thermal plants, renewables represent <code>50%</code> of primary energy under Substitution but only $50 / (50 + 50/0.33) = 25\%$ under Direct Equivalent. In the <em>China Energy Statistical Yearbook</em>, both methods appear side by side:</p>
+        <ul>
+          <li><strong>Calorific Equivalent (当量值)</strong>: fixed physical heat value <code>1 kWh = 122.9 gce</code> ($3.6\ \text{MJ} / 29.3076\ \text{MJ/kgce}$), matching IEA Direct Equivalent.</li>
+          <li><strong>Coal-Consumption Equivalent (等价值)</strong>: valued at national average thermal power heat rate (<code>301.6 gce/kWh</code> in 2023; <code>304.8 gce/kWh</code> Jan–Nov 2024, NEA), matching BP Substitution (~<code>2.48×</code> calorific equivalent) and used for China's macro primary energy and non-fossil share targets.</li>
+        </ul>
+      </div>
+
+      <h2 id="sec-balances">3. Energy Balances &amp; End-Use Structure</h2>
+
+      <h3 id="sec-flow">China Macro Energy Balance (2024–2025)</h3>
+      <p>
+        <strong>Energy balances</strong> enforce energy conservation across transformation, own-use, non-energy feedstock, and final consumption:
+      </p>
+      <div class="math-block">
+        $$\text{Primary Energy Consumption} = \text{Production} + \text{Imports} + \text{Stock Changes} - \text{Exports} - \text{Bunkers}$$
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>China Macro Energy Indicator (Coal-Consumption Equivalent)</th>
+              <th class="num">2024 Actual</th>
+              <th class="num">2025 Actual</th>
+              <th>Unit &amp; Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Total primary energy production</td>
+              <td class="num">4.98</td>
+              <td class="num">5.13</td>
+              <td>Billion tce (2025 raw coal output 4.85 Gt, imports 0.49 Gt)</td>
+            </tr>
+            <tr>
+              <td>Total primary energy consumption</td>
+              <td class="num">5.96 (+4.3%)</td>
+              <td class="num">6.17 (+3.5%)</td>
+              <td>Billion tce</td>
+            </tr>
+            <tr>
+              <td>Coal share of total energy consumption</td>
+              <td class="num">53.2% (-1.6 pp)</td>
+              <td class="num">51.4% (-1.8 pp)</td>
+              <td>NBS Statistical Communiqués</td>
+            </tr>
+            <tr>
+              <td>Clean energy share (gas+hydro+nuclear+wind+solar)</td>
+              <td class="num">28.6% (+2.2 pp)</td>
+              <td class="num">30.4% (+1.8 pp)</td>
+              <td>Surpassed 30% milestone in 2025</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sec-jrc">End-Use Structure, Coincidence &amp; Heat Pump COP</h3>
+      <ul>
+        <li><strong>Industrial dominance</strong>: Unlike Germany's balanced split across industry, transport, and buildings (~25–30% each), China's final energy consumption is heavily weighted toward <strong>industry (~50–65%)</strong>, with transport at ~10–15% and residential at ~12–16%.</li>
+        <li><strong>Coincidence factor</strong>: EU JRC-IDEES shows total installed residential appliances (<code>1,760 GW</code>) far exceed EU peak demand (~<code>500 GW</code>). In China's East, Central, and South grids, summer air-conditioning drives coincidence and can exceed 30–40% of peak load (~<code>1,550 GW</code> projected in 2025).</li>
+        <li><strong>Why heat pumps &amp; AC have efficiency &gt; 1</strong>: Instead of converting electricity directly to heat, heat pumps move ambient heat using electrical work ($\text{COP} &gt; 1$, e.g., 2.4–3.5).</li>
+      </ul>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="Lecture Navigation">
+          <a class="pager-link pager-prev" href="es-1-orga_intro.html">
+            <span class="pager-label">Previous Lecture</span>
+            <span class="pager-title">Lecture 1: Organisation &amp; Introduction</span>
+          </a>
+          <a class="pager-link pager-next" href="es-3-time_series.html">
+            <span class="pager-label">Next Lecture</span>
+            <span class="pager-title">Lecture 3: Electricity Time Series</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>Original Course: Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin (Summer Semester 2025) · Copyright © Tom Brown, 2018–2024, unless otherwise attributed · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>; localized and adapted with verified Chinese empirical data and literature (Edition Date: Dec 23, 2026).</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← Back to Course Index (Energy Systems 2025)</a></span>
+            <span>Built on pies_web Design System · Local <a href="../vendor/katex/LICENSE">KaTeX 0.16.11 (MIT)</a></span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

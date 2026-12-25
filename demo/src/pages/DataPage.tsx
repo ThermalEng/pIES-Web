@@ -1,28 +1,26 @@
 /** 工作台数据管理与标准 step 序列预览。 */
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { readAndDecideHead } from './uploadHeadScan'
 
 import {
   DataGeneratorDialog,
+  DatasetUploadDialog,
+  buildDatasetCsvFilename,
   datasetProfile,
   deleteDataset,
+  downloadDatasetVersionCsv,
   downloadTemplate as downloadDatasetTemplate,
   extractRecipeReferencedDatasetIds,
+  formatSeriesDuration,
   getDatasetRegenerationStatus,
-  importProjectSeedDataset,
   listDatasetsWithMeta,
   listVersions,
   regenerateDatasets,
-  uploadDataset,
 } from '../features/datasets'
 import type { DatasetRegenerationStatusDto } from '../features/datasets'
 import { getStageCatalog } from '../features/config'
 import type { StageCatalogEntryDto } from '../features/config'
-import { listEcosystemArtifacts } from '../features/customization'
-import type { LocalArtifactDto } from '../features/customization'
 import { downloadBlob } from '../shared/download'
-import { DiagnosticsList } from '../components/DiagnosticsList'
 import { useWorkbench } from './workbench'
 import { BarChart, LineChart } from '../components/charts'
 import {
@@ -33,7 +31,6 @@ import {
   Checkbox,
   Dialog,
   EmptyState,
-  FileInput,
   FormField,
   Input,
   Select,
@@ -47,14 +44,12 @@ import {
 } from '../components/ui'
 import { errorMessage, useI18n } from '../i18n'
 import { pt } from '../i18n/pageMessages'
-import { resolutionOption } from '../lib/datasetCsv'
-import { formatDateTime, formatPercent } from '../lib/format'
+import { formatPercent } from '../lib/format'
 import type {
   Dataset,
   DatasetGenerationStatus,
   DatasetUsageRef,
   DatasetVersion,
-  Diagnostic,
   DraftDatasetUsage,
   Project,
 } from '../types'
@@ -79,16 +74,6 @@ function versionUsageRefs(
     if (!seen.has(key)) {
       seen.add(key)
       out.push(ref)
-    }
-  }
-  const oid = version.quality_report?.price_object_id
-  if (oid) {
-    for (const ref of usage.byPriceOid[oid] ?? []) {
-      const key = `${ref.device}.${ref.target}`
-      if (!seen.has(key)) {
-        seen.add(key)
-        out.push(ref)
-      }
     }
   }
   return out
@@ -192,509 +177,58 @@ function QualityBadge({ version }: { version: DatasetVersion | undefined }) {
   if (!q) return <Badge label="—" variant="neutral" />
   const missing = q.missing_rate ?? 0
   const outlier = q.outlier_rate ?? 0
-  const notes = q.interpolation_notes?.length ?? 0
   const stats = `${pt('ies.data.missing_rate')} ${formatPercent(missing)} · ${pt('ies.data.outlier_rate')} ${formatPercent(outlier)}`
   if (missing > 0.01 || outlier > 0.01) {
     return <Badge label={stats} variant="warning" icon="warning" />
-  }
-  if (notes > 0) {
-    return (
-      <Badge
-        label={`${stats} · ${pt('ies.data.interpolation_notes')} ${notes}`}
-        variant="info"
-        icon="info"
-      />
-    )
   }
   return <Badge label={pt('ies.data.quality_good')} variant="success" icon="check" />
 }
 
 // ---------------------------------------------------------------------------
-// 上传结果
+// 序列时间长度展示
 // ---------------------------------------------------------------------------
 
-interface UploadOutcome {
-  version: DatasetVersion
-  diagnostics: Diagnostic[]
-}
-
-function runUpload(opts: {
-  projectId?: number
-  name: string
-  description?: string
-  resolution: string
-  license?: string
-  conversionNote: string
-  file: File
-}): Promise<UploadOutcome> {
-  return uploadDataset({
-    project_id: opts.projectId,
-    name: opts.name,
-    description: opts.description || undefined,
-    timeline: resolutionOption(opts.resolution).timeline,
-    resolution: opts.resolution,
-    license: opts.license || undefined,
-    conversion_note: opts.conversionNote.trim() || undefined,
-    file: opts.file,
-  }).then((version) => ({ version, diagnostics: version.diagnostics ?? [] }))
-}
-
-/** 价格对象 ID 复制小块（DataPage 局部复用，非通用框架）。
-
-成功态只在真实复制成功后出现：优先 Clipboard API，缺失或拒绝时
-回退框选 + execCommand（返回 true 才算成功）；均失败则给出可见的
-失败反馈，不显示“已复制”。
-*/
-function OidCopy({ value, inputId }: { value: string; inputId: string }) {
-  const [status, setStatus] = useState<'idle' | 'ok' | 'failed'>('idle')
-  async function copy() {
-    setStatus('idle')
-    try {
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        await navigator.clipboard.writeText(value)
-        setStatus('ok')
-        return
-      }
-    } catch {
-      // Clipboard 不可用或被拒绝，继续走框选回退。
-    }
-    try {
-      const el = document.getElementById(inputId)
-      if (el instanceof HTMLInputElement) {
-        el.focus()
-        el.select()
-        if (document.execCommand('copy')) {
-          setStatus('ok')
-          return
-        }
-      }
-    } catch {
-      // 框选复制失败，下面统一报失败。
-    }
-    setStatus('failed')
-  }
-  return (
-    <div className="ies-flex" style={{ flexWrap: 'wrap', alignItems: 'center' }}>
-      <Input id={inputId} value={value} readOnly aria-label={pt('ies.data.price_object_id')} />
-      <Button variant="secondary" onClick={() => void copy()}>
-        {status === 'ok' ? pt('ies.data.copied') : pt('ies.data.copy')}
-      </Button>
-      {status === 'failed' ? (
-        <span className="ies-form-message" role="alert">{pt('ies.data.copy_failed')}</span>
-      ) : null}
-    </div>
-  )
-}
-
-/** 上传结果面板:质量报告摘要 + 阻断/警告诊断 + 引用状态。 */
-function UploadResultPanel({ result }: { result: UploadOutcome }) {
-  const { version, diagnostics } = result
-  const q = version.quality_report
-  const blocking = diagnostics.filter((d) => d.blocking || d.severity === 'blocking').length
-  return (
-    <div className="ies-upload-result">
-      <div className="ies-flex" style={{ flexWrap: 'wrap' }}>
-        <Badge label={`v${version.version_no}`} variant="primary" />
-        <Badge label={`${pt('ies.data.resolution')}: ${version.resolution}`} variant="neutral" />
-        {version.license ? <Badge label={version.license} variant="neutral" /> : null}
-        <Badge label={pt('ies.data.unused')} variant="neutral" />
+function SeriesDurationCell({
+  version,
+  sourceMode,
+  projectBaseline,
+}: {
+  version: DatasetVersion | undefined
+  sourceMode?: string | null
+  projectBaseline: {
+    resolution?: string | null
+    start_year?: number | null
+    operation_years?: number | null
+  } | null
+}) {
+  const { locale } = useI18n()
+  const rowCount = version?.quality_report?.row_count ?? null
+  if (version && rowCount !== null && rowCount > 0) {
+    const label = formatSeriesDuration({
+      rowCount,
+      resolution: version.resolution,
+      locale,
+      projectBaseline,
+    })
+    return (
+      <div className="ies-stack" style={{ gap: '2px' }}>
+        <span className="ies-mono">{label ?? pt('ies.data.steps_count', { count: rowCount.toLocaleString() })}</span>
+        {label ? (
+          <span className="ies-text-note ies-mono">
+            {pt('ies.data.steps_count', { count: rowCount.toLocaleString() })}
+          </span>
+        ) : null}
       </div>
-      {q?.price_object_id ? (
-        <div style={{ margin: 'var(--ies-space-2) 0' }}>
-          <span className="ies-form-message">{pt('ies.data.price_object_id')}:</span>
-          <OidCopy value={q.price_object_id} inputId="price-oid-result" />
-        </div>
-      ) : null}
-      <div className="ies-flex" style={{ flexWrap: 'wrap', margin: 'var(--ies-space-2) 0' }}>
-        <span className="ies-form-message">
-          {pt('ies.data.missing_rate')}: {q ? formatPercent(q.missing_rate) : '—'}
-        </span>
-        <span className="ies-form-message">
-          {pt('ies.data.outlier_rate')}: {q ? formatPercent(q.outlier_rate) : '—'}
-        </span>
-        {q?.interpolation_notes
-          ? q.interpolation_notes.map((note) => (
-              <span key={note} className="ies-mono">
-                {note}
-              </span>
-            ))
-          : null}
-      </div>
-      {blocking > 0 ? (
-        <Alert variant="error" title={pt('ies.data.blocking_unresolved')}>
-          {pt('ies.data.fix_and_reupload')}
-        </Alert>
-      ) : (
-        <Alert variant="success" title={pt('ies.data.validation_passed')} />
-      )}
-      {diagnostics.length > 0 ? (
-        <div style={{ marginTop: 'var(--ies-space-3)' }}>
-          <h4 className="ies-config-section-title">{pt('ies.data.diagnostics')}</h4>
-          <DiagnosticsList diagnostics={diagnostics} />
-        </div>
-      ) : null}
-    </div>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// 上传对话框
-// ---------------------------------------------------------------------------
-
-interface UploadDialogProps {
-  projectId?: number
-  open: boolean
-  onClose: () => void
-  onUploaded: () => void
-}
-
-function UploadDialog({ projectId, open, onClose, onUploaded }: UploadDialogProps) {
-  const { t, locale } = useI18n()
-  const [name, setName] = useState('')
-  const [conversionNote, setConversionNote] = useState('')
-  const [license, setLicense] = useState('')
-  const [description, setDescription] = useState('')
-  const [file, setFile] = useState<File | null>(null)
-  const [schemaMode, setSchemaMode] = useState<'generic' | 'device-data' | 'price-series'>('generic')
-  const [fileResolution, setFileResolution] = useState<string | null>(null)
-  const [scanning, setScanning] = useState(false)
-  const [headUnreadable, setHeadUnreadable] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [result, setResult] = useState<UploadOutcome | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const inspectSeqRef = useRef(0)
-
-  useEffect(() => {
-    if (!open) return
-    inspectSeqRef.current += 1
-    setName('')
-    setConversionNote('')
-    setLicense('')
-    setDescription('')
-    setFile(null)
-    setSchemaMode('generic')
-    setFileResolution(null)
-    setScanning(false)
-    setHeadUnreadable(false)
-    setBusy(false)
-    setResult(null)
-    setError(null)
-  }, [open])
-
-  function inspectFile(selected: File | null) {
-    const seq = ++inspectSeqRef.current
-    setFile(selected)
-    setSchemaMode('generic')
-    setFileResolution(null)
-    setHeadUnreadable(false)
-    setError(null)
-    if (!selected) {
-      setScanning(false)
-      return
-    }
-    setScanning(true)
-    void readAndDecideHead(selected).then(
-      (decision) => {
-        if (inspectSeqRef.current !== seq) return
-        setScanning(false)
-        if (decision.mode === 'device-data' || decision.mode === 'price-series') {
-          setSchemaMode(decision.mode)
-          setFileResolution(decision.resolution)
-        } else {
-          setError(locale === 'zh' ? '请选择带文件头的 ies.device-data 或 ies.price-series CSV。' : 'Select an ies.device-data or ies.price-series CSV with schema metadata.')
-        }
-      },
-      () => {
-        if (inspectSeqRef.current !== seq) return
-        setScanning(false)
-        setHeadUnreadable(true)
-        setError(pt('ies.data.file_head_unreadable'))
-      },
     )
   }
-
-  async function submit() {
-    if (!file || !fileResolution || scanning || headUnreadable) return
-    if (!name.trim()) {
-      setError(t('ies.common.required_field'))
-      return
-    }
-    if (!file) {
-      setError(pt('ies.data.file_required'))
-      return
-    }
-    setBusy(true)
-    setError(null)
-    try {
-      const res = await runUpload({
-        projectId, name, description, resolution: fileResolution, license, conversionNote, file,
-      })
-      setResult(res)
-    } catch (err) {
-      setError(errorMessage(err))
-    } finally {
-      setBusy(false)
-    }
+  if (!version && sourceMode === 'data_full' && projectBaseline?.operation_years) {
+    return (
+      <span className="ies-text-note">
+        {pt('ies.data.full_horizon_pending', { years: projectBaseline.operation_years })}
+      </span>
+    )
   }
-
-  return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      title={t('ies.data.upload')}
-      size="lg"
-      footer={
-        result ? (
-          <>
-            <Button variant="secondary" onClick={() => setResult(null)}>
-              {t('ies.data.upload')}
-            </Button>
-            <Button
-              variant="primary"
-              onClick={() => {
-                onClose()
-                onUploaded()
-              }}
-            >
-              {t('ies.common.ok')}
-            </Button>
-          </>
-        ) : (
-          <>
-            <Button variant="secondary" onClick={onClose}>
-              {t('ies.common.cancel')}
-            </Button>
-            <Button variant="primary" loading={busy || scanning} onClick={() => void submit()} disabled={busy || !fileResolution || scanning || headUnreadable}>
-              {t('ies.data.upload')}
-            </Button>
-          </>
-        )
-      }
-    >
-      {result ? (
-        <UploadResultPanel result={result} />
-      ) : (
-        <>
-          <div className="ies-meta-grid">
-            <FormField label={t('ies.common.name')} required htmlFor="dset-name">
-              <Input
-                id="dset-name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={locale === 'zh' ? '例如：园区负荷 2025' : 'e.g. Campus Load 2025'}
-              />
-            </FormField>
-            {fileResolution ? (
-              <FormField label={pt('ies.data.file_resolution')} htmlFor="dset-res-ro">
-                <Input id="dset-res-ro" value={fileResolution} readOnly />
-              </FormField>
-            ) : null}
-          </div>
-          <FormField label={locale === 'zh' ? '来源与转换说明' : 'Source and conversion notes'} htmlFor="dset-conversion">
-            <Input id="dset-conversion" value={conversionNote} onChange={(e) => setConversionNote(e.target.value)} />
-          </FormField>
-          <div className="ies-meta-grid">
-            <FormField label={pt('ies.data.license')} htmlFor="dset-license">
-              <Input id="dset-license" value={license} onChange={(e) => setLicense(e.target.value)} placeholder="CC-BY-4.0" />
-            </FormField>
-            <FormField label={t('ies.common.description')} htmlFor="dset-desc">
-              <Input id="dset-desc" value={description} onChange={(e) => setDescription(e.target.value)} />
-            </FormField>
-          </div>
-          {schemaMode === 'device-data' && fileResolution ? (
-            <Alert variant="info" title={pt('ies.data.step_file_mode')}>
-              {pt('ies.data.step_file_note')}
-            </Alert>
-          ) : null}
-          {schemaMode === 'price-series' && fileResolution ? (
-            <Alert variant="info" title={pt('ies.data.price_file_mode')}>
-              {pt('ies.data.price_file_note')}
-            </Alert>
-          ) : null}
-          <FormField
-            label={pt('ies.data.file')}
-            required
-            htmlFor="dset-file"
-            hint={
-              locale === 'zh'
-                ? '仅支持带标准元数据头的 ies.device-data 或 ies.price-series CSV（分辨率须与项目基准一致）。'
-                : 'Supports ies.device-data or ies.price-series CSV with schema header matching project resolution.'
-            }
-          >
-            <FileInput
-              id="dset-file"
-              accept=".csv,text/csv"
-              fileName={file?.name ?? null}
-              onChange={(e) => inspectFile(e.target.files?.[0] ?? null)}
-            />
-          </FormField>
-          {error ? <Alert variant="error">{error}</Alert> : null}
-        </>
-      )}
-    </Dialog>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// 版本历史与质量报告详情
-// ---------------------------------------------------------------------------
-
-function VersionDetail({ version }: { version: DatasetVersion }) {
-  const { t } = useI18n()
-  const q = version.quality_report
-  return (
-    <div style={{ marginTop: 'var(--ies-space-4)' }}>
-      <h3 className="ies-config-section-title" style={{ marginTop: 0 }}>
-        {pt('ies.data.version_detail')} v{version.version_no}
-      </h3>
-      <div className="ies-meta-grid">
-        <div>
-          <h4 className="ies-config-section-title" style={{ marginTop: 0 }}>
-            {pt('ies.data.quality')}
-          </h4>
-          <div className="ies-flex" style={{ flexWrap: 'wrap' }}>
-            <span className="ies-form-message">
-              {pt('ies.data.missing_rate')}: {q ? formatPercent(q.missing_rate) : '—'}
-            </span>
-            <span className="ies-form-message">
-              {pt('ies.data.outlier_rate')}: {q ? formatPercent(q.outlier_rate) : '—'}
-            </span>
-          </div>
-          {q?.price_object_id ? (
-            <div style={{ marginTop: 'var(--ies-space-2)' }}>
-              <span className="ies-form-message">{pt('ies.data.price_object_id')}:</span>
-              <OidCopy value={q.price_object_id} inputId="price-oid-detail" />
-            </div>
-          ) : null}
-          {q?.interpolation_notes?.length ? (
-            <ul style={{ margin: 'var(--ies-space-2) 0 0', paddingLeft: 'var(--ies-space-4)' }}>
-              {q.interpolation_notes.map((note) => (
-                <li key={note} className="ies-mono">
-                  {note}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-        <div>
-          <h4 className="ies-config-section-title" style={{ marginTop: 0 }}>
-            {pt('ies.data.provenance_detail')}
-          </h4>
-          <pre className="ies-pre">{version.provenance ? JSON.stringify(version.provenance, null, 2) : '—'}</pre>
-        </div>
-      </div>
-      <h4 className="ies-config-section-title">{t('ies.data.fields')}</h4>
-      <Table>
-        <THead>
-          <TR>
-            <TH>{t('ies.common.name')}</TH>
-            <TH>{t('ies.common.type')}</TH>
-            <TH>{t('ies.data.field_unit')}</TH>
-            <TH>{t('ies.common.description')}</TH>
-          </TR>
-        </THead>
-        <TBody>
-          {Object.entries(version.fields ?? {}).map(([fieldName, f]) => (
-            <TR key={fieldName}>
-              <TD>
-                <span className="ies-mono">{fieldName}</span>
-              </TD>
-              <TD>{f.type}</TD>
-              <TD>{f.unit ?? '—'}</TD>
-              <TD>{f.description ?? '—'}</TD>
-            </TR>
-          ))}
-        </TBody>
-      </Table>
-    </div>
-  )
-}
-
-function VersionsDialog({
-  dataset,
-  versions,
-  usage,
-  open,
-  onClose,
-}: {
-  dataset: Dataset | null
-  versions: DatasetVersion[]
-  usage: DraftDatasetUsage | undefined
-  open: boolean
-  onClose: () => void
-}) {
-  const { t } = useI18n()
-  const [selected, setSelected] = useState<DatasetVersion | null>(null)
-
-  useEffect(() => {
-    if (open) setSelected(null)
-  }, [open])
-
-  const sorted = [...versions].sort((a, b) => b.version_no - a.version_no)
-
-  return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      title={`${dataset?.name ?? ''} · ${t('ies.data.versions')}`}
-      size="lg"
-      footer={
-        <Button variant="primary" onClick={onClose}>
-          {t('ies.common.close')}
-        </Button>
-      }
-    >
-      <Table>
-        <THead>
-          <TR>
-            <TH>#</TH>
-            <TH>{t('ies.common.created_at')}</TH>
-            <TH>{t('ies.data.timeline')}</TH>
-            <TH>{pt('ies.data.resolution')}</TH>
-            <TH>{pt('ies.data.quality')}</TH>
-            <TH>{pt('ies.data.license')}</TH>
-            <TH>{pt('ies.data.usage')}</TH>
-          </TR>
-        </THead>
-        <TBody>
-          {sorted.length === 0 ? (
-            <TR>
-              <TD colSpan={7}>{pt('ies.data.no_versions')}</TD>
-            </TR>
-          ) : (
-            sorted.map((v) => {
-              const refs = versionUsageRefs(usage, v)
-              return (
-                <TR key={v.id} clickable onClick={() => setSelected(v)}>
-                  <TD>
-                    <div className="ies-flex">
-                      <Badge label={`v${v.version_no}`} variant={selected?.id === v.id ? 'primary' : 'neutral'} />
-                      {v.version_no === sorted[0].version_no ? (
-                        <Badge label={pt('ies.data.latest')} variant="success" size="sm" />
-                      ) : null}
-                    </div>
-                  </TD>
-                  <TD>{formatDateTime(v.created_at)}</TD>
-                  <TD>{t(`ies.data.timeline_${v.timeline}`)}</TD>
-                  <TD>
-                    <span className="ies-mono">{v.resolution}</span>
-                  </TD>
-                  <TD>
-                    <QualityBadge version={v} />
-                  </TD>
-                  <TD>{v.license ?? '—'}</TD>
-                  <TD>
-                    <UsageCell refs={refs} />
-                  </TD>
-                </TR>
-              )
-            })
-          )}
-        </TBody>
-      </Table>
-      {selected ? <VersionDetail version={selected} /> : null}
-    </Dialog>
-  )
+  return <span className="ies-text-note">—</span>
 }
 
 // ---------------------------------------------------------------------------
@@ -855,11 +389,7 @@ export function DataPage() {
   const wasRegeneratingRef = useRef(false)
   const [deleteTarget, setDeleteTarget] = useState<Dataset | null>(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
-  const [seedOpen, setSeedOpen] = useState(false)
-  const [seedDevices, setSeedDevices] = useState<LocalArtifactDto[]>([])
-  const [seedLoadErr, setSeedLoadErr] = useState<string | null>(null)
-  const [seedImportingKey, setSeedImportingKey] = useState<string | null>(null)
-  const [versionsTarget, setVersionsTarget] = useState<Dataset | null>(null)
+  const [downloadingDatasetIds, setDownloadingDatasetIds] = useState<ReadonlySet<number>>(() => new Set())
   const [previewTarget, setPreviewTarget] = useState<Dataset | null>(null)
   const [templateBusy, setTemplateBusy] = useState(false)
   const [refreshTick, setRefreshTick] = useState(0)
@@ -889,13 +419,16 @@ export function DataPage() {
   }, [])
 
   useEffect(() => {
+    setDownloadingDatasetIds(new Set())
+  }, [pid])
+
+  useEffect(() => {
     let cancelled = false
     async function load() {
       setLoading(true)
       setLoadError(null)
       setDatasets(null)
       setVersions({})
-      setVersionsTarget(null)
       try {
         const [metaItems, regen] = await Promise.all([
           listDatasetsWithMeta(pid),
@@ -1031,6 +564,29 @@ export function DataPage() {
     }
   }
 
+  async function handleDownloadCsv(ds: Dataset, version: DatasetVersion) {
+    setDownloadingDatasetIds((prev) => {
+      if (prev.has(ds.id)) return prev
+      const next = new Set(prev)
+      next.add(ds.id)
+      return next
+    })
+    setNotice(null)
+    try {
+      const blob = await downloadDatasetVersionCsv(pid, ds.id, version.version_no)
+      downloadBlob(blob, buildDatasetCsvFilename(ds.name, ds.id, version.version_no))
+    } catch (err) {
+      setNotice({ kind: 'error', text: errorMessage(err) })
+    } finally {
+      setDownloadingDatasetIds((prev) => {
+        if (!prev.has(ds.id)) return prev
+        const next = new Set(prev)
+        next.delete(ds.id)
+        return next
+      })
+    }
+  }
+
   async function downloadTemplate(kind: 'device' | 'price') {
     setTemplateBusy(true)
     try {
@@ -1073,7 +629,7 @@ export function DataPage() {
   }
   const allDatasets = datasets ?? []
   const datasetNameById = new Map(allDatasets.map((ds) => [ds.id, ds.name]))
-  const generatorCount = allDatasets.filter((ds) => ds.status !== 'deprecated' && Boolean(ds.generator_recipe)).length
+  const generatorCount = allDatasets.filter((ds) => Boolean(ds.generator_recipe)).length
   const hasStaleGenerators =
     regenStatus?.has_stale_generators ??
     allDatasets.some((ds) => ds.generation_status === 'not_generated' || ds.generation_status === 'stale')
@@ -1143,29 +699,6 @@ export function DataPage() {
             onClick={() => void handleRegenerateAll()}
           >
             {pt('ies.data.regenerate_all')}
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              setSeedOpen(true)
-              setSeedLoadErr(null)
-              void listEcosystemArtifacts({ kind: 'device_model' })
-                .then((list) =>
-                  setSeedDevices(
-                    list.filter(
-                      (a) =>
-                        a.approval_status === 'approved'
-                        && a.install_status === 'ready'
-                        && Array.isArray(a.metadata?.seed_datasets)
-                        && a.metadata.seed_datasets.length > 0,
-                    ),
-                  ),
-                )
-                .catch((err) => setSeedLoadErr(errorMessage(err)))
-            }}
-          >
-            {pt('ies.data.import_from_device')}
           </Button>
           <Button id="data-upload-btn" variant="primary" size="md" icon="upload" onClick={() => setUploadOpen(true)}>
             {t('ies.data.upload')}
@@ -1262,6 +795,7 @@ export function DataPage() {
               <TR>
                 <TH>{t('ies.common.name')}</TH>
                 <TH>{t('ies.data.version')}</TH>
+                <TH>{pt('ies.data.duration')}</TH>
                 <TH>{pt('ies.data.quality')}</TH>
                 <TH>{pt('ies.data.provenance_source')}</TH>
                 <TH>{pt('ies.data.license')}</TH>
@@ -1332,6 +866,13 @@ export function DataPage() {
                       </div>
                     </TD>
                     <TD>
+                      <SeriesDurationCell
+                        version={v}
+                        sourceMode={sourceMode}
+                        projectBaseline={proj.project_baseline}
+                      />
+                    </TD>
+                    <TD>
                       <QualityBadge version={v} />
                     </TD>
                     <TD>
@@ -1363,8 +904,17 @@ export function DataPage() {
                             {pt('ies.data.edit_recipe')}
                           </Button>
                         ) : null}
-                        <Button variant="secondary" size="sm" onClick={() => setVersionsTarget(ds)}>
-                          {t('ies.data.versions')}
+                        <Button
+                          data-testid={`data-download-${ds.id}`}
+                          variant="secondary"
+                          size="sm"
+                          disabled={!v || downloadingDatasetIds.has(ds.id)}
+                          loading={downloadingDatasetIds.has(ds.id)}
+                          onClick={() => {
+                            if (v && !downloadingDatasetIds.has(ds.id)) void handleDownloadCsv(ds, v)
+                          }}
+                        >
+                          {pt('ies.data.download_csv')}
                         </Button>
                         <Button
                           variant="secondary"
@@ -1392,7 +942,7 @@ export function DataPage() {
         )}
       </Card>
 
-      <UploadDialog
+      <DatasetUploadDialog
         projectId={pid}
         open={uploadOpen}
         onClose={() => setUploadOpen(false)}
@@ -1405,6 +955,7 @@ export function DataPage() {
         datasets={allDatasets}
         latestVersionByDs={latestVersionByDs}
         editingDataset={editingGenerator}
+        projectBaseline={proj.project_baseline}
         onClose={() => {
           setGeneratorDialogOpen(false)
           setEditingGenerator(null)
@@ -1413,8 +964,8 @@ export function DataPage() {
           setNotice({
             kind: 'success',
             text: isEdit
-              ? (zh ? `已更新数据生成器配方：${saved.name}（请点击「重新生成全部」生效）` : `Updated recipe for ${saved.name}; click "Regenerate All" to apply.`)
-              : (zh ? `已插入数据生成器：${saved.name}（请点击「重新生成全部」生成数据）` : `Inserted data generator ${saved.name}; click "Regenerate All" to generate data.`),
+              ? (zh ? `已更新生成数据序列配方：${saved.name}（请点击「重新生成全部」生效）` : `Updated data series recipe for ${saved.name}; click "Regenerate All" to apply.`)
+              : (zh ? `已创建生成数据序列配方：${saved.name}（请点击「重新生成全部」生成数据）` : `Created data series recipe ${saved.name}; click "Regenerate All" to generate data.`),
           })
           setRefreshTick((x) => x + 1)
         }}
@@ -1445,83 +996,10 @@ export function DataPage() {
           {pt('ies.data.delete_confirm', { name: deleteTarget?.name ?? '' })}
         </Alert>
       </Dialog>
-      <VersionsDialog
-        dataset={versionsTarget}
-        versions={versionsTarget ? versions[versionsTarget.id] ?? [] : []}
-        usage={effectiveUsage}
-        open={versionsTarget !== null}
-        onClose={() => setVersionsTarget(null)}
-      />
       {previewTarget && pid !== undefined ? (
         <PreviewDialog key={previewTarget.id} dataset={previewTarget} versions={versions[previewTarget.id] ?? []}
           projectId={pid} onClose={() => setPreviewTarget(null)} />
       ) : null}
-
-      <Dialog
-        open={seedOpen}
-        onClose={() => setSeedOpen(false)}
-        title={pt('ies.data.import_from_device')}
-        size="md"
-      >
-        <div className="ies-stack">
-          {seedLoadErr ? <Alert variant="error" title={seedLoadErr} /> : null}
-          {seedDevices.length === 0 ? (
-            <EmptyState icon="info" title={zh ? '暂无包含示例数据的已就绪设备包' : 'No ready device packages with seed datasets'} />
-          ) : (
-            <div className="ies-stack--sm" style={{ maxHeight: '380px', overflowY: 'auto' }}>
-              {seedDevices.map((art) => {
-                const name = zh
-                  ? art.metadata?.names?.['zh-CN'] || art.stable_id
-                  : art.metadata?.names?.['en-US'] || art.stable_id
-                const seeds = art.metadata?.seed_datasets ?? []
-                return (
-                  <div key={art.id} className="ies-subblock">
-                    <div style={{ fontWeight: 600 }}>{`${name} (${art.stable_id} · r${art.version})`}</div>
-                    {seeds.map((ds) => {
-                      const key = `${art.id}:${ds.path}`
-                      return (
-                        <div key={key} className="ies-flex" style={{ justifyContent: 'space-between', marginTop: '6px', gap: '8px' }}>
-                          <span className="ies-mono" style={{ fontSize: '0.8rem' }}>
-                            {`${ds.path} · ${ds.kind ?? '—'} · ${ds.resolution ?? '—'}`}
-                          </span>
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            loading={seedImportingKey === key}
-                            disabled={seedImportingKey !== null}
-                            onClick={async () => {
-                              setSeedImportingKey(key)
-                              setSeedLoadErr(null)
-                              try {
-                                await importProjectSeedDataset(pid, {
-                                  artifact_id: art.id,
-                                  seed_path: ds.path,
-                                })
-                                setNotice({
-                                  kind: 'success',
-                                  text: zh ? `已导入设备包示例数据：${ds.path}` : `Imported seed dataset: ${ds.path}`,
-                                })
-                                setSeedOpen(false)
-                                setRefreshTick((x) => x + 1)
-                              } catch (err) {
-                                setSeedLoadErr(errorMessage(err))
-                              } finally {
-                                setSeedImportingKey(null)
-                              }
-                            }}
-                          >
-                            {zh ? '导入到项目' : 'Import'}
-                          </Button>
-                        </div>
-                      )
-                    })}
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </div>
-      </Dialog>
     </div>
   )
 }

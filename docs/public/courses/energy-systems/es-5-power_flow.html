@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 5 讲：电网潮流计算 — 能源系统（Energy Systems）讲义</title>
+  <meta name="description" content="TU Berlin Energy Systems 2025 第 5 讲中国本地化版：图论基础、线性直流潮流计算、PTDF 矩阵、中国跨区输电阻塞与特高压互联实证，以及交流潮流方程推导。">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="es-5-power_flow.html">
+  <link rel="alternate" hreflang="en" href="en/es-5-power_flow.html">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>能源系统（Energy Systems）讲义</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="index.html">课程目录</a>
+        <a class="nav-link active" href="es-5-power_flow.html">第 5 讲</a>
+        <a class="lang-switch" href="en/es-5-power_flow.html" lang="en" hreflang="en">English</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅主题">切换主题</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="本讲目录">
+      <div class="toc-title">本讲目录</div>
+      <ul class="toc-list">
+        <li><a href="#sec-1">1. 图论基础</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-1-1">网络定义与邻接矩阵</a></li>
+            <li><a class="toc-sub" href="#sec-1-2">度、度矩阵与拉普拉斯矩阵</a></li>
+            <li><a class="toc-sub" href="#sec-1-3">关联矩阵与环路矩阵</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-2">2. 线性直流潮流计算</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-2-1">潮流问题与电路类比</a></li>
+            <li><a class="toc-sub" href="#sec-2-2">基尔霍夫定律与 3 节点算例</a></li>
+            <li><a class="toc-sub" href="#sec-2-3">基于相角与 PTDF 求解</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-3">3. 传输功率限制的影响</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-3-1">线路热稳定限值与调度调整</a></li>
+            <li><a class="toc-sub" href="#sec-3-2">中国跨区输电与备用削减</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-4">4. 完整交流潮流方程</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-4-1">交流电与正弦波形</a></li>
+            <li><a class="toc-sub" href="#sec-4-2">阻性、容性与感性负载</a></li>
+            <li><a class="toc-sub" href="#sec-4-3">复功率与线性化三大假设</a></li>
+            <li><a class="toc-sub" href="#sec-4-4">三相交流电原理</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 05</span>
+        <span class="meta-pill">2025 夏季学期</span>
+        <span class="pies-carrier pies-carrier--elec">电力网络</span>
+      </div>
+
+      <h1>第 5 讲：电网潮流计算（Power Flow）</h1>
+      <p class="lead">
+        给定电网各节点的功率注入分布，如何求取每条输电线路上的实际潮流？本讲从图论（Graph Theory）的矩阵表达出发，系统推导线性直流潮流（Linear / DC Power Flow）的三种求解形式（线路流法、节点相角法、功率转移分布因子 PTDF），讨论线路热稳定限值对新能源消纳与调度的约束，并从交流电路物理原理出发严格推导线性化近似的三大假设与三相电力系统基础。
+      </p>
+
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">独立环路数</div>
+          <div class="pies-kpi-value">$L - N + 1$</div>
+          <div class="pies-kpi-sub">关联矩阵 $K$ 的零空间维数</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">相角线性近似</div>
+          <div class="pies-kpi-value">$\le 30^\circ$</div>
+          <div class="pies-kpi-sub">$\sin(\theta_i - \theta_j) \approx \theta_i - \theta_j$</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">超/特高压线路参数</div>
+          <div class="pies-kpi-value">$X \gg R$</div>
+          <div class="pies-kpi-sub">中国 500 kV / 1,000 kV 与欧洲 380 kV 均满足 $X \approx 10R$</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">中国 / 欧洲工频</div>
+          <div class="pies-kpi-value">50 Hz</div>
+          <div class="pies-kpi-sub">中国电网工频 50 Hz（德国铁路网 16.7 Hz）</div>
+        </div>
+      </div>
+
+      <h2 id="sec-1">1. 图论基础（Graph Theory）</h2>
+
+      <p>
+        潮流分析（Power / Load Flow Analysis）的核心目标是：在已知网络各节点功率注入模式（Power Injection Pattern）$P_i$ 的前提下，求解网络各条线路 $\ell$ 上的有功潮流 $f_\ell$。例如，给定 4 节点网络注入向量 $P_i = (50, 50, 0, -100)^\top$，需要确定线路 1 至 4 中的功率分配。为此，我们需要先建立描述网络拓扑的图论工具。
+      </p>
+
+      <h3 id="sec-1-1">网络定义与邻接矩阵</h3>
+      <p>
+        根据 Newman 的定义，网络（图，Graph）是由边（Edges / Links）连接起来的顶点（Vertices / Nodes）的集合。更严格地（Bollobás）：无向图 $G$ 是由不相交集合组成的有序对 $(V, E)$，其中边集 $E$ 是顶点集 $V$ 的无序二元组集合 $V^{(2)}$ 的子集。若图有 $N$ 个顶点（称为图的阶，Order）和 $L$ 条边（称为图的大小，Size），则可以用边列表（Edge List）表示拓扑。例如一个 6 节点 7 边的图，顶点为 $\{1, 2, 3, 4, 5, 6\}$，边为 $(1,2)$、$(1,3)$、$(1,6)$、$(2,3)$、$(3,4)$、$(4,5)$、$(4,6)$。
+      </p>
+      <p>
+        邻接矩阵（Adjacency Matrix）$A \in \mathbb{R}^{N \times N}$ 定义为：
+      </p>
+      <div class="math-block">
+        $$A_{ij} = \begin{cases} 1 & \text{若顶点 } i \text{ 与 } j \text{ 之间存在边} \\ 0 & \text{否则} \end{cases}$$
+      </div>
+      <p>
+        对于上述 6 节点无向简单图，其邻接矩阵为对称矩阵且对角线元素为零：
+      </p>
+      <div class="math-block">
+        $$A = \begin{pmatrix}
+        0 & 1 & 1 & 0 & 0 & 1 \\
+        1 & 0 & 1 & 0 & 0 & 0 \\
+        1 & 1 & 0 & 1 & 0 & 0 \\
+        0 & 0 & 1 & 0 & 1 & 1 \\
+        0 & 0 & 0 & 1 & 0 & 0 \\
+        1 & 0 & 0 & 1 & 0 & 0
+        \end{pmatrix}$$
+      </div>
+      <ul>
+        <li><strong>多重图（Multigraph）：</strong>两点之间可存在多条并行边（例如 $A_{16} = A_{61} = 3$，$A_{23} = A_{32} = 2$）。</li>
+        <li><strong>自环（Self-edges / Self-loops）：</strong>顶点可连接自身，按惯例一条自环记为 $A_{ii} = 2$（以保持度与行和的一致性）。</li>
+        <li><strong>加权网络（Weighted Networks）：</strong>每条边可赋予正或负权重（如电纳或导纳值）。</li>
+        <li><strong>连通分量（Components）：</strong>若网络不连通，不同子群之间无边相连，合理编号后邻接矩阵呈现块对角（Block-diagonal）形式。</li>
+        <li><strong>有向图（Directed Networks / Digraphs）：</strong>每条边具有明确方向，规定若存在从 $j$ 指向 $i$ 的边则 $A_{ij} = 1$，此时邻接矩阵通常不对称。</li>
+      </ul>
+
+      <h3 id="sec-1-2">度、度矩阵与拉普拉斯矩阵</h3>
+      <p>
+        顶点 $i$ 的度（Degree）$k_i$ 定义为连接到该顶点的边数，整个网络的平均度为 $\langle k \rangle$：
+      </p>
+      <div class="math-block">
+        $$k_i = \sum_{j=1}^n A_{ij}, \qquad \langle k \rangle = \frac{1}{n}\sum_i k_i = \frac{1}{n}\sum_{i=1}^n \sum_{j=1}^n A_{ij}$$
+      </div>
+      <p>
+        上述 6 节点示例中，$k_5 = 1$，$k_2 = k_6 = 2$，$k_1 = k_3 = k_4 = 3$，平均度 $\langle k \rangle = 2.33$。度矩阵（Degree Matrix）$D$ 为对角矩阵，$D_{ii} = k_i$（$i \neq j$ 时 $D_{ij} = 0$）。
+      </p>
+      <p>
+        无向图的拉普拉斯矩阵（Laplacian Matrix）$L \in \mathbb{R}^{N \times N}$ 定义为：
+      </p>
+      <div class="math-block">
+        $$L = D - A = \begin{pmatrix}
+        3 & -1 & -1 & 0 & 0 & -1 \\
+        -1 & 2 & -1 & 0 & 0 & 0 \\
+        -1 & -1 & 3 & -1 & 0 & 0 \\
+        0 & 0 & -1 & 3 & -1 & -1 \\
+        0 & 0 & 0 & -1 & 1 & 0 \\
+        -1 & 0 & 0 & -1 & 0 & 2
+        \end{pmatrix}$$
+      </div>
+      <ul>
+        <li>对于无向图，$L$ 继承了 $D$ 与 $A$ 的对称性。</li>
+        <li>每一行与每一列的元素之和均为零（$\sum_{i \in I} L_{ij} = 0, \forall j$），因为每个节点的度等于其相邻节点数。</li>
+        <li><strong>特征值与特征向量：</strong>$L$ 的零特征值重数等于网络的连通分量数。对于单连通图，唯一的零特征向量为全 1 向量 $(1, 1, \dots, 1)^\top$，即 $L(1, 1, \dots, 1)^\top = 0$。矩阵 $L$ 的像空间（Image）由节点间的差值构成，维数为 $N - 1$。若图包含两个互不连通的 3 节点三角形分量，则 $L$ 呈块对角形式，对应两个零特征向量 $(1,1,1,0,0,0)^\top$ 与 $(0,0,0,1,1,1)^\top$。</li>
+      </ul>
+
+      <h3 id="sec-1-3">关联矩阵与环路矩阵</h3>
+      <p>
+        对于有向图 $G = (V, E)$（每条边均赋予参考方向），节点-支路关联矩阵（Node-Edge Incidence Matrix）$K \in \mathbb{R}^{N \times L}$ 的元素定义为：
+      </p>
+      <div class="math-block">
+        $$K_{i\ell} = \begin{cases} 1 & \text{若边 } \ell \text{ 起始于节点 } i \\ -1 & \text{若边 } \ell \text{ 终止于节点 } i \\ 0 & \text{否则} \end{cases}$$
+      </div>
+      <p>
+        关联矩阵具有两条关键性质：第一，每一列元素之和为零（$\sum_i K_{i\ell} = 0$），因为每条边必有一个起点（$+1$）和一个终点（$-1$）；第二，它与无向图拉普拉斯矩阵满足关系：
+      </p>
+      <div class="math-block">
+        $$L = K K^\top \quad \Longleftrightarrow \quad L_{ij} = \sum_\ell K_{i\ell} K_{j\ell}$$
+      </div>
+      <p>
+        当 $i = j$ 时，$L_{ii} = \sum_\ell (K_{i\ell})^2 = k_i$；当 $i \neq j$ 且两节点间有边相连时，$K_{i\ell}$ 与 $K_{j\ell}$ 中一个为 $+1$、另一个为 $-1$，故 $L_{ij} = -1$。注意 $K K^\top$ 消去了边的参考方向信息。
+      </p>
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-5-incidence-graph.png" alt="4 节点有向图与关联矩阵拓扑示例" loading="lazy">
+          <figcaption>图 5-1：4 节点 4 支路有向网络拓扑（用于构造节点-支路关联矩阵 $K$；图源：原讲义第 17 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-5-cycle-basis.png" alt="含两个独立环路的 5 支路网络环路基分解示意图" loading="lazy">
+          <figcaption>图 5-2：独立环路基分解示意图（$c_1 = f_1 + f_5 + f_4$，$c_2 = f_2 + f_3 - f_5$，外圈环路 $c_3 = c_1 + c_2$ 非独立；图源：原讲义第 23 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+        </figure>
+      </div>
+      <p>
+        关联矩阵的零空间（Kernel，即满足 $K v = 0$ 的支路组合）具有明确的物理与几何意义——它对应于图中的<strong>闭合环路（Cycle）</strong>。环路是网络中从某一节点出发并最终返回该节点的闭合路径，路径上每个节点均有一条流入边和一条流出边，因此被 $K$ 湮灭。若 4 节点示例中环路向量为 $(0, 1, -1, 1)^\top$，其中负号表示沿边 3 的反方向行进。
+      </p>
+      <p>
+        将各独立环路按列排成环路矩阵（Cycle Matrix）$C_{\ell c}$（$c$ 标记环路），则按定义恒有 $KC = 0$。对于连通图，$K$ 的像空间维数（秩）为 $N - 1$。由秩-零度定理（Rank-Nullity Theorem）：
+      </p>
+      <div class="math-block">
+        $$L = \dim \operatorname{im} K + \dim \ker K \quad \Longrightarrow \quad \dim \ker K = L - N + 1$$
+      </div>
+      <ul>
+        <li><strong>树（Tree）：</strong>不含任何环路的连通图，任意两节点间有且仅有一条路径，必满足 $L = N - 1$。多棵树构成的集合称为森林（Forest）。</li>
+        <li><strong>平面网络（Planar Network）：</strong>可画在平面上且任意两条边不交叉的网络，如树、近似的道路网、输电网及国家边界邻接图。</li>
+      </ul>
+
+      <h2 id="sec-2">2. 线性直流潮流计算（Computing the Linear Power Flow）</h2>
+
+      <h3 id="sec-2-1">潮流问题与电路类比</h3>
+      <p>
+        考虑含 $N$ 个节点（下标 $i$）和 $L$ 条有向支路（下标 $\ell$）的网络。设节点 $i$ 的净功率注入为 $p_i$（$p_i > 0$ 表示发电大于负荷，$p_i < 0$ 表示负荷大于发电）。在忽略网损的情况下，由能量守恒定律必有 $\sum_i p_i = 0$。已知线路电抗（Reactance）$x_\ell$ 与各节点电压相角（Voltage Angle）$\theta_i$，即可确定线路潮流 $f_\ell$。
+      </p>
+      <p>
+        直流电路欧姆定律（Ohm's Law）$V_1 - V_2 = I R$ 与交流电网线性直流潮流方程之间存在直接类比：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>直流电路物理量</th>
+              <th>符号</th>
+              <th>线性直流潮流对应量</th>
+              <th>符号</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>电流</td>
+              <td>$I$</td>
+              <td>有功潮流</td>
+              <td>$f_\ell$</td>
+            </tr>
+            <tr>
+              <td>电势 / 电压</td>
+              <td>$V_i$</td>
+              <td>节点电压相角</td>
+              <td>$\theta_i$</td>
+            </tr>
+            <tr>
+              <td>电阻</td>
+              <td>$R$</td>
+              <td>线路电抗</td>
+              <td>$x_\ell$</td>
+            </tr>
+            <tr>
+              <td>欧姆定律</td>
+              <td>$I = \dfrac{V_i - V_j}{R}$</td>
+              <td>线性潮流方程</td>
+              <td>$f_\ell = \dfrac{\theta_i - \theta_j}{x_\ell}$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sec-2-2">基尔霍夫定律与 3 节点算例</h3>
+      <p>
+        <strong>基尔霍夫电流定律（KCL）</strong>在每个节点强制执行功率守恒：节点净注入功率等于流出该节点的支路潮流减去流入该节点的支路潮流：
+      </p>
+      <div class="math-block">
+        $$p_i = \sum_\ell K_{i\ell} f_\ell \qquad \forall i$$
+      </div>
+      <p>
+        由于 $\sum_i K_{i\ell} = 0$，这 $N$ 个方程中仅有 $N - 1$ 个线性独立。当网络存在闭合环路（$L > N - 1$）时，仅靠 KCL 无法唯一确定支路潮流，必须引入<strong>基尔霍夫电压定律（KVL）</strong>：沿任意闭合环路的电压（相角）降之和为零。
+      </p>
+      <p>
+        若节点相角为 $\theta_i$，则支路 $\ell$ 上的潮流为：
+      </p>
+      <div class="math-block">
+        $$f_\ell = \frac{\theta_i - \theta_j}{x_\ell} = \frac{1}{x_\ell} \sum_i K_{i\ell} \theta_i \tag{1}$$
+      </div>
+      <p>
+        由于潮流仅依赖于相角差，所有相角整体平移常数 $\theta_i \to \theta_i + c$ 不改变物理结果，因此通常选取平衡节点（Slack / Reference Node）令 $\theta_1 = 0$，独立相角变量为 $N - 1$ 个。若消去 $\theta_i$，则 KVL 等价于对支路潮流 $f_\ell$ 的 $L - N + 1$ 个线性约束：
+      </p>
+      <div class="math-block">
+        $$\sum_\ell C_{\ell c} x_\ell f_\ell = 0 \qquad \forall c \in \{1, \dots, L - N + 1\} \tag{2}$$
+      </div>
+      <p>
+        将 $N - 1$ 个独立 KCL 方程与 $L - N + 1$ 个独立 KVL 方程联立，恰好构成 $L$ 个线性独立方程求解 $L$ 个未知潮流 $f_\ell$，可用稀疏 LU 分解在多项式时间内求解（稠密矩阵复杂度为 $\mathcal{O}(L^a)$，其中 $2 < a < 3$）。
+      </p>
+
+      <div class="callout info">
+        <div class="callout-title">3 节点环网算例</div>
+        <p>
+          考虑由 3 个节点和 3 条等电抗线路（$x_\ell = x$）组成的三角形网络，节点注入为 $p = (6, 0, -6)^\top$，支路 1 从节点 1 指向 2，支路 2 从 2 指向 3，支路 3 从 3 指向 1。
+        </p>
+        <p>
+          由 KCL 得独立方程 $f_1 - f_3 = 6$ 与 $f_2 - f_1 = 0$；由 KVL（$C = (1, 1, 1)^\top$）得 $x(f_1 + f_2 + f_3) = 0$。联立解得：$f_1 = 2$，$f_2 = 2$，$f_3 = -4$。负号表示实际潮流方向与支路 3 参考方向相反（即由节点 1 直接流向节点 3）。两条路径并联时，2 边路径电抗为 1 边路径的两倍，因此仅分担一半功率（$2$ vs $4$）。
+        </p>
+      </div>
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-5-3node-solution.png" alt="3 节点环网潮流分布解示意图" loading="lazy">
+          <figcaption>图 5-3：3 节点等电抗环网潮流解（沿 2 边路径阻抗加倍，分担功率减半为 2；图源：原讲义第 39 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-5-ptdf-sensitivity.png" alt="4 节点网络 PTDF 第 3 列灵敏度潮流响应示意图" loading="lazy">
+          <figcaption>图 5-4：PTDF 灵敏度物理含义（节点 3 注入 $+1$、平衡节点 1 吸收 $-1$ 时各支路潮流分配；图源：原讲义第 48 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+        </figure>
+      </div>
+
+      <h3 id="sec-2-3">基于相角与 PTDF 求解</h3>
+      <p>
+        将式 (1) 代入 KCL 方程，若定义对角阵 $B_{\ell\ell} = 1/x_\ell$，并构造加权拉普拉斯矩阵 $L = K B K^\top$，则得到关于节点相角 $\theta_j$ 的离散泊松方程：
+      </p>
+      <div class="math-block">
+        $$p_i = \sum_\ell K_{i\ell} \frac{1}{x_\ell} \sum_j K_{j\ell} \theta_j = \sum_j L_{ij} \theta_j$$
+      </div>
+      <p>
+        该系统仅含 $N - 1$ 个稀疏线性方程，相比求解 $L$ 维潮流方程维度更小。若网络拓扑固定而需反复计算不同注入场景下的潮流，则可对 $L$ 求逆，直接得到支路潮流与节点注入之间的线性映射矩阵——<strong>功率转移分布因子（Power Transfer Distribution Factors, PTDF）</strong>：
+      </p>
+      <div class="math-block">
+        $$f_\ell = \frac{1}{x_\ell} \sum_{i,k} K_{i\ell} (L^{-1})_{ik} p_k = \sum_k \text{PTDF}_{\ell k} \, p_k$$
+      </div>
+      <p>
+        由于 $L$ 存在零特征值（对应全 1 特征向量），不可直接求逆，工程上有两种处理方式：
+      </p>
+      <ol>
+        <li><strong>消去平衡节点：</strong>固定 $\theta_1 = 0$ 并利用 $p_1 = -\sum_{i=2}^N p_i$，仅对 $L$ 的右下角 $(N-1) \times (N-1)$ 可逆子矩阵求逆。</li>
+        <li><strong>Moore-Penrose 伪逆：</strong>将 $L$ 按正交归一化特征向量 $e_i^n$ 展开为 $L_{ij} = \sum_n \lambda_n e_i^n e_j^n$，剔除零特征值后定义伪逆：
+          <div class="math-block">
+            $$L_{ij}^\dagger = \sum_{n \mid \lambda_n \neq 0} \frac{1}{\lambda_n} e_i^n e_j^n, \qquad \sum_j L_{ij} L_{jk}^\dagger = \sum_{m \mid \lambda_m \neq 0} e_i^m e_k^m$$
+          </div>
+          除零特征空间外等同于单位矩阵。
+        </li>
+      </ol>
+      <p>
+        从灵敏度角度看，以节点 1 为平衡节点时，PTDF 矩阵的第 $i$ 列物理意义即为：从节点 $i$ 向节点 1 转移 $1$ 单位功率（$p_i = +1, p_1 = -1$）时，全网各条线路上的潮流响应。在前述 4 节点算例中，$p = (50, 50, 0, -100)^\top$ 乘以 PTDF 矩阵后直接给出支路潮流 $f = (50, 33.3, 66.7, 33.3)^\top$。
+      </p>
+
+      <h2 id="sec-3">3. 传输功率限制的影响（Consequences of Limiting Power Transfers）</h2>
+
+      <h3 id="sec-3-1">线路热稳定限值与调度调整</h3>
+      <p>
+        输电线路无法承载无限大的电流：电流增大导致导线发热下垂（弧垂增大），可能触及树木或建筑物引发短路故障；同时电网还受电压稳定与功角稳定约束。因此，每条线路均存在明确的有功传输容量上限 $F_\ell$：
+      </p>
+      <div class="math-block">
+        $$|f_\ell| \le F_\ell$$
+      </div>
+      <p>
+        当线路潮流达到上限时，必须调整各节点的发电机出力（或需求侧响应）以避免过载。将第 3 讲的单节点平衡方程推广至多节点多时段模型，节点 $i$ 在时段 $t$ 的功率注入 $p_{i,t}$ 满足：
+      </p>
+      <div class="math-block">
+        $$p_{i,t} = \sum_s g_{i,s,t} - d_{i,t} = \sum_\ell K_{i\ell} f_{\ell,t}$$
+      </div>
+      <p>
+        其中 $d_{i,t}$ 为节点负荷，$g_{i,s,t}$ 为节点 $i$ 上技术类型 $s$（如风电、光伏、水电或天然气备用机组）的发电出力。对于可调度机组（Dispatchable Generator），出力受装机容量 $G_{i,s}$ 限制：$0 \le g_{i,s,t} \le G_{i,s}$；对于波动性可再生能源，还受逐时可用率时间序列 $0 \le G_{i,s,t} \le 1$ 约束：
+      </p>
+      <div class="math-block">
+        $$0 \le g_{i,s,t} \le G_{i,s,t} G_{i,s} \le G_{i,s}$$
+      </div>
+      <p>
+        当 $g_{i,s,t} < G_{i,s,t} G_{i,s}$ 时，即发生弃风/弃光（Curtailment）。在中国西北与「三北」地区，当特高压外送通道受热稳定或断面限值制约且本地负荷不足时，会出现显著的局部弃电与受端火电备用增发：全国新能源消纳监测预警中心数据显示，2025 年受通道与局部网架瓶颈影响，青海光伏弃光率达 <strong>16.6%</strong>、新疆达 <strong>13.7%</strong>、西藏达 <strong>35.1%</strong>（全国平均弃风率 <strong>5.7%</strong>、弃光率 <strong>5.2%</strong>）。Lin 等人（<em>iScience</em>, 2022, DOI: <code>10.1016/j.isci.2022.103749</code>）基于 SWITCH-China 与 PLEXOS 的仿真进一步表明，在分省平衡与集中式远端开发情景下，若跨省输电受限，高比例新能源弃电率可达 <strong>15%–35%</strong> 以上；而扩大平衡区并结合分散式就近开发可将弃电率压降至个位数。
+      </p>
+
+      <div class="callout tip">
+        <div class="callout-title">pIES 实跑示范：中国双区域 KCL/NTC 走廊阻塞（8,760 h 严格双向互斥优化）</div>
+        <p>
+          为定量展示通道热稳定限值 $F_\ell$ 对上游弃风与下游火电备用的影响，采用 <strong>pIES</strong>（HiGHS 求解器，启用 <code>flow_ab * flow_ba = 0</code> 严格双向互斥约束 <code>on_demand_mutex</code>，零间隙 <code>gap = 0.0</code> 收口至 Optimal，单情景耗时 4.40–4.59 s，同时双向流 0 h，结果与口径清单见 <a href="pies-cases/README.md"><code>pies-cases/README.md</code></a>）构建「西北风电基地 ↔ 受限跨区通道 ↔ 华东负荷与火电备用」8,760 h 逐时双区域 KCL/NTC 模型：西北风电装机 2,500 MW（年利用小时 2,320 h，可用风电 5,800.00 GWh），本地年负荷 1,752.00 GWh，本地火电备用 600 MW（燃料成本 0.36 元/kWh）；华东年负荷 10,512.00 GWh，火电备用 2,500 MW（燃料成本 0.34 元/kWh）；跨区通道单向网损率 4%，对比通道容量 800 MW（受限）与 2,000 MW（扩容）两种情景。
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>指标（8,760 h 全年）</th>
+              <th class="num">通道受限（800 MW）</th>
+              <th class="num">通道扩容（2,000 MW）</th>
+              <th class="num">扩容净效益（差值）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>西北风电消纳电量 [GWh]</td>
+              <td class="num">5,162.99</td>
+              <td class="num">5,714.69</td>
+              <td class="num">+551.70</td>
+            </tr>
+            <tr>
+              <td>西北弃风电量 / 弃风率</td>
+              <td class="num">637.01 GWh（10.98%）</td>
+              <td class="num">85.31 GWh（1.47%）</td>
+              <td class="num">-551.70 GWh（-9.51 pp）</td>
+            </tr>
+            <tr>
+              <td>西北→华东（NW→EC）送出 / 落地 / 损耗 [GWh]</td>
+              <td class="num">3,623.00 / 3,478.08 / 144.92</td>
+              <td class="num">4,174.71 / 4,007.72 / 166.99</td>
+              <td class="num">+551.71 / +529.64 / +22.07</td>
+            </tr>
+            <tr>
+              <td>NW→EC 阻塞小时数 / 占比（运行 7,099 h）</td>
+              <td class="num">2,515 h（28.71%）</td>
+              <td class="num">0 h（0.00%）</td>
+              <td class="num">-2,515 h（-28.71 pp）</td>
+            </tr>
+            <tr>
+              <td>华东→西北（EC→NW）反送 / 落地 / 损耗 [GWh]</td>
+              <td class="num">220.85 / 212.02 / 8.83</td>
+              <td class="num">220.85 / 212.02 / 8.83</td>
+              <td class="num">0.00（1,661 h，无阻塞）</td>
+            </tr>
+            <tr>
+              <td>通道总网损 [GWh]</td>
+              <td class="num">153.75</td>
+              <td class="num">175.82</td>
+              <td class="num">+22.07</td>
+            </tr>
+            <tr>
+              <td>通道平均利用率（单向 / 双向）[%]</td>
+              <td class="num">51.70 / 54.85</td>
+              <td class="num">23.83 / 25.09</td>
+              <td class="num">-27.87 / -29.76 pp</td>
+            </tr>
+            <tr>
+              <td>华东火电 / 西北火电发电量 [GWh]</td>
+              <td class="num">7,254.77 / 0.00</td>
+              <td class="num">6,725.13 / 0.00</td>
+              <td class="num">-529.64 / 0.00</td>
+            </tr>
+            <tr>
+              <td>系统总燃料成本 [亿元/年]</td>
+              <td class="num">24.666</td>
+              <td class="num">22.865</td>
+              <td class="num">-1.801（仅燃料费节省）</td>
+            </tr>
+            <tr>
+              <td>系统 $\text{CO}_2$ 排放总量 [Mt/年]</td>
+              <td class="num">5.659</td>
+              <td class="num">5.246</td>
+              <td class="num">-0.413</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <strong>双向能量闭合与建模要点核对：</strong>在 1,661 h 低风时段，因华东火电经 4% 网损送至西北的边际落地成本 $0.34 / 0.96 = 0.3542\ \text{元/kWh}$ 低于西北本地火电 $0.36\ \text{元/kWh}$，优化器安排华东经济反送西北 220.85 GWh（受端落地 212.02 GWh），使西北火电保持 0.00 GWh。两情景下双区域能量平衡均严格闭合（残差 $0.000000\ \text{GWh}$）：
+      </p>
+      <ul>
+        <li><strong>800 MW 受限：</strong>西北 $5,162.99 + 0.00 + 212.02 - 3,623.00 = 1,752.01 \approx 1,752.00\ \text{GWh}$（舍入差 0.01）；华东 $7,254.77 + 3,478.08 - 220.85 = 10,512.00\ \text{GWh}$。</li>
+        <li><strong>2,000 MW 扩容：</strong>西北 $5,714.69 + 0.00 + 212.02 - 4,174.71 = 1,752.00\ \text{GWh}$；华东 $6,725.13 + 4,007.72 - 220.85 = 10,512.00\ \text{GWh}$。此时 85.31 GWh（1.47%）弃风为无阻塞状态下的全网需求饱和弃风；扩容减弃风 551.70 GWh 折受端 $551.70 \times 0.96 = 529.63 \approx 529.64\ \text{GWh}$，恰好等于华东火电置换量。</li>
+        <li><strong>经济口径与互斥建模注记：</strong>表中 <strong>1.801 亿元/年</strong> 仅指系统年燃料费节省，尚未扣除跨区输电线路扩建的资本开支（CAPEX）；同时在自定义双端有损走廊器件中必须声明双向互斥约束 <code>flow_ab[t] * flow_ba[t] = 0</code>，否则在免费弃风时段可能出现无惩罚的同时双向环流烧损。</li>
+      </ul>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-5-run3-corridor-congestion.png" alt="pIES 实跑 Run 3 西北风电至华东负荷跨区走廊阻塞对比柱状图" loading="lazy">
+        <figcaption>图 5-5：pIES 实跑 Run 3（800 MW 受限 vs 2,000 MW 扩容）双区域电量分配、弃风率、阻塞占比与燃料费/碳排放对比（数据来源：pIES + HiGHS 最优解）。</figcaption>
+      </figure>
+
+      <div class="callout info">
+        <div class="callout-title">pIES 能力边界说明：为何无法直接运行环网直流/交流潮流（KVL）算例</div>
+        <p>
+          上述 pIES 实跑采用的是<strong>跨区走廊 KCL/NTC（净传输容量）模型</strong>。pIES 端口网络在同载能母线上仅自动生成节点功率守恒方程（基尔霍夫电流定律 KCL），内核不包含线路电抗 $x_\ell$、节点电压相角 $\theta_i$ 与功率转移分布因子（PTDF）矩阵编译器，因此能够准确模拟走廊受限引发的上游弃电与下游火电增发，但无法直接复现大规模环网中的基尔霍夫电压定律（KVL）环流物理或交流潮流计算。
+        </p>
+      </div>
+
+      <h3 id="sec-3-2">中国跨区输电与备用削减</h3>
+      <p>
+        跨区互联电网通过空间平滑效应显著降低了系统对备用电源（Backup Energy）的依赖与总脱碳成本：
+      </p>
+      <ul>
+        <li><strong>跨区特高压直流的降本与可行性边界：</strong>Liu、Brown 等人（<em>Applied Energy</em>, 2019, DOI: <code>10.1016/j.apenergy.2019.02.009</code>）针对中国 31 省电力系统的优化研究表明，若仅依赖区域交流电网（RG）而无跨区直流通道，中国在 67.5% 减排目标下的系统成本（<strong>93.6 €/MWh</strong>）比「区域网 + 单向特高压直流（RGDC）」情景高出 <strong>24.5%</strong>，且减排超过 67.5% 后东中部负荷区因本地可再生能源潜力耗尽而无可行解；引入跨区特高压直流后，系统方可经济可行地迈向 90%–100% 深度脱碳。</li>
+        <li><strong>扩大平衡区的系统红利：</strong>Lin 等人（<em>iScience</em>, 2022, DOI: <code>10.1016/j.isci.2022.103749</code>）的研究显示，将中国电网平衡区扩大至全国尺度，相比分省孤立平衡可降低总系统成本 <strong>16%</strong>，并将新能源弃电率削减 <strong>5%–7%</strong>。</li>
+      </ul>
+
+      <h2 id="sec-4">4. 完整交流潮流方程（Full Power Flow Equations）</h2>
+
+      <h3 id="sec-4-1">交流电与正弦波形</h3>
+      <p>
+        现代电力系统主要采用交流电（Alternating Current, AC）输电，其电压与电流均为正弦波。19 世纪 80 年代末至 90 年代初的「电流之战」（War of Currents）中，威斯汀豪斯与特斯拉支持的交流电胜过爱迪生的直流电，核心原因在于交流电可通过电磁感应原理（$E = \frac{d\Phi}{dt}$）利用变压器轻松升压，从而在传输相同功率 $P = VI$ 时大幅降低电流，减小线路电阻热损耗 $I^2 R$。1891 年德国劳芬水电站至法兰克福电工博览会的 176 km、15 kV 输电工程开创了远距离高压交流输电的先河。目前中国与欧洲电网标准工频均为 50 Hz（德国电气化铁路专用电网为 16.7 Hz），美国及日本西部等地区为 60 Hz。
+      </p>
+      <p>
+        正弦电压与电流通常用角频率 $\omega = 2\pi f$（rad/s）和均方根（Root-Mean-Squared, RMS）有效值 $V_{\text{rms}}$、$I_{\text{rms}}$ 表示：
+      </p>
+      <div class="math-block">
+        $$V(t) = V_{\text{peak}} \sin(\omega t) = \sqrt{2} V_{\text{rms}} \sin(\omega t), \qquad I(t) = I_{\text{peak}} \sin(\omega t - \varphi) = \sqrt{2} I_{\text{rms}} \sin(\omega t - \varphi)$$
+      </div>
+      <p>
+        当电流与电压同相位（$\varphi = 0$）时，平均功率为：
+      </p>
+      <div class="math-block">
+        $$\langle P(t) \rangle = \langle V(t)I(t) \rangle = 2 V_{\text{rms}} I_{\text{rms}} \langle \sin^2(\omega t) \rangle = V_{\text{rms}} I_{\text{rms}}$$
+      </div>
+      <p>
+        可见采用有效值记法自动消去了系数 2。
+      </p>
+
+      <h3 id="sec-4-2">阻性、容性与感性负载</h3>
+      <p>
+        在工程复数相量表示中，通常采用 $j = \sqrt{-1}$（避免与电流 $i$ 混淆），设电压为 $V(t) = \sqrt{2} V_{\text{rms}} e^{j\omega t}$：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>负载类型</th>
+              <th>时域物理方程</th>
+              <th>有效值关系</th>
+              <th>相位差 $\varphi$</th>
+              <th>电抗 / 阻抗</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>纯阻性（如电热水壶）</td>
+              <td>$V(t) = R I(t)$</td>
+              <td>$I_{\text{rms}} = \dfrac{1}{R} V_{\text{rms}}$</td>
+              <td class="num">$0$（同相）</td>
+              <td>电阻 $R$</td>
+            </tr>
+            <tr>
+              <td>纯容性（电容器）</td>
+              <td>$I(t) = C \dfrac{dV(t)}{dt}$</td>
+              <td>$I_{\text{rms}} = \omega C V_{\text{rms}}$</td>
+              <td class="num">$-\dfrac{\pi}{2}$（电流超前电压）</td>
+              <td>容抗 $X_C = \dfrac{1}{\omega C}$</td>
+            </tr>
+            <tr>
+              <td>纯感性（电动机启动）</td>
+              <td>$V(t) = L \dfrac{dI(t)}{dt}$</td>
+              <td>$I_{\text{rms}} = \dfrac{1}{\omega L} V_{\text{rms}}$</td>
+              <td class="num">$+\dfrac{\pi}{2}$（电流滞后电压）</td>
+              <td>感抗 $X_L = \omega L$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        一般 RLC 串联负载同时包含电阻、电感和电容：
+      </p>
+      <div class="math-block">
+        $$V(t) = R I(t) + L \frac{dI(t)}{dt} + \frac{1}{C} \int_{-\infty}^t I(\tau)\,d\tau = \left(R + j\omega L + \frac{1}{j\omega C}\right) I(t)$$
+      </div>
+      <p>
+        由此定义复阻抗（Impedance）$Z = R + j(X_L - X_C) = R + jX$，其中 $X = X_L - X_C$ 为电抗。其倒数称为导纳（Admittance）：$Y = \frac{1}{Z} = G + jB$，其中 $G$ 为电导（Conductance），$B$ 为电纳（Susceptance），满足 $I(t) = Y V(t)$。
+      </p>
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-5-capacitive-load.png" alt="纯容性负载电压与电流正弦波形及平行板电容器结构示意图" loading="lazy">
+        <figcaption>图 5-6：纯容性负载下电流超前电压 $90^\circ$（$\varphi = -\pi/2$）的波形与电容器物理结构（图源：原讲义第 65 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+      </figure>
+
+      <h3 id="sec-4-3">复功率与线性化三大假设</h3>
+      <p>
+        将节点 $i$ 与 $j$ 之间的输电线路简化为电阻 $R$ 与感抗 $X$ 串联模型（典型欧洲 380 kV 架空线路参数约为 $R = 0.03\ \Omega/\text{km}$、$X = 0.3\ \Omega/\text{km}$，中国 500 kV 与 1,000 kV 超/特高压交流架空线同样满足 $X \gg R$，电抗约为电阻的 10 倍以上）。统一取由母线 $i$ 注入线路 $i \to j$ 为正方向，记节点有效值电压相量为 $U_i = V_i e^{j\theta_i}$、相角差 $\delta = \theta_i - \theta_j$，则线路电流相量与节点 $i$ 注入复功率（视在功率 $S_{ij} = P_{ij} + jQ_{ij} = U_i I_{ij}^*$）严格满足：
+      </p>
+      <div class="math-block">
+        $$I_{ij} = \frac{U_i - U_j}{R + jX}, \qquad S_{ij} = U_i I_{ij}^* = \frac{V_i^2 - V_i V_j e^{j\delta}}{R - jX}$$
+      </div>
+      <div class="callout info">
+        <div class="callout-title">勘误说明：参考方向与共轭一致性</div>
+        <p>
+          原讲义 PDF 第 77 页在由 $I(t)$ 取复共轭推导 $S = \frac{1}{2} V(t)I^*(t)$ 时，存在电流参考方向与分母复共轭 $R - jX$ 未同步取共轭的笔误。上式按「母线 $i$ 向线路 $i \to j$ 注入为正」统一校准：对 $R > 0$，将两端注入有功相加可得 $P_{ij} + P_{ji} = \operatorname{Re}\!\left[(U_i - U_j)I_{ij}^*\right] = R |I_{ij}|^2 \ge 0$，与线路电阻焦耳损耗严格一致。
+        </p>
+      </div>
+      <p>
+        从上述完整非线性交流潮流方程出发，通过以下<strong>三大线性化假设</strong>即可严格推导出线性直流潮流方程：
+      </p>
+      <ol>
+        <li><strong>假设一（电压幅值处处相等）：</strong>设 $V_i = V_j = V$，此时 $S_{ij} = \dfrac{V^2(1 - e^{j\delta})}{R - jX}$，潮流主要由节点相角差 $\delta = \theta_i - \theta_j$ 驱动。</li>
+        <li><strong>假设二（忽略线路电阻 $R \ll X$）：</strong>由于高压输电线电抗远大于电阻（约 10 倍），令 $R = 0$，分母化为 $-jX$，结合欧拉公式 $e^{j\delta} = \cos\delta + j\sin\delta$ 得精确无损交流潮流：
+          <div class="math-block">
+            $$S_{ij} = \frac{V^2(1 - \cos\delta - j\sin\delta)}{-jX} = \frac{V^2 \sin\delta}{X} + j\frac{V^2(1 - \cos\delta)}{X}$$
+          </div>
+          即 $P_{ij} = \dfrac{V^2 \sin\delta}{X}$，$Q_{ij} = \dfrac{V^2(1 - \cos\delta)}{X}$。</li>
+        <li><strong>假设三（相角差足够小）：</strong>在高压输电网中出于稳定性要求通常满足 $|\delta| = |\theta_i - \theta_j| \le \frac{\pi}{6}$（$30^\circ$），作一阶小角近似 $\sin\delta \approx \delta$、$1 - \cos\delta \approx \frac{\delta^2}{2} \approx 0$，因此无功潮流 $Q_{ij} \approx 0$，有功潮流退化为线性关系。将基准电压吸收进标幺电抗（Per-unit Reactance）$x_\ell = \frac{X}{V^2}$ 中，即得核心直流潮流方程：
+          <div class="math-block">
+            $$f_\ell = P_{ij} = -P_{ji} \approx \frac{V^2}{X}(\theta_i - \theta_j) = \frac{\theta_i - \theta_j}{x_\ell}$$
+          </div>
+        </li>
+      </ol>
+
+      <h3 id="sec-4-4">三相交流电原理</h3>
+      <p>
+        实际电力系统普遍采用三相（Three-phase）发电与输电，三个独立电路的相位彼此相差 $120^\circ$（即 $\frac{2\pi}{3}$）。家用普通插座仅接入单相，而大功率电烤箱等设备可同时使用三相。采用三相而非单相或两相的核心原因有三点：
+      </p>
+      <ol>
+        <li><strong>瞬时总功率恒定：</strong>$\frac{d}{dt} P(t) = \frac{d}{dt}[P_a(t) + P_b(t) + P_c(t)] = 0$，显著降低发电机与电动机的机械转矩脉动与应力。</li>
+        <li><strong>无需中性回流线：</strong>三相电压与电流矢量之和恒为零，节省大量导线材料。上述两条性质均源于单位根恒等式 $\sum_{k=0}^{N-1} e^{j\frac{2\pi k}{N}} = 0$（$N > 1$）。</li>
+        <li><strong>产生旋转磁场：</strong>相比 $N = 2$，$N = 3$ 空间对称布置的绕组可产生定向旋转磁场，从而在鼠笼式转子中感应出电流并产生驱动转矩——这正是特斯拉三相异步感应电动机（Induction Motor）的基本原理。</li>
+      </ol>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="上下讲导航">
+          <a class="pager-link pager-prev" href="es-4-networks.html">
+            <span class="pager-label">上一讲</span>
+            <span class="pager-title">第 4 讲：输电网络导论</span>
+          </a>
+          <a class="pager-link pager-next" href="es-6-storage.html">
+            <span class="pager-label">下一讲</span>
+            <span class="pager-title">第 6 讲：储能与需求侧管理</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>原著信息：Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin（2025 夏季学期） · Copyright © Tom Brown, 2018–2024（另有署名标注的第三方材料除外） · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>；本中文网页版已做本地化翻译与改编（修订日期：2026 年 12 月 23 日），将通用欧洲案例替换为中国实证数据与文献。</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← 返回课程目录（Energy Systems 2025）</a></span>
+            <span>基于 pies_web 视觉规范构建</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? '浅色模式' : '深色模式';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

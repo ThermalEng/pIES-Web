@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lecture 14: Research Topics — Energy Systems</title>
+  <meta name="description" content="TU Berlin Energy Systems Lecture 14 (China-localized English edition): model skepticism &amp; alternative paradigms, 2022 Sichuan drought &amp; multi-year weather robustness, climate change impacts on China inter-regional transmission, land-use constraints &amp; distributed PV sensitivity, spatial resolution, and MGA for China's power transition.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="../es-14-research_topics.html">
+  <link rel="alternate" hreflang="en" href="es-14-research_topics.html">
+  <script defer src="../vendor/katex/katex.min.js"></script>
+  <script defer src="../vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>Energy Systems Lecture Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a class="nav-link" href="index.html">Course Index</a>
+        <a class="nav-link" href="pies-cases-guide.html">pIES Cases &amp; Comparison</a>
+        <a class="nav-link" href="es-13-sector_coupling.html">Prev</a>
+        <a class="lang-switch" href="../es-14-research_topics.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">Dark Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Lecture Contents">
+      <div class="toc-title">Contents</div>
+      <ul class="toc-list">
+        <li><a href="#sec-skeptical">1. The World is Not a Perfect Optimisation Model</a></li>
+        <li><a class="toc-sub" href="#sub-paradigms">Alternative Modelling Paradigms</a></li>
+        <li><a href="#sec-weather">2. Robustness to Different Weather Years &amp; Extremes</a></li>
+        <li><a href="#sec-climate">3. Effects of Climate Change on China's Energy System</a></li>
+        <li><a class="toc-sub" href="#sub-corr-length">Wind Correlation Length &amp; Warming Impacts</a></li>
+        <li><a href="#sec-uncertainty">4. Land-Use &amp; Capacity Form Sensitivity</a></li>
+        <li><a href="#sec-spatial">5. Spatial Scale &amp; High-Resolution Siting</a></li>
+        <li><a class="toc-sub" href="#sub-kmeans">Weighted k-means Network Clustering</a></li>
+        <li><a class="toc-sub" href="#sub-grid-scale">China Plant-Level &amp; Sub-Provincial Studies</a></li>
+        <li><a href="#sec-mga">6. Near-Optimal Energy Systems (MGA)</a></li>
+        <li><a class="toc-sub" href="#sub-mga-cn">China Power Transition MGA Studies</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 14</span>
+        <span class="meta-pill">es-14-research_topics.pdf</span>
+        <span class="meta-pill">TU Berlin · Summer Semester 2025 (China-Localized Edition)</span>
+        <span class="pies-carrier pies-carrier--elec">Electricity</span>
+        <span class="pies-carrier pies-carrier--heat">Heat</span>
+        <span class="pies-carrier pies-carrier--gas">Hydrogen</span>
+      </div>
+
+      <h1>Research Topics</h1>
+      <p class="lead">
+        Optimising a single model creates a false sense of exactness. Grounded in Chinese energy-system research, this lecture examines five frontier themes: robustness to inter-annual weather variability and the 2022 Sichuan extreme drought, climate-change impacts on China's 2060 inter-regional transmission needs, land-use constraints and distributed PV sensitivity, high-resolution plant-level spatial planning, and Modelling to Generate Alternatives (MGA) to preserve room for regional equity and public acceptance.
+      </p>
+
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">2022 Sichuan Drought</div>
+          <div class="pies-kpi-value">~60% Less Rain</div>
+          <div class="pies-kpi-sub">Exposed single-year planning fragility</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Climate-Driven UHV</div>
+          <div class="pies-kpi-value">4,048 – 4,054 GW</div>
+          <div class="pies-kpi-sub">2060 non-fossil share &gt;93.2%</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Tight Land Distributed PV</div>
+          <div class="pies-kpi-value">≥ 740 GW</div>
+          <div class="pies-kpi-sub">&gt;80% PV sits within 100 km of load</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Joint-Opt Abatement Cost</div>
+          <div class="pies-kpi-value">97 → 6 USD/t</div>
+          <div class="pies-kpi-sub">3,844 plants + UHV + storage + learning</div>
+        </div>
+      </div>
+
+      <h2 id="sec-skeptical">1. The World is Not a Perfect Optimisation Model</h2>
+      <p>
+        Historical energy forecasts (such as M. King Hubbert's 1956 US oil and nuclear projections) remind us that models can misestimate technology adoption speeds, social acceptance, uncertain extrapolations, short/long-term uncertainty, system robustness to contingencies, market power, and non-linearities/non-convexities.
+      </p>
+
+      <h3 id="sub-paradigms">Alternative Modelling Paradigms</h3>
+      <ul>
+        <li><strong>Simulation models</strong>: Fast and transparent with complex physics, but no mathematical proof of optimality.</li>
+        <li><strong>Systems dynamics</strong>: Captures long-run non-linear feedbacks, though hard to parameterise.</li>
+        <li><strong>Agent-based modelling (ABM)</strong>: Parameterises heterogeneous social behaviour and emergent effects, sensitive to behavioural assumptions.</li>
+      </ul>
+
+      <h2 id="sec-weather">2. Robustness to Different Weather Years &amp; Extremes</h2>
+      <ul>
+        <li><strong>2022 Sichuan Compound Heatwave &amp; Drought</strong>: Summer 2022 rainfall in the Sichuan Basin dropped by nearly 60%, severely curtailing hydropower output at a core West-to-East sending hub just as cooling demand spiked—forcing industrial rationing and accelerating Sichuan–Chongqing UHV AC grid reinforcement and hydro-wind-solar-storage complementarity.</li>
+        <li><strong>Multi-Decade Weather Variability</strong>: Sherman, Chen &amp; McElroy (<em>Scientific Reports</em>, 2017, DOI: <code>10.1038/s41598-017-16073-2</code>) quantify 37-year (1979–2015) inter-annual wind variability in China, while Liu, Brown et al. (<em>Applied Energy</em>, 2019, DOI: <code>10.1016/j.apenergy.2019.02.009</code>) test 31-province interconnection robustness across 38 weather years (1979–2016).</li>
+      </ul>
+
+      <h2 id="sec-climate">3. Effects of Climate Change on China's Energy System</h2>
+      <p>
+        The Pearson correlation of wind time series decays exponentially with distance $x$, defining correlation length $L$ via $\rho \sim e^{-x/L}$.
+      </p>
+
+      <h3 id="sub-corr-length">Wind Correlation Length &amp; Warming Impacts</h3>
+      <ul>
+        <li><strong>Inter-Regional Transmission Under Climate Change (Su, Duan &amp; Chen, <em>Environmental Science &amp; Technology</em>, 2025, DOI: <code>10.1021/acs.est.5c07966</code>)</strong>: Coupling climate-model ensembles with China's power decarbonisation model shows climate change worsens regional supply-demand mismatches; achieving 2060 neutrality requires &gt;<strong>93.2%</strong> non-fossil generation and <strong>4,047.6–4,053.9 GW</strong> of new inter-regional transmission capacity.</li>
+        <li><strong>Regional Wind Resource Decline (Sherman et al., 2017)</strong>: Weakening of the Siberian High under warming has driven a <strong>15%–17%</strong> wind-potential decline across western Inner Mongolia and northern Gansu.</li>
+      </ul>
+
+      <h2 id="sec-uncertainty">4. Land-Use &amp; Capacity Form Sensitivity</h2>
+      <p>
+        Zhang, Zhu, Chen, Zhang, Lu, Zhang, Zhang &amp; Davidson (<em>PNAS</em>, 2024, DOI: <code>10.1073/pnas.2306517121</code>) couple hourly dispatch with sub-provincial land-use constraints and grid interconnection for China 2060: wind and solar reach <strong>2,000–3,900 GW</strong> each (up to 300 GW/a combined additions during 2046–2060); under farmland and ecological red lines, &gt;<strong>80%</strong> of PV and &gt;<strong>55%</strong> of wind locate within <strong>100 km</strong> of major load centres; and tightening land policies makes at least <strong>740 GW</strong> of <strong>distributed PV</strong> economically optimal near load centres.
+      </p>
+
+      <h2 id="sec-spatial">5. Spatial Scale &amp; High-Resolution Siting</h2>
+
+      <h3 id="sub-kmeans">Weighted k-means Network Clustering</h3>
+      <p>
+        To preserve major transmission corridors without solving thousands of substations directly, weighted $k$-means clustering partitions $N$ nodes $(x_i, y_i)$ into $k \le N$ clusters $N_c$ using average load and conventional capacity weights $w_i$:
+      </p>
+      <div class="math-block">
+        $$\min_{\{(x_c, y_c)\}} \sum_{c=1}^{k} \sum_{i \in N_c} w_i \left\| \begin{pmatrix} x_c \\ y_c \end{pmatrix} - \begin{pmatrix} x_i \\ y_i \end{pmatrix} \right\|^2$$
+      </div>
+
+      <h3 id="sub-grid-scale">China Plant-Level &amp; Sub-Provincial Studies</h3>
+      <p>
+        Zhang et al. (<em>PNAS</em>, 2024) show sub-provincial siting avoids over-reliance on remote deserts by tapping high-quality resources near load centres. Separately, Wang, Wang, Tanaka, Ciais et al. (<em>Nature</em>, 2023, DOI: <code>10.1038/s41586-023-06180-8</code>) compare their CFED baseline (~<strong>9 PWh/a</strong> in 2060) against a <strong>joint</strong> optimisation of <strong>3,844 individual wind/solar plants</strong>, UHV transmission, storage, load flexibility, and learning—lifting VRE output to <strong>15 PWh/a</strong> and cutting average abatement cost from <strong>97 USD/tCO<sub>2</sub></strong> to <strong>6 USD/tCO<sub>2</sub></strong>.
+      </p>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/en/es-14-cn-land-spatial.png" alt="China 2060 load-proximity siting and joint optimisation results" loading="lazy">
+        <figcaption>Figure 14-1: High-resolution spatial siting and joint optimisation in China (Left: share within 100 km of load, Zhang et al., <em>PNAS</em> 2024; Right: CFED baseline vs. 3,844-plant joint optimisation, Wang et al., <em>Nature</em> 2023).</figcaption>
+      </figure>
+
+      <h2 id="sec-mga">6. Near-Optimal Energy Systems (MGA)</h2>
+      <p>
+        Because total system costs are flat around the optimum $f(x^*)$, <strong>Modelling to Generate Alternatives (MGA)</strong> probes the feasible space within tolerance $\varepsilon$:
+      </p>
+      <div class="math-block">
+        $$\min / \max \ x \quad \text{s.t.} \quad f(x) \le (1 + \varepsilon) \cdot f(x^*)$$
+      </div>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-14-mga-concept.png" alt="MGA near-optimal feasible space geometry" loading="lazy">
+        <figcaption>Figure 14-2: Geometric illustration of Modelling to Generate Alternatives (MGA) within $\varepsilon$ of the optimum $f(x^*)$ (Source: original lecture slide 49, Fabian Neumann / TU Berlin, CC BY 4.0).</figcaption>
+      </figure>
+
+      <h3 id="sub-mga-cn">China Power Transition MGA Studies</h3>
+      <ul>
+        <li><strong>China Power Sector MGA (Wang, Yue, <em>Journal of Cleaner Production</em>, 2025, Vol. 498, 145198, DOI: <code>10.1016/j.jclepro.2025.145198</code>)</strong>: Explores near-optimal regional generation, inter-provincial transmission, and storage layouts for China's power transition within small cost tolerances $\varepsilon$, quantifying provincial investment and employment trade-offs.</li>
+        <li><strong>Flat Transmission Trade-Offs (Liu, Brown et al., <em>Applied Energy</em>, 2019)</strong>: Within $\pm 25\%$ of optimal inter-regional transmission volume at 90% CO₂ reduction, total system cost remains flat, allowing flexible trade-offs between UHV West-to-East corridors and eastern offshore wind + H₂ storage.</li>
+      </ul>
+      <div class="callout tip">
+        <div class="callout-title">Course Conclusion: Room for Societal Choice</div>
+        <p>
+          Flatness near the optimum means society is not locked into a single mathematical solution—we can choose transitions with higher public acceptance and balanced regional development at minimal extra cost.
+        </p>
+      </div>
+      <div class="callout info">
+        <div class="callout-title">pIES Capability Boundary: Why Spatial DC-OPF &amp; Automated MGA Cite Empirical Literature</div>
+        <p>
+          pIES is positioned as a <strong>single-objective MILP planning and financial workbench</strong> for parks and regional multi-energy systems; it does not include a built-in spatial network-clustering / meshed DC-OPF compiler or an automated iterative MGA solver loop. Large-scale 3,844-plant siting, multi-climate ensembles, and national MGA studies therefore rely on peer-reviewed literature, while engineers can use pIES's <strong>MCP interface or external scripts</strong> to run automated multi-scenario sensitivity sweeps.
+        </p>
+      </div>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="Lecture Pagination">
+          <a class="pager-link pager-prev" href="es-13-sector_coupling.html">
+            <span class="pager-label">Previous</span>
+            <span class="pager-title">Lecture 13: Sector Coupling</span>
+          </a>
+          <a class="pager-link pager-next" href="index.html">
+            <span class="pager-label">Course Complete</span>
+            <span class="pager-title">Back to All 14 Lectures</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>Original Course: Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin (Summer Semester 2025) · Copyright © Tom Brown, 2018–2025, unless otherwise attributed · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>; localized and adapted with verified Chinese empirical data and literature (Edition Date: Dec 23, 2026).</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← Back to Course Index (Energy Systems 2025)</a></span>
+            <span>Built on pies_web Design System · Local <a href="../vendor/katex/LICENSE">KaTeX 0.16.11 (MIT)</a></span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

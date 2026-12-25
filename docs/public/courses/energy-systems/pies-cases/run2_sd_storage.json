@@ -1,0 +1,84 @@
+{
+  "run": "Run 2 (es-6 & es-9): 10 MW / 20 MWh LFP Storage vs Shandong 8,760 h Spot Market (10y)",
+  "math_status": "solved",
+  "relative_gap": 5.141534711153544e-05,
+  "timings_s": {
+    "generator": 26.693,
+    "solver": 129.676,
+    "result_adapter": 5.013,
+    "finance_evaluator": 0.613,
+    "total": 162.407
+  },
+  "price_profile_stats": {
+    "mean_cny_per_kwh": 0.3418,
+    "min_cny_per_kwh": -0.08,
+    "max_cny_per_kwh": 0.9964,
+    "negative_hours": 871,
+    "negative_share_pct": 9.94,
+    "evening_peak_mean": 0.6984,
+    "midday_mean": 0.0008
+  },
+  "year1_dispatch": {
+    "charge_mwh": 14244.19,
+    "discharge_mwh": 12593.68,
+    "realized_rte_pct": 88.41,
+    "full_equivalent_cycles_nom20": 629.7,
+    "usable_dod16_cycles": 787.1,
+    "neg_price_charge_mwh": 4882.17,
+    "neg_price_charge_share_pct": 34.27,
+    "neg_price_reverse_revenue_cny": 324194.02,
+    "avg_charge_price_cny_kwh": 0.1115,
+    "avg_discharge_price_cny_kwh": 0.5383,
+    "realized_spread_cny_kwh": 0.4268,
+    "gross_discharge_revenue_cny": 6779754.23,
+    "net_charge_cost_cny": 1588702.06,
+    "annual_arbitrage_margin_cny": 5191052.17,
+    "annual_net_cashflow_after_om_cny": 4831052.17
+  },
+  "finance_10y_r6": {
+    "capex_cny": 18000000.0,
+    "annual_om_cny": 360000.0,
+    "npv_cny": 17561842.5,
+    "irr_pct": 23.622,
+    "irr_status": "normal",
+    "static_payback_years": 3.725,
+    "dynamic_payback_years": 4.348,
+    "lcos_storage_only_cny_per_mwh": 222.78,
+    "lcos_all_in_cny_per_mwh": 348.93
+  },
+  "headline": {
+    "status": "solved",
+    "dis_mwh_yr1": 12593.7,
+    "fec_yr1": 629.7,
+    "arb_margin_wan_cny": 519.11,
+    "npv_wan_cny": 1756.18,
+    "irr_pct": 23.62,
+    "lcos_cny_mwh": 222.8
+  },
+  "audit_notes": {
+    "pies_version": "iesplan 1.11.0 / ies.generator.highs_milp@1.3.1 / ies.solver.highs@1.16.1 / ies.evaluator.finance@1.2.0",
+    "price_curve_provenance": "Calibrated synthetic 8,760 h Shandong wholesale spot profile (deterministic seed=501) anchored to 2023-2024 Shandong empirical statistics (Tang et al., Adv. Appl. Energy 2025): floor -0.08, cap 1.30 CNY/kWh, mean 0.3418 CNY/kWh, 871 negative-price hours (9.94%). Exogenous price-taker input; NOT endogenously cleared LMP.",
+    "soc_boundary_audit": {
+      "model_rte_pct": 88.36,
+      "year1_dis_over_chg_pct": 88.413,
+      "year2_to_10_dis_over_chg_pct": 88.36,
+      "ten_year_total_dis_over_chg_pct": 88.365,
+      "year1_initial_stored_mwh": 10.0,
+      "year1_end_stored_mwh": 2.0,
+      "year10_end_stored_mwh": 2.0,
+      "delta_stored_energy_mwh": -8.0,
+      "extra_ac_discharge_from_initial_soc_mwh": 7.52,
+      "explanation": "Official ies.device.battery sets initial_soc=0.50 (10.0 MWh) with min_soc=0.10 (2.0 MWh) and no terminal cyclic SOC constraint. At t=0 the solver discharges 8.0 MWh of initial stored energy (= 7.52 MWh AC), leaving E_end=2.0 MWh at every year-end Y1..Y10. Years 2..10 have E_in=E_out=2.0 MWh and exact dis/chg = 88.360%."
+    },
+    "cycle_metric_definition": "full_equivalent_cycles_nom20 = AC_discharge_MWh / 20 MWh nominal capacity (= 629.7); usable_dod16_cycles = AC_discharge_MWh / 16 MWh usable 10%-90% SOC window (= 787.1).",
+    "gap_accounting": {
+      "highs_relative_gap": 5.141534711153544e-05,
+      "highs_relative_gap_pct": 0.00514,
+      "npv_cny": 17561842.5,
+      "best_bound_npv_cny": 17563807.15,
+      "abs_gap_cny": 1964.66,
+      "npv_denominated_gap_pct": 0.01119,
+      "explanation": "HiGHS solves the operating PV objective (~38.2M CNY before subtracting the fixed 18.0M CNY CAPEX constant), so abs_gap / raw_obj = 1,964.66 / 38,211,500 = 0.00514% (5.14e-5), whereas abs_gap / NPV = 1,964.66 / 17,561,842.50 = 0.01119%."
+    }
+  }
+}

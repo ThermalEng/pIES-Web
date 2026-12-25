@@ -21,19 +21,19 @@ This FAQ compiles common troubleshooting solutions across installation, project 
   2. Switch pIES to a free port such as `8081`: re-run `bash scripts/install.sh --port 8081` (Linux/macOS) or `.\scripts\install.ps1 -Port 8081` (Windows), or update `PIES_PORT=8081` and `PIES_APP_URL=http://localhost:8081` in `.env` and run `docker compose up -d`.
   3. Port precedence is strictly: **CLI flag (`--port` / `-Port`) &gt; `PIES_PORT` env var &gt; existing `.env` &gt; default `8080`**.
 
-### Q2: Why does the very first installation take 2–5 minutes before opening the web UI?
+### Q2: How long does the first installation take before opening the web UI?
 
-- **Cause**: Cold startup pulls base images (`postgres:16-alpine`, `redis:7-alpine`, Python/Node layers), builds the shared `pies-plugin-base:latest` runtime image, and builds plus `--network=none` self-tests the bundled official solver and evaluator plugins.
+- **Cause**: The default **prebuilt multi-arch image mode** pulls ready-made app and `pies-plugin-base` images and typically becomes ready in **30–60 seconds**; when `--source` is passed for a local source build, cold startup pulls base images and compiles the bundled official solver and evaluator plugins in **2–5 minutes**.
 - **Fix**: Wait for `/api/readyz` polling (up to `360 s`), or monitor progress with `docker compose logs -f backend job_runner`. Subsequent restarts via `docker compose up -d` complete in seconds.
 
-### Q3: How are official plugins updated when upgrading pIES containers?
+### Q3: How are official plugins updated when upgrading pIES?
 
 - **Cause & mechanism**: Starting in `v2.0.0`, backend cold startup performs **incremental official suite convergence**—automatically installing newly added official artifacts and refreshing changed active built-in artifacts while **never resurrecting** admin-disabled official artifacts, **never overwriting** non-built-in local/market replacements, and preserving per-user enablement preferences. Administrators can inspect sync results read-only under `official_suite` on `GET /api/admin/health`.
 - **Fix**:
-  1. Drain all `queued` / `running` / `cancelling` tasks first (historical sealed evidence remains read-only), and prefer `bash scripts/pies-ops.sh upgrade --tag v2.0.0 --auto-rollback` (or `scripts/pies-ops.ps1 upgrade -Tag v2.0.0 -AutoRollback` on Windows).
-  2. **Manual or offline fallback**: Online instances can also upgrade inside **Extensions → Market & Installed** (e.g., to `ies.generator.highs_milp@1.3.1`). To extract and upload manually offline:
+  1. Drain all `queued` / `running` / `cancelling` tasks first (historical sealed evidence remains read-only). In **prebuilt image mode (default)**, upgrade in the browser via **Settings → System Version &amp; Updates**, or run `bash scripts/pies-ops.sh upgrade --tag <new-version-tag|latest> --auto-rollback` without Git (Windows: `powershell -ExecutionPolicy Bypass -File .\scripts\pies-ops.ps1 upgrade -Tag <new-version-tag|latest> -AutoRollback`); **source-build deployments** use `--branch master --auto-rollback` (`-Branch master -AutoRollback`). Roll back manually anytime with `bash scripts/pies-ops.sh rollback` (Windows: `powershell -ExecutionPolicy Bypass -File .\scripts\pies-ops.ps1 rollback`).
+  2. **Manual or offline fallback**: Online instances can also upgrade inside **Extensions → Market & Installed** (e.g., to `ies.generator.highs_milp@1.4.1`). To extract and upload manually offline:
      ```bash
-     docker compose cp backend:/app/official-suite/ies.generator.highs_milp-1.3.1.algorithm.zip ./
+     docker compose cp backend:/app/official-suite/ies.generator.highs_milp-1.4.1.algorithm.zip ./
      ```
      Import the ZIP under **Extensions → My Creations / Drafts** (approve in **Extensions → Sources & Approval** if approval is enabled), then re-select the new plugin version in each project's **Calc Config** and save.
 
@@ -45,7 +45,7 @@ This FAQ compiles common troubleshooting solutions across installation, project 
 ### Q5: How do I back up and restore data safely? Is there a one-command rollback tool?
 
 - **Cause & mechanism**: The web GUI omits backup buttons, and copying only PostgreSQL or only `./data` leaves an inconsistent state.
-- **Fix**: `v2.0.0` includes the cross-platform single-node operations CLI **`scripts/pies-ops.sh`** (Linux / macOS) and **`scripts/pies-ops.ps1`** (Windows), providing `backup`, `verify`, `restore` (single-transaction PostgreSQL restore), `upgrade`, and `rollback` (reusing `pies-rollback-*` app and ready plugin image tags) with interoperable `ies.ops-backup@1.0.0` archives. See [Installation & Deployment Guide · Section 7.2](/en/getting-started/installation#backup-restore-ops) for full commands and `rollback` vs. `restore` boundaries.
+- **Fix**: `v2.0.0` includes the cross-platform single-node operations CLI **`scripts/pies-ops.sh`** (Linux / macOS) and **`scripts/pies-ops.ps1`** (Windows), providing `backup`, `verify`, `restore` (single-transaction PostgreSQL restore), `upgrade`, and `rollback` (reusing `pies-rollback-*` app and ready plugin image tags) with interoperable `ies.ops-backup@1.0.0` archives. See [Installation & Deployment Guide · Section 4](/en/getting-started/installation#backup-restore-ops) for full commands and `rollback` vs. `restore` boundaries.
 
 ---
 
@@ -104,15 +104,15 @@ This FAQ compiles common troubleshooting solutions across installation, project 
 
 ## 4. Data Management & Generator DAG
 
-### Q15: Dropping a prototype shows `unbound_notices`, or my imported dataset is missing in **Data**—why?
+### Q15: Importing a legacy device package shows `unbound_notices`, or my imported dataset is missing in **Data**—why?
 
-- **Cause**: When a prototype's seed CSV uses a different resolution (e.g., `15min`) than the project baseline (`1h`), pIES **never resamples silently**. It imports the CSV into **Data** at its original resolution, leaves the device slot unbound, and shows `unbound_notices`. Moreover, **Data** enables **Hide resolution-mismatched data** by default.
-- **Fix**: Uncheck **Hide resolution-mismatched data** (or click **Show all datasets** if the list is empty) in **Data** to inspect the mismatched dataset. Use `ies.data_generator.resample@1.0.0` to resample it to the project resolution—or upload/generate a matching dataset—and bind it under **Physical & Data**.
+- **Cause**: Starting in `v2.0.0` (official device revision `r4`), `.device.zip` packages no longer ship embedded `data/*.csv` files. When importing legacy data or a `data_raw` CSV whose resolution (e.g., `15min`) differs from the project baseline (`1h`), pIES **never resamples silently**. It imports the CSV into **Data** at its original resolution, leaves the device slot unbound, and shows `unbound_notices`. Moreover, **Data** enables **Hide resolution-mismatched data** by default.
+- **Fix**: Uncheck **Hide resolution-mismatched data** (or click **Show all datasets** if the list is empty) in **Data** to inspect the mismatched dataset. Use `ies.data_generator.resample@2.0.0` to resample it to the project resolution and output a `data_full` (`ies.device-data@1.0.0`) dataset—or upload/generate a matching dataset—and bind it under **Physical &amp; Data**.
 
 ### Q16: Why cannot I bind a `data_raw` dataset directly to a device port in **System Modeling**?
 
 - **Cause**: `data_raw` is strictly an upstream staging mode for `data_generator` plugins and **cannot bind directly to device ports**, ensuring all solver inputs undergo step alignment and validation.
-- **Fix**: In **Data**, click **Insert Data Generator** (e.g., `resample` or `naive`), reference the `data_raw` dataset as upstream input, click **Regenerate All** to produce a `data_repeat` or `data_full` dataset, and bind that output to the device port.
+- **Fix**: In **Data**, click **Generate data series** (e.g., `resample@2.0.0`, `naive@2.0.0`, 12-month typical-day expander `monthly_tou@2.0.0`, or formula synthesizer `formula@1.0.0`), reference the `data_raw` dataset as upstream input, click **Regenerate All** to produce a `data_full` (`ies.device-data@1.0.0`) dataset (legacy `data_repeat` is retired in `v2.0.0`), and bind that output to the device port.
 
 ### Q17: Why does saving a generator recipe fail with `400 DATA-DAG-001`, or deleting an old dataset fail with `409 DATA-DAG-002`?
 
@@ -126,10 +126,10 @@ This FAQ compiles common troubleshooting solutions across installation, project 
 - **Cause**: Saving a generator recipe only registers metadata without launching containers. Unexecuted (**Not generated**) or outdated (**Stale**) generator datasets are blocked at submission to ensure reproducibility.
 - **Fix**: Open **Data**, click **Regenerate All**, and wait for every generator row to show **Up to date** before submitting the calculation task.
 
-### Q19: Why does uploading a 366-day (`8,784`-row) `data_repeat` CSV fail validation, and how do I handle leap year Feb 29?
+### Q19: Why are `data_repeat` and `monthly_daily` no longer supported in `v2.0.0`, and how do I handle typical-year data and leap year Feb 29?
 
-- **Cause**: `data_repeat` enforces fixed modulo repeating cycles of exactly **1 day, 1 week, or 365 days (non-leap)** (`24`, `168`, or `8,760` rows at `1h`). Multi-year spans containing Feb 29 (such as `2028`, totaling `43,824` hours over 5 years) require calendar-aligned `data_full` inputs.
-- **Fix**: Use **`data_full`** mode for leap-year alignment or annual escalation—either generated automatically by `data_generator` plugins from the project `start_year` or uploaded as an exact full-horizon CSV.
+- **Cause**: `v2.0.0` retired `data_repeat`, `ies.price-series`, and `monthly_daily` in favor of a single-track pipeline: upload raw tables as `data_raw` → expand via data generators → bind full-horizon `data_full` (`ies.device-data@1.0.0`). This eliminates step-alignment ambiguity between non-leap modulo cycles and Gregorian leap years (Feb 29, e.g., 366 days in `2028`).
+- **Fix**: Upload typical-day, weekly, 365-day, or 12-month TOU tables as `data_raw` and expand them using official generators (`ies.data_generator.naive@2.0.0`, `ies.data_generator.monthly_tou@2.0.0`, `ies.data_generator.tou_tariff@3.0.0`, `ies.data_generator.seasonal_joint@2.0.0`, `ies.data_generator.resample@2.0.0`) to produce calendar-aligned **`data_full`** datasets covering the full horizon—or upload an exact full-horizon `data_full` CSV directly.
 
 ### Q20: Why does deleting a dataset fail with `409 DATA-DAG-002` saying it is referenced by Calc Config?
 
@@ -153,7 +153,7 @@ This FAQ compiles common troubleshooting solutions across installation, project 
 ### Q22: Why does solving become very slow after enabling `monthly_tiered` tariffs?
 
 - **Cause**: Under `monthly_tiered` billing, **decreasing purchase tiers or increasing sale tiers** are **non-convex piecewise-linear** costs, requiring extra binary variables and weakening LP relaxations for generic MILP solvers.
-- **Fix**: Prefer convex increasing purchase tiers or TOU (`time_series` / `monthly_daily`) tariffs for multi-decade planning. When non-convex tiers are truly required, shorten the horizon or raise `Time limit (s)` in **Calc Config**.
+- **Fix**: Prefer convex increasing purchase tiers or TOU (`time_series` bound to `data_full` unified `ies.device-data@1.0.0`; expand 12-month typical-day schedules via `monthly_tou@2.0.0`) tariffs for multi-decade planning. When non-convex tiers are truly required, shorten the horizon or raise `Time limit (s)` in **Calc Config**.
 
 ### Q23: Why do storage optimization runs iterate slowly or oscillate with simultaneous valley charging and export?
 
@@ -173,7 +173,7 @@ This FAQ compiles common troubleshooting solutions across installation, project 
 ### Q25: Why does **Validation** report that **Calc Config** is unsaved on a brand-new project?
 
 - **Cause**: New projects deliberately start with a blank, unsaved **Calc Config** rather than silently guessing solver or precision settings.
-- **Fix**: Open **Setup → Calc Config**, select `Mode` (e.g., `planning`), `Generator` (`ies.generator.highs_milp@1.3.1`), `Solver` (`ies.solver.highs@1.16.1`), `Evaluators` (`[ies.evaluator.finance@1.2.0]`), `Precision`, `Time limit (s)`, and `Outputs`, then click **Save calculation config** before running **Validation**.
+- **Fix**: Open **Setup → Calc Config**, select `Mode` (e.g., `planning`), `Generator` (`ies.generator.highs_milp@1.4.1`), `Solver` (`ies.solver.highs@1.16.2`), `Evaluators` (`[ies.evaluator.finance@1.3.1]`), `Precision`, `Time limit (s)`, and `Outputs`, then click **Save calculation config** before running **Validation**.
 
 ### Q26: How do I handle timeouts, out-of-memory (OOM) failures, or single-evaluator errors? Can I retry just the evaluator?
 
@@ -194,14 +194,14 @@ This FAQ compiles common troubleshooting solutions across installation, project 
   2. **Incompatible dimensional product**: The factor unit (or bound dataset column unit) multiplied by the port's aggregated physical quantity does not match the target output dimension (e.g., hourly electricity integration in `kW × h = kWh` requires a compatible factor such as `kgCO2/kWh` or `tCO2/MWh` to produce `kgCO2`);
   3. **Missing column or `data_raw` reference**: A referenced dynamic dataset column changed, or a raw `data_raw` dataset was referenced in YAML;
   4. **Duplicate target**: Two rows in a unique binding list reference the same device or port.
-- **Fix**: Open **Setup → Calc Config**, follow the diagnostic's field path to re-select valid canvas devices/ports, choose a dimension-compatible Copy-on-Pick reference factor preset or unit, or select a valid `data_repeat` / `data_full` / `price_series` dataset column, click **Save calculation config**, and re-run **Validation**.
+- **Fix**: Open **Setup → Calc Config**, follow the diagnostic's field path to re-select valid canvas devices/ports, choose a dimension-compatible Copy-on-Pick reference factor preset or unit, or select a valid `data_full` dataset column (unified `ies.device-data@1.0.0` carrying both profiles and time-varying prices), click **Save calculation config**, and re-run **Validation**.
 
 ### Q29: How do I configure dynamic hourly factors (such as time-varying grid emission factors) for evaluators, and why cannot `data_raw` datasets be selected directly?
 
-- **Why `data_raw` is excluded**: Just like device ports in System Modeling (**Q16**), `data_raw` holds unaligned raw imports intended strictly as upstream staging inputs for Data Generators (`data_generator`). To keep every evaluation step synchronized with the project's calendar and leap-year axis, the **Dataset column** dropdown in **Calc Config** automatically hides `data_raw` and dimensionally incompatible columns, showing only validated `data_repeat`, `data_full`, or `price_series` dataset columns.
+- **Why `data_raw` is excluded**: Just like device ports in System Modeling (**Q16**), `data_raw` holds unaligned raw imports intended strictly as upstream staging inputs for Data Generators (`data_generator`). To keep every evaluation step synchronized with the project's calendar and leap-year axis, the **Dataset column** dropdown in **Calc Config** automatically hides `data_raw` and dimensionally incompatible columns, showing only validated `data_full` dataset columns (unified `ies.device-data@1.0.0`; legacy `data_repeat` and `ies.price-series` are retired).
 - **Step-by-step setup**:
-  1. In **Data**, prepare a `data_repeat`, `data_full`, or `price_series` dataset containing your factor column with a compatible unit (e.g., `kgCO2/kWh` or `tCO2/MWh`); if starting from raw CSV data in `data_raw`, process it through a `resample` or `naive` generator first until it reports **Up to date** and **Good quality**;
-  2. Open **Setup → Calc Config**, add or expand a binding-enabled evaluator (such as `ies.evaluator.carbon_reliability@1.1.0`), and click **+ Add item** to select the target port (such as `grid.electricity_import`);
+  1. In **Data**, prepare a `data_full` dataset containing your factor column with a compatible unit (e.g., `kgCO2/kWh` or `tCO2/MWh`); if starting from raw CSV data in `data_raw`, process it through `resample@2.0.0` or `naive@2.0.0` first until it reports **Up to date** and **Good quality**;
+  2. Open **Setup → Calc Config**, add or expand a binding-enabled evaluator (such as `ies.evaluator.carbon_reliability@1.3.0`), and click **+ Add item** to select the target port (such as `grid.electricity_import`);
   3. Toggle **Factor source** from **Constant** to **Dataset column**, pick your dynamic factor column from the filtered dropdown, and click **Save calculation config** (see [Chapter 4: Calculation Configuration](/en/user-guide/calculation-configuration)).
 
 ---
@@ -233,7 +233,7 @@ This FAQ compiles common troubleshooting solutions across installation, project 
 | Upload Format | Compressed / File Limit | Uncompressed Limit | Max Entries | Packaging Rule |
 | :--- | ---: | ---: | ---: | :--- |
 | Single `.device.yaml` | `2 MiB` | — | — | Strict YAML 1.2 safe subset |
-| `.device.zip` package | `16 MiB` | `64 MiB` | `200` | Device YAML, `meta.yaml`, optional `data/*.csv` |
+| `.device.zip` package | `16 MiB` | `64 MiB` | `200` | Device YAML and optional `meta.yaml` (`data/*.csv` prohibited in `v2.0.0`) |
 | `.algorithm.zip` package | `50 MiB` | `200 MiB` | `1,000` | **`plugin.yaml` must sit at ZIP root** |
 
 - **Fix**: Avoid wrapping files inside an extra top-level folder when zipping, and strip `.git`, `__pycache__`, or large scratch artifacts before upload (see [Device Models & Plugins](/en/developer/models-and-plugins)).

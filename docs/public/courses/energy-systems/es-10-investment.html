@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 10 讲：能源系统容量投资优化 — 能源系统（Energy Systems）</title>
+  <meta name="description" content="能源系统第 10 讲：持续曲线与容量因子（中国电源与现货电价实证）、可调度电源长期投资优化、筛选曲线（Screening Curve）与 LCOE 关系、以及输电网络容量投资优化。">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="es-10-investment.html">
+  <link rel="alternate" hreflang="en" href="en/es-10-investment.html">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>能源系统（Energy Systems）讲义</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="index.html">课程目录</a>
+        <a class="nav-link active" href="es-10-investment.html">第 10 讲</a>
+        <a class="lang-switch" href="en/es-10-investment.html" lang="en" hreflang="en">English</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅主题">切换主题</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="本讲目录">
+      <div class="toc-title">本讲目录</div>
+      <ul class="toc-list">
+        <li><a href="#sec-duration">1. 持续曲线与容量因子（中国实证）</a></li>
+        <li><a class="toc-sub" href="#sec-load-gen-price">负荷、分电源利用小时数与电价持续曲线</a></li>
+        <li><a href="#sec-gen-invest">2. 可调度电源投资优化</a></li>
+        <li><a class="toc-sub" href="#sec-long-run">长期效率与多情景投资模型</a></li>
+        <li><a class="toc-sub" href="#sec-kkt-invest">KKT 条件与边际内租金均衡</a></li>
+        <li><a class="toc-sub" href="#sec-screening">筛选曲线（Screening Curve）与 LCOE</a></li>
+        <li><a class="toc-sub" href="#sec-invest-ex">数值算例：两类机组与切负荷</a></li>
+        <li><a href="#sec-trans-invest">3. 输电网络投资优化</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 10</span>
+        <span class="meta-pill">Energy Systems 2025</span>
+        <span class="pies-carrier pies-carrier--elec">容量扩展 · 筛选曲线</span>
+      </div>
+
+      <h1>能源系统容量投资优化（Investment）</h1>
+      <p class="lead">
+        本讲从短期运行调度迈向长期容量扩展规划（Capacity Expansion），将发电商装机容量、储能容量与输电线路容量提升为优化决策变量。通过引入负荷、发电与电价持续曲线（Duration Curves），利用 KKT 条件证明系统最优装机组合等价于各电源的年化固定成本恰好等于其长期边际内租金期望，进而导出工程规划经典的筛选曲线（Screening Curve）几何解法，并将其推广至输电网络阻塞租金与扩建最优条件。
+      </p>
+
+      <h2 id="sec-duration">1. 持续曲线与容量因子（中国实证）</h2>
+
+      <h3 id="sec-load-gen-price">负荷、分电源利用小时数与电价持续曲线</h3>
+      <p>为了理解全年电力系统的运行特征及其对发电投资的含义，将全年 8,760 h 的时间序列按数值从高到低重新排序（横轴为时间占比，范围 0.0 至 1.0 p.u.），即可得到<strong>持续曲线（Duration Curve）</strong>；机组全年实际发电量与额定满发发电量的等效时间比值（即利用小时数除以 8,760 h）称为<strong>容量因子（Capacity Factor）</strong>。以中国 2024–2025 年电力系统实测数据为例：</p>
+      <ul>
+        <li><strong>负荷持续曲线（Load Duration Curve）</strong>：中国全国统调负荷呈显著的冬夏双峰形态。2024 年全社会用电量达 9,852.1 TWh（因 2024 年为闰年含 8,784 h，自然年平均负荷为 1,121.6 GW；按 8,760 h 标准年折算则为 1,124.7 GW），中电联预测 2025 年全国统调峰值负荷约 1,550 GW；重排后的负荷持续曲线直观展示了各负荷水平在一年中持续的时间比例。</li>
+        <li><strong>分电源持续曲线与容量因子（2024 年国家能源局/中电联实测）</strong>：不同电源在持续曲线上呈现出截然不同的基荷、腰荷与调峰分工（下表同时注记按 8,760 h 标准年折算值与 2024 闰年 8,784 h 自然年折算值）：</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>电源类型</th>
+              <th class="num">2024 年利用小时数 [h]</th>
+              <th class="num">等效容量因子（8,760 h / 8,784 h）[%]</th>
+              <th>持续曲线与运行角色特征</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>核电</td><td class="num">7,683</td><td class="num">87.7 / 87.5</td><td>持续曲线极为平缓（2024 年装机 60.83 GW），典型基荷电源</td></tr>
+            <tr><td>煤电</td><td class="num">4,628</td><td class="num">52.8 / 52.7</td><td>承担基荷主力与中长期腰荷调节</td></tr>
+            <tr><td>常规水电</td><td class="num">3,683</td><td class="num">42.0 / 41.9</td><td>受丰枯季来水影响，兼顾基荷与调节</td></tr>
+            <tr><td>气电</td><td class="num">2,363</td><td class="num">27.0 / 26.9</td><td>呈典型调峰尖峰特征（局部叠加供热平台）</td></tr>
+            <tr><td>风电</td><td class="num">2,127</td><td class="num">24.3 / 24.2</td><td>气象资源主导的波动出力曲线</td></tr>
+            <tr><td>太阳能光伏</td><td class="num">1,211</td><td class="num">13.8 / 13.8</td><td>昼夜周期性强，午间集中出力</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-10-cn-capacity-factors.png" alt="中国2024年分电源平均利用小时数与等效容量因子横向柱状图" loading="lazy">
+        <figcaption>图 10-1：中国 2024 年分电源平均利用小时数与按 8,760 h 折算等效容量因子对比（数据来源：国家能源局、中电联《2024–2025 年度全国电力供需形势分析预测报告》）。</figcaption>
+      </figure>
+
+      <ul>
+        <li><strong>电价持续曲线（Price Duration Curve）</strong>：在山东电力现货市场（2024 年实测），日前电价大部分时段处于煤电边际成本区间（约 250–450 元/MWh），极少数迎峰度夏尖峰时段上冲至 800–1,000 元/MWh 以上，而全年已有 10.93%（日前）至 14.21%（实时）的时段跌破 0 元/MWh（最低触及报价下限 -80 元/MWh 以下，Tang et al., <em>Advances in Applied Energy</em>, 2025），直观呈现出高比例新能源下的「尖峰抬升 + 午间负谷拉长」持续曲线形态。</li>
+      </ul>
+      <p>核心问题在于：<strong>究竟是什么决定了不同发电技术的投资容量分布？这一分布又如何与可变成本、资本成本及容量因子相互关联？</strong></p>
+
+      <h2 id="sec-gen-invest">2. 可调度电源投资优化</h2>
+
+      <h3 id="sec-long-run">长期效率与多情景投资模型</h3>
+      <p>此前讨论的短期均衡仅保证既有资产下的「静态效率」；而<strong>长期（动态）效率</strong>还要求生产性容量的最优投资组合。同样可以证明，在完全竞争且无进出壁垒的条件下，各发电商追逐自身长期利润最大化的分散投资决策，能够达到与系统集中规划完全一致的最优装机结构。</p>
+
+      <p>各类发电技术的经济性与运行特性存在显著权衡：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>能源/原动机类型</th>
+              <th>边际成本</th>
+              <th>资本成本</th>
+              <th>可控性</th>
+              <th>日前可预测性</th>
+              <th>$\text{CO}_2$ 排放</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>燃油（Oil）</td><td>极高</td><td>低</td><td>是</td><td>是</td><td>中</td></tr>
+            <tr><td>燃气开式循环（Gas OCGT）</td><td>高</td><td>低</td><td>是</td><td>是</td><td>中</td></tr>
+            <tr><td>燃气联合循环（Gas CCGT）</td><td>中</td><td>中</td><td>是</td><td>是</td><td>中</td></tr>
+            <tr><td>硬煤（Hard Coal）</td><td>中</td><td>偏低</td><td>是</td><td>是</td><td>高</td></tr>
+            <tr><td>褐煤（Brown Coal）</td><td>低</td><td>中</td><td>部分</td><td>是</td><td>高</td></tr>
+            <tr><td>核电（Nuclear）</td><td>极低</td><td>高</td><td>部分</td><td>是</td><td>零</td></tr>
+            <tr><td>水电大坝（Hydro Dam）</td><td>零</td><td>高</td><td>是</td><td>是</td><td>零</td></tr>
+            <tr><td>风电 / 光伏（Wind / Solar）</td><td>零</td><td>高</td><td>仅下调</td><td>部分</td><td>零</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>由于长期投资必须面对全年多样的负荷与气象情景，我们考虑一组发生概率为 $p_t > 0$（满足 $\sum_t p_t = 1$）的代表性负荷情景 $d_t$。将装机容量 $G_s$ 提升为优化变量，设机组 $s$ 的边际运行成本为 $o_s$（单位：€/MWh），单位容量小时折算资本成本为 $c_s$（单位：€/MW/h），最小化系统<strong>平均每小时总成本</strong>：</p>
+      <div class="math-block">$$
+      \min_{\{g_{s,t}\}, \{G_s\}} \left[\sum_s c_s G_s + \sum_{s,t} p_t o_s g_{s,t}\right]
+      $$</div>
+      <p>约束条件为（将 KKT 乘子按 $p_t$ 缩放以简化后续公式）：</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      \sum_s g_{s,t} &= d_t \quad\leftrightarrow\quad p_t \lambda_t \\
+      -g_{s,t} &\le 0 \quad\leftrightarrow\quad p_t \underline{\mu}_{s,t} \\
+      g_{s,t} - G_s &\le 0 \quad\leftrightarrow\quad p_t \bar{\mu}_{s,t}
+      \end{aligned}
+      $$</div>
+      <p>假设机组按边际成本递增排序 $o_1 \le o_2 \le \dots \le o_S = v$，其中第 $S$ 台虚拟机组代表切负荷（VOLL 为 $v$，且切负荷无需建设成本 $c_S = 0$）。</p>
+
+      <div class="callout info">
+        <div class="callout-title">量纲与折算口径说明</div>
+        <p>本模型目标函数量纲为 €/h（平均每小时系统成本）：其中 $\sum_{s,t} p_t o_s g_{s,t}$ 为小时运行成本期望；$c_s G_s$ 为分摊至每小时的投资成本，即由初始投资 $I_0$、折现率 $r$ 与寿命 $T$ 经年金因子 $a(r,T)$（类似按揭贷款，详见 <a href="es-12-dynamics.html#sub-annuity">第 12 讲年金因子章节</a>）算得年化投资成本 $a(r,T)I_0$（可再加固定运维成本 $B$）后除以 $8,760\ \text{h}$，即 $c_s = \frac{a(r,T)I_0}{8760}$，单位为 $\text{€}\cdot\text{MW}^{-1}\text{h}^{-1}$。若改为优化年均系统总成本，只需令 $c_s G_s$ 直接取年化投资成本，并将权重替换为 $\sum_t w_t = 8,760$。</p>
+      </div>
+
+      <h3 id="sec-kkt-invest">KKT 条件与边际内租金均衡</h3>
+      <p>沿用本课程最小化拉格朗日函数统一约定 $\mathcal{L} = f - \sum \lambda g - \sum \mu h$（其中不等式写作 $h \le 0$，最小化问题对应对偶可行性 $\mu \le 0$），由平稳性与互补松弛性条件，调度变量 $g_{s,t}^*$ 与容量变量 $G_s^*$ 满足：</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      \frac{\partial \mathcal{L}}{\partial g_{s,t}} &= p_t\bigl(o_s - \lambda_t^* + \underline{\mu}_{s,t}^* - \bar{\mu}_{s,t}^*\bigr) = 0 \\
+      \frac{\partial \mathcal{L}}{\partial G_s} &= c_s + \sum_t p_t \bar{\mu}_{s,t}^* = 0
+      \end{aligned}
+      $$</div>
+      <p>其中对偶可行性为 $\underline{\mu}_{s,t}^*, \bar{\mu}_{s,t}^* \le 0$，互补松弛条件为 $\bar{\mu}_{s,t}^*(g_{s,t}^* - G_s^*) = 0$、$\underline{\mu}_{s,t}^* g_{s,t}^* = 0$。<strong>数值代回核验</strong>：当机组满发（$g_{s,t}^* = G_s^*$，故下限乘子 $\underline{\mu}_{s,t}^* = 0$），且设 $o_s = 20\ \text{€/MWh}$、市场电价 $\lambda_t^* = 30\ \text{€/MWh}$，由平稳性解得 $\bar{\mu}_{s,t}^* = o_s - \lambda_t^* = -10 \le 0$；代回平稳性方程得 $20 - 30 + 0 - (-10) = 0$，符号完全自洽。</p>
+
+      <p>对任意给定情景 $t$，调度解与无容量优化时完全一致：设累计容量在 $K_{m-1} < d_t < K_m$（其中 $K_s = \sum_{p=1}^s G_p^*$），则边际机组 $m$ 定价 $\lambda_t^* = o_m$；所有更便宜的机组（$s < m$）满发 $g_{s,t}^* = G_s^*$ 且 $\bar{\mu}_{s,t}^* = o_s - \lambda_t^* \le 0$；更昂贵的机组（$s > m$）停机。</p>
+
+      <p>由于 $\bar{\mu}_{s,t}^*$ 仅在 $\lambda_t^* > o_s$ 时非零，代入容量平稳性条件即得决定最优装机 $G_s^*$ 的核心方程：</p>
+      <div class="math-block">$$
+      c_s = -\sum_t p_t \bar{\mu}_{s,t}^* = \sum_{t \mid \lambda_t^* > o_s} p_t \bigl(\lambda_t^* - o_s\bigr)
+      $$</div>
+      <p>该式表明：<strong>最优发电装机组合满足——每类电源的单位容量固定成本 $c_s$，恰好等于其在短期市场中所获边际内租金的期望值（即电价持续曲线下方、该电源边际成本线 $o_s$ 上方的面积）</strong>。「持续增加装机容量，直至新增单位容量带来的边际利润等于新增容量的成本；超过该容量后，机组从市场赚取的收入将不足以覆盖其投资成本。」</p>
+
+      <p>记累计装机 $K_s = \sum_{p=1}^s G_p^*$，并以 $\theta_s = P(d_t > K_s)$ 表示负荷超过 $K_s$ 的时间比例（即负荷持续曲线上纵坐标 $K_s$ 对应的横坐标），上述面积公式可展开为：</p>
+      <div class="math-block">$$
+      c_s = (v - o_s)\,P(d > K_{S-1}) + \sum_{j=s+1}^{S-1} (o_j - o_s)\,P(K_{j-1} < d \le K_j)
+      $$</div>
+      <p>以 $S = 4$（3 类发电机组加切负荷）为例：对第 3 类机组（调峰机组），仅在切负荷时（$d_t > K_3$，$\lambda_t^* = v$）产生边际内租金，故 $c_3 = (v - o_3)\theta_3$；对第 2 类机组，$c_2 = (v - o_2)\theta_3 + (o_3 - o_2)(\theta_2 - \theta_3)$；对第 1 类基荷机组，$c_1 = (v - o_1)\theta_3 + (o_3 - o_1)(\theta_2 - \theta_3) + (o_2 - o_1)(\theta_1 - \theta_2)$。</p>
+
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-10-duration-rent-areas.png" alt="三类发电机组加切负荷的负荷持续曲线与电价持续曲线边际内租金面积图" loading="lazy">
+        <figcaption>图 10-2：三类发电机组与切负荷情形下，负荷持续曲线（上）与电价持续曲线（下）中基荷机组 1 边际内租金面积 $c_1$ 的几何对应（图源：原讲义第 26 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+      </figure>
+
+      <h3 id="sec-screening">筛选曲线（Screening Curve）与 LCOE</h3>
+      <p>将上述方程组整理为递推形式：</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      c_{S-1} + \theta_{S-1} o_{S-1} &= v\,\theta_{S-1} \\
+      c_s + \theta_s o_s &= c_{s+1} + \theta_s o_{s+1} \qquad (\forall s = 1, \dots, S-2)
+      \end{aligned}
+      $$</div>
+      <p>由第一式可直接解出 $\theta_{S-1}$，再逐层递推解出全部 $\theta_s$。在物理意义上，$\theta_s$ 正是各电源的<strong>最优边界容量因子</strong>（以满功率运行的时间比例）。</p>
+      <p>在以容量因子 $\theta \in [0, 1]$ 为横轴、每兆瓦每小时总成本 $c_s + o_s \theta$（截距为 $c_s$，斜率为 $o_s$）为纵轴的平面上绘制各技术的直线，即构成<strong>筛选曲线（Screening Curve）</strong>：所有处于下包络内侧多边形上方的昂贵技术均被「筛选剔除」，下包络线上的交点 $\theta_s$ 精确划分了各技术的经济适用区间（例如 $[0, \theta_2]$ 区间直接切负荷最省钱，$[\theta_2, \theta_1]$ 区间调峰机组最优，$[\theta_1, 1]$ 区间基荷机组最优）。</p>
+      <p>若将成本 $c_s + o_s \theta$ 除以容量因子 $\theta$，即得到每单位交付电能的成本——<strong>平准化度电成本（Levelised Cost of Electricity, LCOE）</strong>：</p>
+      <div class="math-block">$$
+      \text{LCOE}_s(\theta) = \frac{c_s}{\theta} + o_s
+      $$</div>
+      <p>LCOE 曲线的交点横坐标 $\theta_s$ 与筛选曲线完全相同，但非线性双曲线不如直线直观易读；注意当 $\theta \to 1$（全年满发）时，各技术的平准化度电成本趋近于<strong>固定成本与边际成本之和 $c_s + o_s$</strong>（而非单纯的 $o_s$；例如下节算例中调峰机组 2 在 $\theta \to 1$ 时 $\text{LCOE}_2 \to c_2 + o_2 = 10 + 12 = 22\ \text{€/MWh}$，仅当固定成本 $c_2$ 相对 $o_2$ 极小时才近似接近 $o_2$）。</p>
+      <p><strong>图解法步骤</strong>：在筛选曲线上求得各交点 $\theta_s$ 后，将其垂直投影至下方对齐的负荷持续曲线 $d(\theta)$，即可直接读出各累计装机容量 $K_s = d(\theta_s)$，进而相减得到各类电源的最优装机容量 $G_s^* = K_s - K_{s-1}$。</p>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-10-screening-curve.png" alt="线性总成本筛选曲线与容量因子切换点" loading="lazy">
+          <figcaption>图 10-3：筛选曲线（每 MW 每小时成本 $c_s+o_s\theta$）与经济切换点 $\theta_2,\theta_1$（图源：原讲义第 28 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-10-lcoe-curve.png" alt="平准化度电成本LCOE随容量因子变化的双曲线对比" loading="lazy">
+          <figcaption>图 10-4：平准化度电成本 $\mathrm{LCOE}_s(\theta)=c_s/\theta+o_s$ 与筛选曲线同交点关系（图源：原讲义第 29 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+        </figure>
+      </div>
+
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-10-screening-vs-ldc.png" alt="筛选曲线交点垂直投影至负荷持续曲线求解最优装机容量" loading="lazy">
+        <figcaption>图 10-5：筛选曲线与负荷持续曲线对齐投影图解最优装机容量 $G_p^*$（图源：原讲义第 30 页，Biggar &amp; Hesamzadeh, 2014）。</figcaption>
+      </figure>
+
+      <h3 id="sec-invest-ex">数值算例：两类机组与切负荷</h3>
+      <p>设负荷完全无弹性，负荷持续曲线为 $d(\theta) = 1000 - 1000\theta\ (0 \le \theta \le 1)$。现有两类发电机组及切负荷选项，参数如下表：</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>电源类型</th>
+              <th class="num">边际成本 $o_s$ [€/MWh]</th>
+              <th class="num">固定成本 $c_s$ [€/MW/h]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>机组 1（基荷）</td><td class="num">2</td><td class="num">15</td></tr>
+            <tr><td>机组 2（调峰）</td><td class="num">12</td><td class="num">10</td></tr>
+            <tr><td>切负荷（LS）</td><td class="num">1,012</td><td class="num">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ol>
+        <li><strong>求解切换容量因子 $\theta_1$</strong>（机组 1 与机组 2 成本交点）：
+          <div class="math-block">$$
+          15 + 2\theta_1 = 10 + 12\theta_1 \implies \theta_1 = 0.5
+          $$</div>
+          对应负荷持续曲线取值 $K_1 = G_1^* = d(0.5) = 500\ \text{MW}$。</li>
+        <li><strong>求解切换容量因子 $\theta_2$</strong>（机组 2 与切负荷成本交点）：
+          <div class="math-block">$$
+          10 + 12\theta_2 = 1012\theta_2 \implies \theta_2 = 0.01
+          $$</div>
+          对应累计装机 $K_2 = G_1^* + G_2^* = d(0.01) = 990\ \text{MW}$，故 $G_2^* = 990 - 500 = 490\ \text{MW}$，剩余 $G_{\text{LS}}^* = 10\ \text{MW}$ 的尖峰负荷在全年 1% 的时间里通过切负荷处理最为经济。</li>
+      </ol>
+
+      <h2 id="sec-trans-invest">3. 输电网络投资优化</h2>
+      <p>同样地，「最优输电网络容量应当建设多少」也由长期总成本最小化决定。将各线路输电容量 $F_\ell$ 提升为优化变量，单位容量小时折算投资成本为 $c_\ell$。在多节点仅考虑 KCL（暂忽略 KVL）的网络投资模型中，目标函数与约束为：</p>
+      <div class="math-block">$$
+      \min_{\{g_{i,s,t}\}, \{G_{i,s}\}, \{f_{\ell,t}\}, \{F_\ell\}} \left[\sum_{i,s} c_{i,s} G_{i,s} + \sum_{i,s,t} p_t o_{i,s} g_{i,s,t} + \sum_\ell c_\ell F_\ell\right]
+      $$</div>
+      <p>受限于节点平衡 $\sum_s g_{i,s,t} - \sum_\ell K_{i\ell} f_{\ell,t} = d_{i,t} \leftrightarrow p_t \lambda_{i,t}$、机组上下限及线路潮流上限：</p>
+      <div class="math-block">$$
+      f_{\ell,t} - F_\ell \le 0 \quad\leftrightarrow\quad p_t \bar{\mu}_{\ell,t}, \qquad -f_{\ell,t} - F_\ell \le 0 \quad\leftrightarrow\quad p_t \underline{\mu}_{\ell,t}
+      $$</div>
+      <p>由潮流平稳性条件可知，仅当线路 $\ell$ 发生阻塞时乘子 $\bar{\mu}_{\ell,t}^*$ 或 $\underline{\mu}_{\ell,t}^*$ 才非零，且其绝对值恰好等于线路两端的节点电价差：</p>
+      <div class="math-block">$$
+      \frac{\partial \mathcal{L}}{\partial f_{\ell,t}} = p_t \left(\sum_i K_{i\ell} \lambda_{i,t}^* - \bar{\mu}_{\ell,t}^* + \underline{\mu}_{\ell,t}^*\right) = 0
+      $$</div>
+      <p>再对输电容量 $F_\ell$ 求平稳性条件 $\frac{\partial L}{\partial F_\ell} = 0$，即得最优输电投资准则：</p>
+      <div class="math-block">$$
+      c_\ell = -\sum_t p_t \bigl(\bar{\mu}_{\ell,t}^* + \underline{\mu}_{\ell,t}^*\bigr)
+      $$</div>
+      <p>这与发电容量投资原理完全一致：<strong>持续扩建输电线路容量，直至新增单位输电容量所带来的边际收益（即单位新增容量在阻塞时段产生的额外阻塞租金期望）恰好等于新增单位输电容量的边际投资成本 $c_\ell$</strong>。</p>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="讲次导航">
+          <a class="pager-link pager-prev" href="es-9-complex_markets.html">
+            <span class="pager-label">← 上一讲</span>
+            <span class="pager-title">第 9 讲：复杂电力市场与阻塞管理</span>
+          </a>
+          <a class="pager-link pager-next" href="es-11-renewables.html">
+            <span class="pager-label">下一讲 →</span>
+            <span class="pager-title">第 11 讲：成本回收与高比例可再生能源</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>原著信息：Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin（2025 夏季学期） · Copyright © Tom Brown, 2018–2025（另有署名标注的第三方材料除外） · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>；本中文网页版已做本地化翻译与改编（修订日期：2026 年 12 月 23 日），将通用欧洲案例替换为中国实证数据与文献。</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← 返回课程目录（Energy Systems 2025）</a></span>
+            <span>基于 pies_web 视觉规范构建</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? '浅色模式' : '深色模式';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 8 讲：电力市场基础 — 能源系统（Energy Systems）</title>
+  <meta name="description" content="能源系统第 8 讲：电力市场导论、中国省级现货市场与优先序效应、最优化与 KKT 条件回顾、单一发电商与电力用户行为，以及单节点供需均衡与福利最大化。">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="es-8-electricity_markets.html">
+  <link rel="alternate" hreflang="en" href="en/es-8-electricity_markets.html">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>能源系统（Energy Systems）讲义</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="index.html">课程目录</a>
+        <a class="nav-link active" href="es-8-electricity_markets.html">第 8 讲</a>
+        <a class="lang-switch" href="en/es-8-electricity_markets.html" lang="en" hreflang="en">English</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅主题">切换主题</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="本讲目录">
+      <div class="toc-title">本讲目录</div>
+      <ul class="toc-list">
+        <li><a href="#sec-intro">1. 电力市场导论</a></li>
+        <li><a class="toc-sub" href="#sec-operation">电力部门的经济运行</a></li>
+        <li><a class="toc-sub" href="#sec-baseload-peak">基荷与调峰电厂及价格形成</a></li>
+        <li><a class="toc-sub" href="#sec-merit-order">优先序效应（Merit Order Effect）</a></li>
+        <li><a href="#sec-opt-rev">2. 最优化理论回顾</a></li>
+        <li><a class="toc-sub" href="#sec-kkt">KKT 最优性条件</a></li>
+        <li><a class="toc-sub" href="#sec-kkt-interp">KKT 乘子的经济学解释</a></li>
+        <li><a href="#sec-single-actors">3. 单一发电商与用户视角</a></li>
+        <li><a class="toc-sub" href="#sec-generator">发电商成本函数与最优行为</a></li>
+        <li><a class="toc-sub" href="#sec-consumer">电力用户效用函数与最优行为</a></li>
+        <li><a href="#sec-single-node">4. 单节点供需均衡</a></li>
+        <li><a class="toc-sub" href="#sec-welfare-max">总经济福利最大化与市场出清</a></li>
+        <li><a class="toc-sub" href="#sec-real-examples">现实电力市场实例</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 08</span>
+        <span class="meta-pill">Energy Systems 2025</span>
+        <span class="pies-carrier pies-carrier--elec">电力市场</span>
+      </div>
+
+      <h1>电力市场基础（Electricity Markets）</h1>
+      <p class="lead">
+        本讲系统阐述电力市场运行的核心经济学与最优化原理：从电力商品的实时平衡特性与优先序（Merit Order）出清机制出发，回顾 Karush-Kuhn-Tucker（KKT）最优性条件与影子价格（Shadow Price）的灵敏度含义，分别推导价格接受型发电商与用户的边际决策准则，并证明在完全竞争条件下分散化市场出清等价于社会总经济福利最大化。
+      </p>
+
+      <h2 id="sec-intro">1. 电力市场导论</h2>
+
+      <h3 id="sec-operation">电力部门的经济运行与市场化改革</h3>
+      <p>面对多样化的发电与用电技术，电力系统经济运行需要回答两个核心问题：</p>
+      <ul>
+        <li><strong>短期运行效率</strong>：在既定装机容量下，如何以最高效率调度现有的发电资产与用电负荷？</li>
+        <li><strong>长期投资效率</strong>：在长期尺度上，应如何投资建设发电、储能与电网资产以最大化社会经济福利？</li>
+      </ul>
+      <p>电力市场的运行机制与数学最优化理论密切相关。历史上（以及当今部分国家），电力由垂直一体化（Vertically-Integrated）垄断公用事业公司集中提供，这些公司同时拥有发电厂、输配电网及售电业务，第三方发电商即便被允许接入也难以公平竞争。自 20 世纪 80 年代起，各国陆续推进电力部门自由化改革，将发电环节与输电环节分离（厂网分开），在发电侧引入受监管的市场竞争。</p>
+
+      <p>与其他大宗商品市场相比，电力市场具有以下显著特征：</p>
+      <ul>
+        <li><strong>瞬时功率平衡</strong>：在任意时刻，全网用电功率必须与发电功率严格平衡。当你按下开关点亮一盏灯时，电网中必然有某台发电机组同步增加出力以维持平衡；若功率失衡，电网频率与电压将崩溃并导致大停电（Blackout）。</li>
+        <li><strong>分时段交易机制</strong>：出于电网安全校核与调度可行性考虑，电力无法按「每秒」连续竞价交易，而是基于负荷与风光预测，在实际物理交割前提前按固定时间区块（如每小时 <code>14:00–15:00</code> 或每 15 分钟 <code>14:00–14:15</code>）进行交易。</li>
+        <li><strong>备用与平衡市场</strong>：当实际负荷或可再生能源出力偏离预测值时，系统通过专门的平衡电力市场（Balancing Power Markets）调用备用电源消除偏差。</li>
+      </ul>
+
+      <h3 id="sec-baseload-peak">基荷与调峰电厂及价格形成</h3>
+      <p>典型日电力负荷曲线（Load Profile）在夜间处于低谷，而在日间工业生产与傍晚用电时段达到高峰（中国电力负荷全年呈现显著的冬夏双峰形态）。为经济地满足该负荷曲线，不同成本结构的机组承担不同角色：</p>
+      <ul>
+        <li><strong>基荷电厂（Baseload Plant）</strong>：燃料与运行可变成本极低（如核电、高效大型煤电），全天候持续运行。</li>
+        <li><strong>腰荷电厂（Intermediate Plant）</strong>：可变成本中等（如常规煤电、燃气联合循环），随日内负荷变化深度调峰或调节。</li>
+        <li><strong>调峰电厂（Peaking Plant）</strong>：投资成本低但燃料成本高（如燃气轮机、燃油机组），仅在尖峰负荷时段短时运行以覆盖负荷差额。</li>
+      </ul>
+
+      <p>当发电装机结构固定时，所有机组按边际成本从低到高排列形成供给曲线（即优先序曲线，Merit Order Curve）：风电与光伏（近零边际成本）、核电、煤电、天然气直至燃油机组。当无弹性需求曲线从低负荷右移至高负荷时，市场出清电价（Clearing Price）沿供给阶梯曲线显著跃升。</p>
+
+      <div class="callout info">
+        <div class="callout-title">中国首批转正省级电力现货市场实证观察（2023–2025 年）</div>
+        <p>中国电力现货市场正加速从试运行迈向正式运行：<strong>山西</strong>于 2023 年 12 月在全国率先转入电力现货市场正式运行，<strong>山东、广东、甘肃</strong>于 2024 年相继转入正式运行。各省现货电价实证直观展现了高比例新能源对市场价格形成的深刻影响：</p>
+        <ul>
+          <li><strong>山东高频负电价实证</strong>：山东是最早放开现货负报价（报价下限低至 -80 元/MWh 以下）的省份。据 Tang, Guo, Kirschen &amp; Kang（<em>Advances in Applied Energy</em>, 2025, 17, 100209, DOI: <code>10.1016/j.adapen.2025.100209</code>）及行业统计，2023 年山东日前市场出现负电价 845 h（占比 9%）、实时市场 899 h（占比 10%）（2023 年「五一」假期曾连续出现超 20 h 负电价）；至 2024 年，山东日前与实时负电价时长占比进一步升至 10.93% 与 14.21%，高度集中在春秋季及节假日低负荷叠加正午 11:00–14:00 光伏顶峰时段。</li>
+          <li><strong>南北省份鲜明分化</strong>：<strong>山西</strong>（高比例风光叠加煤电）2024 年日前零电价频率年均达 4.92%，火电频繁深度调峰启停；<strong>甘肃</strong>在风光同频大发且外送受阻时频繁触及地板价；而用电第一大省<strong>广东</strong>因庞大工业负荷与气电、高价煤电边际定价，在夏季高温期实时现货均价多次逼近价格上限（近 1,000 元/MWh），极少出现长时间负电价。</li>
+        </ul>
+      </div>
+
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-8-cn-spot-neg-prices.png" alt="中国首批转正省级电力现货市场负电价与零电价时段占比柱状图（2023至2024年）" loading="lazy">
+        <figcaption>图 8-1：中国首批转正省级电力现货市场负电价与零电价时段占比对比（2023–2024 年）。（数据来源：Tang et al., 2025, <em>Advances in Applied Energy</em> 17, 100209 及行业统计）</figcaption>
+      </figure>
+
+      <h3 id="sec-merit-order">优先序效应（Merit Order Effect）</h3>
+      <p>在固定装机结构下，大规模零边际成本风电与光伏出力的注入会将整条传统供给曲线向右推移。在同等负荷水平下，原本由高成本气电或高煤耗机组定价的时段转而由低成本煤电甚至新能源本身定价，从而大幅拉低市场出清电价——这一现象被称为<strong>优先序效应（Merit Order Effect）</strong>。</p>
+      <p>中国省级现货市场实证研究充分印证了该效应：Zhang, Xu &amp; Yang（<em>Sustainability</em>, 2026, 18(10), 4960, DOI: <code>10.3390/su18104960</code>）与 Wang, Mo, Yang et al.（<em>iScience</em>, 2025, 28, 112958, DOI: <code>10.1016/j.isci.2025.112958</code>）基于山东、山西、广东至 2024 年的现货市场数据及面向 2060 年的情景模拟，证实零边际成本风光出力爆发式增长显著压低了午间及春秋季现货均价，促使多数省份在碳中和转型中呈现<strong>批发电价下行与峰谷价差拉大</strong>的双重特征。</p>
+
+      <div class="callout warning">
+        <div class="callout-title">优先序效应的政策与系统张力</div>
+        <p>优先序效应虽然降低了批发电价，但也带来结构性矛盾：</p>
+        <ul>
+          <li>优先挤压高燃料成本的灵活气电与边际煤电机组运行小时数，而灵活气电与深度调峰煤电恰恰是高比例新能源并网所需的关键调节电源；</li>
+          <li>压缩传统基荷与常规火电机组的运行利润与固定成本回收空间；</li>
+          <li>引发「无风无光时段是否有足够可靠备用电源支撑电力供应」的容量充裕性担忧（推动各国探索容量电价或碳市场等配套机制）。</li>
+        </ul>
+      </div>
+
+      <h2 id="sec-opt-rev">2. 最优化理论回顾</h2>
+
+      <h3 id="sec-kkt">KKT 最优性条件</h3>
+      <p>考虑目标函数 $f : \mathbb{R}^k \to \mathbb{R}$ 的最大化问题（其中决策变量 $x = (x_1, \dots, x_k)$）：</p>
+      <div class="math-block">$$
+      \max_{x} f(x)
+      $$</div>
+      <p>受限于 $\mathbb{R}^k$ 中的等式与不等式约束条件：</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      g_i(x) = c_i &\quad\leftrightarrow\quad \lambda_i \qquad (i = 1, \dots, n) \\
+      h_j(x) \le d_j &\quad\leftrightarrow\quad \mu_j \qquad (j = 1, \dots, m)
+      \end{aligned}
+      $$</div>
+      <p>其中，$\lambda_i$ 与 $\mu_j$ 为对应约束方程引入的 KKT 乘子（KKT Multipliers）。它们衡量了当约束右端项放宽一个微小增量时，最优解目标函数值的变化率，因此也被称为<strong>影子价格（Shadow Prices）</strong>。</p>
+
+      <p>在满足一定正则性条件（Regularity Conditions）下，任意最优解 $(x^*, \mu^*, \lambda^*)$ 必须满足以下四项 Karush-Kuhn-Tucker（KKT）必要条件：</p>
+      <ol>
+        <li><strong>平稳性条件（Stationarity）</strong>：对所有 $l = 1, \dots, k$，
+          <div class="math-block">$$
+          \frac{\partial L}{\partial x_l} = \frac{\partial f}{\partial x_l} - \sum_i \lambda_i^* \frac{\partial g_i}{\partial x_l} - \sum_j \mu_j^* \frac{\partial h_j}{\partial x_l} = 0
+          $$</div>
+        </li>
+        <li><strong>原始可行性（Primal Feasibility）</strong>：
+          <div class="math-block">$$
+          g_i(x^*) = c_i, \qquad h_j(x^*) \le d_j
+          $$</div>
+        </li>
+        <li><strong>对偶可行性（Dual Feasibility）</strong>：
+          <div class="math-block">$$
+          \mu_j^* \ge 0
+          $$</div>
+        </li>
+        <li><strong>互补松弛性（Complementary Slackness）</strong>：
+          <div class="math-block">$$
+          \mu_j^* \bigl(h_j(x^*) - d_j\bigr) = 0
+          $$</div>
+        </li>
+      </ol>
+
+      <h3 id="sec-kkt-interp">KKT 乘子的经济学解释（微扰灵敏度证明）</h3>
+      <p>若将不等式约束右端项微扰 $d_j \to d_j + \varepsilon$，则最优目标值相应变为：</p>
+      <div class="math-block">$$
+      f(x^*) \to f(x^*) + \mu_j^* \varepsilon
+      $$</div>
+      <p>对等式约束微扰 $c_i \to c_i + \varepsilon$ 与乘子 $\lambda_i^*$ 亦同理。下面给出直观推导（不作为考试要求）：定义原问题的拉格朗日函数（Lagrangian）：</p>
+      <div class="math-block">$$
+      L(x, \lambda, \mu) = f(x) - \sum_i \lambda_i \bigl[g_i(x) - c_i\bigr] - \sum_j \mu_j \bigl[h_j(x) - d_j\bigr]
+      $$</div>
+      <p>由最优解 $x^*, \lambda^*, \mu^*$ 处的原始可行性与互补松弛性，可得 $L(x^*, \lambda^*, \mu^*) = f(x^*)$。对于微扰 $d_j \to d_j + \varepsilon$ 后的新问题，其拉格朗日函数为 $L^\varepsilon(x, \lambda, \mu) = L(x, \lambda, \mu) + \mu_j \varepsilon$。设微扰后新最优解为 $y^+ = (x^+, \mu^+, \lambda^+)$，由于微扰 $\varepsilon$ 很小，$y^+$ 邻近于 $y^* = (x^*, \mu^*, \lambda^*)$，对 $L(x^+, \lambda^+, \mu^+)$ 在 $y^*$ 处作一阶泰勒展开：</p>
+      <div class="math-block">$$
+      L(x^+, \lambda^+, \mu^+) \approx L(x^*, \lambda^*, \mu^*) + \sum_l (x_l^+ - x_l^*) \left.\frac{\partial L}{\partial x_l}\right|_{y=y^*} + \sum_i (\lambda_i^+ - \lambda_i^*) \left.\frac{\partial L}{\partial \lambda_i}\right|_{y=y^*} + \sum_j (\mu_j^+ - \mu_j^*) \left.\frac{\partial L}{\partial \mu_j}\right|_{y=y^*}
+      $$</div>
+      <p>由原问题平稳性与原始可行性知 $\left.\frac{\partial L}{\partial x_l}\right|_{y=y^*} = \left.\frac{\partial L}{\partial \lambda_i}\right|_{y=y^*} = 0$；对紧约束 $\left.\frac{\partial L}{\partial \mu_j}\right|_{y=y^*} = 0$，而对非紧约束则有 $\mu_j^* = \mu_j^+ = 0$。因此各项一阶偏导乘积均消去，保留一阶项即得：</p>
+      <div class="math-block">$$
+      f(x^+) = L(x^+, \lambda^+, \mu^+) + \mu_j^+ \varepsilon \approx L(x^*, \lambda^*, \mu^*) + \mu_j^* \varepsilon = f(x^*) + \mu_j^* \varepsilon
+      $$</div>
+
+      <h2 id="sec-single-actors">3. 单一发电商与用户视角</h2>
+      <p>在短期运行分析中，我们假设发电厂与用电设备（工厂、机器等）均已建成，所有容量固定。同时假设所有市场参与者均为<strong>价格接受者（Price Takers）</strong>，即任何个体均无法通过自身产量或消费量操纵市场价格，市场满足完全竞争条件：众多生产者和消费者、商品同质、信息完全透明、无进出壁垒。此时我们关注的是既有资产配置的<strong>短期「静态」效率</strong>（相对于包含最优容量投资的长期「动态」效率）。</p>
+
+      <h3 id="sec-generator">发电商成本函数与最优行为</h3>
+      <p>单个发电商拥有成本函数（供给函数）$C(g)$，单位为 €/h，表示在发电功率为 $g$（单位：MW）时的总运行成本（燃料、运维费用等）。通常发电功率越高总成本越高，即一阶导数为正 $C'(g) > 0$；且对大多数机组而言，成本随出力增加的速率本身也在递增，即 $C''(g) > 0$。</p>
+      <p><strong>算例</strong>：某燃气发电机组的成本函数为：</p>
+      <div class="math-block">$$
+      C(g) = 0.005\, g^2 + 9.3\, g + 120 \quad [\text{€/h}]
+      $$</div>
+      <p>该函数斜率恒正且随 $g$ 增大而变陡；曲线在零出力处不经过原点（$C(0) = 120\ \text{€/h}$），该常数项反映的是机组处于并网运行状态时每小时持续发生的<strong>空载成本（No-load Cost）</strong>（注意区分：<strong>启动成本 Start-up Cost</strong> 是在机组每次从停机冷态/温态启动时按启停次数计费的一次性费用，而非逐小时常数项）。</p>
+
+      <p>设市场电价为 $\lambda$（单位：€/MWh）。作为价格接受者，发电商选择发电功率 $g$ 以最大化其短期运行利润：</p>
+      <div class="math-block">$$
+      \max_g \bigl[\lambda g - C(g)\bigr]
+      $$</div>
+      <p>由 KKT 平稳性条件 $\frac{\partial L}{\partial g} = \lambda - \frac{\mathrm{d}C}{\mathrm{d}g}(g^*) = 0$，得最优发电条件：</p>
+      <div class="math-block">$$
+      C'(g^*) \equiv \frac{\mathrm{d}C}{\mathrm{d}g}(g^*) = \lambda
+      $$</div>
+      <p>量纲检验：$\frac{\mathrm{d}C}{\mathrm{d}g}$ 的单位为 $\frac{\text{€/h}}{\text{MW}} = \text{€/MWh}$，与电价 $\lambda$ 一致。发电商会持续增加出力，直至再增加 1 MW 出力出现边际亏损为止。上述算例的边际成本函数（Marginal Cost Function）为 $C'(g) = 0.01\, g + 9.3$。</p>
+
+      <p>在边际成本曲线图上，曲线下方与 $[0, g^*]$ 围成的面积为<strong>总可变成本</strong> $\int_0^{g^*} C'(g)\,\mathrm{d}g = C(g^*) - C(0)$；而电价线 $\lambda$ 下方、边际成本曲线 $C'(g)$ 上方之间的面积等于：</p>
+      <div class="math-block">$$
+      \int_0^{g^*} \bigl(\lambda - C'(g)\bigr)\,\mathrm{d}g = \lambda g^* - \bigl(C(g^*) - C(0)\bigr) = \lambda g^* - C(g^*) + 120
+      $$</div>
+      <p>该面积称为<strong>边际贡献（Contribution Margin）</strong>（亦称准租金），用于覆盖机组的空载成本、启动成本及固定投资成本。当存在非零空载成本 $C(0) = 120\ \text{€/h}$ 时，<strong>实际短期净利润必须从边际贡献面积中扣除空载成本</strong>。例如在 $g^* = 100\ \text{MW}$、$\lambda = C'(100) = 10.3\ \text{€/MWh}$ 处，边际成本曲线上方与电价线之间的三角形面积为 $\frac{1}{2} \times (10.3 - 9.3) \times 100 = 50\ \text{€/h}$，但扣除空载成本 $120\ \text{€/h}$ 后，机组实际短期净利润为 $50 - 120 = -70\ \text{€/h}$。</p>
+
+      <p><strong>发电容量约束与稀缺租金</strong>：现实中机组出力常受限于其装机容量 $G$，在价格起作用前先触及容量上限：</p>
+      <div class="math-block">$$
+      h(g) = g \le G \quad\leftrightarrow\quad \mu
+      $$</div>
+      <p>此时 KKT 平稳性条件修正为 $\lambda - C'(g^*) - \mu^* = 0$，故约束的影子价格为：</p>
+      <div class="math-block">$$
+      \mu^* = \lambda - C'(g^*)
+      $$</div>
+      <p>当容量约束紧束（例如取 $G = 250\ \text{MW}$，使得 $g^* = G = 250\ \text{MW}$）时，$\mu^*$ 度量了增加单位装机容量 $G$ 对目标函数的边际收益，在电力市场中称为<strong>边际内租金（Inframarginal Rent）</strong>，即市场电价 $\lambda$ 与机组边际成本 $C'(g^*)$ 之差。</p>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-8-generator-surplus.png" alt="无容量限制下发电商边际成本曲线与净发电盈余面积图" loading="lazy">
+          <figcaption>图 8-2：无容量限制时的净发电盈余（边际贡献）与可变成本（图源：原讲义第 22 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="assets/figures/es-8-inframarginal-rent.png" alt="受限于最大容量G=250 MW时的边际内租金示意图" loading="lazy">
+          <figcaption>图 8-3：发电容量紧束（$g^*=G=250\ \text{MW}$）时的边际内租金 $\mu^*=\lambda-C'(g^*)$（图源：原讲义第 24 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+        </figure>
+      </div>
+
+      <h3 id="sec-consumer">电力用户效用函数与最优行为</h3>
+      <p>对于消费功率为 $d$（单位：MW）的电力用户，其效用函数或价值函数 $U(d)$（单位：€/h）衡量了用电所带来的经济收益（例如制造业企业利用电力生产商品所获利润）。通常用电量越大总效用越高，即 $U'(d) > 0$；同时遵循边际效用递减规律，即 $U''(d) < 0$。</p>
+      <p><strong>算例</strong>：某工业零部件制造商的电力效用函数为（在 $d \in [0, 20]\ \text{MW}$ 区间内单调递增且上凸）：</p>
+      <div class="math-block">$$
+      U(d) = 0.0667\, d^3 - 8\, d^2 + 300\, d \quad [\text{€/h}]
+      $$</div>
+      <p>面对给定市场电价 $\lambda$（€/MWh），价格接受型用户调整用电功率 $d$ 以最大化其净消费者盈余：</p>
+      <div class="math-block">$$
+      \max_d \bigl[U(d) - \lambda d\bigr]
+      $$</div>
+      <p>由 KKT 平稳性条件得最优消费条件：</p>
+      <div class="math-block">$$
+      U'(d^*) \equiv \frac{\mathrm{d}U}{\mathrm{d}d}(d^*) = \lambda
+      $$</div>
+      <p>即用户不断增加用电量，直至新增用电不再产生净收益。$U'(d)$ 称为<strong>反需求曲线（Inverse Demand Curve）</strong>或<strong>边际效用曲线</strong>，表明用户在每一用电水平下愿意支付的最高电价。上例的反需求函数为 $U'(d) = 0.2\, d^2 - 16\, d + 300$；将横纵坐标轴对调即可得到以电价为自变量的需求函数 $D(\lambda) = -\sqrt{(\lambda + 20)/0.2} + 40$（满足 $D(U'(d)) = d$）。</p>
+
+      <p>在反需求曲线图上，曲线下方面积为<strong>总消费者盈余（Gross Consumer Surplus）</strong>（即 $U(d^*)$）；而反需求曲线下方、市场电价 $\lambda$ 上方之间的面积为<strong>净消费者盈余（Net Consumer Surplus）</strong>，即 $U(d^*) - \lambda d^*$。若用户用电功率受设备容量上限 $d \le D \leftrightarrow \mu$ 限制（例如 $d^* = D = 10\ \text{MW}$），则由 KKT 条件得影子价格 $\mu^* = U'(d^*) - \lambda$，反映放宽用电设备容量限制的边际价值。</p>
+
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-8-consumer-surplus.png" alt="电力用户反需求曲线与净消费者盈余面积示意图" loading="lazy">
+        <figcaption>图 8-4：反需求曲线（边际效用）下方、市场电价上方的净消费者盈余（图源：原讲义第 31 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+      </figure>
+
+      <div class="callout tip">
+        <div class="callout-title">需求侧的时间转移与空间迁移（中国实践）</div>
+        <ul>
+          <li><strong>跨时间转移（Time-shifting）</strong>：用户不仅可调节瞬时用电量，还能响应电价信号将负荷在时间上平移。在中国，工商业<strong>分时电价（峰谷平与午间深谷电价）</strong>、蓄热式电采暖及工业错峰生产广泛应用——在山东、浙江、广东等省，工商业用户通过在午间光伏低谷或负电价时段集中排产、蓄冷蓄热或独立储能充电实现显著降本。</li>
+          <li><strong>跨空间迁移（Location-shifting）</strong>：电敏型高耗能产业会向低电价、稳定供电地区集聚（例如电解铝每吨耗电约 15 MWh，电价直接决定产业竞争力）。中国形成了两大国家级空间再平衡实践：其一为<strong>电解铝产业「西迁向绿」</strong>，中国原铝产量占全球一半以上，近年来产能大规模从山东、河南等东部煤电高电价区向<strong>云南（「绿色铝谷」，依托水电）</strong>、<strong>新疆</strong>与<strong>内蒙古</strong>（依托低价煤电及「沙戈荒」绿电）转移；其二为<strong>「东数西算」工程</strong>，将数据中心算力负荷引导至内蒙古、甘肃、宁夏、贵州等西部低价绿电与特高压送端枢纽，实现「以网代运、就地消纳绿电」。</li>
+        </ul>
+      </div>
+
+      <h2 id="sec-single-node">4. 单节点供需均衡</h2>
+
+      <h3 id="sec-welfare-max">总经济福利最大化与市场出清</h3>
+      <p>将单一发电商与单一用户推广至包含多个用户 $b$（消费量 $d_b$，效用函数 $U_b(d_b)$）和多个发电商 $s$（发电量 $g_s$，成本函数 $C_s(g_s)$）的单节点市场。将个体边际成本曲线与边际效用曲线分别横向加总，形成市场总供给曲线与总需求曲线，二者交点即确定了市场出清电量与出清电价 $\lambda^*$。</p>
+      <p>以下线性供需数值算例（总供给边际成本 $C'(q) = 0.1\,q$ €/MWh，总需求边际效用 $U'(q) = 10 - 0.1\,q$ €/MWh）直观展示了在 $q^* = 50\ \text{MW}$、$\lambda^* = 5\ \text{€/MWh}$ 处实现市场出清与福利最大化：</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">交易功率 $q$ [MW]</th>
+              <th class="num">聚合边际发电成本 $C'(q)$ [€/MWh]</th>
+              <th class="num">聚合边际消费效用 $U'(q)$ [€/MWh]</th>
+              <th>市场状态与边际净收益（€/MWh）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="num">20</td><td class="num">2.0</td><td class="num">8.0</td><td>$U' > C'$，边际净收益 $6.0\ \text{€/MWh}$（注：若对离散 $1\ \text{MW} \times 1\ \text{h}$ 增量积分，实际净增福利为 $5.9\ \text{€}$）</td></tr>
+            <tr><td class="num">40</td><td class="num">4.0</td><td class="num">6.0</td><td>$U' > C'$，边际净收益 $2.0\ \text{€/MWh}$（注：若对离散 $1\ \text{MW} \times 1\ \text{h}$ 增量积分，实际净增福利为 $1.9\ \text{€}$）</td></tr>
+            <tr><td class="num"><strong>50</strong></td><td class="num"><strong>5.0</strong></td><td class="num"><strong>5.0</strong></td><td><strong>市场出清点（$\lambda^* = 5\ \text{€/MWh}$，生产者盈余 125 €/h + 消费者盈余 125 €/h = 250 €/h）</strong></td></tr>
+            <tr><td class="num">60</td><td class="num">6.0</td><td class="num">4.0</td><td>$C' > U'$，超额发电导致边际净损失 $2.0\ \text{€/MWh}$</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="lecture-figure">
+        <img src="assets/figures/es-8-market-clearing.png" alt="单节点聚合边际成本与聚合边际效用曲线在5欧元每兆瓦时处市场出清示意图" loading="lazy">
+        <figcaption>图 8-5：单节点聚合供给与需求曲线在 $\lambda^* = 5\ \text{€/MWh}$ 处出清与社会总盈余几何分解（图源：原讲义第 36 页，Tom Brown / TU Berlin，CC BY 4.0）。</figcaption>
+      </figure>
+
+      <p>从社会计划者角度，我们求解总经济福利（所有消费者净盈余与生产者净盈余之和）最大化问题：</p>
+      <div class="math-block">$$
+      \max_{\{d_b\}, \{g_s\}} \left[\sum_b U_b(d_b) - \sum_s C_s(g_s)\right]
+      $$</div>
+      <p>受限于供需平衡约束（以及机组容量等其他约束）：</p>
+      <div class="math-block">$$
+      g(\{d_b\}, \{g_s\}) = \sum_b d_b - \sum_s g_s = 0 \quad\leftrightarrow\quad \lambda
+      $$</div>
+      <p>其中平衡约束的影子价格 $\lambda$ 即为市场电价，表示全网额外增加 1 MW 负荷所需的边际供电成本。对优化变量 $\{x\} = \{d_b\} \cup \{g_s\}$ 应用 KKT 平稳性条件：</p>
+      <div class="math-block">$$
+      \begin{aligned}
+      0 &= \frac{\partial f}{\partial d_b} - \lambda^* \frac{\partial g}{\partial d_b} = U_b'(d_b^*) - \lambda^* = 0 \\
+      0 &= \frac{\partial f}{\partial g_s} - \lambda^* \frac{\partial g}{\partial g_s} = -C_s'(g_s^*) + \lambda^* = 0
+      \end{aligned}
+      $$</div>
+      <p>由此得到微观经济学的核心结论（福利经济学第一基本定理在电力市场中的体现）：</p>
+      <div class="math-block">$$
+      U_b'(d_b^*) = \lambda^*, \qquad C_s'(g_s^*) = \lambda^*
+      $$</div>
+
+      <div class="callout info">
+        <div class="callout-title">核心定理：分散化市场为何能够实现社会福利最大化</div>
+        <p>只要满足完全竞争条件（存在大量发电商与用户且均为价格接受者、电能同质、信息完全透明、无进出壁垒），且市场电价等于全网供需平衡约束的影子价格 $\lambda^*$，则各发电商追求自身利润最大化的分散决策与各用户追求自身效用最大化的分散决策，将自动收敛至社会总经济福利最大化的最优生产与消费组合。（若存在紧束的不等式约束如机组容量上限，上述方程将相应附加正的乘子项 $\mu_i^* > 0$。）</p>
+      </div>
+
+      <h3 id="sec-real-examples">现实电力市场交易与信息披露平台</h3>
+      <ul>
+        <li><strong>中国多层次电力交易体系</strong>：<strong>北京电力交易中心</strong>负责国家电网经营区省间中长期与省间现货交易，<strong>广州电力交易中心</strong>运营南方区域电力市场；同时，<strong>山东、山西、广东、甘肃等省级电力交易中心</strong>通过信息披露平台向市场主体发布日前与实时现货出清电价、负荷预测、新能源出力预测及阻塞断面信息。</li>
+        <li><strong>国际开放教学数据源</strong>：<a href="https://energy-charts.de" target="_blank" rel="noopener">energy-charts.de</a>（逐时负荷与分电源出力）与欧洲电力交易所 <a href="https://www.epexspot.com" target="_blank" rel="noopener">epexspot.com</a>（日前拍卖逐时供需报价曲线）因提供完全公开的逐时开源下载接口，仍适合作为课程定量编程练习的公开数据源（注：现实中大量电量亦通过中长期或场外双边合约 OTC 成交，交易所现货报价曲线仅部分映射全系统优先序曲线）。</li>
+      </ul>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="讲次导航">
+          <a class="pager-link pager-prev" href="es-7-optimisation.html">
+            <span class="pager-label">← 上一讲</span>
+            <span class="pager-title">第 7 讲：能源系统优化方法</span>
+          </a>
+          <a class="pager-link pager-next" href="es-9-complex_markets.html">
+            <span class="pager-label">下一讲 →</span>
+            <span class="pager-title">第 9 讲：复杂电力市场与阻塞管理</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>原著信息：Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin（2025 夏季学期） · Copyright © Tom Brown, 2018–2025（另有署名标注的第三方材料除外） · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>；本中文网页版已做本地化翻译与改编（修订日期：2026 年 12 月 23 日），将通用欧洲案例替换为中国实证数据与文献。</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← 返回课程目录（Energy Systems 2025）</a></span>
+            <span>基于 pies_web 视觉规范构建</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? '浅色模式' : '深色模式';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

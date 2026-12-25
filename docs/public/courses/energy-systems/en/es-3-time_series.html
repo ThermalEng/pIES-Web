@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lecture 3: Electricity Time Series — Energy Systems 2025</title>
+  <meta name="description" content="TU Berlin Energy Systems 2025 Lecture 3 (China-localized English edition): China's dual-peak load profiles, duration curves, Fourier spectra, 2025 China power mix, 1979–2015 wind inter-annual variability, and 2024–2025 VRE curtailment.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="../es-3-time_series.html">
+  <link rel="alternate" hreflang="en" href="es-3-time_series.html">
+  <script defer src="../vendor/katex/katex.min.js"></script>
+  <script defer src="../vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>Energy Systems Lecture Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a class="nav-link" href="index.html">Course Index</a>
+        <a class="nav-link" href="pies-cases-guide.html">pIES Cases &amp; Comparison</a>
+        <a class="lang-switch" href="../es-3-time_series.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">Dark Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Lecture Contents">
+      <div class="toc-title">Contents</div>
+      <ul class="toc-list">
+        <li><a href="#sec-consumption">1. Electricity Consumption</a></li>
+        <li><a class="toc-sub" href="#sec-load-stats">Aggregation, Duration Curve &amp; PDF</a></li>
+        <li><a class="toc-sub" href="#sec-fourier">Fourier Transform &amp; Spectrum</a></li>
+        <li><a href="#sec-generation">2. Electricity Generation &amp; China's Power Mix</a></li>
+        <li><a href="#sec-vre">3. Variable Renewable Energy (VRE)</a></li>
+        <li><a class="toc-sub" href="#sec-solar-ts">Solar Time Series &amp; Geometry</a></li>
+        <li><a class="toc-sub" href="#sec-wind-ts">Wind Time Series, Weibull &amp; Inter-Annual Variability</a></li>
+        <li><a href="#sec-balancing">4. Mismatch &amp; High-VRE Integration</a></li>
+        <li><a class="toc-sub" href="#sec-mismatch">Residual Load Mismatch &amp; China Curtailment</a></li>
+        <li><a class="toc-sub" href="#sec-solutions">Four Core Flexibility Solutions</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 03</span>
+        <span class="meta-pill">TU Berlin · SoSe 2025</span>
+        <span class="pies-carrier pies-carrier--elec">Electricity</span>
+      </div>
+
+      <h1>Lecture 3: Electricity Time Series</h1>
+      <p class="lead">
+        Planning and operating high-renewable power systems requires quantitative analysis of demand and weather-driven generation time series. This lecture covers statistical load aggregation, duration curves, probability density functions, and Fourier spectra; examines China's 2025 power capacity and generation mix; derives PV and wind time series (including 1979–2015 Chinese wind inter-annual trends); and quantifies supply–demand mismatch using 2024–2025 Chinese curtailment data.
+      </p>
+
+      <h2 id="sec-consumption">1. Electricity Consumption</h2>
+      <p>
+        Electricity is a versatile, high-exergy energy carrier serving lighting, mechanical work, heating, cooling, electronics, and industrial electrochemistry. Individual consumers switch loads discretely, but aggregating millions of consumers smooths out stochastic spikes into regular national load curves.
+      </p>
+      <p>
+        In China, 2024 electricity consumption reached <strong><code>9,852.1 TWh</code></strong> (primary industry <code>135.7 TWh</code>, secondary industry <code>6,387.4 TWh</code> or <code>64.8%</code>, tertiary industry <code>1,834.8 TWh</code>, residential <code>1,494.2 TWh</code>, NEA). Unlike Germany's single winter evening peak, China's national and provincial load curves display a distinct <strong>summer-and-winter dual-peak pattern</strong> (driven by summer cooling and winter heating) and a deep <strong>Spring Festival holiday trough</strong>.
+      </p>
+
+      <h3 id="sec-load-stats">Aggregation, Duration Curve &amp; PDF</h3>
+      <ul>
+        <li><strong>Load Duration Curve</strong>: Ordering all <code>8,760 h</code> hourly load values from highest to lowest against percentage of time (<code>0–100%</code>) to distinguish baseload, mid-merit, and peaking demand.</li>
+        <li><strong>Probability Density Function (PDF)</strong>: Satisfies $\int \text{pdf}(x)\,dx = 1$, showing the statistical distribution of load levels.</li>
+      </ul>
+
+      <h3 id="sec-fourier">Fourier Transform &amp; Spectrum</h3>
+      <p>
+        A periodic, continuous complex signal $f(t): [0, T] \to \mathbb{C}$ over period $T$ (one year) can be decomposed in frequency space via the <strong>Fourier transform/series</strong>:
+      </p>
+      <div class="math-block">
+        $$f(t) = \sum_{n=-\infty}^{n=\infty} a_n e^{-\frac{i 2\pi n t}{T}}, \qquad a_n = \frac{1}{T} \int_0^T dt \left[ f(t) e^{\frac{i 2\pi n t}{T}} \right]$$
+      </div>
+      <p>
+        For real-valued $f: [0, T] \to \mathbb{R}$, $a_{-n} = a_n^*$; discrete signals $f_n$ use the Fast Fourier Transform (FFT). Applying Euler's formula $e^{i\theta} = \cos\theta + i\sin\theta$ and orthogonality over $[0, T]$ recovers $a_n$ directly. Load spectra highlight <strong>annual/semi-annual</strong> ($1\ \text{a}^{-1}$, $2\ \text{a}^{-1}$), <strong>weekly</strong> ($52\ \text{a}^{-1}$), and <strong>daily</strong> ($365\ \text{a}^{-1}$) peaks.
+      </p>
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-3-fourier-decomposition.png" alt="Schematic of Fourier decomposition breaking a periodic signal into sine waves of different frequencies" loading="lazy">
+          <figcaption>Figure 3-1: Fourier analysis decomposes a periodic signal into a sum of simple sine waves (Source: original slide 9, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-3-fourier-approximations.png" alt="Fourier series approximations of square, sawtooth, triangle, and semicircle waves" loading="lazy">
+          <figcaption>Figure 3-2: Fourier approximations of classic periodic waveforms using increasing harmonics (Source: original slide 10, MathWorld).</figcaption>
+        </figure>
+      </div>
+
+      <h2 id="sec-generation">2. Electricity Generation &amp; China's Power Mix</h2>
+      <p>
+        Except for solar PV and batteries, most generators convert primary energy to electricity via rotational kinetic energy and electromagnetic induction in an AC generator (typical ratings: rooftop PV <code>15 kW</code>, wind turbines <code>3–16 MW</code>, thermal/nuclear units <code>~1 GW</code>). China's 2025 full-caliber power mix (NBS <em>2025 Statistical Communiqué</em>):
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Source (China 2025 Full-Caliber)</th>
+              <th class="num">Capacity [GW]</th>
+              <th class="num">Cap. Share [%]</th>
+              <th class="num">Generation [TWh]</th>
+              <th class="num">Gen. Share [%]</th>
+              <th class="num">YoY Gen. [%]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Thermal (coal, gas, biomass, etc.)</td>
+              <td class="num">1,539.04</td>
+              <td class="num">39.55</td>
+              <td class="num">6,327.15</td>
+              <td class="num">59.83</td>
+              <td class="num">-0.7</td>
+            </tr>
+            <tr>
+              <td>Hydro (incl. pumped hydro)</td>
+              <td class="num">448.02</td>
+              <td class="num">11.51</td>
+              <td class="num">1,461.67</td>
+              <td class="num">13.82</td>
+              <td class="num">+2.5</td>
+            </tr>
+            <tr>
+              <td>Solar PV</td>
+              <td class="num">1,201.73</td>
+              <td class="num">30.88</td>
+              <td class="num">1,173.24</td>
+              <td class="num">11.09</td>
+              <td class="num">+39.8</td>
+            </tr>
+            <tr>
+              <td>Grid-connected wind</td>
+              <td class="num">640.01</td>
+              <td class="num">16.45</td>
+              <td class="num">1,127.92</td>
+              <td class="num">10.67</td>
+              <td class="num">+13.1</td>
+            </tr>
+            <tr>
+              <td>Nuclear</td>
+              <td class="num">62.48</td>
+              <td class="num">1.61</td>
+              <td class="num">485.23</td>
+              <td class="num">4.59</td>
+              <td class="num">+7.6</td>
+            </tr>
+            <tr>
+              <td><strong>National Total (NBS Official)*</strong></td>
+              <td class="num"><strong>3,891.34</strong></td>
+              <td class="num"><strong>100.0</strong></td>
+              <td class="num"><strong>10,575.25</strong></td>
+              <td class="num"><strong>100.0</strong></td>
+              <td class="num"><strong>+4.8</strong></td>
+            </tr>
+            <tr>
+              <td>Subtotal: Clean Energy (Hydro+Nuc+Wind+PV)*</td>
+              <td class="num">2,352.24</td>
+              <td class="num">60.45</td>
+              <td class="num">4,248.06 / 4,248.10</td>
+              <td class="num">40.17</td>
+              <td class="num">+14.4</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <small>* Note: Totals reflect NBS <em>2025 Statistical Communiqué</em> official figures. The 5 listed capacity rows sum to <code>3,891.28 GW</code> vs. <code>3,891.34 GW</code> official total (<code>0.06 GW</code> from unlisted sources/rounding); the 4 clean-energy generation rows sum to <code>4,248.06 TWh</code> vs. <code>4,248.10 TWh</code> published clean subtotal.</small>
+      </p>
+
+      <div class="callout info">
+        <div class="callout-title">Key Takeaway: Capacity Share ≠ Generation Share</div>
+        <p>By end-2025, combined wind and solar reached <strong><code>47.33%</code></strong> of China's installed capacity (<code>1,841.74 GW</code>, surpassing thermal), yet generated <code>21.76%</code> of electricity (<code>2,301.16 TWh</code>) due to lower capacity factors, while thermal (<code>39.55%</code> capacity) produced <code>59.83%</code> of electricity.</p>
+      </div>
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="../assets/figures/en/es-3-cn-power-mix-2025.png" alt="Grouped bar chart comparing 2025 China installed capacity share versus generation share by source" loading="lazy">
+          <figcaption>Figure 3-3: 2025 China power mix—capacity share vs. generation share (Source: NBS 2025 Statistical Communiqué).</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-3-thermal-generator.png" alt="Diagram of a coal-fired thermal power plant converting heat to rotational kinetic energy and AC electricity" loading="lazy">
+          <figcaption>Figure 3-4: Rotational kinetic energy and electromagnetic induction in a thermal AC power station (Source: original slide 17, Wikipedia).</figcaption>
+        </figure>
+      </div>
+
+      <h2 id="sec-vre">3. Variable Renewable Energy (VRE)</h2>
+
+      <h3 id="sec-solar-ts">Solar Time Series &amp; Geometry</h3>
+      <p>
+        Solar feed-in drops to zero every night and rarely reaches <code>1.0 p.u.</code> at national scale. Time series are derived from horizontal solar irradiation (<code>W/m<sup>2</sup></code>) projected onto tilted panel geometry, adjusted for ambient temperature and conversion losses (using tools like <code>atlite</code>, <code>model.energy</code>, and <code>renewables.ninja</code>). Weekly averages peak in summer, duration curves show zero output for over half the year, and Fourier spectra are concentrated at seasonal ($1\ \text{a}^{-1}$) and daily ($365\ \text{a}^{-1}$) frequencies.
+      </p>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-3-solar-geometry.png" alt="Geometric projection of solar height and azimuth onto a tilted photovoltaic panel" loading="lazy">
+        <figcaption>Figure 3-5: Geometric conversion of horizontal solar irradiation to a tilted PV surface (Source: original slide 22, Volker Quaschning).</figcaption>
+      </figure>
+
+      <h3 id="sec-wind-ts">Wind Time Series, Weibull &amp; Inter-Annual Variability</h3>
+      <p>
+        Wind time series convert hub-height (<code>60–100 m</code>) wind speeds (<code>m/s</code>) via turbine power curves: although kinetic power scales as $v^3$, turbines cap at rated power and cut out at high speeds. Wind speeds follow a <strong>Weibull distribution</strong>, with most energy generated between <code>5–15 m/s</code>.
+      </p>
+      <ul>
+        <li><strong>Synoptic scale &amp; Rossby waves</strong>: Weekly wind averages peak in winter with <code>2–3 week</code> synoptic oscillations driven by giant meanders in high-altitude winds known as atmospheric <strong>Rossby waves</strong>.</li>
+        <li><strong>China Wind Inter-Annual Variability</strong>: <strong>Sherman, Chen &amp; McElroy (<em>Scientific Reports</em>, 2017, DOI: <code>10.1038/s41598-017-16073-2</code>)</strong> analysed 37 years (1979–2015) of <code>50 km × 50 km</code> hourly reanalysis data over China and found strong inter-annual/decadal swings modulated by PDO, AO, and Siberian High warming—with long-term declines of <strong><code>15 ± 7%</code></strong> in western Inner Mongolia and <strong><code>17 ± 8%</code></strong> in northern Gansu, underscoring why multi-year weather datasets are vital for planning.</li>
+      </ul>
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-3-wind-power-curve.png" alt="Typical wind turbine power curve showing cubic ramp, rated plateau, and cut-out wind speed" loading="lazy">
+          <figcaption>Figure 3-6: Typical wind turbine power curve vs. hub-height wind speed (Source: original slide 28, Wikipedia).</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <img src="../assets/figures/es-3-weibull-distribution.png" alt="Weibull wind speed frequency distribution and resulting wind energy output distribution" loading="lazy">
+          <figcaption>Figure 3-7: Weibull wind speed frequency (red) vs. energy output distribution (blue, 5–15 m/s) (Source: original slide 29, Wikipedia).</figcaption>
+        </figure>
+      </div>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-3-rossby-waves.png" alt="Diagram of atmospheric Rossby waves A through E in the polar jet stream" loading="lazy">
+        <figcaption>Figure 3-8: Atmospheric Rossby waves driving 2–3 week synoptic weather variations (Source: original slide 34, Stuart et al., 2019).</figcaption>
+      </figure>
+
+      <h2 id="sec-balancing">4. Mismatch &amp; High-VRE Integration</h2>
+
+      <h3 id="sec-mismatch">Residual Load Mismatch &amp; China Curtailment</h3>
+      <p>
+        Given load $\{d_t\}$, wind availability $\{w_t\} \in [0, 1]$, solar availability $\{s_t\} \in [0, 1]$, and installed capacities $W, S$, the <strong>residual load / mismatch</strong> is:
+      </p>
+      <div class="math-block">
+        $$m_t = d_t - W w_t - S s_t$$
+      </div>
+      <div class="callout warning">
+        <div class="callout-title">Zero Average Mismatch ≠ Hourly Balance</div>
+        <p>Even when annual averages balance ($\langle m_t \rangle = 0$), electricity demand must be met in every hour:</p>
+        <ul>
+          <li>When $m_t &gt; 0$ (unmet demand), dispatchable <strong>backup generation</strong> is required;</li>
+          <li>When $m_t &lt; 0$ (oversupply), excess renewables must be <strong>curtailed (spilled)</strong>.</li>
+        </ul>
+      </div>
+      <p>
+        In China, rapid VRE expansion to &gt;1,841 GW has heightened spatial–temporal mismatch (National New Energy Consumption Monitoring and Early Warning Center):
+      </p>
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">2024 China Wind / PV Curtailment</div>
+          <div class="pies-kpi-value">4.1% / 3.2%</div>
+          <div class="pies-kpi-sub">National utilization rates: 95.9% wind, 96.8% solar PV</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">2025 China Wind / PV Curtailment</div>
+          <div class="pies-kpi-value">5.7% / 5.2%</div>
+          <div class="pies-kpi-sub">Utilization dipped to 94.3% / 94.8% as VRE passed 1,841 GW</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">2025 Western PV Curtailment</div>
+          <div class="pies-kpi-value">13.7%–35.1%</div>
+          <div class="pies-kpi-sub">Tibet 35.1%, Qinghai 16.6%, Xinjiang 13.7%</div>
+        </div>
+      </div>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/en/es-3-cn-curtailment-2024-2025.png" alt="Horizontal bar chart of 2024–2025 China national and western provincial VRE curtailment rates" loading="lazy">
+        <figcaption>Figure 3-9: 2024–2025 China national and western provincial VRE curtailment rates (Source: National New Energy Consumption Monitoring Center).</figcaption>
+      </figure>
+
+      <h3 id="sec-solutions">Four Core Flexibility Solutions</h3>
+      <ol>
+        <li><strong>Spatial smoothing</strong> across continental/national grids (e.g., China's UHV network);</li>
+        <li><strong>Electricity storage</strong> (pumped hydro, LFP batteries, hydrogen) to shift energy in time;</li>
+        <li><strong>Demand-side management (DSM)</strong> to shift flexible loads to renewable-rich hours;</li>
+        <li><strong>Sector coupling</strong> with heating, transport, and industry (EVs, thermal storage, Power-to-Gas).</li>
+      </ol>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="Lecture Navigation">
+          <a class="pager-link pager-prev" href="es-2-energy_balances.html">
+            <span class="pager-label">Previous Lecture</span>
+            <span class="pager-title">Lecture 2: Energy Balances</span>
+          </a>
+          <a class="pager-link pager-next" href="es-4-networks.html">
+            <span class="pager-label">Next Lecture</span>
+            <span class="pager-title">Lecture 4: Networks Introduction</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>Original Course: Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin (Summer Semester 2025) · Copyright © Tom Brown, 2018–2024, unless otherwise attributed · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>; localized and adapted with verified Chinese empirical data and literature (Edition Date: Dec 23, 2026).</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← Back to Course Index (Energy Systems 2025)</a></span>
+            <span>Built on pies_web Design System · Local <a href="../vendor/katex/LICENSE">KaTeX 0.16.11 (MIT)</a></span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5 项 pIES 实跑案例配置指南与 PyPSA 三方对比 — 能源系统建模与分析</title>
+  <meta name="description" content="详述 Energy Systems 课程 5 项 pIES 实跑案例的标准化配置顺序、pIES v2.0.0 实机界面参数截图、中国参数与 PyPSA 原参数重跑结果及三方定量对比分析。">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="alternate" hreflang="zh-CN" href="pies-cases-guide.html">
+  <link rel="alternate" hreflang="en" href="en/pies-cases-guide.html">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>能源系统（Energy Systems）讲义</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="index.html">课程目录</a>
+        <a class="nav-link active" href="pies-cases-guide.html">pIES 实跑与对比</a>
+        <a class="lang-switch" href="en/pies-cases-guide.html" lang="en" hreflang="en">English</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅主题">切换主题</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="页面目录">
+      <div class="toc-title">本页目录</div>
+      <ul class="toc-list">
+        <li><a href="#sec-overview">1. 总览与三方对比总表</a></li>
+        <li><a href="#sec-workflow">2. pIES 标准 7 步配置顺序</a></li>
+        <li><a class="toc-sub" href="#sub-arch-diff">pIES vs PyPSA 架构差异</a></li>
+        <li><a href="#sec-run1">3. Run 1：100 kWp 屋顶光伏</a></li>
+        <li><a href="#sec-run2">4. Run 2：10 MW 储能现货套利</a></li>
+        <li><a href="#sec-run3">5. Run 3：跨区输电通道阻塞</a></li>
+        <li><a href="#sec-run4">6. Run 4：四区域 95% 减碳扩容</a></li>
+        <li><a href="#sec-run5">7. Run 5：园区电-热多能耦合</a></li>
+        <li><a href="#sec-repro">8. 复现文件与归档索引</a></li>
+      </ul>
+      <hr class="sidebar-divider">
+      <div class="toc-title">快速跳转</div>
+      <ul class="toc-list">
+        <li><a href="index.html">← 返回课程目录</a></li>
+        <li><a href="pies-cases/README.md">结果与口径清单（README.md）</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">pIES v2.0.0 · iesplan 1.11.0</span>
+        <span class="meta-pill">HiGHS 1.16.1（24 条已求解记录：23 条 Gap = 0，1 条 Gap = 0.00514%）</span>
+        <span class="meta-pill">12 张实机截图</span>
+        <span class="pies-carrier pies-carrier--elec">电力</span>
+        <span class="pies-carrier pies-carrier--heat">热力</span>
+        <span class="pies-carrier pies-carrier--gas">燃气/氢能</span>
+      </div>
+
+      <h1>5 项 pIES 实跑案例配置指南与 PyPSA 三方对比</h1>
+      <p class="lead">
+        本指南系统梳理本课程全部 5 项 <strong>pIES 实跑示范算例</strong> 的建模位置、标准 7 步配置顺序、详细输入参数与 12 张 pIES v2.0.0 中文工作台实机截图，并针对选用中国参数的全部 5 项算例，严格采用原讲义 <strong>PyPSA / 欧洲原始参数</strong> 在同一 pIES 引擎中完成重跑，呈现「中国参数 pIES 实算 vs PyPSA 原参数 pIES 实算 vs 原讲义/PyPSA 文献基准」三方定量对照。
+      </p>
+
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">实跑案例与情景</div>
+          <div class="pies-kpi-value">5 项 / 24 情景</div>
+          <div class="pies-kpi-sub">中国参数 13 情景 + PyPSA 原参数 11 情景</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">求解内核与 Gap</div>
+          <div class="pies-kpi-value">HiGHS 1.16.1</div>
+          <div class="pies-kpi-sub">23 条 Gap = 0；Run 2-CN Gap = 0.00514%</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">实机配置截图</div>
+          <div class="pies-kpi-value">12 张 @2x</div>
+          <div class="pies-kpi-sub">1440×900 浅色中文工作台（可点看原图）</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">结果与口径归档</div>
+          <div class="pies-kpi-value">10 份 JSON</div>
+          <div class="pies-kpi-sub">脱敏归档于 pies-cases/</div>
+        </div>
+      </div>
+
+      <h2 id="sec-overview">1. 总览与三方对比总表</h2>
+
+      <div class="callout info">
+        <div class="callout-title">执行环境、币种代理与截图采集说明（含 <code>v2.0.0+</code> 对应关系）</div>
+        <p><strong>求解引擎与归档统计（历史采集基线）</strong>：<code>iesplan 1.11.0</code> · <code>ies.generator.highs_milp@1.3.1</code> · <code>ies.solver.highs@1.16.1</code> · <code>ies.evaluator.finance@1.2.0</code> · <code>ies.evaluator.carbon_reliability@1.1.0</code>。全部 10 份 JSON 共归档 <strong>24 条</strong> <code>solved</code> 记录（中国 13 条、欧洲/PyPSA 11 条）：其中 <strong>23 条</strong>精确 <code>relative_gap = 0.0</code>（Run 5 中欧 4 条经 Docker <code>engineering_solution.json</code> 复核为 <code>0.0</code> 并已回填 JSON），仅 <code>run2_sd_storage.json</code> 1 条的 HiGHS <code>relative_gap = 5.1415×10⁻⁵</code>（<code>0.00514%</code>）。</p>
+        <p><strong><code>pIES v2.0.0+</code> 等价说明</strong>：本页 <code>ies.price-series</code>、<code>data_repeat</code> 及 <code>@1.3.1 / @1.16.1 / @1.2.0 / @1.1.0</code> 均为 <code>iesplan 1.11.0</code> 历史采集基线；在 <code>pIES v2.0.0+</code> 正式版中，官方设备已升版至 <code>r4</code>（<code>regional_economics</code>，移除包内 CSV），数据契约统一为 <code>ies.device-data@1.0.0</code> 与 <code>data_full</code>（经 <code>naive@2.0.0</code> / <code>monthly_tou@2.0.0</code> 等生成器自 <code>data_raw</code> 展开），核心插件已升级为 <code>ies.generator.highs_milp@1.4.1</code>、<code>ies.solver.highs@1.16.2</code>、<code>ies.evaluator.finance@1.3.1</code> 与 <code>ies.evaluator.carbon_reliability@1.3.0</code>。本页实测数值、表格、截图与录屏均未改写。</p>
+        <p><strong>币种代理声明</strong>：因 <code>iesplan 1.11.0</code> 内置币种枚举仅包含 <code>CNY</code> 与 <code>USD</code>，全部 5 组 PyPSA / 欧洲原参数对照实验在 <code>FinanceProfile</code> 与单价字段中使用 <code>USD</code> 作为 <strong><code>EUR</code>（<code>€</code>）的严格 1:1 数值代理</strong>（无汇率换算、税前零税率口径），下表统一按 <code>€</code> 呈现。</p>
+        <p><strong>截图真实性说明</strong>：本页全部 12 张截图均在 pIES v2.0.0 浅色简体中文工作台（<code>1440×900 @2x</code>）加载真实 Docker 求解器封存数据包采集，画面中每一项设备拓扑、自定义方程、参数绑定与财务/工程/碳排结果均与归档 JSON 严格一致。</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>算例</th>
+              <th>对应讲次与原 PDF 页码</th>
+              <th>中国参数 pIES 实算</th>
+              <th>PyPSA 原参数 pIES 重跑</th>
+              <th>原讲义 / PyPSA 文献基准</th>
+              <th>一致性与差异根因摘要</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Run 1</strong><br>100 kWp 屋顶光伏（20 年）</td>
+              <td><a href="es-12-dynamics.html#sub-pv-example">第 12 讲</a><br><code>es-12</code> p.11, 14, 16–18</td>
+              <td><code>0.35 元/kWh</code>（$r=5\%$）：NPV <code>+152,348 元</code>、IRR <code>10.12%</code>、LCOE <code>249.09 元/MWh</code></td>
+              <td><code>0.10 €/kWh</code>（$r=5\%$）：NPV <strong><code>+19,723.11 €</code></strong>、IRR <strong><code>7.758%</code></strong>、LCOE <strong><code>84.18 €/MWh</code></strong>；$r=8\%$：<code>-1,435.91 €</code></td>
+              <td>$r=5\%$：NPV <code>+19,698 €</code>、IRR <code>7.75%</code>、LCOE <code>84.19 €/MWh</code>；$r=8\%$：<code>-1,454 €</code></td>
+              <td>几乎零误差复现（<code>+25 €</code> / <code>+0.13%</code> 差异完全源自 pIES 精确计入 2025–2044 年 5 个闰年日共 175,320 h）。</td>
+            </tr>
+            <tr>
+              <td><strong>Run 2</strong><br>10 MW / 20 MWh 独立储能</td>
+              <td><a href="es-6-storage.html#sec-1-4">第 6 讲</a> / <a href="es-9-complex_markets.html#sec-storage">第 9 讲</a><br><code>es-6</code> p.18–20; <code>es-11</code> p.19</td>
+              <td>山东 10 y @ 6%：首年放 <code>12,593.7 MWh</code>（629.7 FEC），毛利 <code>519.11 万元/a</code>，NPV <code>+1,756.18 万元</code>，IRR <code>23.62%</code>，LCOS <code>222.78 元/MWh</code></td>
+              <td>德标 20 y @ 7%（<code>300 €/kW + 200 €/kWh</code>，RTE <code>81%</code>）：放 <strong><code>15,036.1 MWh</code></strong>（751.8 FEC），毛利 <strong><code>1,017.6 k€/a</code></strong>，NPV <strong><code>+1.56 M€</code></strong>，IRR <strong><code>9.74%</code></strong>，LCOS <strong><code>57.91 €/MWh</code></strong></td>
+              <td><code>es-6</code> p.20 公式于 200 次/a 下修正理论值 <code>175 €/MWh</code>（原片误印 <code>22.5</code>）；<code>es-9</code> p.77 德风+氢内生套利 <code>43→144 €/MWh</code></td>
+              <td>欧洲 2030 参数单位造价为 <code>350 €/kWh</code>（中国为 <code>900 元/kWh</code>），且 RTE（81% vs 88.36%）、评估期（20 y vs 10 y）、电价曲线与 SOC 窗口均不同；同时核实了原片 p.20 单位笔误。</td>
+            </tr>
+            <tr>
+              <td><strong>Run 3</strong><br>两区域跨区通道阻塞</td>
+              <td><a href="es-5-power_flow.html#sec-3-1">第 5 讲</a><br><code>es-5</code> p.56–57; <code>es-12</code> p.28</td>
+              <td>西北→华东（严格互斥）：800→2,000 MW 弃风 <code>10.98% → 1.47%</code>，阻塞 <code>2,515 → 0 h</code>，节燃料费 <code>1.801 亿元/a</code>，残差 <code>0.000000</code></td>
+              <td>德国北→南（CCGT <code>37</code> vs OCGT <code>54 €/MWh</code>，严格互斥）：800→2,000 MW 弃风 <strong><code>11.18% → 1.32%</code></strong>，阻塞 <strong><code>2,597 → 0 h</code></strong>，节燃料费 <strong><code>21.012 M€/a</code></strong></td>
+              <td><code>es-5</code> p.57 PyPSA SciGRID 德国 585 节点 DC-OPF 弃风与南北阻塞示范</td>
+              <td>严格互斥 KCL/NTC 走廊精确复现通道受限导致的弃风与火电增发（置换比严格 0.96）；边界在于 pIES 不含交流环网 KVL 环流阻塞。</td>
+            </tr>
+            <tr>
+              <td><strong>Run 4</strong><br>四区域 95% 减碳绿地扩容</td>
+              <td><a href="es-1-orga_intro.html#sec-opt-model">第 1 讲</a> / <a href="es-11-renewables.html#sub-cost-compare">第 11 讲</a><br><code>es-1</code> p.66–71; <code>es-11</code> p.59–67</td>
+              <td>中国四区（672 h 代表周）：孤岛 <code>389.14</code> → 最优 <code>295.12 元/MWh</code>（<strong>孤岛溢价 <code>+31.9%</code></strong>），最优输电 <code>1,247.0 TW·km</code></td>
+              <td>欧洲四区（672 h，Schlachtberger 2030 成本，<code>77.5 Mt</code> 碳帽）：孤岛 <strong><code>98.25</code></strong> → 最优 <strong><code>87.44 €/MWh</code></strong>（<strong><code>+12.4%</code></strong>），最优输电 <strong><code>307.5 TW·km</code></strong></td>
+              <td>原课程幻灯片（<code>es-11</code> p.62/64）：<code>86 → 64 €/MWh</code>（<code>+34.4%</code>，未列输电总规模）；Schlachtberger (2017) 表 2：<code>84.1 → 64.8 €/MWh</code>（<code>+29.8%</code>），最优输电 <code>285.70 TW·km</code></td>
+              <td>最优输电（<code>307.5</code> vs <code>285.70 TW·km</code>）与气电占比接近；绝对 LCOE 与孤岛溢价受区域数、气象时序、技术集与存量水电等多因素共同影响，不作单一归因。</td>
+            </tr>
+            <tr>
+              <td><strong>Run 5</strong><br>园区/建筑电-热耦合</td>
+              <td><a href="es-13-sector_coupling.html#sub-heating">第 13 讲</a><br><code>es-13</code> p.35, 38, 40; <code>es-12</code> p.11</td>
+              <td>华北园区：<strong>100% 电气化</strong>（PV <code>1,500</code> + ASHP <code>1,081.4</code> + TES <code>1,774</code> + <strong>锅炉 <code>0</code></strong>），10 y 增量 NPV <code>+981.89 万元</code>，减碳 <code>-39.49%</code></td>
+              <td>欧洲建筑（ASHP <code>1,050</code> vs 锅炉 <code>175 €/kW</code>，无碳帽）：<strong>混合供热</strong>（PV <code>1,500</code> + ASHP <strong><code>63.85</code></strong> + TES <code>239</code> + <strong>锅炉 <code>1,145.66</code></strong>），20 y NPV <strong><code>+2,804.06 k€</code></strong>，减碳 <strong><code>-22.88%</code></strong></td>
+              <td><code>es-13</code> p.40 给出设备造价，p.42 为 95% 减排上限情景，p.52 讨论碳价/减排约束与供热电气化的定性关联</td>
+              <td>在各自设定的无碳帽园区电/气价与造价参数下，中国算例得出纯电泵最优、欧洲算例得出热泵+锅炉混合最优（两情景多项参数同时变化，不作单因素归因）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="sec-workflow">2. pIES 标准 7 步配置顺序与位置地图</h2>
+      <p>在 pIES v2.0.0 项目工作台（<code>/projects/:id/...</code>）中，左侧工程导航按「建模输入 → 参数设定 → 运行求解 → 输出归档」四组十页展开。上述 5 项案例均严格遵循如下 <strong>7 步配置顺序</strong>：</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">步骤</th>
+              <th>pIES Web 界面路径</th>
+              <th>工程模型（JSON / YAML）位置</th>
+              <th>核心配置字段与依赖规则</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num"><strong>①</strong></td>
+              <td>项目列表 <code>/projects</code> → <strong>新建项目</strong></td>
+              <td><code>project_baseline</code></td>
+              <td>设定 4 项不可变计算基线：时间分辨率 <code>resolution = 1h</code>、起始年份 <code>start_year = 2025</code>、运营年限（<code>1 / 10 / 20 年</code>）、单情景 <code>single</code> 与币种（<code>CNY / USD</code>）。</td>
+            </tr>
+            <tr>
+              <td class="num"><strong>②</strong></td>
+              <td>建模输入 → <strong>数据管理</strong>（<code>/data</code>）</td>
+              <td><code>datasets</code> &amp; <code>prices</code></td>
+              <td>上传 <code>ies.device-data@1.0.0</code> CSV（辐照度、风/光容量因子、电/热负荷）与电价序列（<code>iesplan 1.11.0</code> 采集基线使用 <code>ies.price-series@1.0.0</code>；<code>v2.0.0+</code> 已统一并入 <code>ies.device-data@1.0.0</code> 并由生成器展开为 <code>data_full</code>），固化为不可变版本 <code>v1</code>。</td>
+            </tr>
+            <tr>
+              <td class="num"><strong>③</strong></td>
+              <td>建模输入 → <strong>系统建模</strong>（<code>/model</code>）</td>
+              <td><code>device_models</code> + <code>devices</code> + <code>connections</code></td>
+              <td>拖入官方内置原型或导入自定义 <code>.device.yaml</code>，按载能色（电蓝/热红/气琥珀）连线形成 KCL 母线；在右侧三栏检查器依次填妥：<strong>物理参数</strong>（含预定义接口数据绑定；基线为 <code>data_repeat</code>，<code>v2.0.0+</code> 为 <code>data_full</code> 或 <code>constant</code>）、<strong>经济参数</strong>（新增设备建设/运维费，存量设备端口计价 <code>energy_tariffs</code>）、<strong>高级：端口与方程</strong>（核验或编辑自定义方程）。</td>
+            </tr>
+            <tr>
+              <td class="num"><strong>④</strong></td>
+              <td>参数设定 → <strong>财务配置</strong>（<code>/finance</code>）</td>
+              <td><code>finance</code>（<code>FinanceProfile</code>）</td>
+              <td>绑定地区财税预设（折现率、折旧、增值税/所得税开关）并生成生效财税快照（<code>Effective Finance</code>）。<em>注：规划配置首次保存前须先具备生效财税快照。</em></td>
+            </tr>
+            <tr>
+              <td class="num"><strong>⑤</strong></td>
+              <td>参数设定 → <strong>规划配置</strong>（<code>/planning</code>）</td>
+              <td><code>planning</code> + <code>system_equations</code></td>
+              <td>上半区表单设置优化目标（<code>maximize system.after_tax_npv</code> 或最小化年化成本）、容量决策变量及线性规划约束（如储时比、<code>CAP_trans</code>）；下半区 <code>SystemEquationsEditor</code> 以 YAML 编写跨设备/跨时段全局约束（如 Run 4 累积碳排放 <code>cum_co2[t]</code>）。</td>
+            </tr>
+            <tr>
+              <td class="num"><strong>⑥</strong></td>
+              <td>参数设定 → <strong>计算配置</strong> → <strong>校验</strong> → <strong>任务中心</strong></td>
+              <td><code>CalculationConfig</code></td>
+              <td><code>iesplan 1.11.0</code> 采集基线使用 <code>ies.generator.highs_milp@1.3.1</code>、<code>ies.solver.highs@1.16.1</code>（含互斥加速 <code>on_demand_mutex</code> 或纯 LP <code>off</code>）与并联评价器（<code>finance@1.2.0</code>、<code>carbon_reliability@1.1.0</code>）；<code>v2.0.0+</code> 等价版本为 <code>highs_milp@1.4.1</code>、<code>highs@1.16.2</code>、<code>finance@1.3.1</code> 与 <code>carbon_reliability@1.3.0</code>。通过 0 错误校验后提交求解。</td>
+            </tr>
+            <tr>
+              <td class="num"><strong>⑦</strong></td>
+              <td>输出归档 → <strong>结果分析</strong>（<code>/results</code>）</td>
+              <td><code>solution.json</code> + 评价器输出</td>
+              <td>依次审阅 <strong>总览</strong>（KPI 与最优状态条）、<strong>财务与现金流</strong>、<strong>过程与税务</strong>、<strong>工程与曲线</strong>（逐时功率/能量窗口）及动态挂载的 <strong>碳排放与供能可靠性评价报告</strong>。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sub-arch-diff">pIES 与 PyPSA 核心架构差异对照</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th>pIES（<code>iesplan 1.11.0</code>）</th>
+              <th>PyPSA / PyPSA-Eur</th>
+              <th>工程选型建议</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>网络潮流物理</strong></td>
+              <td>端口网络自动聚合为 <strong>KCL 节点守恒（NTC / 运输模型）</strong>，不含电抗、相角与 PTDF</td>
+              <td>原生支持线性化交流直流潮流（<strong>DC-OPF / KVL 环路矩阵 / PTDF</strong>）与完整 AC 潮流</td>
+              <td>跨区走廊热稳限额两者皆可；环网环流阻塞与 $N-1$ 须用 PyPSA</td>
+            </tr>
+            <tr>
+              <td><strong>对偶影子价格与 LMP</strong></td>
+              <td>仅导出原变量 <code>col_value</code>，不导出 <code>row_dual</code>（价格接受者视角）</td>
+              <td>原生导出每节点每时段对偶乘子 $\lambda_{n,t}$（内生 LMP、阻塞租金、碳价 $\mu_{\mathrm{CO}_2}$）</td>
+              <td>外生电价套利与项目可研选 pIES；内生市场出清与阻塞负电价选 PyPSA</td>
+            </tr>
+            <tr>
+              <td><strong>财务与税务评价</strong></td>
+              <td>内置工业级 <code>ies.evaluator.finance@1.2.0</code>（<code>iesplan 1.11.0</code> 基线；<code>v2.0.0+</code> 为 <code>@1.3.1</code>），含增值税/所得税、折旧、精确闰年 20 年现金流与 NPV/IRR/回收期</td>
+              <td>仅输出年化目标成本，需外部另行编写税务现金流与 IRR 模型</td>
+              <td>工商业园区与投融资可行性评估 pIES 优势显著</td>
+            </tr>
+            <tr>
+              <td><strong>双线性互斥防退化</strong></td>
+              <td>原生支持 <code>x[t] * y[t] = 0</code> 双线性互斥与 <code>on_demand_mutex</code> 按需切平面加速</td>
+              <td>默认纯 LP（负电价或免费弃风时段易触发同时充放/环流退化，需手工设惩罚或 MILP）</td>
+              <td>负电价储能与双向输电防伪损耗 pIES 开箱即防退化</td>
+            </tr>
+            <tr>
+              <td><strong>大规模空间聚类与 MGA</strong></td>
+              <td>支持 <code>system_equations</code> 全局碳帽与区域代表周扩容，但无内建空间聚类与自动化 MGA 模块</td>
+              <td>原生支持 30–1,000 节点 8,760 h 扩容、空间聚类与完整 MGA 生态</td>
+              <td>国家级大规模环网与 MGA 选 PyPSA；参数扫描可通过脚本/MCP 批量调用 pIES</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ================================================================ -->
+      <h2 id="sec-run1">3. Run 1（第 12 讲）：100 kWp 屋顶光伏 20 年全周期财务评估</h2>
+      <p>对应讲次：<a href="es-12-dynamics.html#sub-pv-example">第 12 讲（长期演化动力学）</a>，原讲义 <code>es-12-dynamics.pdf</code> 第 11、14、16–18 页。</p>
+
+      <h3>3.1 配置位置与顺序</h3>
+      <ol>
+        <li><strong>项目基线</strong>：<code>resolution = 1h</code>、<code>start_year = 2025</code>、<code>operation_years = 20</code>（精确覆盖 2025–2044 年含 5 个闰年，共 <code>175,320 h</code>）。</li>
+        <li><strong>数据管理</strong>：上传 8,760 h 标定辐照度序列（中国 <code>CN_Solar_Irradiance_1211h_8760h</code> / 德国 1,000 h 标定序列）。</li>
+        <li><strong>系统建模</strong>：拖入 2 台内置设备 <code>pv</code>（<code>ies.device.pv</code>）与 <code>grid</code>（<code>ies.device.grid_connection</code>），单线连接 <code>pv.electric_out → grid.electricity_export</code>；在 <code>pv → 物理参数</code> 设 <code>rated_capacity_kwp = 100</code>、<code>ambient_temperature = 25.0 °C</code> 并以 <code>data_repeat</code> 绑定辐照度列；在 <code>pv → 经济参数</code> 配置建设与运维费，在 <code>grid → 经济参数</code> 配置外售电价。</li>
+        <li><strong>财务与规划</strong>：<code>FinanceProfile</code> 设为税前零税率（第 0 年 100% 投资支出）；<code>planning.objective = maximize system.after_tax_npv</code>，固定变量 <code>pv_cap ∈ [100, 100] kWp</code>；扫描折现率与电价后在 <code>结果分析 → 财务与现金流</code> 导出指标。</li>
+      </ol>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/01-run1-pv-topology-params.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/01-run1-pv-topology-params.webp" alt="Run 1 pIES 系统建模与光伏物理参数配置界面" loading="lazy"></a>
+          <figcaption>图 1：Run 1 <code>系统建模 → pv → 物理参数</code>（100 kWp 装机与 <code>CN_Solar_Irradiance_1211h_8760h</code> 数据绑定） · <a href="/images/tutorials/es-cases/01-run1-pv-topology-params.webp" target="_blank" rel="noopener">查看 2880×1800 原图 ↗</a>。</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/02-run1-pv-finance-results.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/02-run1-pv-finance-results.webp" alt="Run 1 pIES 20 年全周期财务与现金流求解结果界面" loading="lazy"></a>
+          <figcaption>图 2：Run 1 <code>结果分析 → 财务与现金流</code>（0.35 元/kWh、$r=5\%$：NPV <code>152,348.41 CNY</code>、IRR <code>10.1%</code>、回收期 <code>8.44 / 11.25 年</code>） · <a href="/images/tutorials/es-cases/02-run1-pv-finance-results.webp" target="_blank" rel="noopener">查看 2880×1800 原图 ↗</a>。</figcaption>
+        </figure>
+      </div>
+
+      <h3>3.2 详细配置参数对照（中国 vs PyPSA 原参数）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>参数项</th>
+              <th>中国参数（Run 1-CN）</th>
+              <th>PyPSA / 欧洲原参数（Run 1-PyPSA）</th>
+              <th>原讲义出处</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>装机容量</td>
+              <td class="num">100 kWp</td>
+              <td class="num">100 kWp</td>
+              <td><code>es-12</code> p.11</td>
+            </tr>
+            <tr>
+              <td>初始投资 CAPEX</td>
+              <td class="num">3,200 元/kWp（总 32.0 万元）</td>
+              <td class="num">800 €/kWp（总 80,000 €）</td>
+              <td><code>es-12</code> p.11, 14（Fraunhofer ISE 2018）</td>
+            </tr>
+            <tr>
+              <td>固定运维 FOM</td>
+              <td class="num">45 元/kWp/a（4,500 元/a）</td>
+              <td class="num">20 €/kWp/a（2,000 €/a）</td>
+              <td><code>es-12</code> p.11, 14</td>
+            </tr>
+            <tr>
+              <td>上网 / 抵扣电价</td>
+              <td class="num">0.35（全额）/ 0.50 元/kWh（自用）</td>
+              <td class="num">0.10 €/kWh（FIT 固定补贴）</td>
+              <td><code>es-12</code> p.11</td>
+            </tr>
+            <tr>
+              <td>年满发小时 / 纬度</td>
+              <td class="num">1,211.0 h/a（32°N，NEA/CEC 2024）</td>
+              <td class="num">1,000.0 h/a（51°N，德国）</td>
+              <td><code>es-12</code> p.11</td>
+            </tr>
+            <tr>
+              <td>评估周期与折现率</td>
+              <td class="num">20 年，$r = 5\% / 8\% / 10\%$</td>
+              <td class="num">20 年，$r = 5\% / 8\%$</td>
+              <td><code>es-12</code> p.11, 16–18</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.3 三方定量结果对比</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>指标</th>
+              <th class="num">中国 pIES（0.35 元, $r=5\%$）</th>
+              <th class="num">PyPSA 参数 pIES（0.10 €, $r=5\%$）</th>
+              <th class="num">原讲义解析解（$r=5\%$）</th>
+              <th class="num">PyPSA 参数 pIES（$r=8\%$）</th>
+              <th class="num">原讲义解析解（$r=8\%$）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>求解耗时 / 状态</td>
+              <td class="num">5.67 s / solved</td>
+              <td class="num">8.35 s / solved</td>
+              <td class="num">解析公式</td>
+              <td class="num">9.16 s / solved</td>
+              <td class="num">解析公式</td>
+            </tr>
+            <tr>
+              <td>首年 / 20 年总发电量</td>
+              <td class="num">121.1 / 2,423.025 MWh</td>
+              <td class="num">100.0 / 2,000.452 MWh</td>
+              <td class="num">100.0 / 2,000.000 MWh</td>
+              <td class="num">100.0 / 2,000.452 MWh</td>
+              <td class="num">100.0 / 2,000.000 MWh</td>
+            </tr>
+            <tr>
+              <td><strong>净现值 NPV</strong></td>
+              <td class="num">+152,348.41 元</td>
+              <td class="num"><strong>+19,723.11 €</strong></td>
+              <td class="num">+19,698 €</td>
+              <td class="num"><strong>-1,435.91 €</strong></td>
+              <td class="num">-1,454 €</td>
+            </tr>
+            <tr>
+              <td><strong>内部收益率 IRR</strong></td>
+              <td class="num">10.122%</td>
+              <td class="num"><strong>7.758%</strong></td>
+              <td class="num">7.75%</td>
+              <td class="num"><strong>7.758%</strong></td>
+              <td class="num">7.75%</td>
+            </tr>
+            <tr>
+              <td>静态 / 动态回收期</td>
+              <td class="num">8.442 / 11.245 年</td>
+              <td class="num">9.998 / 14.206 年</td>
+              <td class="num">10.000 / 14.207 年</td>
+              <td class="num">9.998 / 不回收</td>
+              <td class="num">10.000 / 不回收</td>
+            </tr>
+            <tr>
+              <td><strong>平准化度电成本 LCOE</strong></td>
+              <td class="num">249.09 元/MWh</td>
+              <td class="num"><strong>84.18 €/MWh</strong></td>
+              <td class="num">84.19 €/MWh</td>
+              <td class="num"><strong>101.46 €/MWh</strong></td>
+              <td class="num">101.48 €/MWh</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>差异归因</strong>：PyPSA 原参数重跑结果与原讲义解析解几乎完全重合，仅有的 <code>+25.43 €</code>（<code>+0.13%</code>）差值严格源于 pIES 在 2025–2044 年精确计入 5 个闰年 2 月 29 日（多发电 <code>0.452 MWh</code>，闰年净现金流 <code>8,009.10 €</code> vs 平年 <code>8,000.00 €</code>）。</p>
+
+      <!-- ================================================================ -->
+      <h2 id="sec-run2">4. Run 2（第 6、9 讲）：10 MW / 20 MWh 独立储能现货套利</h2>
+      <p>对应讲次：<a href="es-6-storage.html#sec-1-4">第 6 讲（储能与需求侧管理）</a>、<a href="es-9-complex_markets.html#sec-storage">第 9 讲（复杂电力市场）</a>，原讲义 <code>es-6-storage.pdf</code> 第 18–20 页、<code>es-11-renewables.pdf</code> 第 19 页。</p>
+
+      <h3>4.1 配置位置与顺序</h3>
+      <ol>
+        <li><strong>数据管理</strong>：上传 8,760 h 标定现货电价 CSV（中国 <code>Shandong_Spot_Price_8760h</code>，含 871 h 负电价；德国标定现货含 645 h 负电价）。</li>
+        <li><strong>系统建模</strong>：拖入内置 <code>bess</code>（<code>ies.device.battery</code>，<code>10 MW / 20 MWh</code>）与 <code>grid</code>（<code>ies.device.grid_connection</code>），双向连线 <code>grid.electricity_import → bess.electricity</code> 与 <code>bess.electricity → grid.electricity_export</code>；在 <code>grid → 经济参数</code> 将购电与外售端口均设为 <code>分时价格序列 (time_series)</code> 并绑定同一现货 CSV。</li>
+        <li><strong>计算配置</strong>：因内置 <code>battery</code> 含 <code>charge[t] * discharge[t] = 0</code> 双线性互斥约束，开启 <code>acceleration.mode = "on_demand_mutex"</code>，防止负电价时段同时充放虚假套利。</li>
+      </ol>
+
+      <figure class="lecture-figure">
+        <a href="/images/tutorials/es-cases/03-run2-bess-tariff-economics.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/03-run2-bess-tariff-economics.webp" alt="Run 2 pIES 双向储能拓扑与山东现货电价绑定界面" loading="lazy"></a>
+        <figcaption>图 3：Run 2 <code>系统建模 → grid → 经济参数</code>（购售电双端口绑定 <code>Shandong_Spot_Price_8760h v1</code> 含负电价序列） · <a href="/images/tutorials/es-cases/03-run2-bess-tariff-economics.webp" target="_blank" rel="noopener">查看 2880×1800 原图 ↗</a>。</figcaption>
+      </figure>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/04-run2-bess-dispatch-results.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/04-run2-bess-dispatch-results.webp" alt="Run 2 pIES 储能逐时充放与 SOC 套利曲线" loading="lazy"></a>
+          <figcaption>图 4：Run 2 <code>结果分析 → 工程与曲线</code>（窗口 <code>3008–3175</code>：春季周真实逐时 SOC 与 ±10 MW 套利波形） · <a href="/images/tutorials/es-cases/04-run2-bess-dispatch-results.webp" target="_blank" rel="noopener">查看 2880×1800 原图 ↗</a>。</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/05-run2-bess-finance-results.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/05-run2-bess-finance-results.webp" alt="Run 2 pIES 10 年储能套利财务总览界面" loading="lazy"></a>
+          <figcaption>图 5：Run 2 <code>结果分析 → 总览</code>（10 年 NPV <code>17,561,842.50 CNY</code>、IRR <code>23.6%</code>；绝对对偶间隙 <code>1,964.66 CNY</code>，按 HiGHS 原始折现运营目标约 <code>3,821 万 CNY</code> 计 <code>relative_gap = 0.00514%</code>、按扣除 <code>1,800 万</code> 初始投资后的净 NPV 计为 <code>0.01119%</code>，UI 保留 1 位小数显示 <code>0.0%</code>） · <a href="/images/tutorials/es-cases/05-run2-bess-finance-results.webp" target="_blank" rel="noopener">查看 2880×1800 原图 ↗</a>。</figcaption>
+        </figure>
+      </div>
+
+      <h3>4.2 详细配置参数与三方结果对照</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>参数 / 结果指标</th>
+              <th class="num">中国 pIES（山东 10 y @ 6%）</th>
+              <th class="num">PyPSA 参数 pIES（德国 20 y @ 7%）</th>
+              <th>原讲义参考与说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>初始投资 CAPEX</td>
+              <td class="num">900 元/kWh（1,800 万元）</td>
+              <td class="num">300 €/kW + 200 €/kWh（7.00 M€）</td>
+              <td><code>es-6</code> p.18–19（功率+能量拆分）</td>
+            </tr>
+            <tr>
+              <td>固定运维 FOM / 往返效率 RTE</td>
+              <td class="num">18 元/kWh/a / 88.36%（$0.94^2$）</td>
+              <td class="num">3%/a（210 k€/a） / 81.00%（$0.90^2$）</td>
+              <td><code>es-6</code> p.19; <code>es-11</code> p.61</td>
+            </tr>
+            <tr>
+              <td>外生现货电价（均价 / 负价小时）</td>
+              <td class="num">0.3418 元/kWh / 871 h（9.94%）</td>
+              <td class="num">66.76 €/MWh / 645 h（7.36%）</td>
+              <td>锚定山东（Tang 2025）与 DE-AT（<code>es-11</code> p.19）</td>
+            </tr>
+            <tr>
+              <td>首年充电 / 放电量</td>
+              <td class="num">14,244.2 / 12,593.7 MWh</td>
+              <td class="num">18,563.1 / 15,036.1 MWh</td>
+              <td>德国场景设 <code>SOC 0%–100%</code>，实测 RTE 严格 <code>81.000%</code></td>
+            </tr>
+            <tr>
+              <td>标称 20 MWh 等效满充循环</td>
+              <td class="num">629.7 次/年</td>
+              <td class="num"><strong>751.8 次/年</strong></td>
+              <td><code>es-6</code> p.20 教学假设为 <code>200 次/年</code></td>
+            </tr>
+            <tr>
+              <td>负电价充电占比 / 倒赚电费</td>
+              <td class="num">34.27% / 32.42 万元/a</td>
+              <td class="num">22.24% / 84.00 k€/a</td>
+              <td>外生负电价为价格接受者视角</td>
+            </tr>
+            <tr>
+              <td>年套利毛利 / 净现金流</td>
+              <td class="num">519.11 / 483.11 万元/a</td>
+              <td class="num">1,017.57 / 807.57 k€/a</td>
+              <td>均充/放价差：中国 <code>0.4268 元</code> vs 德国 <code>73.81 €/MWh</code></td>
+            </tr>
+            <tr>
+              <td><strong>全周期 NPV / IRR / 静态回收期</strong></td>
+              <td class="num">+1,756.18 万元 / 23.62% / 3.73 年</td>
+              <td class="num"><strong>+1.56 M€ / 9.74% / 8.67 年</strong></td>
+              <td>单位投资 <code>350 €/kWh</code> vs <code>900 元/kWh</code>，且 RTE（81% vs 88.36%）、评估期（20 y vs 10 y）、现货曲线与 SOC 窗口共同影响 IRR</td>
+            </tr>
+            <tr>
+              <td><strong>本体 LCOS / 全口径 LCOS</strong></td>
+              <td class="num">222.78 / 348.93 元/MWh</td>
+              <td class="num"><strong>57.91 / 90.20 €/MWh</strong></td>
+              <td>按 <code>es-6</code> p.20 10%/a 公式：200 次/a 理论修正值 <code>175 €/MWh</code>（原片误印 <code>22.5</code>），751.8 次/a 下折合 <code>46.55 €/MWh</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ================================================================ -->
+      <h2 id="sec-run3">5. Run 3（第 5 讲）：两区域跨区输电通道阻塞与弃风</h2>
+      <p>对应讲次：<a href="es-5-power_flow.html#sec-3-1">第 5 讲（电网潮流计算）</a>，原讲义 <code>es-5-power_flow.pdf</code> 第 56–57 页、<code>es-12-dynamics.pdf</code> 第 28 页。</p>
+
+      <h3>5.1 配置位置与顺序</h3>
+      <ol>
+        <li><strong>自定义设备库</strong>：导入 3 个自定义 <code>.device.yaml</code>——可弃风电 <code>cn.device.curtailable_wind</code>、火电 <code>cn.device.thermal_gen</code> 与含严格双向互斥方程 <code>flow_ab[t] * flow_ba[t] = 0</code> 的带损通道 <code>cn.device.elec_corridor_mutex</code>（双向 4% 线损）。</li>
+        <li><strong>系统建模</strong>：搭建上游（风电 + 本地火电 + 负荷 + <code>corridor.bus_a</code>）与下游（<code>corridor.bus_b</code> + 火电 + 负荷）6 节点拓扑，pIES 自动生成 2 条独立 KCL 电力母线；在 <code>corridor → 高级：端口与方程</code> 核验互斥约束。</li>
+        <li><strong>规划与评估</strong>：以最小化两区年度燃料费为目标，启用 <code>on_demand_mutex</code>，分别运行 <code>800 MW</code> 受限与 <code>2,000 MW</code> 扩容情景，核验全年同时双向流为 <code>0 h</code> 且两区能量闭合残差 <code>0.000000 GWh</code>。</li>
+      </ol>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/06-run3-corridor-topology-mutex.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/06-run3-corridor-topology-mutex.webp" alt="Run 3 pIES 西北华东双区拓扑与通道互斥方程界面" loading="lazy"></a>
+          <figcaption>图 6：Run 3 <code>系统建模 → corridor → 高级：端口与方程</code>（6 节点双区拓扑与 <code>flow_ab[t] * flow_ba[t] = 0</code> 互斥方程） · <a href="/images/tutorials/es-cases/06-run3-corridor-topology-mutex.webp" target="_blank" rel="noopener">查看 2880×1800 原图 ↗</a>。</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/07-run3-corridor-results.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/07-run3-corridor-results.webp" alt="Run 3 pIES 800 MW 走廊阻塞与弃风逐时波形" loading="lazy"></a>
+          <figcaption>图 7：Run 3 <code>结果分析 → 工程与曲线</code>（窗口 <code>8472–8639</code>：800 MW 满载顶平阻塞、弃风尖峰与华东火电爬坡） · <a href="/images/tutorials/es-cases/07-run3-corridor-results.webp" target="_blank" rel="noopener">查看 2880×1800 原图 ↗</a>。</figcaption>
+        </figure>
+      </div>
+
+      <h3>5.2 参数与三方结果对照（800 MW 受限 → 2,000 MW 扩容）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>参数 / 求解指标</th>
+              <th class="num">中国 pIES（西北→华东）</th>
+              <th class="num">PyPSA 参数 pIES（德国北→南）</th>
+              <th>原讲义 PyPSA SciGRID 对照</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>送端风电规模 / 可发风电</td>
+              <td class="num">2,500 MW / 5,800 GWh</td>
+              <td class="num">2,500 MW / 6,000 GWh</td>
+              <td>对应德国北部高风电基地</td>
+            </tr>
+            <tr>
+              <td>送端 / 受端火电边际成本</td>
+              <td class="num">0.36 / 0.34 元/kWh（煤电）</td>
+              <td class="num">北 OCGT 54 / 南 CCGT 37 €/MWh</td>
+              <td><code>es-12</code> p.28（DIW 2013）</td>
+            </tr>
+            <tr>
+              <td>同时双向流 / 两区闭合残差</td>
+              <td class="num">0 h / 0.000000 GWh</td>
+              <td class="num">0 h / 0.000000 GWh</td>
+              <td>严格互斥彻底杜绝伪损耗</td>
+            </tr>
+            <tr>
+              <td><strong>送端弃风电量与弃风率</strong></td>
+              <td class="num">637.01 (10.98%) → 85.31 GWh (1.47%)</td>
+              <td class="num"><strong>670.74 (11.18%) → 79.19 GWh (1.32%)</strong></td>
+              <td>南北通道受限时北部风电被大幅弃风</td>
+            </tr>
+            <tr>
+              <td><strong>正向阻塞小时数</strong></td>
+              <td class="num">2,515 h (28.71%) → 0 h (0.00%)</td>
+              <td class="num"><strong>2,597 h (29.65%) → 0 h (0.00%)</strong></td>
+              <td>阻塞高度集中于冬季大风周</td>
+            </tr>
+            <tr>
+              <td>低风期经济反送（南/东→北/西）</td>
+              <td class="num">220.85 GWh（落 212.02）</td>
+              <td class="num">168.85 GWh（落 162.09）</td>
+              <td>因南 CCGT $37/0.96 = 38.54 &lt; 54\text{ €/MWh}$ 经济反送</td>
+            </tr>
+            <tr>
+              <td>减弃风 / 置换下游火电</td>
+              <td class="num">551.70 / 529.64 GWh（比值 0.96）</td>
+              <td class="num"><strong>591.55 / 567.89 GWh</strong>（比值 0.96）</td>
+              <td>扩建通道直接替代下游火电</td>
+            </tr>
+            <tr>
+              <td><strong>年燃料费节省（未扣线路 CAPEX）</strong></td>
+              <td class="num">1.801 亿元/a</td>
+              <td class="num"><strong>21.012 M€/a</strong></td>
+              <td>扩容经济性须与线路年化投资权衡</td>
+            </tr>
+            <tr>
+              <td>年减碳量</td>
+              <td class="num">0.413 MtCO₂/a</td>
+              <td class="num"><strong>0.189 MtCO₂/a</strong></td>
+              <td>置换 CCGT（0.333 t/MWh）碳降幅低于煤电（0.78）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ================================================================ -->
+      <h2 id="sec-run4">6. Run 4（第 1、11 讲）：四区域 95% 减碳绿地容量扩展</h2>
+      <p>对应讲次：<a href="es-1-orga_intro.html#sec-opt-model">第 1 讲（导论）</a>、<a href="es-11-renewables.html#sub-cost-compare">第 11 讲（高比例可再生能源）</a>，原讲义 <code>es-1-orga_intro.pdf</code> 第 66–71 页、<code>es-11-renewables.pdf</code> 第 59–67 页。</p>
+
+      <h3>6.1 配置位置与顺序</h3>
+      <ol>
+        <li><strong>系统建模</strong>：构建 4 大区 <strong>22 个区内设备节点 + 4 条跨区双向特高压联络线</strong>（西北与华北各含风电、光伏、燃气、电池、氢储、负荷 6 台设备，华东与南方各含不含氢储的 5 台设备，合计 $6 \times 2 + 5 \times 2 = 22$ 台区内设备；欧洲对照含 5 条跨区走廊 <code>no-de</code> / <code>no-fr</code> / <code>de-fr</code> / <code>fr-es</code> / <code>de-es</code>），采用 <code>1:10⁶</code> 齐次缩放（模型中 <code>1 kW = 1 GW</code>、<code>1 tCO₂ = 1 MtCO₂</code>、<code>1,000 kW·km = 1 TW·km</code>）。</li>
+        <li><strong>代表周切片</strong>：截取 1/4/7/10 月各 168 h 共 <code>672 h</code> 四季节代表周，年化权重 $w_t = 8760/672 \approx 13.0357$。</li>
+        <li><strong>规划配置与系统技术方程</strong>：设定全容量连续决策变量（纯 LP <code>acceleration.mode = "off"</code>）；在 <code>规划约束</code> 设定储时比（中国锂电 4 h；欧洲精确按 <code>es-1</code> p.66 设为锂电 6 h、氢储 168 h）及输电体积上限 <code>cap_trans_limit</code>；在底部 <code>系统技术方程</code> 编写累积碳排状态方程 <code>cum_co2[t] &lt;= CAP_CO2 / w_t</code>（中国 <code>29.917808 tCO₂</code> 对应 <code>390 MtCO₂/a</code>；欧洲 <code>5.945205 tCO₂</code> 对应 <code>77.5 MtCO₂/a</code>）。</li>
+      </ol>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/08-run4-4region-topology.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/08-run4-4region-topology.webp" alt="Run 4 pIES 中国四区域 22 个区内设备与 4 条特高压通道拓扑全览" loading="lazy"></a>
+          <figcaption>图 8：Run 4 <code>系统建模</code>（西北/华北各 6 台含氢储、华东/南方各 5 台不含氢储，共 22 个区内设备节点 + 4 条特高压双向联络线） · <a href="/images/tutorials/es-cases/08-run4-4region-topology.webp" target="_blank" rel="noopener">查看 2880×1800 原图 ↗</a>。</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/09-run4-planning-co2-eq.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/09-run4-planning-co2-eq.webp" alt="Run 4 pIES 规划约束 cap_trans_limit 与系统技术方程 co2_budget 配置界面" loading="lazy"></a>
+          <figcaption>图 9：Run 4 <code>规划配置</code>（<code>cap_trans_limit &lt;= 500000</code> 对应模型尺度 <code>500,000 kW·km</code>，按 <code>1:10⁶</code> 齐次缩放即全国 <code>500 TW·km</code>；下方 <code>system_equations</code> 累积碳排上限 <code>29.917808 tCO₂</code>） · <a href="/images/tutorials/es-cases/09-run4-planning-co2-eq.webp" target="_blank" rel="noopener">查看 2880×1800 原图 ↗</a>。</figcaption>
+        </figure>
+      </div>
+
+      <h3>6.2 核心成本参数与三方定量结果对照</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>指标（折现率 $r = 7\%$）</th>
+              <th class="num">中国 pIES（孤岛 → 最优）</th>
+              <th class="num">PyPSA 原参数 pIES（孤岛 → 50 → 125 → 最优）</th>
+              <th class="num">文献基准（独立区分口径）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>名义基准年负荷 / 代表周加权年负荷</td>
+              <td class="num">10,000 / 10,196.42 TWh</td>
+              <td class="num">3,150 / 3,190.50 TWh</td>
+              <td class="num">~3,150 TWh（8,760 h）</td>
+            </tr>
+            <tr>
+              <td>95% 减碳上限</td>
+              <td class="num">390.0 MtCO₂/a</td>
+              <td class="num">77.5 MtCO₂/a</td>
+              <td class="num">相对 1990 年减排 95%</td>
+            </tr>
+            <tr>
+              <td>风 / 光 / 气年化固定成本</td>
+              <td class="num">432 / 302 / 422 元/kW/a</td>
+              <td class="num">147.0 / 80.6 / 48.2 €/kW/a</td>
+              <td class="num">147.0 / 80.6 / 48.2 €/kW/a</td>
+            </tr>
+            <tr>
+              <td><strong>系统度电成本 LCOE（原课程幻灯片 vs 论文）</strong></td>
+              <td class="num">389.14 → 295.12 元/MWh</td>
+              <td class="num"><strong>98.25 → 92.55 → 89.05 → 87.44 €/MWh</strong></td>
+              <td class="num"><strong>原课程幻灯片（<code>es-11</code> p.62/64）</strong>：86 → 64 €/MWh（+34.4%）<br><strong>Schlachtberger (2017) 表 2</strong>：84.1 → 64.8 €/MWh（+29.8%）</td>
+            </tr>
+            <tr>
+              <td><strong>区域孤岛成本溢价</strong></td>
+              <td class="num"><strong>+31.9%</strong></td>
+              <td class="num"><strong>+12.4%</strong></td>
+              <td class="num">原片 +34.4% / 论文表 2 +29.8%</td>
+            </tr>
+            <tr>
+              <td><strong>最优跨区输电规模</strong></td>
+              <td class="num">1,247.0 TW·km</td>
+              <td class="num"><strong>307.5 TW·km</strong></td>
+              <td class="num">原片未列 / <strong>论文表 2：285.70 TW·km</strong></td>
+            </tr>
+            <tr>
+              <td>最优发电占比（按总发电量归一：风/光/气/水）</td>
+              <td class="num"><strong>87.1 / 7.6 / 5.3 / 0%</strong></td>
+              <td class="num"><strong>72.4 / 23.2 / 4.4 / 0%</strong></td>
+              <td class="num">64 / 17 / 5 / 15%（含存量水电）</td>
+            </tr>
+            <tr>
+              <td>同口径按负荷归一发电占比（含网损+储损）</td>
+              <td class="num">92.3 / 8.1 / 5.6%（和 106.01%：线损 1.32% + 储净损 4.69%）</td>
+              <td class="num">77.8 / 25.0 / 4.7%（和 107.57%：线损 0.98% + 储净损 6.59%）</td>
+              <td class="num">—</td>
+            </tr>
+            <tr>
+              <td>储能演变（电池 / 氢储）</td>
+              <td class="num">4,123→1,240 GWh / 23.2→10.1 TWh</td>
+              <td class="num"><strong>82.1→0.0 GWh / 62.1→51.7 TWh</strong></td>
+              <td class="num">跨区互联显著压减储能装机</td>
+            </tr>
+            <tr>
+              <td>672 h 开放期末边界净放（<code>E_init=50%→0</code> 折电侧）</td>
+              <td class="num"><strong>0.39%–1.11%</strong>（孤岛：锂 0.25% + 氢 0.86% = 1.11%；最优：0.45%）</td>
+              <td class="num"><strong>6.12%–7.38%</strong>（孤岛：锂 0.02% + 氢 7.36% = 7.38%；最优：6.12%）</td>
+              <td class="num">8,760 h 周期循环边界（净放 0%）</td>
+            </tr>
+            <tr>
+              <td>95% 碳帽约束状态</td>
+              <td class="num">孤岛紧约束 → 最优自发 212 Mt</td>
+              <td class="num">全部 4 档紧约束于 <strong>77.50 MtCO₂/a</strong></td>
+              <td class="num">紧约束于 95% 减碳上限</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">三方口径差异与方法学边界说明</div>
+        <p><strong>（1）文献出处独立区分</strong>：原课程幻灯片（<code>es-11</code> p.62/64）给出 <code>86 → 64 €/MWh</code>（<code>+34.4%</code>，未列总输电体积），Schlachtberger et al. (2017) 公开论文表 2 给出 <code>84.1 → 64.8 €/MWh</code>（<code>+29.8%</code>，最优输电 <code>285.70 TW·km</code>）；欧洲四区 pIES 重跑得最优输电 <code>307.5 TW·km</code>、LCOE <code>98.25 → 87.44 €/MWh</code>（<code>+12.4%</code>）。<strong>（2）多因素同时变化，不作单因素归因</strong>：由于区域节点数（4 区 vs 30 国）、气象时序（672 h 代表周 vs 8,760 h 真实气象）、技术集（100% 纯绿地 vs 含 14%–15% 既有零投资水电）同时改变，未做控制变量消融前不将绝对 LCOE 差值或孤岛溢价收窄归因于单一因素。<strong>（3）开放期末边界提示</strong>：pIES 672 h 代表周未设周期循环约束，<code>E_init = 50% → E[671] = 0</code> 在中国算例折电侧净释放占 672 h 负荷的 <code>0.39%–1.11%</code>；在欧洲算例因按原片固定 <code>168 h</code> 氢储时长，该边界净释放达 <code>6.12%–7.38%</code>，阅读欧洲代表周结果时须留意此边界效应。</p>
+      </div>
+
+      <!-- ================================================================ -->
+      <h2 id="sec-run5">7. Run 5（第 13 讲）：工业园区 / 建筑电-热多能耦合</h2>
+      <p>对应讲次：<a href="es-13-sector_coupling.html#sub-heating">第 13 讲（多部门耦合）</a>，原讲义 <code>es-13-sector_coupling.pdf</code> 第 35、38、40、42、52 页。</p>
+
+      <h3>7.1 配置位置与顺序</h3>
+      <ol>
+        <li><strong>数据管理</strong>：上传全年 8,760 h 电负荷（<code>4,200 MWh_e</code>）、热负荷（<code>3,200 MWh_th</code>）、太阳辐照度与 24 h 分时电价（<code>CN_CI_TOU_24h</code> / 欧洲 3 档分时电价）。</li>
+        <li><strong>系统建模</strong>：搭建电（蓝）/ 热（红）/ 气（琥珀）三网 8 台设备拓扑（电网、光伏、电负荷、空气源热泵 <code>ies.device.heat_pump</code>、蓄热罐 <code>ies.device.thermal_storage</code>、天然气门站、燃气锅炉 <code>ies.device.gas_boiler</code>、热负荷）。</li>
+        <li><strong>规划与碳排评价</strong>：联合优化 <code>pv_cap</code>、<code>hp_cap</code>、<code>tes_cap</code>、<code>tes_pow</code>、<code>boiler_cap</code> 5 个连续决策变量（约束 <code>tes_cap &gt;= 2 h * tes_pow</code>），挂载 <code>ies.evaluator.carbon_reliability@1.1.0</code>（<code>iesplan 1.11.0</code> 采集基线；<code>v2.0.0+</code> 为 <code>@1.3.0</code>）并联输出电-热平衡与碳排放报告。</li>
+      </ol>
+
+      <figure class="lecture-figure">
+        <a href="/images/tutorials/es-cases/10-run5-park-topology.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/10-run5-park-topology.webp" alt="Run 5 pIES 华北园区电热气三网耦合拓扑与空气源热泵参数界面" loading="lazy"></a>
+        <figcaption>图 10：Run 5 <code>系统建模 → hp → 物理参数</code>（电/热/气三网 8 设备拓扑与最优空气源热泵容量 <code>1,081.36 kW_th</code>、<code>COP = 3</code>） · <a href="/images/tutorials/es-cases/10-run5-park-topology.webp" target="_blank" rel="noopener">查看 2880×1800 原图 ↗</a>。</figcaption>
+      </figure>
+
+      <div class="figure-grid">
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/11-run5-park-results-dispatch.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/11-run5-park-results-dispatch.webp" alt="Run 5 pIES 冬季采暖周热泵与蓄热罐耦合供热波形" loading="lazy"></a>
+          <figcaption>图 11：Run 5 <code>结果分析 → 工程与曲线</code>（冬季周 <code>1176–1343</code>：热泵与蓄热罐承担全部热负荷，燃气锅炉出力为 <code>0</code>） · <a href="/images/tutorials/es-cases/11-run5-park-results-dispatch.webp" target="_blank" rel="noopener">查看 2880×1800 原图 ↗</a>。</figcaption>
+        </figure>
+        <figure class="lecture-figure">
+          <a href="/images/tutorials/es-cases/12-run5-park-carbon-report.webp" target="_blank" rel="noopener"><img src="/images/tutorials/es-cases/12-run5-park-carbon-report.webp" alt="Run 5 pIES 碳排放与供能可靠性评价报告界面" loading="lazy"></a>
+          <figcaption>图 12：Run 5 <code>结果分析 → 碳排放与供能可靠性评价报告</code>（年碳排 <code>1,830.33 tCO₂</code>，减碳 <code>39.5%</code>，可靠率 <code>100%</code>） · <a href="/images/tutorials/es-cases/12-run5-park-carbon-report.webp" target="_blank" rel="noopener">查看 2880×1800 原图 ↗</a>。</figcaption>
+        </figure>
+      </div>
+
+      <figure class="video-figure">
+        <video class="video-player" controls preload="none" poster="/images/tutorials/es-cases/10-run5-park-topology.webp">
+          <source src="/videos/run5-park-walkthrough-zh.mp4" type="video/mp4">
+          当前浏览器不支持 HTML5 视频播放，请点击 <a href="/videos/run5-park-walkthrough-zh.mp4">下载中文实操录屏 MP4（3.07 MB）</a>。
+        </video>
+        <figcaption>视频 1：Run 5（<code>ES13_华北园区电热耦合</code>）pIES v2.0.0 从零建模 7 步实机操作录屏（55.6 s，3.07 MB，1440×900，含空工作区新建项目、4 份 CSV 上传、空白画布逐台拖拽连线、逐字符渐进输入、5 阶段任务求解进度条与鼠标轨迹引导）。</figcaption>
+      </figure>
+
+      <h3>7.2 中欧参数与三方结果对照（基线 5A → 耦合优化 5B）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>参数 / 求解指标</th>
+              <th class="num">中国 pIES（华北园区，10 y @ 6%）</th>
+              <th class="num">PyPSA 参数 pIES（欧洲建筑，20 y @ 7%）</th>
+              <th>原讲义 <code>es-13</code> 对照与工程含义</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>光伏 / 热泵 / 锅炉 CAPEX</td>
+              <td class="num">3,200 / 1,450 / 380 元/kW</td>
+              <td class="num">600 / 1,050 / 175 €/kW</td>
+              <td>欧洲热泵/锅炉造价比达 <strong>6:1</strong>（中国为 3.8:1）</td>
+            </tr>
+            <tr>
+              <td>分时电价 / 天然气价</td>
+              <td class="num">0.38–1.12 元/kWh / 3.50 元/m³</td>
+              <td class="num">0.18–0.30 €/kWh / 0.80 €/m³</td>
+              <td>欧洲平段电热比差偏小</td>
+            </tr>
+            <tr>
+              <td>电网 / 燃气碳排因子</td>
+              <td class="num">0.5366 kg/kWh / 2.162 kg/m³</td>
+              <td class="num">0.250 kg/kWh / 2.020 kg/m³</td>
+              <td><code>es-13</code> p.40 给出欧洲建筑热泵/锅炉造价；电价与气价为工程对照假设</td>
+            </tr>
+            <tr>
+              <td><strong>最优设备配置（5B）</strong></td>
+              <td class="num">PV 1,500 + ASHP <strong>1,081.36</strong> + TES 1,774 + <strong>锅炉 0</strong></td>
+              <td class="num">PV 1,500 + ASHP <strong>63.85</strong> + TES 239 + <strong>锅炉 1,145.66</strong></td>
+              <td>在各自设定的无碳帽园区电/气价与造价参数下分化为「纯电」vs「混供」</td>
+            </tr>
+            <tr>
+              <td><strong>供热占比（热泵 / 锅炉）</strong></td>
+              <td class="num"><strong>100% / 0%</strong></td>
+              <td class="num"><strong>11.6% / 88.5%</strong></td>
+              <td><code>es-13</code> p.42 为 95% 减排上限情景，p.52 讨论碳约束与供热电气化的定性关联</td>
+            </tr>
+            <tr>
+              <td>增量投资 / 首年净运行费节省</td>
+              <td class="num">+606.45 万元 / -215.81 万元/a</td>
+              <td class="num">+910.60 k€ / -350.63 k€/a</td>
+              <td>欧洲节省主要来自 1,500 kWp 光伏抵扣高零售电价</td>
+            </tr>
+            <tr>
+              <td><strong>全周期增量 NPV / 静态回收期</strong></td>
+              <td class="num">+981.89 万元 / 2.81 年</td>
+              <td class="num"><strong>+2,804.06 k€ / 2.60 年</strong></td>
+              <td>均具备显著经济性</td>
+            </tr>
+            <tr>
+              <td><strong>年碳排放与降幅</strong></td>
+              <td class="num">3,024.74 → 1,830.33 tCO₂（<strong>-39.49%</strong>）</td>
+              <td class="num">1,770.38 → 1,365.26 tCO₂（<strong>-22.88%</strong>）</td>
+              <td>本对比未做单因素消融，仅表明在当前设定参数下无碳帽欧洲算例保留燃气调峰锅炉</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ================================================================ -->
+      <h2 id="sec-repro">8. 结果与口径清单及归档索引</h2>
+      <p>全部 10 份脱敏求解结果 JSON 与参数/口径说明均已归档于本站点 <code>pies-cases/</code> 目录（不含任何宿主机绝对路径或凭证；原始逐时输入 CSV 未随静态网页打包，构造规则详见 <code>README.md</code>）：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>案例</th>
+              <th>中国参数实算 JSON</th>
+              <th>PyPSA / 欧洲原参数重跑 JSON</th>
+              <th>对应讲义章节</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>结果与口径清单</strong></td>
+              <td colspan="2"><a href="pies-cases/README.md"><code>pies-cases/README.md</code></a>（引擎版本、24 条归档记录与 Gap 明细、输入构造与闭合公式说明）</td>
+              <td>全书通用</td>
+            </tr>
+            <tr>
+              <td><strong>Run 1</strong>（100 kWp 光伏）</td>
+              <td><a href="pies-cases/run1_pv_100kw.json"><code>run1_pv_100kw.json</code></a></td>
+              <td><a href="pies-cases/pypsa-params/run1_pypsa.json"><code>pypsa-params/run1_pypsa.json</code></a></td>
+              <td><a href="es-12-dynamics.html#sub-pv-example">第 12 讲</a></td>
+            </tr>
+            <tr>
+              <td><strong>Run 2</strong>（独立储能套利）</td>
+              <td><a href="pies-cases/run2_sd_storage.json"><code>run2_sd_storage.json</code></a></td>
+              <td><a href="pies-cases/pypsa-params/run2_pypsa.json"><code>pypsa-params/run2_pypsa.json</code></a></td>
+              <td><a href="es-6-storage.html#sec-1-4">第 6 讲</a> / <a href="es-9-complex_markets.html#sec-storage">第 9 讲</a></td>
+            </tr>
+            <tr>
+              <td><strong>Run 3</strong>（跨区通道阻塞）</td>
+              <td><a href="pies-cases/run3_corridor_congestion.json"><code>run3_corridor_congestion.json</code></a></td>
+              <td><a href="pies-cases/pypsa-params/run3_pypsa.json"><code>pypsa-params/run3_pypsa.json</code></a></td>
+              <td><a href="es-5-power_flow.html#sec-3-1">第 5 讲</a></td>
+            </tr>
+            <tr>
+              <td><strong>Run 4</strong>（四区 95% 减碳扩容）</td>
+              <td><a href="pies-cases/run4_china_4region_ntc.json"><code>run4_china_4region_ntc.json</code></a></td>
+              <td><a href="pies-cases/pypsa-params/run4_pypsa.json"><code>pypsa-params/run4_pypsa.json</code></a></td>
+              <td><a href="es-1-orga_intro.html#sec-opt-model">第 1 讲</a> / <a href="es-11-renewables.html#sub-cost-compare">第 11 讲</a></td>
+            </tr>
+            <tr>
+              <td><strong>Run 5</strong>（园区电-热耦合）</td>
+              <td><a href="pies-cases/run5_park_sector_coupling.json"><code>run5_park_sector_coupling.json</code></a></td>
+              <td><a href="pies-cases/pypsa-params/run5_pypsa.json"><code>pypsa-params/run5_pypsa.json</code></a></td>
+              <td><a href="es-13-sector_coupling.html#sub-heating">第 13 讲</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="页面导航">
+          <a class="pager-link pager-prev" href="index.html">
+            <span class="pager-label">返回首页</span>
+            <span class="pager-title">← 能源系统课程总目录（14 讲）</span>
+          </a>
+          <a class="pager-link pager-next" href="es-1-orga_intro.html">
+            <span class="pager-label">开始学习</span>
+            <span class="pager-title">第 1 讲：课程组织与能源系统导论 →</span>
+          </a>
+        </nav>
+
+        <div class="attribution-footer">
+          <p>原著信息：Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin（原课程学期：Summer Semester 2025）· Copyright © Tom Brown, 2018–2024（第 1–6 讲）/ 2018–2025（第 7–14 讲）；另有署名标注的第三方材料除外 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>；本专题页基于真实 pIES 求解输出与 PyPSA 原参数对照实验编制（修订日期：2026 年 12 月 23 日）。</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← 返回课程目录（Energy Systems 2025）</a></span>
+            <span>基于 pies_web 视觉规范构建 · 本地 <a href="vendor/katex/LICENSE">KaTeX 0.16.11（MIT）</a></span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? '浅色模式' : '深色模式';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

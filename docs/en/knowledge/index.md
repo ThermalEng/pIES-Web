@@ -19,6 +19,12 @@ This knowledge base is written for **energy planning, HVAC, electrical, and cons
 | **Tariffs & Finance** | [TOU Tariffs, Demand Charges & After-Tax Evaluation](/en/knowledge/tou-demand-and-after-tax-npv) | Tax-inclusive vs tax-exclusive pricing, shared VAT credit pools, depreciation & salvage recovery, absolute vs difference evaluation, and IRR status semantics | [Two Starter Case Tutorials](/en/tutorials/basic-cases) |
 | **PV & Storage** | [PV + Storage Co-Sizing & Dispatch Engineering Guide](/en/knowledge/storage-sizing-and-dispatch-guide) | 2-hour C-rate ratio constraints, efficiency & SOC windows, peak shaving + arbitrage synergy, export-price anti-arbitrage rules, and battery replacement cycles | [Build a Project from Scratch](/en/getting-started/build-from-scratch) |
 
+## Open Courseware: *Energy Systems* (14 Bilingual Lectures)
+
+- **Complete 14-Lecture Bilingual Course Textbook (Offline KaTeX + 67 Teaching Figures)**: Localized adaptation of TU Berlin's open-access *Energy Systems* course by Prof. Tom Brown and Dr. Fabian Neumann (CC BY 4.0), covering energy balances, time series, power flow, storage, linear optimization, electricity markets, inter-regional grids, and sector coupling.
+  - [Open *Energy Systems* English Edition (14 Lectures)](/courses/energy-systems/en/index.html){target="_blank"} · [中文版 14 讲教材](/courses/energy-systems/index.html){target="_blank"}
+  - [5 Energy Systems Cases in pIES vs. PyPSA Benchmark (VitePress Guide)](/en/tutorials/energy-systems-cases) · [Course Hands-On Case Guide & Results Manifest](/courses/energy-systems/en/pies-cases-guide.html){target="_blank"}
+
 ## Try Online & Run Locally
 
 - **Interactive Precomputed Demo**: Explore [pIES Online Demo (demo.pies.maopao.fun)](https://demo.pies.maopao.fun/) with zero installation—inspect precomputed sample cases covering a 5-year office PV+storage campus, a multi-carrier PV+gas system, and a 25-year industrial PV plant.

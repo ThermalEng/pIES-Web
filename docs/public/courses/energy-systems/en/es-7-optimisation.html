@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lecture 7: Optimisation — Energy Systems Lecture Notes</title>
+  <meta name="description" content="TU Berlin Energy Systems 2025 Lecture 7: Optimisation motivation, convexity and feasible space, Lagrangian and KKT conditions, shadow prices (electricity & carbon), simplex and interior-point barrier methods.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <link rel="alternate" hreflang="zh-CN" href="../es-7-optimisation.html">
+  <link rel="alternate" hreflang="en" href="es-7-optimisation.html">
+  <script defer src="../vendor/katex/katex.min.js"></script>
+  <script defer src="../vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('ies-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="site-brand-badge">ES 2025</span>
+        <span>Energy Systems Lecture Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a class="nav-link" href="index.html">Course Index</a>
+        <a class="nav-link" href="pies-cases-guide.html">pIES Cases &amp; Comparison</a>
+        <a class="lang-switch" href="../es-7-optimisation.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">Dark Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Lecture Contents">
+      <div class="toc-title">Contents</div>
+      <ul class="toc-list">
+        <li><a href="#sec-1">1. Optimisation: Motivation</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-1-1">Degrees of Freedom &amp; Physical Constraints</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-2">2. Optimisation: Introduction</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-2-1">1-D Extrema, Saddle Points &amp; Non-Convexity</a></li>
+            <li><a class="toc-sub" href="#sec-2-2">2-D Linear Programming &amp; Separable Problems</a></li>
+            <li><a class="toc-sub" href="#sec-2-3">Simple Gas-Coal Dispatch Example</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-3">3. Optimisation: Theory</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-3-1">Feasible Space, Convexity &amp; Lagrangian</a></li>
+            <li><a class="toc-sub" href="#sec-3-2">Karush-Kuhn-Tucker (KKT) Conditions</a></li>
+            <li><a class="toc-sub" href="#sec-3-3">Shadow Prices &amp; Marginal Abatement Cost</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec-4">4. Optimisation: Solution Algorithms</a>
+          <ul>
+            <li><a class="toc-sub" href="#sec-4-1">Simplex Algorithm</a></li>
+            <li><a class="toc-sub" href="#sec-4-2">Interior Point &amp; Barrier Methods</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="lecture-meta">
+        <span class="pies-badge">LECTURE 07</span>
+        <span class="meta-pill">Summer Semester 2025</span>
+        <span class="pies-carrier pies-carrier--elec">System Optimisation</span>
+      </div>
+
+      <h1>Lecture 7: Optimisation</h1>
+      <p class="lead">
+        Faced with four options to integrate variable renewables—transmission grids, storage, demand-side management, and sector coupling—energy system planning and operation seek to minimise total costs while respecting physical constraints. This lecture introduces mathematical optimisation, convexity and feasible-space geometry, the Lagrangian and Karush-Kuhn-Tucker (KKT) conditions, the economic meaning of shadow prices (electricity and carbon prices), and the simplex and interior-point barrier algorithms.
+      </p>
+
+      <div class="pies-kpi-strip">
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Price (300 Mt Cap)</div>
+          <div class="pies-kpi-value">33 €/MWh</div>
+          <div class="pies-kpi-sub">Marginal unit: gas generator</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Price (250 Mt Cap)</div>
+          <div class="pies-kpi-value">44 €/MWh</div>
+          <div class="pies-kpi-sub">Includes effective carbon price</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">Marginal Abatement $|\mu^*|$</div>
+          <div class="pies-kpi-value">32 €/tCO₂</div>
+          <div class="pies-kpi-sub">Shadow price of $\text{CO}_2$ cap</div>
+        </div>
+        <div class="pies-kpi-item">
+          <div class="pies-kpi-label">LP Solvers</div>
+          <div class="pies-kpi-value">Simplex / IPM</div>
+          <div class="pies-kpi-sub">Vertex walk vs. polynomial barrier</div>
+        </div>
+      </div>
+
+      <h2 id="sec-1">1. Optimisation: Motivation</h2>
+
+      <h3 id="sec-1-1">Degrees of Freedom &amp; Physical Constraints</h3>
+      <p>
+        Backup energy costs money and emits $\text{CO}_2$, while curtailing renewables wastes clean energy. Optimisation in energy networks quantitatively evaluates the four flexibility options—smoothing over larger areas, storage, demand shifting, and sector coupling—by mapping physical decisions to mathematical programming:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Optimisation Element</th>
+              <th>Energy System Equivalent</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Objective function to minimise</td>
+              <td>Minimise total investment and operational costs</td>
+            </tr>
+            <tr>
+              <td>Optimisation variables</td>
+              <td>Physical degrees of freedom: plant/storage dispatch, curtailment, HVDC flow, capacities</td>
+            </tr>
+            <tr>
+              <td>Constraints</td>
+              <td>Physical limits: meet demand, do not overload generators, storage, or network</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="sec-2">2. Optimisation: Introduction</h2>
+
+      <h3 id="sec-2-1">1-D Extrema, Saddle Points &amp; Non-Convexity</h3>
+      <p>
+        For $f(x) = (x - 2)^2$, setting $\frac{df}{dx} = 2(x - 2) = 0$ yields the global minimum $x^* = 2$. However, elementary calculus fails when:
+      </p>
+      <ul>
+        <li><strong>Unbounded functions:</strong> $f(x) = x^3 - 4x^2 + 3x + 4$ has two stationary points and drops to $-\infty$ as $x \to -\infty$ (no global minimum).</li>
+        <li><strong>Saddle points in higher dimensions:</strong> $f(x, y) = x^2 - y^2$ has zero gradient at $(0, 0)$ yet is neither a minimum nor a maximum.</li>
+        <li><strong>Non-convex local minima:</strong> $f(x) = x^4 - 4x^2 + x + 5$ has two separate local minima, trapping local search algorithms.</li>
+      </ul>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-7-saddle-point.png" alt="3D surface of f(x,y) = x^2 - y^2 showing a saddle point at the origin" loading="lazy">
+        <figcaption>Fig. 7-1: Saddle point at $(0,0)$ for $f(x,y) = x^2 - y^2$, where all first derivatives vanish yet the point is neither a minimum nor a maximum (Source: original slides p. 6 / Wikipedia).</figcaption>
+      </figure>
+      <p>
+        Adding a constraint $x \ge 1$ to $\min_x (x-2)^2$ leaves $x^* = 2$ unchanged—the constraint is <strong>non-binding</strong>. Tightening it to $x \ge 3$ forces $x^* = 3$—the constraint is <strong>binding</strong> (saturated).
+      </p>
+
+      <h3 id="sec-2-2">2-D Linear Programming &amp; Separable Problems</h3>
+      <p>
+        Maximising $f(x, y) = 3x$ subject to $x + y \le 4$, $x \ge 0$, and $y \ge 1$ defines a triangular feasible region with optimum $(x^*, y^*) = (3, 1)$, $f^* = 9$ (here $x \ge 0$ is non-binding). Adding an uncoupled equality constraint $z = 2$ to $\max (3x + 5z)$ creates a <strong>separable</strong> problem solved independently for $(x, y)$ and $z$, yielding $x^* = 3, y^* = 1, z^* = 2, f^* = 19$.
+      </p>
+
+      <h3 id="sec-2-3">Simple Gas-Coal Dispatch Example</h3>
+      <p>
+        Suppose we must meet an annual electricity demand of $500\ \text{TWh}_{\text{el}}/\text{a}$ using two generators:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Generator</th>
+              <th class="num">Capacity [$\text{GW}_{\text{el}}$]</th>
+              <th class="num">Yearly Limit [$\text{TWh}_{\text{el}}/\text{a}$]</th>
+              <th class="num">Efficiency $\eta_i$</th>
+              <th class="num">Fuel Cost [€/${\text{MWh}}_{\text{th}}$]</th>
+              <th class="num">Specific Emissions $e_i$ [$\text{tCO}_2/\text{MWh}_{\text{th}}$]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Gas ($x_1$)</td>
+              <td class="num">40</td>
+              <td class="num">350</td>
+              <td class="num">0.6</td>
+              <td class="num">20</td>
+              <td class="num">0.2</td>
+            </tr>
+            <tr>
+              <td>Coal ($x_2$)</td>
+              <td class="num">34</td>
+              <td class="num">300</td>
+              <td class="num">0.4</td>
+              <td class="num">8</td>
+              <td class="num">0.3</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Specific electricity costs are $o_1 = \frac{20}{0.6} \approx 33.3\ \text{€}/\text{MWh}_{\text{el}}$ for gas and $o_2 = \frac{8}{0.4} = 20\ \text{€}/\text{MWh}_{\text{el}}$ for coal. We solve:
+      </p>
+      <div class="math-block">
+        $$\min_{x_1, x_2} f(x_1, x_2) = o_1 x_1 + o_2 x_2 \quad \text{s.t.} \quad \begin{cases} x_1 + x_2 = 500 \\ 0 \le x_1 \le 350, \quad 0 \le x_2 \le 300 \\ \dfrac{e_1}{\eta_1} x_1 + \dfrac{e_2}{\eta_2} x_2 \le E_{\text{cap}} \end{cases}$$
+      </div>
+      <ul>
+        <li><strong>$E_{\text{cap}} = 300\ \text{MtCO}_2/\text{a}$:</strong> Coal runs at its maximum $x_2^* = 300\ \text{TWh}_{\text{el}}/\text{a}$ and gas supplies $x_1^* = 200\ \text{TWh}_{\text{el}}/\text{a}$. Total emissions are:
+          <div class="math-block">
+            $$300 \times \frac{0.3}{0.4} + 200 \times \frac{0.2}{0.6} = 225 + 67 = 292\ \text{MtCO}_2/\text{a} \le 300$$
+          </div>
+          so the $300\ \text{MtCO}_2/\text{a}$ cap is non-binding.
+        </li>
+        <li><strong>$E_{\text{cap}} = 250\ \text{MtCO}_2/\text{a}$:</strong> The emissions cap binds, shifting dispatch to $x_1^* = 300\ \text{TWh}_{\text{el}}/\text{a}$ and $x_2^* = 200\ \text{TWh}_{\text{el}}/\text{a}$.</li>
+      </ul>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-7-lp-co2-cap.png" alt="2-D linear programming feasible region with binding 250 MtCO2 emissions cap" loading="lazy">
+        <figcaption>Fig. 7-2: Graphical solution of the gas-coal LP—tightening the $\text{CO}_2$ cap to $250\ \text{MtCO}_2/\text{a}$ (red line) shifts the optimum from $(200, 300)$ to $(300, 200)$ (Source: original slides p. 23, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+      </figure>
+
+      <h2 id="sec-3">3. Optimisation: Theory</h2>
+
+      <h3 id="sec-3-1">Feasible Space, Convexity &amp; Lagrangian</h3>
+      <p>
+        For $\max_{x \in \mathbb{R}^k} f(x)$ subject to $g_i(x) = c_i \leftrightarrow \lambda_i$ ($i = 1, \dots, n$) and $h_j(x) \le d_j \leftrightarrow \mu_j$ ($j = 1, \dots, m$), the satisfying set $X \subset \mathbb{R}^k$ is the <strong>feasible space</strong> (if empty, the problem is infeasible; affine constraints form a convex polytope). Convexity ensures that any local optimum is global and can be found in polynomial time.
+      </p>
+      <p>
+        Introducing KKT multipliers $(\lambda_i, \mu_j)$, we form the Lagrangian:
+      </p>
+      <div class="math-block">
+        $$\mathcal{L}(x, \lambda, \mu) = f(x) - \sum_i \lambda_i \left[g_i(x) - c_i\right] - \sum_j \mu_j \left[h_j(x) - d_j\right]$$
+      </div>
+      <p>
+        With these sign conventions, $\lambda_i = \frac{\partial \mathcal{L}}{\partial c_i} \approx \frac{\partial f}{\partial c_i}$ and $\mu_j = \frac{\partial \mathcal{L}}{\partial d_j} \approx \frac{\partial f}{\partial d_j}$ at the optimum—the <strong>shadow prices</strong> measuring objective sensitivity to constraint relaxation. The optimum corresponds to a saddle point of $\mathcal{L}$ in $(x, \lambda, \mu)$ space.
+      </p>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-7-lagrangian-saddle.png" alt="Saddle point of the Lagrangian in primal and dual space" loading="lazy">
+        <figcaption>Fig. 7-3: Stationary point of the Lagrangian as a saddle point in primal-dual $(x, \lambda, \mu)$ space (Source: original slides p. 28 / Conejo et al., 2006).</figcaption>
+      </figure>
+
+      <h3 id="sec-3-2">Karush-Kuhn-Tucker (KKT) Conditions</h3>
+      <p>
+        For differentiable optimisation problems satisfying constraint qualifications (e.g., Slater's condition or LICQ), any local optimum $(x^*, \lambda^*, \mu^*)$ satisfies the four <strong>KKT necessary conditions</strong>. For <strong>sufficiency</strong> (Boyd &amp; Vandenberghe, <em>Convex Optimization</em>, §5.5.3): when inequality constraints $h_j(x) - d_j \le 0$ are differentiable convex and equalities $g_i(x) = c_i$ are affine, <strong>minimising a convex objective or maximising a concave objective</strong> guarantees that KKT conditions are sufficient for global optimality (including all linear programs).
+      </p>
+      <div class="callout warning">
+        <div class="callout-title">Counterexample: KKT Is Not Sufficient When Maximising a Convex Function</div>
+        <p>
+          Maximising the convex function $f(x) = x^2$ over $[-1, 1]$ ($x - 1 \le 0$, $-x - 1 \le 0$) has $x = 0$ (with $\mu_1 = \mu_2 = 0$) satisfying stationarity $f'(0) = 0$, primal/dual feasibility, and complementary slackness, giving $f(0) = 0$—yet $x = 0$ is the global minimum, while the true global maxima are at $x^* = \pm 1$ ($f(\pm 1) = 1$).
+        </p>
+      </div>
+      <ol>
+        <li><strong>Stationarity:</strong> For $\ell = 1, \dots, k$,
+          <div class="math-block">
+            $$\frac{\partial \mathcal{L}}{\partial x_\ell} = \frac{\partial f}{\partial x_\ell} - \sum_i \lambda_i^* \frac{\partial g_i}{\partial x_\ell} - \sum_j \mu_j^* \frac{\partial h_j}{\partial x_\ell} = 0$$
+          </div>
+        </li>
+        <li><strong>Primal feasibility:</strong> $g_i(x^*) = c_i$ and $h_j(x^*) \le d_j$.</li>
+        <li><strong>Dual feasibility:</strong> $\mu_j^* \ge 0$ for maximisation ($\mu_j^* \le 0$ for minimisation under the Lagrangian signs above).</li>
+        <li><strong>Complementary slackness:</strong>
+          <div class="math-block">
+            $$\mu_j^* \left(h_j(x^*) - d_j\right) = 0$$
+          </div>
+          Either the constraint is non-binding ($h_j(x^*) < d_j \Rightarrow \mu_j^* = 0$) or binding ($h_j(x^*) = d_j$, $\mu_j^* \ge 0$). At the optimum, $\mathcal{L}(x^*, \lambda^*, \mu^*) = f(x^*)$.
+        </li>
+      </ol>
+
+      <h3 id="sec-3-3">Shadow Prices &amp; Marginal Abatement Cost</h3>
+      <p>
+        Applying KKT stationarity to the gas-coal minimisation example gives:
+      </p>
+      <div class="math-block">
+        $$o_i - \lambda^* - \overline{\mu}_i^* + \underline{\mu}_i^* - \frac{e_i}{\eta_i}\mu^* = 0 \qquad (i = 1, 2)$$
+      </div>
+      <ul>
+        <li><strong>Case A ($E_{\text{cap}} = 300\ \text{MtCO}_2/\text{a}$):</strong> Demand and coal capacity ($x_2 \le 300$) bind ($\mu^* = 0$):
+          <div class="math-block">
+            $$\lambda^* = o_1 = 33.3\ \text{€}/\text{MWh}_{\text{el}}, \qquad \overline{\mu}_2^* = o_2 - \lambda^* = 20 - 33.3 = -13.3\ \text{€}/\text{MWh}_{\text{el}}$$
+          </div>
+          Here $\lambda^*$ is the marginal electricity price (set by gas), while $\overline{\mu}_2^* = -13.3\ \text{€}/\text{MWh}_{\text{el}}$ is the system cost saving per unit expansion of coal capacity.
+        </li>
+        <li><strong>Case B ($E_{\text{cap}} = 250\ \text{MtCO}_2/\text{a}$):</strong> Demand and $\text{CO}_2$ cap bind, yielding:
+          <div class="math-block">
+            $$\mu^* = \frac{o_1 - o_2}{\frac{e_1}{\eta_1} - \frac{e_2}{\eta_2}} = \frac{33.3 - 20}{0.333 - 0.75} = -32\ \text{€}/\text{tCO}_2, \qquad \lambda^* = 44\ \text{€}/\text{MWh}_{\text{el}}$$
+          </div>
+          $|\mu^*| = 32\ \text{€}/\text{tCO}_2$ is the <strong>marginal abatement cost</strong> of $\text{CO}_2$, and $\lambda^* = 44\ \text{€}/\text{MWh}_{\text{el}}$ exceeds both generators' fuel costs because supplying 1 MWh forces additional coal-to-gas substitution to stay within the cap. In China's national ETS (CEA), allowance prices exceeded <strong>100 CNY/tCO₂</strong> in 2024 and expanded to cover steel, cement, and aluminium smelting—reflecting precisely this shadow-price mechanism.
+        </li>
+      </ul>
+
+      <h2 id="sec-4">4. Optimisation: Solution Algorithms</h2>
+
+      <p>
+        General optimisation problems can be NP-hard (especially non-linear, non-convex, or discrete MILP problems). For linear programs, two main algorithms dominate:
+      </p>
+
+      <h3 id="sec-4-1">Simplex Algorithm</h3>
+      <p>
+        The feasible space of a linear program is a convex polyhedron whose optimum (if finite) always occurs at a <strong>vertex</strong>. The simplex algorithm starts at a feasible vertex and walks along improving edges to adjacent vertices until reaching the optimum. It runs in polynomial time on average, though pathological worst-case inputs take exponential time.
+      </p>
+
+      <h3 id="sec-4-2">Interior Point &amp; Barrier Methods</h3>
+      <p>
+        Interior point methods traverse the interior of the feasible region rather than its surface; Karmarkar's variant guarantees worst-case polynomial time for LPs and extends to non-linear problems. In the <strong>logarithmic barrier method</strong>, inequality constraints $x_\ell \ge 0$ are replaced by a smooth penalty with barrier parameter $\mu > 0$:
+      </p>
+      <div class="math-block">
+        $$B(x, \mu) = f(x) - \mu \sum_{\ell=1}^k \ln(x_\ell)$$
+      </div>
+      <p>
+        For $\min_x (x-2)^2$ s.t. $x \ge 3$, $B(x, \mu) = (x-2)^2 - \mu \ln(x-3)$ has minimum $x^* = 2.5 + 0.5\sqrt{1 + 2\mu} \to 3$ as $\mu \to 0$. At each $\mu$, Newton's method solves the KKT system:
+      </p>
+      <div class="math-block">
+        $$\nabla_\ell f(x) - \frac{\mu}{x_\ell} + \sum_i \lambda_i \nabla_\ell c_i(x) = 0, \qquad c_i(x) = 0$$
+      </div>
+      <figure class="lecture-figure">
+        <img src="../assets/figures/es-7-barrier-method.png" alt="1-D logarithmic barrier method converging to x=3 as mu approaches 0" loading="lazy">
+        <figcaption>Fig. 7-4: 1-D barrier function $B(x, \mu) = (x-2)^2 - \mu \ln(x-3)$ converging smoothly to the constrained optimum $x^* = 3$ as $\mu \to 0$ (Source: original slides p. 51, Tom Brown / TU Berlin, CC BY 4.0).</figcaption>
+      </figure>
+
+      <footer class="lecture-footer">
+        <nav class="lecture-pager" aria-label="Lecture Navigation">
+          <a class="pager-link pager-prev" href="es-6-storage.html">
+            <span class="pager-label">Previous</span>
+            <span class="pager-title">Lecture 6: Storage and DSM</span>
+          </a>
+          <a class="pager-link pager-next" href="es-8-electricity_markets.html">
+            <span class="pager-label">Next</span>
+            <span class="pager-title">Lecture 8: Electricity Markets</span>
+          </a>
+        </nav>
+        <div class="attribution-footer">
+          <p>Original Course: Prof. Tom Brown, Dr. Fabian Neumann, TU Berlin (Summer Semester 2025) · Copyright © Tom Brown, 2018–2025, unless otherwise attributed · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>; localized and adapted with verified Chinese empirical data and literature (Edition Date: Dec 23, 2026).</p>
+          <div class="attribution-footer-meta">
+            <span><a href="index.html">← Back to Course Index (Energy Systems 2025)</a></span>
+            <span>Built on pies_web Design System · Local <a href="../vendor/katex/LICENSE">KaTeX 0.16.11 (MIT)</a></span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncLabel() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      }
+      syncLabel();
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        var next = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ies-theme', next);
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>

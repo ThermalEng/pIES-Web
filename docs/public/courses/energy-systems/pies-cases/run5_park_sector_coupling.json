@@ -1,0 +1,121 @@
+{
+  "run": "Run 5 (es-13): China Northern Park Power-Heat Coupling (PV + ASHP + TES vs Gas Boiler, 8,760 h)",
+  "baseline_5a": {
+    "math_status": "solved",
+    "timings_s": {
+      "generator": 0.956,
+      "solver": 0.282,
+      "result_adapter": 0.633,
+      "finance_evaluator": 0.156,
+      "total": 2.21
+    },
+    "capacities": {
+      "boiler_cap": 1500.0
+    },
+    "raw_capex_wan_cny": 57.0,
+    "annualized_capex_wan_cny": 7.74,
+    "year1_net_opex_wan_cny": 468.19,
+    "annualized_total_cost_wan_cny": 475.93,
+    "npv_10y_r6_wan_cny": -3502.92,
+    "year1_grid_import_mwh": 4200.0,
+    "year1_gas_m3": 356625.4,
+    "year1_boiler_heat_mwh": 3200.0,
+    "annual_co2_tonnes": 3024.74,
+    "relative_gap": 0.0
+  },
+  "coupled_5b": {
+    "math_status": "solved",
+    "timings_s": {
+      "generator": 2.855,
+      "solver": 4.764,
+      "result_adapter": 1.039,
+      "finance_evaluator": 0.184,
+      "total": 9.13
+    },
+    "capacities": {
+      "boiler_cap": 0.0,
+      "hp_cap": 1081.36,
+      "pv_cap": 1500.0,
+      "tes_cap": 1774.09,
+      "tes_pow": 357.62
+    },
+    "raw_capex_wan_cny": 663.45,
+    "annualized_capex_wan_cny": 90.14,
+    "year1_net_opex_wan_cny": 252.38,
+    "annualized_total_cost_wan_cny": 342.53,
+    "npv_10y_r6_wan_cny": -2521.03,
+    "year1_grid_import_mwh": 3410.98,
+    "year1_gas_m3": 0.0,
+    "year1_boiler_heat_mwh": 0.0,
+    "annual_co2_tonnes": 1830.33,
+    "year1_pv_gen_mwh": 2070.0,
+    "year1_grid_export_mwh": 192.61,
+    "year1_hp_heat_mwh": 3265.12,
+    "year1_hp_elec_mwh": 1088.37,
+    "year1_tes_discharge_mwh": 501.56,
+    "tes_valley_charge_share_pct": 39.1,
+    "relative_gap": 0.0
+  },
+  "comparison": {
+    "incremental_capex_wan_cny": 606.45,
+    "year1_opex_saving_wan_cny": 215.81,
+    "annualized_total_cost_saving_wan_cny": 133.4,
+    "incremental_npv_10y_r6_wan_cny": 981.89,
+    "incremental_static_payback_years": 2.81,
+    "annual_co2_reduction_tonnes": 1194.41,
+    "annual_co2_reduction_pct": 39.49
+  },
+  "headline": {
+    "coupled_caps": {
+      "boiler_cap": 0.0,
+      "hp_cap": 1081.36,
+      "pv_cap": 1500.0,
+      "tes_cap": 1774.09,
+      "tes_pow": 357.62
+    },
+    "inc_npv_wan_cny": 981.89,
+    "inc_payback_yr": 2.81,
+    "co2_reduction_pct": 39.5
+  },
+  "audit_notes": {
+    "pies_version": "iesplan 1.11.0 / ies.generator.highs_milp@1.3.1 / ies.solver.highs@1.16.1 / ies.evaluator.carbon_reliability@1.1.0",
+    "annual_energy_balances_mwh": {
+      "baseline_5a": {
+        "electricity_supply_grid_import": 4200.0,
+        "electricity_demand_park_load": 4200.0,
+        "electricity_residual": 0.0,
+        "heat_supply_gas_boiler": 3200.0,
+        "heat_demand_park_load": 3200.0,
+        "heat_residual": 0.0,
+        "gas_input_m3": 356625.44,
+        "gas_input_lhv_mwh": 3555.56,
+        "boiler_efficiency": 0.9,
+        "co2_grid_t": 2253.72,
+        "co2_gas_t": 771.02,
+        "co2_total_t": 3024.74
+      },
+      "coupled_5b": {
+        "electricity_pv_total": 2070.0,
+        "electricity_pv_self_consumed": 1877.39,
+        "electricity_grid_export": 192.61,
+        "electricity_grid_import": 3410.98,
+        "electricity_demand_park_load": 4200.0,
+        "electricity_demand_ashp": 1088.37,
+        "electricity_residual": 0.0,
+        "heat_supply_ashp": 3265.12,
+        "heat_supply_boiler": 0.0,
+        "heat_tes_charge": 566.68,
+        "heat_tes_discharge": 501.56,
+        "heat_tes_conversion_loss": 43.57,
+        "heat_tes_standby_loss": 22.26,
+        "heat_tes_delta_stored_energy": -0.71,
+        "heat_tes_net_chg_minus_dis": 65.12,
+        "heat_demand_park_load": 3200.0,
+        "heat_residual": 0.0,
+        "co2_grid_t": 1830.33,
+        "co2_gas_t": 0.0,
+        "co2_total_t": 1830.33
+      }
+    }
+  }
+}

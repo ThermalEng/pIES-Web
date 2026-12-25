@@ -13,13 +13,14 @@ description: pIES 对外文档与软件界面统一使用的工程术语、中�
 | :--- | :--- | :--- |
 | 四字段项目基线 | 4-Field Project Baseline | 创建项目时一次性锁定、不可更改的 4 项时间与情景基线：计算分辨率（`15min`/`30min`/`1h`）、运行起始年、运营年限与情景模式。 |
 | 能源载体 | Energy Carrier | 系统中流动的能源形态，画布与图表统一用色标区分：<span class="pies-carrier pies-carrier--elec">电</span> <span class="pies-carrier pies-carrier--heat">热</span> <span class="pies-carrier pies-carrier--cool">冷</span> <span class="pies-carrier pies-carrier--gas">气</span>。 |
-| 自包含设备原型 | Self-Contained Device Prototype | 设备库中自带物理参数、端口、数学方程、默认经济参数及可选示例 CSV 的设备模板；拖入画布即深拷贝为项目独立节点（Copy-on-Drop）。 |
+| 自包含设备原型 | Self-Contained Device Prototype | 设备库中自带物理参数、端口、数学方程及可选 `regional_economics` 地区默认经济参数的设备模板（官方 16 款已升版至 `r4`，不再携带包内 `data/*.csv`）；拖入画布即深拷贝为项目独立节点（Copy-on-Drop）。 |
 | 存量设备 / 新增设备 | Existing / New Asset (`asset_origin`) | 区分设备经济口径的开关：存量设备（含电网/气源边界）只填能源购售电价与需量费；新增设备只填建设投资与运维费。 |
 | 设备内聚经济 | Device-Bound Economics | 将每台设备的购售电价、需量费、建造成本与运维费直接写在画布设备节点的「经济参数」页签内，画图与算账同源。 |
+| 地区默认设备经济 | Regional Device Economics (`regional_economics`) | 自 `v2.0.0`（设备 `r4`）起替代旧单块 `economics` 的原型默认经济字段，按地区/币种分组提供可复制的默认造价、运维或单价参数。 |
 | 地区财税预设 | Regional Tax Profile (`FinanceProfile`) | 跨项目复用的地区通用税率、增值税留抵池、附加税与企业所得税规则模板，不含具体设备价格。 |
 | 项目覆盖 | Project Overrides (`FinanceOverrides`) | 在选定的地区财税预设基础上，针对当前项目微调税率、自定义资金流或项目级折旧资产的增量配置。 |
-| 数据生成器 DAG | Data Generator DAG | 由官方或自定义数据生成器插件按依赖关系串联的有向无环图（DAG），可一键按拓扑顺序重新生成并发布不可变数据集版本。 |
-| 标准步长 CSV | Canonical Step CSV | 从 `step = 0` 连续递增的标准化负荷或价格数据文件（`ies.device-data` / `ies.price-series`），不含时区歧义，支持多列跨设备复用。 |
+| 数据生成器 DAG | Data Generator DAG | 由官方或自定义数据生成器插件按依赖关系串联的有向无环图（DAG），可将 `data_raw` 原始表或参数规则（如 `monthly_tou@2.0.0`、`naive@2.0.0`）展开并按拓扑顺序发布不可变的 `data_full` 数据集版本。 |
+| 标准步长 CSV | Canonical Step CSV | 从 `step = 0` 连续递增的统一标准化数据文件（`ies.device-data@1.0.0`，同时承载设备运行数据与时变价格列；原 `ies.price-series` 与 `data_repeat`、`monthly_daily` 已在 `v2.0.0` 退役），不含时区歧义，支持多列跨设备复用。 |
 | 差额对比评价 | Difference Comparison Evaluation | 有/无项目对比模式：候选方案与冻结基准方案分别按各自税务规则计税，再计算税后现金流差额 `CF_c - CF_b`。 |
 | 封存证据 | Sealed Evidence | 计算完成后冻结保存的求解结果、财务现金流、逐时序列与输入快照，只读不可篡改，是 Excel 导出与 AI 报告的唯一事实来源。 |
 | 零 SDK 插件 | Zero-SDK Plugin | 无需引入任何 pIES 私有开发库，仅按公开 JSON/CSV 文件契约编写并在断网临时容器中运行的独立命令行计算插件。 |
@@ -45,7 +46,7 @@ description: pIES 对外文档与软件界面统一使用的工程术语、中�
 | 校验 / 任务中心 | Validation / Tasks | 项目工作台 · 运行求解 |
 | 结果分析 / 版本历史 / 导出 | Results / Versions / Exports | 项目工作台 · 输出归档 |
 | 物理参数 / 经济参数 / 高级：端口与方程 | Physical & Data / Economics / Advanced: Ports & Equations | 系统建模 · 右侧设备属性栏 |
-| 插入数据生成器 / 重新生成全部 | Insert Data Generator / Regenerate All | 数据管理页 |
+| 生成数据序列 / 重新生成全部 | Generate data series / Regenerate All | 数据管理页 |
 | 总览 / 财务与现金流 / 过程与税务 / 工程与曲线 | Overview / Financials & Cash Flows / Process & Tax / Engineering & Curves | 结果分析页签 |
 | 应用方案 / 导出 Excel | Apply scheme / Export Excel | 结果分析页操作 |
 | 允许提交计算任务与选定结果方案 | Allow compute task submission & scheme selection | 系统设置 · MCP 协同凭证签发开关 |
