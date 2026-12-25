@@ -28,7 +28,7 @@ hero:
 
 features:
   - title: 免费开源 · 本地可控
-    details: 基于 MPL-2.0 协议开源免费，无商业授权费；核心模型、数据与求解留在本地容器运行，接入外部 AI 助手时通过受控权限令牌明确数据边界。
+    details: 基于 MPL-2.0 协议开源免费，无商业授权费；核心模型、数据与求解留在本地或团队自有服务器容器运行，接入外部 AI 助手时通过受控权限令牌明确数据边界。
   - title: 易用高效 · AI 报告直出
     details: 零代码可视化建模，内置 HiGHS 求解器与完整财税引擎；直连 AI 助理自动清洗表格、跑多方案对比，基于封存结果直出可研与汇报报告。
   - title: 灵活开放 · 社区生态
@@ -124,9 +124,17 @@ pIES 开箱即具备完整的建模、求解与评价能力，并依托开放社
 - **开箱生态与扩展中心**：已内置 **11 款通用设备原型**与 **10 款核心插件**，「扩展中心」同步提供 **9 款官方扩展制品**（[pIES-Market 社区市场](https://market.pies.maopao.fun/)，源码与投稿治理位于 [ThermalEng/pIES-Market](https://github.com/ThermalEng/pIES-Market)），并持续开放各地区分时电价、地方财税预设与行业设备模型的一键共享。
 - **全链路自由自定义**：无需改动主程序源码，也不依赖私有 SDK，可按公开契约自定义**设备模型**、**地区财会/税制参数**、**数据序列生成器**、**多维评价器**，乃至替换为自己的**优化求解器**。详见 [设备模型及插件入门](/zh/developer/models-and-plugins)。
 
-## 一键本地安装（Windows / Linux / macOS）
+## 一键安装与部署（单机 / 团队服务器）
 
 **开箱即用**：一键安装脚本已内置 **Docker（自带 Compose v2）** 安装引导——若本机尚未安装，运行脚本后按提示确认即可自动安装；已装好环境则直接开始部署。默认拉取预构建多架构镜像，无需在宿主机安装 Git、Python、Node.js 或任何数学求解器，约 **30–60 秒** 启动就绪。
+
+::: tip 部署方式建议：个人单机 vs. 团队服务器（B/S 推荐）
+pIES 原生采用 **B/S（浏览器/服务器）架构**：
+- **个人体验与单机测算**：可在 Windows / macOS / Linux 个人电脑一键启动，几分钟内快速试用。
+- **项目团队、设计院与科研课题组（推荐）**：更建议在自有 Linux 服务器或内网工作站上集中部署，成员无需在各自电脑安装 Docker，**打开浏览器即可直接访问**；同时服务器算力更充裕，可避免 10–25 年长周期优化因个人电脑休眠、合盖或内存不足而中断，**计算更稳定、账号与数据备份维护也更省心**。服务器上线安全基线详见 [安装部署指南](/zh/getting-started/installation)。
+:::
+
+请按所在网络环境选择以下安装命令（国内外安装均接入同一官方社区市场 `market.pies.maopao.fun`；升级、回滚与源码构建详见 [安装部署指南](/zh/getting-started/installation)）：
 
 ::: info 还没安装 Docker？按系统查看安装教程
 - **Windows**：[Docker Desktop 官方安装教程](https://docs.docker.com/desktop/setup/install/windows-install/)
@@ -134,8 +142,6 @@ pIES 开箱即具备完整的建模、求解与评价能力，并依托开放社
 - **Linux**：[Docker Engine 官方安装教程](https://docs.docker.com/engine/install/)
 - **中文图文指南**：[《Docker — 从入门到实践》全平台安装教程](https://yeasy.gitbook.io/docker_practice/install)
 :::
-
-请按所在网络环境选择以下安装命令（国内外安装均接入同一官方社区市场 `market.pies.maopao.fun`；升级、回滚与源码构建详见 [安装部署指南](/zh/getting-started/installation)）：
 
 **Windows（PowerShell）**
 

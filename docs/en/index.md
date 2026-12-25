@@ -28,7 +28,7 @@ hero:
 
 features:
   - title: Free & Local-First
-    details: Open-source under MPL-2.0 with zero commercial license fees. Core models, datasets, and solver runs stay inside local containers, with explicit scoped-token boundaries when connecting external AI assistants.
+    details: Open-source under MPL-2.0 with zero commercial license fees. Core models, datasets, and solver runs stay inside your local or self-hosted server containers, with explicit scoped-token boundaries when connecting external AI assistants.
   - title: Easy to Use · Direct AI Reporting
     details: Zero-code visual modeling with a built-in HiGHS solver and full tax-finance engine. Connect your AI assistant to clean raw data, run multi-scenario studies, and draft reports grounded in sealed results.
   - title: Flexible Community Ecosystem
@@ -124,9 +124,17 @@ pIES delivers a complete modeling, optimization, and financial evaluation suite 
 - **Shipped Official Suite &amp; Extensions**: Built-in with **11 generic device prototypes** and **10 core plugins**, while **Extensions** connects directly to **9 additional official artifacts** in [pIES-Market](https://market.pies.maopao.fun/) (governed at [ThermalEng/pIES-Market](https://github.com/ThermalEng/pIES-Market))—continuously expanding with shared regional / utility TOU tariffs, local financial/tax presets, and industry equipment models.
 - **Region-Agnostic &amp; Fully Customizable**: Tariffs, tax regimes, and device physics are all contract-driven rather than hard-coded to any single market. Without touching core code or using any private SDK, author and share your own **device models**, **regional `FinanceProfile` tax presets**, **data generators**, **evaluators**, or even swap in custom **optimization solvers**. See [Device Models &amp; Plugins Quick Start](/en/developer/models-and-plugins).
 
-## One-Command Local Install (Windows / Linux / macOS)
+## One-Command Install &amp; Deployment (Local / Team Server)
 
 **Ready out of the box**: The one-click installer includes built-in guided **Docker (with Compose v2)** setup—if Docker is not yet installed, confirm the prompt to install it automatically; if it is already running, deployment starts immediately. By default, pIES pulls prebuilt multi-arch images with no Git, Python, Node.js, or external solver needed on the host, typically ready in **30–60 seconds**.
+
+::: tip Deployment Recommendation: Local Workstation vs. Team Server (Recommended for Teams)
+pIES runs natively as a **browser-based (B/S) web workbench**:
+- **Individual Evaluation**: One-command local setup on Windows, macOS, or Linux gets you running in minutes.
+- **Engineering Teams &amp; Research Groups (Recommended)**: Deploying pIES on a shared Linux server or intranet workstation lets teammates **work directly in their browser with zero local Docker setup**, while dedicated server CPU/RAM keeps long 10–25 year MILP optimization runs stable without laptop sleep or memory interruptions—and simplifies account management, backups, and upgrades. See the [Installation &amp; Deployment Guide](/en/getting-started/installation) for server production setup.
+:::
+
+Choose the command matching your network below (both connect to the same official community market at `market.pies.maopao.fun`; see [Installation &amp; Deployment Guide](/en/getting-started/installation) for upgrades, rollbacks, and source builds):
 
 ::: info Need to Install Docker First?
 - **Windows**: [Install Docker Desktop on Windows](https://docs.docker.com/desktop/setup/install/windows-install/)
@@ -134,8 +142,6 @@ pIES delivers a complete modeling, optimization, and financial evaluation suite 
 - **Linux**: [Install Docker Engine on Linux](https://docs.docker.com/engine/install/)
 - **All Platforms Overview**: [Get Docker (Official Guide)](https://docs.docker.com/get-started/get-docker/)
 :::
-
-Choose the command matching your network below (both connect to the same official community market at `market.pies.maopao.fun`; see [Installation &amp; Deployment Guide](/en/getting-started/installation) for upgrades, rollbacks, and source builds):
 
 **Windows (PowerShell)**
 
