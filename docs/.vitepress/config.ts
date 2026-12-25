@@ -92,6 +92,7 @@ const zhMainSidebar = [
     text: '工程案例与验证',
     items: [
       { text: '两个基础案例教程', link: '/zh/tutorials/basic-cases' },
+      { text: '5 项能源系统案例与 PyPSA 对比', link: '/zh/tutorials/energy-systems-cases' },
       { text: '工程案例验证报告', link: '/zh/tutorials/engineering-validation' },
     ],
   },
@@ -145,6 +146,7 @@ const zhKnowledgeSidebar = [
       { text: '全周期 MILP 规划建模基础', link: '/zh/knowledge/ies-milp-modeling-primer' },
       { text: '分时电价、需量与全税制财评', link: '/zh/knowledge/tou-demand-and-after-tax-npv' },
       { text: '园区光储协同选型与调度要点', link: '/zh/knowledge/storage-sizing-and-dispatch-guide' },
+      { text: '能源系统公开课（14 讲教材）', link: '/courses/energy-systems/index.html', target: '_blank' },
     ],
   },
   {
@@ -152,6 +154,7 @@ const zhKnowledgeSidebar = [
     items: [
       { text: '从零建立项目教程', link: '/zh/getting-started/build-from-scratch' },
       { text: '两个基础案例教程', link: '/zh/tutorials/basic-cases' },
+      { text: '5 项能源系统案例与 PyPSA 对比', link: '/zh/tutorials/energy-systems-cases' },
       { text: '25 年工程案例验证报告', link: '/zh/tutorials/engineering-validation' },
     ],
   },
@@ -170,6 +173,7 @@ const zhNewsSidebar = [
     items: [
       { text: '安装部署指南', link: '/zh/getting-started/installation' },
       { text: '两个基础案例教程', link: '/zh/tutorials/basic-cases' },
+      { text: '5 项能源系统案例与 PyPSA 对比', link: '/zh/tutorials/energy-systems-cases' },
       { text: '25 年工程案例验证报告', link: '/zh/tutorials/engineering-validation' },
     ],
   },
@@ -211,6 +215,7 @@ const enMainSidebar = [
     text: 'Cases & Validation',
     items: [
       { text: 'Two Starter Cases', link: '/en/tutorials/basic-cases' },
+      { text: '5 Energy Systems Cases vs. PyPSA', link: '/en/tutorials/energy-systems-cases' },
       { text: 'Engineering Case Validation', link: '/en/tutorials/engineering-validation' },
     ],
   },
@@ -264,6 +269,7 @@ const enKnowledgeSidebar = [
       { text: 'Full-Horizon MILP Planning Primer', link: '/en/knowledge/ies-milp-modeling-primer' },
       { text: 'TOU Tariffs, Demand & After-Tax NPV', link: '/en/knowledge/tou-demand-and-after-tax-npv' },
       { text: 'PV + Storage Sizing & Dispatch Guide', link: '/en/knowledge/storage-sizing-and-dispatch-guide' },
+      { text: 'Energy Systems Course (14 Lectures)', link: '/courses/energy-systems/en/index.html', target: '_blank' },
     ],
   },
   {
@@ -271,6 +277,7 @@ const enKnowledgeSidebar = [
     items: [
       { text: 'Build from Scratch', link: '/en/getting-started/build-from-scratch' },
       { text: 'Two Starter Cases', link: '/en/tutorials/basic-cases' },
+      { text: '5 Energy Systems Cases vs. PyPSA', link: '/en/tutorials/energy-systems-cases' },
       { text: 'Engineering Case Validation', link: '/en/tutorials/engineering-validation' },
     ],
   },
@@ -289,6 +296,7 @@ const enNewsSidebar = [
     items: [
       { text: 'Installation & Deployment', link: '/en/getting-started/installation' },
       { text: 'Two Starter Cases', link: '/en/tutorials/basic-cases' },
+      { text: '5 Energy Systems Cases vs. PyPSA', link: '/en/tutorials/energy-systems-cases' },
       { text: '25-Year Engineering Validation', link: '/en/tutorials/engineering-validation' },
     ],
   },
@@ -715,6 +723,7 @@ export default defineConfig({
               { text: '软件选型对比', link: '/zh/overview/comparison' },
               { text: '快速入门与手册', link: '/zh/getting-started/quick-start' },
               { text: '工程案例与验证', link: '/zh/tutorials/basic-cases' },
+              { text: '5 项能源系统案例与 PyPSA 对比', link: '/zh/tutorials/energy-systems-cases' },
               { text: 'AI 助手（MCP）', link: '/zh/ai-mcp/mcp-quick-start' },
               { text: '安装及使用 FAQ', link: '/zh/faq/' },
               { text: '许可、引用与贡献', link: '/zh/reference/license-citation-contributing' },
@@ -722,8 +731,14 @@ export default defineConfig({
           },
           {
             text: '专业知识库',
-            link: '/zh/knowledge/',
             activeMatch: '^/zh/knowledge/',
+            items: [
+              { text: '知识库总览', link: '/zh/knowledge/' },
+              { text: '全周期 MILP 规划建模基础', link: '/zh/knowledge/ies-milp-modeling-primer' },
+              { text: '分时电价、需量与全税制财评', link: '/zh/knowledge/tou-demand-and-after-tax-npv' },
+              { text: '园区光储协同选型与调度要点', link: '/zh/knowledge/storage-sizing-and-dispatch-guide' },
+              { text: '能源系统公开课（14 讲教材）', link: '/courses/energy-systems/index.html', target: '_blank' },
+            ],
           },
           {
             text: '开发者',
@@ -764,7 +779,8 @@ export default defineConfig({
         footer: {
           message:
             '基于 Mozilla Public License 2.0 (MPL-2.0) 开源发布 · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub 主仓</a> · <a href="https://github.com/ThermalEng/pIES/issues/new/choose" target="_blank" rel="noopener">问题反馈与建议</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">社区市场仓</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener noreferrer nofollow">在线演示</a> · <a href="/zh/reference/license-citation-contributing">许可、引用与贡献</a> · <a href="/zh/reference/trademarks">版权与商标政策</a> · 联系交流：<a href="mailto:pies@team.maopao.fun">pies@team.maopao.fun</a>',
-          copyright: 'Copyright © 2026 pIES Contributors',
+          copyright:
+            'Copyright © 2026 pIES Contributors · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">蜀ICP备2026084683号</a>',
         },
       },
     },
@@ -789,6 +805,7 @@ export default defineConfig({
               { text: 'Software Comparison', link: '/en/overview/comparison' },
               { text: 'Quick Start & Manual', link: '/en/getting-started/quick-start' },
               { text: 'Cases & Validation', link: '/en/tutorials/basic-cases' },
+              { text: '5 Energy Systems Cases vs. PyPSA', link: '/en/tutorials/energy-systems-cases' },
               { text: 'AI & MCP', link: '/en/ai-mcp/mcp-quick-start' },
               { text: 'FAQ', link: '/en/faq/' },
               { text: 'License, Citation & Contributing', link: '/en/reference/license-citation-contributing' },
@@ -796,8 +813,14 @@ export default defineConfig({
           },
           {
             text: 'Knowledge',
-            link: '/en/knowledge/',
             activeMatch: '^/en/knowledge/',
+            items: [
+              { text: 'Knowledge Overview', link: '/en/knowledge/' },
+              { text: 'Full-Horizon MILP Planning Primer', link: '/en/knowledge/ies-milp-modeling-primer' },
+              { text: 'TOU Tariffs, Demand & After-Tax NPV', link: '/en/knowledge/tou-demand-and-after-tax-npv' },
+              { text: 'PV + Storage Sizing & Dispatch Guide', link: '/en/knowledge/storage-sizing-and-dispatch-guide' },
+              { text: 'Energy Systems Course (14 Lectures)', link: '/courses/energy-systems/en/index.html', target: '_blank' },
+            ],
           },
           {
             text: 'Developers',
@@ -828,7 +851,8 @@ export default defineConfig({
         footer: {
           message:
             'Released under Mozilla Public License 2.0 (MPL-2.0) · <a href="https://github.com/ThermalEng/pIES" target="_blank" rel="noopener">GitHub Repo</a> · <a href="https://github.com/ThermalEng/pIES/issues/new/choose" target="_blank" rel="noopener">Issues &amp; Feedback</a> · <a href="https://github.com/ThermalEng/pIES-Market" target="_blank" rel="noopener">Market Repo</a> · <a href="https://demo.pies.maopao.fun/" target="_blank" rel="noopener noreferrer nofollow">Live Demo</a> · <a href="/en/reference/license-citation-contributing">License, Citation &amp; Contributing</a> · <a href="/en/reference/trademarks">Copyright &amp; Trademarks</a> · Contact: <a href="mailto:pies@team.maopao.fun">pies@team.maopao.fun</a>',
-          copyright: 'Copyright © 2026 pIES Contributors',
+          copyright:
+            'Copyright © 2026 pIES Contributors · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">蜀ICP备2026084683号</a>',
         },
       },
     },
