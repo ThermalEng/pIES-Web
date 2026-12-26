@@ -1,37 +1,19 @@
 ---
 title: 安装部署指南
-description: pIES 单机与团队部署指南：覆盖 Docker 前提、Windows/Linux/macOS 一键安装（国内腾讯云 TCR/阿里云 ACR 与国际 GHCR/Docker Hub）、首次登录、升级回滚备份以及服务器手动部署与排障。
+description: pIES 单机与团队部署指南：覆盖 Windows/Linux/macOS 一键安装（内置 Docker 引导、国内腾讯云 TCR/阿里云 ACR 与国际 GHCR/Docker Hub）、硬件建议、首次登录、升级回滚备份以及服务器手动部署与排障。
 ---
 
 # 安装部署指南
 
 ::: info 阅读说明
-本指南面向**一线能源工程师**（个人电脑一条命令安装）与 **IT / 运维人员**（团队服务器手动部署）。所有运行环境与计算求解器均封装在 Docker 容器内，**本机无需安装 Python、Node.js、PostgreSQL 或求解器**。
+本指南面向**一线能源工程师**（个人电脑一条命令安装）与 **IT / 运维人员**（团队服务器 B/S 集中部署）。支持个人单机部署，推荐团队用户在自有服务器以 B/S 形式集中部署。所有运行环境与计算求解器均封装在 Docker 容器内，**本机无需安装 Python、Node.js、PostgreSQL 或求解器**。
 :::
 
 ---
 
-## 1. 安装前准备
+## 1. 一键安装（推荐）
 
-开始前，**直接运行下方一键安装脚本即可**——脚本已内置 **Docker 与 Docker Compose v2** 环境检测与安装引导（若本机尚未安装或服务未启动，交互式终端下按提示确认即可自动调用对应工具安装或拉起；已装好环境的老用户无任何额外交互）：
-
-- **Windows**：自动引导通过 `winget` 安装 **Docker Desktop**（支持交互式确认启动已安装但未运行的 Docker Desktop，首次安装可能需开启 WSL 2 / 虚拟化并重启一次电脑），也可参考 [Docker Desktop Windows 官方教程](https://docs.docker.com/desktop/setup/install/windows-install/)；
-- **macOS**：检测到 Homebrew 时支持交互式执行 `brew install --cask docker`，也可手动下载安装包，参考 [Docker Desktop macOS 官方教程](https://docs.docker.com/desktop/setup/install/mac-install/)；
-- **Linux**：国内推荐 `linuxmirrors.cn/docker.sh`，国际使用官方 `get.docker.com`，交互式终端支持确认后自动运行并提示启动服务 / 加入 `docker` 组，也可参考 [Docker Engine Linux 官方教程](https://docs.docker.com/engine/install/)；
-- **中文图文参考**：[《Docker — 从入门到实践》安装教程](https://yeasy.gitbook.io/docker_practice/install)。
-
-| 使用场景 | CPU 建议 | 内存（RAM）建议 | 可用磁盘建议 |
-| :--- | :---: | :---: | :---: |
-| **1 年期轻量化演示与单机入门**<br />（如 `campus-pv-gas.zip`、`campus-heat-pump.zip`） | 4 核及以上 | **8 GB 及以上** | 20 GB 及以上 |
-| **10–25 年长周期规划与团队共享**<br />（如 87,648 步光储热优化） | 8 核及以上 | **16 GB 及以上** | 40 GB 及以上 SSD |
-
-> **Windows 内存提示**：在 Windows Docker Desktop（WSL 2 后端）运行 10–25 年长周期优化时，请确保 WSL 2 内存上限足够（可在 `%UserProfile%\.wslconfig` 中调整）。
-
----
-
-## 2. 一键安装（推荐）
-
-安装脚本默认直接拉取预构建镜像（支持 `x86_64` 与 `ARM64` / Apple Silicon），无需安装 Git 也无需本地编译，通常 **30–60 秒** 即可启动就绪。
+**开箱即用**：一键安装脚本已内置 **Docker（自带 Compose v2）** 环境检测与安装引导——若本机尚未安装或服务未启动，运行下方命令后按提示确认即可自动安装或拉起；已装好环境则无任何额外交互直接部署。默认拉取预构建多架构镜像（`linux/amd64` / `linux/arm64`），免装 Git、Python 与本地编译，通常 **30–60 秒** 即可启动就绪。
 
 - **网络源选择**：**中国大陆**默认从腾讯云 TCR 拉取并在失败时自动回退阿里云 ACR；**国际**默认从 GitHub GHCR 拉取并自动回退 Docker Hub。两种方式接入同一社区市场。
 - **自定义端口**：默认使用 `8080` 端口；若 `8080` 已被占用，在 Windows 命令前加上 `$env:PIES_PORT="8081";`，在 Linux / macOS 命令的 `bash` 前加上 `PIES_PORT=8081` 即可。
@@ -81,6 +63,29 @@ curl -fsSL https://pies.maopao.fun/scripts/install.sh | bash
 源码构建首次冷启动需本地编译镜像与官方插件（约 2–5 分钟），且无法使用网页端一键升级。
 
 </details>
+
+<details>
+<summary>需要手动安装 Docker？（仅当脚本自动安装受限或离线环境时参考）</summary>
+
+一键脚本会自动检测并引导安装 Docker（Windows 调用 `winget`，macOS 调用 Homebrew，Linux 调用 `linuxmirrors.cn/docker.sh` 或官方 `get.docker.com`）。若受企业策略限制需手动安装，可参考以下官方教程：
+
+- **Windows**：[Docker Desktop Windows 官方教程](https://docs.docker.com/desktop/setup/install/windows-install/)（首次安装可能需开启 WSL 2 / 虚拟化并重启一次电脑）
+- **macOS**：[Docker Desktop macOS 官方教程](https://docs.docker.com/desktop/setup/install/mac-install/)
+- **Linux**：[Docker Engine Linux 官方教程](https://docs.docker.com/engine/install/)
+- **中文图文参考**：[《Docker — 从入门到实践》安装教程](https://yeasy.gitbook.io/docker_practice/install)
+
+</details>
+
+---
+
+## 2. 硬件配置建议
+
+| 使用场景 | CPU 建议 | 内存（RAM）建议 | 可用磁盘建议 |
+| :--- | :---: | :---: | :---: |
+| **1 年期轻量化演示与单机入门**<br />（如 `campus-pv-gas.zip`、`campus-heat-pump.zip`） | 4 核及以上 | **8 GB 及以上** | 20 GB 及以上 |
+| **10–25 年长周期规划与团队共享**<br />（如 87,648 步光储热优化） | 8 核及以上 | **16 GB 及以上** | 40 GB 及以上 SSD |
+
+> **Windows 内存提示**：在 Windows Docker Desktop（WSL 2 后端）运行 10–25 年长周期优化时，请确保 WSL 2 内存上限足够（可在 `%UserProfile%\.wslconfig` 中调整）。
 
 ---
 

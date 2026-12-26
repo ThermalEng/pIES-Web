@@ -1,36 +1,19 @@
 ---
 title: Installation & Deployment Guide
-description: Practical pIES installation and operations guide covering Docker prerequisites, one-command prebuilt image setup (GHCR/Docker Hub and China TCR/ACR), first sign-in, upgrades, backup/rollback, and server deployment.
+description: Practical pIES installation and operations guide covering one-command prebuilt image setup with built-in Docker guidance (GHCR/Docker Hub and China TCR/ACR), hardware sizing, first sign-in, upgrades, backup/rollback, and server deployment.
 ---
 
 # Installation & Deployment Guide
 
 ::: info Reading Guide
-This guide is structured for both **frontline energy engineers** (one-command local install) and **IT / DevOps operators** (team server deployment). All runtimes, databases, and solvers run inside Docker—**no host Python, Node.js, PostgreSQL, or solver setup is required**.
+This guide is structured for both **frontline energy engineers** (one-command local install) and **IT / DevOps operators** (shared B/S team server deployment). pIES supports single-machine local deployment and is recommended for team users as a shared browser-based (B/S) deployment on your own server. All runtimes, databases, and solvers run inside Docker—**no host Python, Node.js, PostgreSQL, or solver setup is required**.
 :::
 
 ---
 
-## 1. Prerequisites
+## 1. One-Command Install (Recommended)
 
-You can **run the one-command installer below directly**—it includes built-in **Docker and Docker Compose v2** detection and guided setup (if Docker is missing or stopped, confirm the interactive prompt to install or launch it automatically; existing Docker users skip the guide with zero extra prompts):
-
-- **Windows**: Guides `winget` installation of **Docker Desktop** (and can offer to launch an installed-but-stopped Docker Desktop; first-time setup may require WSL 2 / virtualization and a reboot), or see [Install Docker Desktop on Windows](https://docs.docker.com/desktop/setup/install/windows-install/)
-- **macOS**: Offers interactive `brew install --cask docker` when Homebrew is available, or download the `.dmg` from [Install Docker Desktop on macOS](https://docs.docker.com/desktop/setup/install/mac-install/)
-- **Linux**: Recommends `get.docker.com` (international) or `linuxmirrors.cn/docker.sh` (China Mainland), runs interactively on confirmation with service/group hints, or see [Install Docker Engine on Linux](https://docs.docker.com/engine/install/)
-
-| Workload Profile | Recommended CPU | Recommended RAM | Available Disk |
-| :--- | :---: | :---: | :---: |
-| **1-Year Demos & Quick Evaluation**<br />(e.g., `campus-pv-gas.zip`, `campus-heat-pump.zip`) | 4+ cores | **8 GB+** | 20 GB+ |
-| **10–25 Year Planning & Team Sharing**<br />(e.g., 87,648-step co-optimization) | 8+ cores | **16 GB+** | 40 GB+ SSD |
-
-> **Windows Memory Note**: On Windows Docker Desktop (WSL 2 backend), make sure `%UserProfile%\.wslconfig` grants enough RAM for large multi-year runs.
-
----
-
-## 2. One-Command Install (Recommended)
-
-The installer pulls prebuilt multi-arch images (`x86_64` and `ARM64` / Apple Silicon) with zero local compilation and no `git` required—typically ready in **30–60 seconds**.
+**Ready out of the box**: The one-click installer includes built-in **Docker (with Compose v2)** detection and guided setup—if Docker is missing or stopped, confirm the interactive prompt to install or launch it automatically; existing Docker environments proceed immediately with zero extra prompts. By default, pIES pulls prebuilt multi-arch images (`linux/amd64` / `linux/arm64`) with zero local compilation and no `git` required—typically ready in **30–60 seconds**.
 
 - **Registry mirrors**: **International** pulls from GitHub GHCR with automatic Docker Hub fallback; **China Mainland** pulls from Tencent Cloud TCR with automatic Alibaba Cloud ACR fallback. Both connect to the same community market.
 - **Custom port**: Defaults to `8080`. To use another port (e.g., `8081`), prepend `$env:PIES_PORT="8081";` on Windows or `PIES_PORT=8081` before `bash` on Linux / macOS.
@@ -80,6 +63,28 @@ Clone or unzip this repository first, then run from the repository root:
 Source builds compile images and official plugins locally on first launch (~2–5 minutes) and cannot use in-app one-click upgrades.
 
 </details>
+
+<details>
+<summary>Need to Install Docker Manually? (Only if automatic setup is restricted)</summary>
+
+The one-click installer automatically detects and guides Docker setup (`winget` on Windows, Homebrew on macOS, `get.docker.com` or `linuxmirrors.cn/docker.sh` on Linux). If corporate policy or an offline environment requires manual installation, refer to the official guides:
+
+- **Windows**: [Install Docker Desktop on Windows](https://docs.docker.com/desktop/setup/install/windows-install/) (first-time setup may require WSL 2 / virtualization and a reboot)
+- **macOS**: [Install Docker Desktop on macOS](https://docs.docker.com/desktop/setup/install/mac-install/)
+- **Linux**: [Install Docker Engine on Linux](https://docs.docker.com/engine/install/)
+
+</details>
+
+---
+
+## 2. Hardware Recommendations
+
+| Workload Profile | Recommended CPU | Recommended RAM | Available Disk |
+| :--- | :---: | :---: | :---: |
+| **1-Year Demos & Quick Evaluation**<br />(e.g., `campus-pv-gas.zip`, `campus-heat-pump.zip`) | 4+ cores | **8 GB+** | 20 GB+ |
+| **10–25 Year Planning & Team Sharing**<br />(e.g., 87,648-step co-optimization) | 8+ cores | **16 GB+** | 40 GB+ SSD |
+
+> **Windows Memory Note**: On Windows Docker Desktop (WSL 2 backend), make sure `%UserProfile%\.wslconfig` grants enough RAM for large multi-year runs.
 
 ---
 

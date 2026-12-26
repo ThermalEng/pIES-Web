@@ -126,22 +126,9 @@ pIES delivers a complete modeling, optimization, and financial evaluation suite 
 
 ## One-Command Install &amp; Deployment (Local / Team Server)
 
-**Ready out of the box**: The one-click installer includes built-in guided **Docker (with Compose v2)** setup—if Docker is not yet installed, confirm the prompt to install it automatically; if it is already running, deployment starts immediately. By default, pIES pulls prebuilt multi-arch images with no Git, Python, Node.js, or external solver needed on the host, typically ready in **30–60 seconds**.
+**Ready out of the box**: Supports single-machine local deployment; recommended for team users as a shared browser-based (B/S) deployment on your own server. The one-click installer includes built-in guided **Docker (with Compose v2)** setup—if Docker is not yet installed, confirm the prompt to install it automatically; if it is already running, deployment starts immediately. By default, pIES pulls prebuilt multi-arch images (`linux/amd64` / `linux/arm64`) with no Git, Python, Node.js, or external solver needed on the host, typically ready in **30–60 seconds**.
 
-::: tip Deployment Recommendation: Local Workstation vs. Team Server (Recommended for Teams)
-pIES runs natively as a **browser-based (B/S) web workbench**:
-- **Individual Evaluation**: One-command local setup on Windows, macOS, or Linux gets you running in minutes.
-- **Engineering Teams &amp; Research Groups (Recommended)**: Deploying pIES on a shared Linux server or intranet workstation lets teammates **work directly in their browser with zero local Docker setup**, while dedicated server CPU/RAM keeps long 10–25 year MILP optimization runs stable without laptop sleep or memory interruptions—and simplifies account management, backups, and upgrades. See the [Installation &amp; Deployment Guide](/en/getting-started/installation) for server production setup.
-:::
-
-Choose the command matching your network below (both connect to the same official community market at `market.pies.maopao.fun`; see [Installation &amp; Deployment Guide](/en/getting-started/installation) for upgrades, rollbacks, and source builds):
-
-::: info Need to Install Docker First?
-- **Windows**: [Install Docker Desktop on Windows](https://docs.docker.com/desktop/setup/install/windows-install/)
-- **macOS**: [Install Docker Desktop on macOS](https://docs.docker.com/desktop/setup/install/mac-install/)
-- **Linux**: [Install Docker Engine on Linux](https://docs.docker.com/engine/install/)
-- **All Platforms Overview**: [Get Docker (Official Guide)](https://docs.docker.com/get-started/get-docker/)
-:::
+Choose the command matching your network below (defaults to port `8080`; both connect to the same official community market at `market.pies.maopao.fun`; see the [Installation &amp; Deployment Guide](/en/getting-started/installation) for upgrades, rollbacks, source builds, and server setup):
 
 **Windows (PowerShell)**
 
