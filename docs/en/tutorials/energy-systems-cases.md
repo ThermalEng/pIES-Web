@@ -48,14 +48,14 @@ Every project inside `pIES v2.0.0` follows the same deterministic 7-step modelin
 
 ## 3. End-to-End Walkthrough Video (Run 5)
 
-The walkthrough video below demonstrates **Run 5 (Northern China Industrial Park Power-Heat Coupling, 8,760 h)** inside `pIES v2.0.0`, covering dataset binding, 3-carrier topology, heat pump and TES sizing parameters, planning constraints, and sealed dispatch plus carbon evaluation tabs (`preload="none"` ensures zero bandwidth is consumed until you click Play):
+The walkthrough video below demonstrates **Run 5 (`ES13_EU_Building_PowerHeat`, PyPSA/EU parameters, 20 yr / `175,320 h`)** inside `pIES v2.0.0`, from a clean Day-0 instance through dataset uploads, 3-carrier topology, greenfield gas-boiler baseline 5A, and `difference` comparison 5B (`preload="none"` ensures zero bandwidth is consumed until you click Play):
 
 <figure class="pies-figure">
   <video controls preload="none" poster="/images/tutorials/es-cases/10-run5-park-topology.webp" style="width:100%;border-radius:8px;border:1px solid var(--ies-border)">
     <source src="/videos/run5-park-walkthrough-en.mp4" type="video/mp4" />
-    Your browser does not support HTML5 video playback. Download the <a href="/videos/run5-park-walkthrough-en.mp4">English MP4 walkthrough (3.15 MB)</a> or see Section 4.5 below.
+    Your browser does not support HTML5 video playback. Download the <a href="/videos/run5-park-walkthrough-en.mp4">English MP4 walkthrough (16.7 MB)</a> or see Section 4.5 below.
   </video>
-  <figcaption>Video 1: Genuine from-scratch pIES v2.0.0 English UI walkthrough for Run 5 from an empty 0-project workspace through Create Project, 4 CSV uploads, empty-canvas device drag-and-wire, progressive typing, 5-stage live solver progress bar, and carbon/dispatch reports (55.6 s, 3.15 MB MP4, loaded on demand).</figcaption>
+  <figcaption>Video 1: Full manual pIES v2.0.0 English UI walkthrough for Run 5 (PyPSA/EU, 20 yr, native EUR, pre-tax): clean Day-0 login, 4 CSV uploads, 8-device drag-and-wire, greenfield gas-boiler baseline 5A, and <code>difference</code> comparison 5B (NPV <code>+3,010.81 k€</code>, IRR <code>36.7%</code>, static payback <code>2.72 yr</code>, dynamic payback <code>3.13 yr</code>; 4:33, 16.7 MB MP4, loaded on demand).</figcaption>
 </figure>
 
 ---

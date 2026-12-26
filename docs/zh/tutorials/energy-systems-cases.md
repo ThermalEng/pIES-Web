@@ -50,14 +50,14 @@ ogImage: /images/tutorials/es-cases/10-run5-park-topology.webp
 
 ## 三、Run 5 完整实机操作演示视频
 
-下方录屏以 **Run 5（华北工业园区电-热耦合规划，8,760 h）** 为例，一镜到底完整演示从数据管理、三网拓扑建模、热泵/储热参数与分时电价绑定、规划变量与碳排评价器配置，到查看最优调度曲线与碳排放报告的全流程（点击播放后按需加载，未点击时不消耗流量）：
+下方录屏以 **Run 5（`ES13_EU_Building_PowerHeat`，PyPSA/EU 原参数，20 年 `175,320 h`，英文界面）** 为例，一镜到底完整演示从全新空库登录建项、4 组 20 年 CSV 上传、8 设备拖拽连线、新建纯燃气锅炉基准 5A，到 `difference` 差额对比耦合方案 5B 与现金流结果展示的全流程（点击播放后按需加载，未点击时不消耗流量）：
 
 <figure class="pies-figure">
   <video controls preload="none" poster="/images/tutorials/es-cases/10-run5-park-topology.webp" style="width:100%;border-radius:8px;border:1px solid var(--ies-border)">
-    <source src="/videos/run5-park-walkthrough-zh.mp4" type="video/mp4" />
-    您的浏览器暂不支持 HTML5 视频播放，可下载 <a href="/videos/run5-park-walkthrough-zh.mp4">中文实操录屏 MP4（3.07 MB）</a> 或查看下方第 4.5 节实机截图。
+    <source src="/videos/run5-park-walkthrough-en.mp4" type="video/mp4" />
+    您的浏览器暂不支持 HTML5 视频播放，可下载 <a href="/videos/run5-park-walkthrough-en.mp4">英文界面实操录屏 MP4（16.7 MB）</a> 或查看下方第 4.5 节实机截图。
   </video>
-  <figcaption>视频 1：pIES v2.0.0 华北工业园区电-热耦合案例（Run 5）从零新建项目到求解报告 7 步全流程实操演示（55.6 s，3.07 MB MP4，含空工作区新建项目、真实 CSV 上传、空白画布逐台拖拽连线、逐字符输入、5 阶段任务进度条与鼠标轨迹引导，按需加载）。</figcaption>
+  <figcaption>视频 1：pIES v2.0.0 欧洲建筑电-热耦合案例（Run 5，PyPSA/EU 原参数，20 年原生 EUR 税前口径，英文界面）全手动实操演示：新建纯燃气锅炉基准 5A → <code>difference</code> 差额对比耦合方案 5B（增量 NPV <code>+3,010.81 k€</code>、IRR <code>36.7%</code>、静态/动态回收期 <code>2.72 / 3.13 年</code>；4 分 33 秒，16.7 MB MP4，含轻音乐与关键标注，按需加载）。</figcaption>
 </figure>
 
 ---
